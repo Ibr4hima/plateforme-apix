@@ -406,10 +406,8 @@ table.ds-zebre > tbody > tr > td { transition: background-color .12s; }
 table.ds-zebre > tbody > tr:nth-child(even) > td { background-color: var(--zebre); }
 table.ds-zebre > tbody > tr > td:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
 table.ds-zebre > tbody > tr > td:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
-/* Une ligne mise en avant (épinglée) et la ligne survolée d'un tableau
-   cliquable passent devant l'alternance. Leur teinte vient du tableau
-   (--ds-avant, --ds-survol), qui la règle sur son accent. */
-table.ds-zebre > tbody > tr.ds-avant > td { background-color: var(--ds-avant, var(--bleu-voile)); }
+/* La ligne survolée d'un tableau cliquable passe devant l'alternance. Sa
+   teinte peut venir du tableau (--ds-survol), qui la règle sur son accent. */
 table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-survol, var(--fond-creux)); }
 
 .ds-tableau { width: 100%; border-collapse: collapse; font-size: 12.5px; }

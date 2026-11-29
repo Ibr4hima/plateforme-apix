@@ -15,6 +15,7 @@ import DrapeauPays from "@/components/shared/DrapeauPays";
 import { API, fmtVal, BadgePeriode, BadgeSerie, SERIES_TYPES, fmtNombre, SelecteurVueAnalyse, BtnAjoutGroupement, SousTypeNav, useBornesCnuced, usePeriodeChoisie, GrapheMultiPays, ModalDonnees, BoutonDonnees, plageAnnees, CarteTableauComparatif } from "./partage";
 import { useDonnees } from "@/lib/donnees";
 import Variation from "@/components/shared/Variation";
+import PastilleRang from "@/components/shared/PastilleRang";
 
 
 // ── Onglet Monde ──────────────────────────────────────────────────────────────
@@ -90,8 +91,7 @@ function TableauTopPays({ titre, rows, annees, annee, onAnnee, chargement }: {
                     onMouseEnter={e => { if (!sen) e.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.05)"; }}
                     onMouseLeave={e => { if (!sen) e.currentTarget.style.background = zebre ? "var(--zebre)" : "transparent"; }}>
                     <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
-                        background: sen ? "var(--bleu-action)" : podium ? "var(--bleu-action)" : "var(--fond-creux)", color: sen || podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: 10, fontWeight: 800 }}>{rang}</span>
+                      <PastilleRang n={rang} fort={sen || podium} />
                     </span>
                     <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "center", gap: 8 }}>
                       <DrapeauPays taille={15} iso={r.code_iso2} nom={r.pays} />
