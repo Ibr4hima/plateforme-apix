@@ -394,6 +394,19 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
    filet, jamais par du vide, mais elles respirent. La rangée sous le curseur
    se teinte franchement : ce qui garde l'œil sur la bonne ligne vaut mieux que
    ce qui la décore. */
+/* « Effacer » de l'en-tête des filtres (EnteteFiltres) : un mot, en petites
+   capitales grises comme le titre « Filtres » à sa gauche, bleu au survol et
+   au clavier. Le retrait à gauche et en hauteur agrandit la zone cliquable
+   sans déplacer le mot, calé au bord droit de l'en-tête. */
+.filtres-effacer {
+  background: none; border: none; margin: 0; padding: 8px 0 8px 12px; cursor: pointer;
+  font: inherit; font-size: 10.5px; font-weight: 700; line-height: 1;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gris); transition: color 0.15s;
+}
+.filtres-effacer:hover, .filtres-effacer:focus-visible { color: var(--bleu); }
+.filtres-effacer:focus-visible { outline: 2px solid rgb(var(--bleu-rgb) / 0.35); outline-offset: 2px; border-radius: 4px; }
+
 /* ── Tableaux : un seul dessin de lignes ──────────────────────────────────────
    Les lignes alternent blanc et gris très clair (--zebre), sans filet entre
    elles, et s'arrondissent : le dessin des classements de zone, repris par
