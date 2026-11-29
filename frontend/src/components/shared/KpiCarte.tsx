@@ -27,7 +27,7 @@ export default function KpiCarte({ label, valeur, tag, delta, rouge, sousLabel, 
           arrive avec les données – sans elle, la carte prenait deux pixels. */}
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10, minHeight: 17 }}>
         <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", color: "var(--bleu)", textTransform: "uppercase", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</p>
-        {tag && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 7px", borderRadius: 4, whiteSpace: "nowrap", flexShrink: 0 }}>{tag}</span>}
+        {tag && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 7px", borderRadius: 6, whiteSpace: "nowrap", flexShrink: 0 }}>{tag}</span>}
       </div>
       {chargement
         // La boîte de la valeur, à sa hauteur : une ligne de la police qu'elle aura.
@@ -35,7 +35,7 @@ export default function KpiCarte({ label, valeur, tag, delta, rouge, sousLabel, 
         : <p className="ds-donnee" style={styleValeur}>{valeur}</p>}
       {/* 18 px : la hauteur de la ligne quand elle porte une variation. */}
       <div style={{ marginTop: 8, minHeight: 18, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-        {chargement ? <Skeleton w="42%" h={9} r={4} /> : <>
+        {chargement ? <Skeleton w="42%" h={9} r={6} /> : <>
           {sousLabel && <span style={{ fontSize: 10.5, color: "var(--gris)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sousLabel}</span>}
           {delta != null && <Variation valeur={delta} annee={refAnnee != null ? Number(refAnnee) : null} taille={11.5} />}
         </>}

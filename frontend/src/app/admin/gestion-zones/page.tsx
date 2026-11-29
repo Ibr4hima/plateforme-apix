@@ -283,7 +283,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
             const suffixe = (form.decret_creation || "").replace(DECRET_RE, "");
             return (
               <div style={{ display: "flex", alignItems: "stretch" }}>
-                <span style={{ display: "flex", alignItems: "center", padding: "0 13px", background: "var(--carte-douce)", border: "1px solid var(--bordure-forte)", borderRight: "none", borderRadius: "8px 0 0 8px", fontSize: 13, fontWeight: 600, color: "var(--texte)", whiteSpace: "nowrap" as const, flexShrink: 0 }}>Décret n°</span>
+                <span style={{ display: "flex", alignItems: "center", padding: "0 13px", background: "var(--carte-douce)", border: "1px solid var(--bordure-forte)", borderRight: "none", borderRadius: "6px 0 0 6px", fontSize: 13, fontWeight: 600, color: "var(--texte)", whiteSpace: "nowrap" as const, flexShrink: 0 }}>Décret n°</span>
                 <FInput value={suffixe}
                   onChange={e => { const v = e.target.value.replace(DECRET_RE, ""); update("decret_creation", v.trim() ? `Décret n° ${v}` : ""); }}
                   placeholder="2002-1036"
@@ -316,7 +316,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
         {fichiers.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 8 }}>
             {fichiers.map((f: any) => (
-              <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 8, padding: "8px 12px" }}>
+              <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 6, padding: "8px 12px" }}>
                 <FileText size={13} style={{ color: "var(--bleu)" }} />
                 <span style={{ fontSize: 13, flex: 1, color: "var(--encre)", fontWeight: 500 }}>{f.titre || f.fichier_nom}</span>
                 <button onClick={() => supprimerFichier(f.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}><X size={13} style={{ color: "var(--danger)" }} /></button>
@@ -324,7 +324,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
             ))}
           </div>
         )}
-        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 8, cursor: "pointer", border: "2px dashed var(--bordure-forte)", background: "var(--carte-douce)", transition: "border-color 0.15s" }}
+        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 6, cursor: "pointer", border: "2px dashed var(--bordure-forte)", background: "var(--carte-douce)", transition: "border-color 0.15s" }}
           onMouseEnter={e => e.currentTarget.style.borderColor = "var(--bleu)"}
           onMouseLeave={e => e.currentTarget.style.borderColor = "var(--bordure-forte)"}>
           <Upload size={14} color="var(--gris)" />
@@ -335,7 +335,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
         {pdfQueue.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
             {pdfQueue.map((p, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--violet-rgb) / 0.05)", border: "1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius: 8, padding: "8px 12px" }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--violet-rgb) / 0.05)", border: "1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius: 6, padding: "8px 12px" }}>
                 <FileText size={13} style={{ color: "var(--violet)" }} />
                 <input value={p.titre} onChange={e => setPdfQueue(prev => prev.map((x, j) => j === i ? { ...x, titre: e.target.value } : x))} placeholder="Titre du document"
                   style={{ flex: 1, background: "transparent", border: "none", borderBottom: "1px solid rgb(var(--violet-rgb) / 0.3)", outline: "none", fontSize: 12.5, padding: "2px 0", fontFamily: "var(--font-google-sans)" }} />
@@ -414,20 +414,20 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
     <div onClick={e=>{if(e.target===e.currentTarget)onClose();}}
       style={{position:"fixed",inset:0,background:"rgb(var(--encre-rgb) / 0.45)",backdropFilter:"blur(8px)",zIndex:400,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div style={{background:"var(--carte)",borderRadius:8,width:"100%",maxWidth:720,maxHeight:"90vh",display:"flex",flexDirection:"column",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",overflow:"hidden",animation:"vueIn 0.22s ease"}}>
+      <div style={{background:"var(--carte)",borderRadius:6,width:"100%",maxWidth:720,maxHeight:"90vh",display:"flex",flexDirection:"column",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",overflow:"hidden",animation:"vueIn 0.22s ease"}}>
         {/* Header */}
         <div style={{padding:"18px 28px 14px",borderBottom:"1px solid var(--bordure)",flexShrink:0}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,marginBottom:12}}>
             <div style={{minWidth:0}}>
               <h2 style={{fontWeight:800,fontSize:"1.1rem",color:"var(--encre)",lineHeight:1.3}}>Entreprises – {zoneNom}</h2>
               <div style={{display:"flex",gap:6,flexWrap:"wrap" as const,marginTop:8}}>
-                {nbI>0&&<span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.08)",padding:"3px 10px",borderRadius:999}}>{nbI} installée{nbI>1?"s":""}</span>}
-                <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:999}}>{nbE} éligible{nbE>1?"s":""}</span>
-                <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--gris-fort)",background:"var(--carte-douce)",padding:"3px 10px",borderRadius:999}}>{nbN} non éligible{nbN>1?"s":""}</span>
+                {nbI>0&&<span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.08)",padding:"3px 10px",borderRadius:6}}>{nbI} installée{nbI>1?"s":""}</span>}
+                <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:6}}>{nbE} éligible{nbE>1?"s":""}</span>
+                <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--gris-fort)",background:"var(--carte-douce)",padding:"3px 10px",borderRadius:6}}>{nbN} non éligible{nbN>1?"s":""}</span>
               </div>
             </div>
             <button onClick={onClose}
-              style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:99,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
+              style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:6,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
               onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
               onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
               <X size={15} color="var(--texte)"/>
@@ -444,7 +444,7 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
           <div style={{position:"relative"}}>
             <Search size={13} style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",color:"var(--gris)"}}/>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher…"
-              style={{width:"100%",background:"var(--carte)",border:"1px solid var(--bordure-forte)",borderRadius:8,padding:"8px 12px 8px 32px",fontSize:13,color:"var(--encre)",outline:"none",boxSizing:"border-box" as const,fontFamily:"var(--font-google-sans)"}}/>
+              style={{width:"100%",background:"var(--carte)",border:"1px solid var(--bordure-forte)",borderRadius:6,padding:"8px 12px 8px 32px",fontSize:13,color:"var(--encre)",outline:"none",boxSizing:"border-box" as const,fontFamily:"var(--font-google-sans)"}}/>
           </div>
         </div>
         {/* Liste */}
@@ -462,11 +462,11 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
                   const clickable=e.statut!=="non_eligible";
                   return (
                     <div key={e.id} onClick={()=>clickable&&toggleChoix(e)}
-                      style={{display:"flex",alignItems:"center",gap:10,padding:"9px 12px",borderRadius:8,cursor:clickable?"pointer":"default",borderTop:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderRight:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderBottom:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderLeft:`3px solid ${cfg.color}`,background:isChoisi?cfg.bg:"var(--carte)",transition:"all 0.12s",opacity:e.statut==="non_eligible"?0.5:1}}>
-                      <div style={{width:16,height:16,borderRadius:4,flexShrink:0,border:`2px solid ${isChoisi?cfg.color:"var(--bordure-forte)"}`,background:isChoisi?cfg.color:"transparent",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                      style={{display:"flex",alignItems:"center",gap:10,padding:"9px 12px",borderRadius:6,cursor:clickable?"pointer":"default",borderTop:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderRight:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderBottom:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderLeft:`3px solid ${cfg.color}`,background:isChoisi?cfg.bg:"var(--carte)",transition:"all 0.12s",opacity:e.statut==="non_eligible"?0.5:1}}>
+                      <div style={{width:16,height:16,borderRadius:6,flexShrink:0,border:`2px solid ${isChoisi?cfg.color:"var(--bordure-forte)"}`,background:isChoisi?cfg.color:"transparent",display:"flex",alignItems:"center",justifyContent:"center"}}>
                         {isChoisi&&<svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3L3 5L7 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
                       </div>
-                      <div style={{width:32,height:32,borderRadius:8,background:cfg.bg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                      <div style={{width:32,height:32,borderRadius:6,background:cfg.bg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
                         <Building2 size={14} style={{color:cfg.color}}/>
                       </div>
                       <div style={{flex:1,minWidth:0}}>
@@ -476,7 +476,7 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
                           {e.activites_communes?.length>0&&<span style={{color:"var(--bleu)",marginLeft:6}}>· {e.activites_communes.length} activité{e.activites_communes.length>1?"s":""} commune{e.activites_communes.length>1?"s":""}</span>}
                         </div>
                       </div>
-                      <span style={{fontSize:10,fontWeight:700,color:cfg.color,background:cfg.bg,border:`1px solid ${cfg.border}`,padding:"2px 8px",borderRadius:999,flexShrink:0}}>{cfg.label}</span>
+                      <span style={{fontSize:10,fontWeight:700,color:cfg.color,background:cfg.bg,border:`1px solid ${cfg.border}`,padding:"2px 8px",borderRadius:6,flexShrink:0}}>{cfg.label}</span>
                     </div>
                   );
                 })}
@@ -602,7 +602,7 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
   regions: any[]; onSave: () => void; onCancel: () => void; onDelete?: () => void;
   onDeleteFichier?: (fid: number) => void; saving: boolean; error: string;
 }) {
-  const IS: any = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
+  const IS: any = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
   const LS: any = { fontSize: 12, fontWeight: 600, color: "var(--texte)", marginBottom: 4, display: "block" };
   const id: number | "new" = isNew ? "new" : pole.id;
   const f = form;
@@ -610,17 +610,17 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
   const accentColor = isNew ? "var(--vert)" : pc!;
   const initial = (!isNew && (f.pole_territoire || pole.pole_territoire)?.[0]) || "P";
   return (
-    <div style={{ background: "var(--carte)", borderTop: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderRight: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderBottom: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderLeft: `4px solid ${accentColor}`, borderRadius: 8, overflow: "hidden", transition: "border-color 0.15s" }}>
+    <div style={{ background: "var(--carte)", borderTop: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderRight: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderBottom: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderLeft: `4px solid ${accentColor}`, borderRadius: 6, overflow: "hidden", transition: "border-color 0.15s" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", cursor: "pointer" }}
         onClick={onToggleOpen}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: isNew ? "rgb(var(--vert-rgb) / 0.1)" : accentColor, border: isNew ? "none" : "1px solid rgb(var(--ombre-rgb) / 0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: 34, height: 34, borderRadius: 6, background: isNew ? "rgb(var(--vert-rgb) / 0.1)" : accentColor, border: isNew ? "none" : "1px solid rgb(var(--ombre-rgb) / 0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {isNew ? <Plus size={14} style={{ color: "var(--vert)" }} /> : <span style={{ fontSize: 13, fontWeight: 800, color: "var(--encre)" }}>{initial}</span>}
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: "var(--encre)" }}>{isNew ? "Ajouter un nouveau pôle" : f.pole_territoire || pole.pole_territoire}</div>
           {!isNew && (f.localisation || pole.localisation) && <div style={{ fontSize: 12, color: "var(--gris)", marginTop: 1 }}>{f.localisation || pole.localisation}</div>}
         </div>
-        {!isNew && <button onClick={e => { e.stopPropagation(); onDelete?.(); }} style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 7, padding: "5px 8px" }}><Trash2 size={13} style={{ color: "var(--danger)" }} /></button>}
+        {!isNew && <button onClick={e => { e.stopPropagation(); onDelete?.(); }} style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "5px 8px" }}><Trash2 size={13} style={{ color: "var(--danger)" }} /></button>}
         {isOpen ? <ChevronDown size={15} style={{ color: "var(--gris)" }} /> : <ChevronRight size={15} style={{ color: "var(--gris)" }} />}
       </div>
       {isOpen && (
@@ -628,7 +628,7 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
           <div><label style={LS}>Nom du pôle *</label><input value={f.pole_territoire || ""} onChange={e => updateForm(id, "pole_territoire", e.target.value)} placeholder="Ex : Pôle Dakar" style={IS} /></div>
           <div>
             <label style={LS}>Régions composant ce pôle</label>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 10, background: "var(--carte-douce)", borderRadius: 8, border: "1px solid var(--bordure-forte)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 10, background: "var(--carte-douce)", borderRadius: 6, border: "1px solid var(--bordure-forte)" }}>
               {regions.map((r: any) => {
                 const sel = (f.region_ids || []).includes(r.id);
                 return <button key={r.id} onClick={() => toggleRegion(id, r.id)} aria-pressed={sel} className="ds-chip"
@@ -647,7 +647,7 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
             {!isNew && (pole.fichiers || []).length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 8 }}>
                 {pole.fichiers.map((fi: any) => (
-                  <div key={fi.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 8, padding: "7px 12px" }}>
+                  <div key={fi.id} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 6, padding: "7px 12px" }}>
                     <FileText size={13} style={{ color: "var(--bleu)" }} />
                     <LienDocument href={`${API_BASE}/zones-types/poles/${pole.id}/fichiers/${fi.id}/download`}
                       style={{ fontSize: 13, flex: 1, color: "var(--encre)", fontWeight: 500, textDecoration: "none" }}>{fi.titre}</LienDocument>
@@ -656,7 +656,7 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
                 ))}
               </div>
             )}
-            <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", borderRadius: 8, cursor: "pointer", border: "2px dashed var(--bordure-forte)", background: "var(--carte-douce)" }}
+            <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", borderRadius: 6, cursor: "pointer", border: "2px dashed var(--bordure-forte)", background: "var(--carte-douce)" }}
               onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
               onMouseLeave={e => e.currentTarget.style.borderColor = "var(--bordure-forte)"}>
               <Upload size={14} color="var(--gris)" />
@@ -667,7 +667,7 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
             {(f.pdfQueue || []).length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 8 }}>
                 {f.pdfQueue.map((p: any, i: number) => (
-                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--violet-rgb) / 0.05)", border: "1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius: 8, padding: "7px 12px" }}>
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--violet-rgb) / 0.05)", border: "1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius: 6, padding: "7px 12px" }}>
                     <FileText size={13} style={{ color: "var(--violet)" }} />
                     <input value={p.titre} onChange={e => updateForm(id, "pdfQueue", f.pdfQueue.map((x: any, j: number) => j === i ? { ...x, titre: e.target.value } : x))} placeholder="Titre"
                       style={{ flex: 1, background: "transparent", border: "none", borderBottom: "1px solid rgb(var(--violet-rgb) / 0.3)", outline: "none", fontSize: 12, padding: "2px 0", fontFamily: "var(--font-google-sans)" }} />
@@ -709,7 +709,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
     <p style={{fontSize:10.5,fontWeight:700,color:"var(--bleu)",letterSpacing:"0.14em",textTransform:"uppercase" as const,marginBottom:10}}>{children}</p>
   );
   const Bloc = ({label,children}:{label:string;children:React.ReactNode}) => (
-    <div style={{background:"rgb(var(--bleu-rgb) / 0.04)",border:"1px solid rgb(var(--bleu-rgb) / 0.10)",borderRadius:8,padding:"9px 12px",minWidth:0}}>
+    <div style={{background:"rgb(var(--bleu-rgb) / 0.04)",border:"1px solid rgb(var(--bleu-rgb) / 0.10)",borderRadius:6,padding:"9px 12px",minWidth:0}}>
       <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.1em",color:"var(--bleu)",textTransform:"uppercase" as const,marginBottom:3}}>{label}</p>
       {children}
     </div>
@@ -718,19 +718,19 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:500, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div onClick={ev=>ev.stopPropagation()} style={{ background:"var(--carte)", borderRadius:8, width:"100%", maxWidth:680, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div onClick={ev=>ev.stopPropagation()} style={{ background:"var(--carte)", borderRadius:6, width:"100%", maxWidth:680, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
 
         {/* En-tête */}
         <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:16, padding:"18px 28px 16px", borderBottom:"1px solid var(--bordure)", flexShrink:0 }}>
           <div style={{ minWidth:0 }}>
             <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", lineHeight:1.3 }}>{z.nom_zone}</h2>
             <div style={{ display:"flex", gap:6, flexWrap:"wrap" as const, marginTop:8 }}>
-              <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:800, letterSpacing:"0.04em", color:t.color, background:`${voile(t.color, 7)}`, padding:"3px 10px", borderRadius:999 }}>{t.code}</span>
-              {z.pole_nom && <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"3px 10px", borderRadius:999 }}>{z.pole_nom}</span>}
+              <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:800, letterSpacing:"0.04em", color:t.color, background:`${voile(t.color, 7)}`, padding:"3px 10px", borderRadius:6 }}>{t.code}</span>
+              {z.pole_nom && <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"3px 10px", borderRadius:6 }}>{z.pole_nom}</span>}
             </div>
           </div>
           <button onClick={onClose}
-            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:99, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
             onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
             onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
             <X size={15} color="var(--texte)"/>
@@ -757,7 +757,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
           {z.description && (
             <section>
               <SecTitle>Description</SecTitle>
-              <div style={{ background:"var(--carte-douce)", border:"1px solid var(--bordure)", borderRadius:8, padding:"13px 15px" }}>
+              <div style={{ background:"var(--carte-douce)", border:"1px solid var(--bordure)", borderRadius:6, padding:"13px 15px" }}>
                 <style>{`[data-rte] ul{padding-left:20px;list-style-type:disc}[data-rte] ol{padding-left:20px;list-style-type:decimal}[data-rte] li{margin-bottom:2px}`}</style>
                 <div data-rte dangerouslySetInnerHTML={{ __html:z.description }} style={{ fontSize:13, color:"var(--texte)", lineHeight:1.7 }}/>
               </div>
@@ -781,7 +781,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                     return (
                       <div key={secId}>
                         <div style={{ display:"inline-flex", alignItems:"center", gap:6, marginBottom:brasDuSec.length ? 5 : 0 }}>
-                          <div style={{ width:8, height:8, borderRadius:"50%", background:"var(--bleu-action)", flexShrink:0 }}/>
+                          <div style={{ width:8, height:8, borderRadius:"6px", background:"var(--bleu-action)", flexShrink:0 }}/>
                           <span style={{ fontSize:12, fontWeight:700, color:"var(--bleu)" }}>{sec.nom}</span>
                         </div>
                         {brasDuSec.length > 0 && (
@@ -791,14 +791,14 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                               return (
                                 <div key={bra.id}>
                                   <div style={{ display:"inline-flex", alignItems:"center", gap:6, marginBottom:actsDeBra.length ? 4 : 0 }}>
-                                    <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--orange-action)", flexShrink:0 }}/>
+                                    <div style={{ width:6, height:6, borderRadius:"6px", background:"var(--orange-action)", flexShrink:0 }}/>
                                     <span style={{ fontSize:11, fontWeight:600, color:"var(--orange)" }}>{bra.nom}</span>
                                   </div>
                                   {actsDeBra.length > 0 && (
                                     <div style={{ paddingLeft:18, display:"flex", flexDirection:"column" as const, gap:3 }}>
                                       {actsDeBra.map((act: any) => (
                                         <div key={act.id} style={{ display:"flex", alignItems:"center", gap:6 }}>
-                                          <div style={{ width:5, height:5, borderRadius:"50%", background:"var(--vert-action)", flexShrink:0 }}/>
+                                          <div style={{ width:5, height:5, borderRadius:"6px", background:"var(--vert-action)", flexShrink:0 }}/>
                                           <span style={{ fontSize:11, color:"var(--vert)", fontWeight:500 }}>{act.nom}</span>
                                         </div>
                                       ))}
@@ -830,7 +830,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                   const nextCfg = STATUT_CONFIG[nextStatut];
                   return (
                     <div key={ze.id} onClick={() => ouvrirFicheEnt(ze.entreprise?.id)}
-                      style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px", background:"var(--carte-douce)", borderRadius:8, border:"1px solid var(--bordure)", cursor:"pointer", transition:"border-color 0.15s, background 0.15s" }}
+                      style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px", background:"var(--carte-douce)", borderRadius:6, border:"1px solid var(--bordure)", cursor:"pointer", transition:"border-color 0.15s, background 0.15s" }}
                       onMouseEnter={ev=>{ev.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.25)";ev.currentTarget.style.background="var(--carte)";}}
                       onMouseLeave={ev=>{ev.currentTarget.style.borderColor="var(--bordure)";ev.currentTarget.style.background="var(--carte-douce)";}}>
                       <div style={{ flex:1, minWidth:0 }}>
@@ -844,18 +844,18 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                           await fetch(`${API_BASE}/zones-types/${z.id}/entreprises?entreprise_id=${ze.entreprise?.id}&statut=${nextStatut}`, { method:"POST", headers:await authHeaders() });
                           charger();
                         }}
-                        style={{ fontSize:10, fontWeight:700, color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}`, padding:"3px 10px", borderRadius:999, flexShrink:0, cursor:"pointer", display:"flex", alignItems:"center", gap:4, transition:"all 0.15s" }}
+                        style={{ fontSize:10, fontWeight:700, color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}`, padding:"3px 10px", borderRadius:6, flexShrink:0, cursor:"pointer", display:"flex", alignItems:"center", gap:4, transition:"all 0.15s" }}
                         onMouseEnter={e => { e.currentTarget.style.background = nextCfg.bg; e.currentTarget.style.color = nextCfg.color; e.currentTarget.style.borderColor = nextCfg.border; }}
                         onMouseLeave={e => { e.currentTarget.style.background = cfg.bg; e.currentTarget.style.color = cfg.color; e.currentTarget.style.borderColor = cfg.border; }}>
                         {cfg.label}
                         <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity:0.6 }}><path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
                       </button>
                       <button onClick={(e) => { e.stopPropagation(); ouvrirFicheEnt(ze.entreprise?.id); }}
-                        style={{ display:"flex", alignItems:"center", gap:4, background:"rgb(var(--bleu-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:7, padding:"5px 10px", fontSize:11, color:"var(--bleu)", fontWeight:600 }}>
+                        style={{ display:"flex", alignItems:"center", gap:4, background:"rgb(var(--bleu-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 10px", fontSize:11, color:"var(--bleu)", fontWeight:600 }}>
                         <Eye size={12}/> Fiche
                       </button>
                       <button onClick={(e) => { e.stopPropagation(); onRetirerEntreprise(z.id, ze.entreprise?.id); }} disabled={deletingEnt === ze.entreprise?.id}
-                        style={{ background:"rgb(var(--danger-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:7, padding:"5px 7px" }}>
+                        style={{ background:"rgb(var(--danger-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 7px" }}>
                         {deletingEnt === ze.entreprise?.id ? <Loader2 size={12} style={{ color:"var(--danger)", animation:"spin 1s linear infinite" }}/> : <Trash2 size={12} style={{ color:"var(--danger)" }}/>}
                       </button>
                     </div>
@@ -871,7 +871,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
               <div style={{ display:"flex", flexDirection:"column" as const, gap:5 }}>
                 {z.fichiers.map((f: any) => (
                   <LienDocument key={f.id} href={`${API_BASE}/zones-types/${z.id}/fichiers/${f.id}/download`}
-                    style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:8, padding:"9px 12px", textDecoration:"none" }}>
+                    style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:6, padding:"9px 12px", textDecoration:"none" }}>
                     <FileText size={13} style={{ color:"var(--bleu)", flexShrink:0 }}/>
                     <span style={{ fontSize:12.5, color:"var(--bleu)", fontWeight:600 }}>{f.titre || f.fichier_nom}</span>
                   </LienDocument>
@@ -885,7 +885,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
         {/* Pied */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:10, padding:"14px 28px", borderTop:"1px solid var(--bordure)", background:"var(--carte-douce)", flexShrink:0 }}>
           <button className="ro-w" onClick={onAddEntreprise}
-            style={{ display:"flex", alignItems:"center", gap:6, padding:"10px 16px", borderRadius:8, border:"none", background:"rgb(var(--vert-rgb) / 0.08)", color:"var(--vert)", fontWeight:700, cursor:"pointer", fontSize:12.5, fontFamily:"var(--font-google-sans)" }}>
+            style={{ display:"flex", alignItems:"center", gap:6, padding:"10px 16px", borderRadius:6, border:"none", background:"rgb(var(--vert-rgb) / 0.08)", color:"var(--vert)", fontWeight:700, cursor:"pointer", fontSize:12.5, fontFamily:"var(--font-google-sans)" }}>
             <Plus size={13}/> Entreprise
           </button>
           <div style={{ display:"flex", gap:10 }}>

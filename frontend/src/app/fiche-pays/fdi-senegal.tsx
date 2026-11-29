@@ -29,14 +29,14 @@ export function Rubrique({ Icone, titre, compte, children }: {
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 9, margin: "26px 0 14px", flexWrap: "wrap" }}>
-      <span style={{ display: "inline-flex", width: 24, height: 24, borderRadius: 7, alignItems: "center",
+      <span style={{ display: "inline-flex", width: 24, height: 24, borderRadius: 6, alignItems: "center",
         justifyContent: "center", background: "var(--bleu-voile)", color: BLEU, flexShrink: 0 }}>
         <Icone size={13} strokeWidth={2.2} />
       </span>
       <span style={{ fontSize: 10.5, fontWeight: 800, color: BLEU, letterSpacing: "0.12em", textTransform: "uppercase" }}>{titre}</span>
       {compte != null && (
         <span style={{ fontSize: 10, fontWeight: 800, color: BLEU, background: "rgb(var(--bleu-rgb) / 0.14)",
-          padding: "1px 8px", borderRadius: 999 }}>{compte}</span>
+          padding: "1px 8px", borderRadius: 6 }}>{compte}</span>
       )}
       <span style={{ flex: 1, height: 1, background: "var(--filet)", marginLeft: 6, minWidth: 20 }} />
       {children}
@@ -237,7 +237,7 @@ export default function FdiSenegal({ partenaire, senegal, donnees }: {
         </p>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 700,
           color: "var(--encre)", background: "var(--carte-douce)", border: "1px solid var(--filet)",
-          borderRadius: 8, padding: "5px 12px" }}>
+          borderRadius: 6, padding: "5px 12px" }}>
           <DrapeauPays iso={partenaire.code_iso2} nom={partenaire.nom} taille={14} sansIso="rien" />
           {partenaire.nom}
           <ArrowRight size={12} style={{ color: "var(--gris)" }} />

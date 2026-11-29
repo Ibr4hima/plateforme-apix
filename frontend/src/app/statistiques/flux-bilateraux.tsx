@@ -110,14 +110,14 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgb(var(--encre-rgb) / 0.45)", backdropFilter: "blur(8px)", zIndex: 600, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div {...dialTable} onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 1000, maxHeight: "92vh", display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", animation: "vueIn 0.22s ease" }}>
+      <div {...dialTable} onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 1000, maxHeight: "92vh", display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", animation: "vueIn 0.22s ease" }}>
         <div style={{ padding: "18px 28px 0", flexShrink: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--encre)", margin: 0 }}>Tableau de données</h2>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.08)", padding: "3px 10px", borderRadius: 999 }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--bleu-action)" }} />{nomPays} · {expDir ? "Exportations" : "Importations"}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.08)", padding: "3px 10px", borderRadius: 6 }}><span style={{ width: 7, height: 7, borderRadius: "6px", background: "var(--bleu-action)" }} />{nomPays} · {expDir ? "Exportations" : "Importations"}</span>
             </div>
-            <button onClick={onClose} aria-label="Fermer" style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+            <button onClick={onClose} aria-label="Fermer" style={{ width: 32, height: 32, borderRadius: "6px", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
               onMouseEnter={e => { e.currentTarget.style.background = "var(--fond-creux2)"; }} onMouseLeave={e => { e.currentTarget.style.background = "var(--carte-douce)"; }}>
               <X size={15} color="var(--texte)" />
             </button>
@@ -380,12 +380,12 @@ function CommercePanel() {
       <aside style={{ width: sidebarWidth, flexShrink: 0, background: "var(--carte)", borderRight: "1px solid var(--bordure-forte)", height: "100%", overflow: "hidden", display: "flex", flexDirection: "column" }}>
         <EnteteFiltres nbFiltres={0} aDesFiltres={false} onReinit={() => {}} />
         <div style={{ padding: 16 }}>
-          <Skeleton h={36} r={8} style={{ marginBottom: 18 }} />
+          <Skeleton h={36} r={6} style={{ marginBottom: 18 }} />
           <SkeletonRows n={7} h={26} />
         </div>
       </aside>
       <div style={{ flex: 1, minWidth: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "32px 40px 80px" }}>
-        <Skeleton w={320} h={34} r={8} style={{ marginBottom: 18 }} />
+        <Skeleton w={320} h={34} r={6} style={{ marginBottom: 18 }} />
         <div style={{ marginBottom: 20 }}><SkeletonKPIs n={4} height={HAUTEUR_KPI} /></div>
         <SkeletonChartGrid n={2} cols={1} height={HAUTEUR_GRAPHE} />
       </div>
@@ -433,12 +433,12 @@ function CommercePanel() {
               return (
                 <div style={{ marginBottom: 8, marginLeft: 6 }}>
                   <button onClick={() => setSelId(senId)}
-                    style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
+                    style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
                     onMouseEnter={e => { e.currentTarget.style.background = "var(--carte-douce)"; }}
                     onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                    <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, background: sel ? "var(--bleu-action)" : "transparent", flexShrink: 0 }} />
+                    <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, background: sel ? "var(--bleu-action)" : "transparent", flexShrink: 0 }} />
                     <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: sel ? 700 : 400 }}>Sénégal</span>
-                    <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 4 }}>Réf.</span>
+                    <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 6 }}>Réf.</span>
                   </button>
                 </div>
               );
@@ -454,7 +454,7 @@ function CommercePanel() {
                 return (
                   <div key={continent} style={{ marginBottom: 6 }}>
                     <button onClick={() => toggleCont(continent)}
-                      style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 7, background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer", marginBottom: 3 }}>
+                      style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 6, background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer", marginBottom: 3 }}>
                       <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", letterSpacing: "0.1em", textTransform: "uppercase" }}>{continent}</span>
                       <ChevronDown size={11} style={{ color: "var(--bleu)", transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.15s" }} />
                     </button>
@@ -464,18 +464,18 @@ function CommercePanel() {
                         {paysInZone.map(p => {
                           const sel = selId === p.id;
                           if (p.id === senId) return (
-                            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
-                              <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, background: sel ? "var(--bleu-action)" : "transparent", flexShrink: 0 }} />
+                            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
+                              <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, background: sel ? "var(--bleu-action)" : "transparent", flexShrink: 0 }} />
                               <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
                               <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)" }}>Réf.</span>
                             </div>
                           );
                           return (
                             <button key={p.id} onClick={() => setSelId(p.id)}
-                              style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
+                              style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
                               onMouseEnter={e => { if (!sel) e.currentTarget.style.background = "var(--carte-douce)"; }}
                               onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                              <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, background: sel ? "var(--bleu-action)" : "transparent", flexShrink: 0 }} />
+                              <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, background: sel ? "var(--bleu-action)" : "transparent", flexShrink: 0 }} />
                               <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: sel ? 700 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
                             </button>
                           );
@@ -510,7 +510,7 @@ function CommercePanel() {
                     const sel = anneesSpec.includes(a);
                     return (
                       <button key={a} onClick={() => setAnneesSpec(prev => sel ? prev.filter(x => x !== a) : [...prev, a].sort())}
-                        style={{ padding: "5px 0", borderRadius: 7, border: `1px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, cursor: "pointer", fontSize: 10, fontWeight: sel ? 700 : 400, textAlign: "center", background: sel ? "var(--bleu-action)" : "var(--carte-douce)", color: sel ? "var(--sur-bleu)" : "var(--texte)", transition: "all 0.1s" }}>
+                        style={{ padding: "5px 0", borderRadius: 6, border: `1px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, cursor: "pointer", fontSize: 10, fontWeight: sel ? 700 : 400, textAlign: "center", background: sel ? "var(--bleu-action)" : "var(--carte-douce)", color: sel ? "var(--sur-bleu)" : "var(--texte)", transition: "all 0.1s" }}>
                         {a}
                       </button>
                     );
@@ -532,7 +532,7 @@ function CommercePanel() {
       <div style={{ flex: 1, minWidth: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "32px 40px 80px" }}>
         {/* Header : pays → bascule Exportations/Importations → période */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18, flexWrap: "wrap" }}>
-          <div style={{ width: 10, height: 10, borderRadius: "50%", background: accent.trait, flexShrink: 0 }} />
+          <div style={{ width: 10, height: 10, borderRadius: "6px", background: accent.trait, flexShrink: 0 }} />
           <h2 style={{ fontWeight: 800, fontSize: "1.3rem", color: "var(--encre)", margin: 0 }}>{selPays?.nom || "–"}</h2>
           <div className="ds-segments" style={{ padding: 3, gap: 3, flexShrink: 0, background: "var(--fond-creux)", borderColor: "var(--bordure)" }}>
             {VUES_COM.map(o => {
@@ -570,13 +570,13 @@ function CommercePanel() {
           return (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 20, opacity: chargKpis ? 0.5 : 1, transition: "opacity 0.15s" }}>
               {cards.map((c, i) => (
-                <div key={i} style={{ background: "var(--carte)", borderRadius: 8, padding: "13px 14px", border: "1px solid rgb(var(--encre-rgb) / 0.12)", boxShadow: "none", transition: "border-color 0.18s", minWidth: 0 }}
+                <div key={i} style={{ background: "var(--carte)", borderRadius: 6, padding: "13px 14px", border: "1px solid rgb(var(--encre-rgb) / 0.12)", boxShadow: "none", transition: "border-color 0.18s", minWidth: 0 }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = accent.piste; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = "rgb(var(--encre-rgb) / 0.12)"; }}>
                   <div style={{ marginBottom: 7 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                       <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.08em", color: accent.trait, textTransform: "uppercase", lineHeight: 1.4 }}>{c.label}</p>
-                      {c.annee != null && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "1px 7px", borderRadius: 4, lineHeight: 1.5, flexShrink: 0 }}>{c.annee}</span>}
+                      {c.annee != null && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "1px 7px", borderRadius: 6, lineHeight: 1.5, flexShrink: 0 }}>{c.annee}</span>}
                     </div>
                     {c.sub && <p style={{ fontSize: 8.5, fontWeight: 600, letterSpacing: "0.06em", color: "var(--gris)", textTransform: "uppercase", marginTop: 2, lineHeight: 1.3 }}>{c.sub}</p>}
                   </div>
@@ -621,8 +621,8 @@ function CommercePanel() {
           if (poidsLu === null && repartLu === null) return (
             <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 20 }}>
               {[9, 10].map(n => (
-                <div key={n} style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--bordure)", padding: "16px 18px" }}>
-                  <Skeleton w={280} h={14} r={4} style={{ marginBottom: 16 }} />
+                <div key={n} style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--bordure)", padding: "16px 18px" }}>
+                  <Skeleton w={280} h={14} r={6} style={{ marginBottom: 16 }} />
                   <SkeletonRows n={n} h={26} />
                 </div>
               ))}
@@ -644,7 +644,7 @@ function CommercePanel() {
             || (donutData.length === 0 && parDefaut(choixPoids) && defautProvisoire);
           const attenteRepart = repart === undefined
             || (parts.length === 0 && !rechPart.trim() && parDefaut(choixRepart) && defautProvisoire);
-          const carte: React.CSSProperties = { background: "var(--carte)", borderRadius: 8, border: "1px solid rgb(var(--encre-rgb) / 0.12)", padding: "16px 18px", minWidth: 0 };
+          const carte: React.CSSProperties = { background: "var(--carte)", borderRadius: 6, border: "1px solid rgb(var(--encre-rgb) / 0.12)", padding: "16px 18px", minWidth: 0 };
           const titreStyle: React.CSSProperties = { fontWeight: 700, fontSize: 13.5, color: "var(--encre)", margin: 0 };
           const enTete: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" };
           const Vide = ({ annee }: { annee: number | null }) => (
@@ -780,14 +780,14 @@ function TableauPoidsRessources({ data, total, accent }: {
         const autres = d.label === "Autres";
         const zebre = i % 2 === 1;
         return (
-          <div key={d.label} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", borderRadius: 8, background: zebre ? "var(--zebre)" : "transparent", transition: "background 0.12s" }}
+          <div key={d.label} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", borderRadius: 6, background: zebre ? "var(--zebre)" : "transparent", transition: "background 0.12s" }}
             onMouseEnter={e => { e.currentTarget.style.background = accent.voile; }}
             onMouseLeave={e => { e.currentTarget.style.background = zebre ? "var(--zebre)" : "transparent"; }}>
             <span title={d.label} style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 600, color: autres ? "var(--gris)" : "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.label}</span>
             <span style={{ width: 84, fontSize: 11.5, fontWeight: 800, color: autres ? "var(--gris)" : accent.trait, textAlign: "right", flexShrink: 0, whiteSpace: "nowrap" }}>{fmtUSD(d.valeur)}</span>
             <span style={{ width: 56, fontSize: 10.5, fontWeight: 700, color: "var(--texte)", textAlign: "right", flexShrink: 0 }}>{(d.valeur / somme * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %</span>
-            <div style={{ width: "34%", height: 8, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
-              <div style={{ height: "100%", width: `${Math.max(1.5, d.valeur / max * 100)}%`, borderRadius: 99, background: autres ? "var(--fond-creux2)" : accent.trait, opacity: autres ? 0.6 : 0.8 }} />
+            <div style={{ width: "34%", height: 8, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden", flexShrink: 0 }}>
+              <div style={{ height: "100%", width: `${Math.max(1.5, d.valeur / max * 100)}%`, borderRadius: 6, background: autres ? "var(--fond-creux2)" : accent.trait, opacity: autres ? 0.6 : 0.8 }} />
             </div>
           </div>
         );

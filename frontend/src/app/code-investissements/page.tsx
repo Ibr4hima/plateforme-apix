@@ -150,7 +150,7 @@ export default function CodeInvestissementsPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: 13, padding: "8px 20px" }}>
                 {Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                    <Skeleton w={16} h={11} r={4} />
+                    <Skeleton w={16} h={11} r={6} />
                     <Skeleton w={`${56 + ((i * 17) % 34)}%`} h={11} r={6} />
                   </div>
                 ))}
@@ -162,7 +162,7 @@ export default function CodeInvestissementsPage() {
               return (
                 <div key={c.id}>
                   <button onClick={() => goChap(c.id)}
-                    style={{ width: "calc(100% - 16px)", margin: "0 8px", textAlign: "left", display: "flex", alignItems: "baseline", gap: 9, padding: "9px 10px", borderRadius: 8, background: actif ? "var(--carte-douce)" : "transparent", border: "none", borderLeft: actif ? "3px solid var(--orange)" : "3px solid transparent", cursor: "pointer", fontFamily: "var(--font-google-sans)", transition: "background 0.12s" }}
+                    style={{ width: "calc(100% - 16px)", margin: "0 8px", textAlign: "left", display: "flex", alignItems: "baseline", gap: 9, padding: "9px 10px", borderRadius: 6, background: actif ? "var(--carte-douce)" : "transparent", border: "none", borderLeft: actif ? "3px solid var(--orange)" : "3px solid transparent", cursor: "pointer", fontFamily: "var(--font-google-sans)", transition: "background 0.12s" }}
                     onMouseEnter={(e) => { if (!actif) e.currentTarget.style.background = "var(--carte-douce)"; }}
                     onMouseLeave={(e) => { if (!actif) e.currentTarget.style.background = "transparent"; }}>
                     <span style={{ fontSize: 10, fontWeight: 800, color: actif ? ORANGE : "var(--gris)", flexShrink: 0, minWidth: 18, fontVariantNumeric: "tabular-nums" }}>{toRoman(c.numero)}</span>
@@ -191,17 +191,17 @@ export default function CodeInvestissementsPage() {
             {loading ? (
               <div>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginBottom: 44 }}>
-                  <Skeleton w={120} h={11} r={5} />
-                  <Skeleton w={360} h={26} r={8} />
+                  <Skeleton w={120} h={11} r={6} />
+                  <Skeleton w={360} h={26} r={6} />
                   <Skeleton w={40} h={3} r={2} />
                 </div>
                 {Array.from({ length: 3 }).map((_, i) => (
                   <div key={i} style={{ marginBottom: 30 }}>
                     <Skeleton w={210} h={15} r={6} style={{ marginBottom: 14 }} />
-                    <Skeleton w="100%" h={10} r={5} style={{ marginBottom: 9 }} />
-                    <Skeleton w="97%" h={10} r={5} style={{ marginBottom: 9 }} />
-                    <Skeleton w="90%" h={10} r={5} style={{ marginBottom: 9 }} />
-                    <Skeleton w="64%" h={10} r={5} />
+                    <Skeleton w="100%" h={10} r={6} style={{ marginBottom: 9 }} />
+                    <Skeleton w="97%" h={10} r={6} style={{ marginBottom: 9 }} />
+                    <Skeleton w="90%" h={10} r={6} style={{ marginBottom: 9 }} />
+                    <Skeleton w="64%" h={10} r={6} />
                   </div>
                 ))}
               </div>
@@ -218,7 +218,7 @@ export default function CodeInvestissementsPage() {
                     const chap = chapitres.find((c) => c.id === r.chapitre_id);
                     return (
                       <div key={r.id} {...carteCliquable(() => { if (chap) { setActiveChapId(chap.id); setActiveSecId(null); setQ(""); setPendingArtId(r.id); } })}
-                        style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "14px 16px", cursor: "pointer", transition: "all 0.15s" }}
+                        style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "14px 16px", cursor: "pointer", transition: "all 0.15s" }}
                         onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgb(var(--orange-rgb) / 0.35)"; e.currentTarget.style.background = "var(--carte)"; e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "var(--ombre-survol)"; }}
                         onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--bordure)"; e.currentTarget.style.background = "var(--carte-douce)"; e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "none"; }}>
                         {chap && (
@@ -271,7 +271,7 @@ export default function CodeInvestissementsPage() {
                           {sec.contenu && <div data-rte style={{ fontSize: 13, color: "var(--gris-fort)", lineHeight: 1.75, marginTop: 8 }} dangerouslySetInnerHTML={{ __html: sec.contenu }} />}
                         </div>
                       )}
-                      <div id={`art-${a.id}`} style={{ scrollMarginTop: 24, borderRadius: 8, transition: "background 0.6s ease", padding: "4px 8px", margin: "0 -8px 30px" }}>
+                      <div id={`art-${a.id}`} style={{ scrollMarginTop: 24, borderRadius: 6, transition: "background 0.6s ease", padding: "4px 8px", margin: "0 -8px 30px" }}>
                         <p style={{ fontWeight: 700, fontSize: 15, color: ENCRE, margin: "0 0 10px", lineHeight: 1.4 }}>
                           <span style={{ color: ORANGE }}>Article {a.num_display}</span>
                           {a.titre && <span style={{ fontWeight: 600, color: "var(--texte)" }}> – {a.titre}</span>}
@@ -294,7 +294,7 @@ export default function CodeInvestissementsPage() {
                   if (!prev && !next) return null;
                   const NavBtn = ({ chap, dir }: { chap: any; dir: "prev" | "next" }) => (
                     <button onClick={() => goChap(chap.id)}
-                      style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, background: "transparent", border: "1px solid var(--bordure)", borderRadius: 8, padding: "14px 18px", cursor: "pointer", fontFamily: "var(--font-google-sans)", transition: "border-color 0.15s, background 0.15s", textAlign: dir === "prev" ? "left" : "right" }}
+                      style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, background: "transparent", border: "1px solid var(--bordure)", borderRadius: 6, padding: "14px 18px", cursor: "pointer", fontFamily: "var(--font-google-sans)", transition: "border-color 0.15s, background 0.15s", textAlign: dir === "prev" ? "left" : "right" }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.borderColor = ORANGE; e.currentTarget.style.background = "var(--carte-douce)";
                         const box = e.currentTarget.querySelector("[data-marquee]") as HTMLElement | null;

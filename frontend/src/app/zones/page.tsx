@@ -75,7 +75,7 @@ function ZonesParType({ zones }: { zones: any[] }) {
           const entreprises = t.installed + t.eligible;
           return (
             <div key={t.type} {...carteCliquable(() => setSelectedType(active ? null : t.type))}
-              style={{ background:"var(--carte)", border: active ? `1px solid ${voile(c, 60)}` : "1px solid var(--filet-carte)", borderRadius:8, cursor:"pointer",
+              style={{ background:"var(--carte)", border: active ? `1px solid ${voile(c, 60)}` : "1px solid var(--filet-carte)", borderRadius:6, cursor:"pointer",
                 transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",
                 boxShadow: active ? "var(--ombre-survol)" : "var(--ombre-1)",
                 transform: active ? "translateY(-2px)" : "none",
@@ -95,10 +95,10 @@ function ZonesParType({ zones }: { zones: any[] }) {
 
               {/* Bandeau du type, en voile clair de sa couleur */}
               <div style={{ display:"flex", alignItems:"center", gap:7, background:voile(c, 8), padding:"6px 16px" }}>
-                <span style={{ width:7, height:7, borderRadius:"50%", background:c, flexShrink:0 }}/>
+                <span style={{ width:7, height:7, borderRadius:"6px", background:c, flexShrink:0 }}/>
                 <span style={{ fontSize:10, fontWeight:800, color:c, letterSpacing:"0.12em", textTransform:"uppercase" as const }}>{t.type}</span>
                 {active && (
-                  <span style={{ marginLeft:"auto", width:16, height:16, borderRadius:"50%", background:c, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  <span style={{ marginLeft:"auto", width:16, height:16, borderRadius:"6px", background:c, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <svg width="9" height="7" viewBox="0 0 9 7"><path d="M1 3.5L3.5 6L8 1" stroke="var(--carte)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </span>
                 )}
@@ -112,11 +112,11 @@ function ZonesParType({ zones }: { zones: any[] }) {
 
                 {/* Compteurs libellés */}
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:10 }}>
-                  <div style={{ background:`${voile(c, 4)}`, border:`1px solid ${voile(c, 12)}`, borderRadius:8, padding:"8px 11px" }}>
+                  <div style={{ background:`${voile(c, 4)}`, border:`1px solid ${voile(c, 12)}`, borderRadius:6, padding:"8px 11px" }}>
                     <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:c, textTransform:"uppercase" as const, marginBottom:3 }}>Entreprise{entreprises>1?"s":""}</p>
                     <p style={{ fontSize:14, fontWeight:800, color:entreprises>0?"var(--encre)":"var(--gris)" }}>{entreprises}</p>
                   </div>
-                  <div style={{ background:`${voile(c, 4)}`, border:`1px solid ${voile(c, 12)}`, borderRadius:8, padding:"8px 11px" }}>
+                  <div style={{ background:`${voile(c, 4)}`, border:`1px solid ${voile(c, 12)}`, borderRadius:6, padding:"8px 11px" }}>
                     <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:c, textTransform:"uppercase" as const, marginBottom:3 }}>Zone{t.zones.length>1?"s":""}</p>
                     <p style={{ fontSize:14, fontWeight:800, color:t.zones.length>0?"var(--encre)":"var(--gris)" }}>{t.zones.length}</p>
                   </div>
@@ -139,17 +139,17 @@ function ZonesParType({ zones }: { zones: any[] }) {
       {/* ── Liste des zones du type sélectionné ── */}
       {selectedInfo && (
         <div>
-          <div style={{ display:"flex", alignItems:"center", gap:15, padding:"15px 20px", marginBottom:20, borderRadius:8,
+          <div style={{ display:"flex", alignItems:"center", gap:15, padding:"15px 20px", marginBottom:20, borderRadius:6,
             background:voile(selectedInfo.meta.color, 4),
             border:`1px solid ${voile(selectedInfo.meta.color, 13)}` }}>
-            <div style={{ width:44, height:44, borderRadius:8, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:"var(--carte)", border:`1px solid ${selectedInfo.meta.border}`, boxShadow:"var(--ombre-1)" }}>
+            <div style={{ width:44, height:44, borderRadius:6, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:"var(--carte)", border:`1px solid ${selectedInfo.meta.border}`, boxShadow:"var(--ombre-1)" }}>
               <span style={{ fontSize:12, fontWeight:800, letterSpacing:"0.02em", color:selectedInfo.meta.color }}>{selectedInfo.type}</span>
             </div>
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ fontSize:9.5, fontWeight:700, color:selectedInfo.meta.color, textTransform:"uppercase" as const, letterSpacing:"0.12em", marginBottom:3 }}>Type de zone</div>
               <div style={{ fontWeight:800, fontSize:16, color:"var(--encre)", lineHeight:1.2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{selectedInfo.meta.label}</div>
             </div>
-            <span style={{ display:"inline-flex", alignItems:"center", fontSize:12.5, fontWeight:700, color:"var(--sur-bleu)", background:selectedInfo.meta.color, padding:"6px 15px", borderRadius:999, flexShrink:0, whiteSpace:"nowrap" as const }}>
+            <span style={{ display:"inline-flex", alignItems:"center", fontSize:12.5, fontWeight:700, color:"var(--sur-bleu)", background:selectedInfo.meta.color, padding:"6px 15px", borderRadius:6, flexShrink:0, whiteSpace:"nowrap" as const }}>
               {selectedInfo.zones.length} zone{selectedInfo.zones.length > 1 ? "s" : ""}
             </span>
           </div>
@@ -170,7 +170,7 @@ function ZoneBigCard({ zone, onClick, onSurvol }: { zone:any; onClick:()=>void; 
   const entreprises = (zone.nb_installees||0) + (zone.nb_eligibles||0);
   return (
     <div {...carteCliquable(onClick)}
-      style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:8, cursor:"pointer", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow:"var(--ombre-1)", padding:"18px 20px 16px", display:"flex", flexDirection:"column" as const, gap:13 }}
+      style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6, cursor:"pointer", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow:"var(--ombre-1)", padding:"18px 20px 16px", display:"flex", flexDirection:"column" as const, gap:13 }}
       onMouseEnter={e=>{
         onSurvol();
         e.currentTarget.style.boxShadow="var(--ombre-survol)"; e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.borderColor="var(--filet-carte-survol)";

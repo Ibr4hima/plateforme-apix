@@ -10,7 +10,7 @@ function RichToolBtn({ label, title, onExec, italic }: {
       type="button"
       title={title}
       onMouseDown={e => { e.preventDefault(); onExec(); }}
-      style={{ minWidth: 30, height: 28, padding: "0 5px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 5, border: "1px solid transparent", background: "transparent", cursor: "pointer", fontSize: 13, fontWeight: italic ? "normal" : 700, fontStyle: italic ? "italic" : "normal", color: "var(--texte)", fontFamily: "var(--font-google-sans)" }}
+      style={{ minWidth: 30, height: 28, padding: "0 5px", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, border: "1px solid transparent", background: "transparent", cursor: "pointer", fontSize: 13, fontWeight: italic ? "normal" : 700, fontStyle: italic ? "italic" : "normal", color: "var(--texte)", fontFamily: "var(--font-google-sans)" }}
       onMouseEnter={e => { e.currentTarget.style.background = "var(--carte-douce)"; e.currentTarget.style.borderColor = "var(--bordure-forte)"; }}
       onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "transparent"; }}>
       {label}
@@ -62,7 +62,7 @@ export default function RichTextEditor({ value, onChange }: { value: string; onC
   };
 
   return (
-    <div className="rte-cadre" style={{ border: "1px solid var(--bordure-forte)", borderRadius: 8, overflow: "hidden" }}>
+    <div className="rte-cadre" style={{ border: "1px solid var(--bordure-forte)", borderRadius: 6, overflow: "hidden" }}>
       <style>{`
         .rte-cadre{transition:border-color 0.15s, box-shadow 0.15s}
         .rte-cadre:focus-within{border-color:var(--bleu)!important;box-shadow:0 0 0 3px rgb(var(--bleu-rgb) / 0.14)}

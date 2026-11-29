@@ -20,7 +20,7 @@ export const zoneTypeMeta = (type?: string): ZoneTypeMeta =>
   { label: type || "", color: "var(--gris-fort)", bg: "rgb(var(--gris-rgb) / 0.06)", border: "rgb(var(--gris-rgb) / 0.2)" };
 
 // ── Badge acronyme carré (ZES / ZAI / ZFI) ────────────────────────────────────
-export function ZoneTypeBadge({ type, size = 46, radius = 8, fontSize = 11 }: {
+export function ZoneTypeBadge({ type, size = 46, radius = 6, fontSize = 11 }: {
   type: string; size?: number; radius?: number; fontSize?: number;
 }) {
   const m = zoneTypeMeta(type);
@@ -37,7 +37,7 @@ export function ZonePill({ type, children, style }: {
 }) {
   const m = zoneTypeMeta(type);
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 600, color: m.color, background: m.bg, border: `1px solid ${m.border}`, padding: "3px 10px", borderRadius: 999, whiteSpace: "nowrap", ...style }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 600, color: m.color, background: m.bg, border: `1px solid ${m.border}`, padding: "3px 10px", borderRadius: 6, whiteSpace: "nowrap", ...style }}>
       {children}
     </span>
   );

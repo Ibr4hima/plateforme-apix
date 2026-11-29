@@ -93,7 +93,7 @@ export default function EnteteAdmin({ titre, compteur, recherche, action, childr
           {compteur != null && (
             <span style={{ display: "inline-flex", alignItems: "center", height: 22, fontSize: 11.5,
               fontWeight: 700, color: "var(--bleu)", background: "var(--carte)",
-              border: "1px solid rgb(var(--bleu-rgb) / 0.35)", padding: "0 9px", borderRadius: 999,
+              border: "1px solid rgb(var(--bleu-rgb) / 0.35)", padding: "0 9px", borderRadius: 6,
               fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{compteur}</span>
           )}
         </div>

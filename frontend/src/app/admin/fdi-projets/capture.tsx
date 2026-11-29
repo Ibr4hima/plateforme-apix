@@ -533,7 +533,7 @@ export default function VerserCapture({ base, onVerse }: {
             const f = Array.from(e.dataTransfer.files).find(x => x.type.startsWith("image/"));
             if (f) lire(f);
           }}
-          style={{ border: `1.5px dashed ${survol ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 8,
+          style={{ border: `1.5px dashed ${survol ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 6,
             padding: "38px 16px", textAlign: "center", cursor: "pointer",
             background: survol ? "rgb(var(--bleu-rgb) / 0.05)" : "var(--carte)", transition: "background-color .15s, border-color .15s" }}>
           <input ref={fichierRef} type="file" accept="image/*" style={{ display: "none" }}
@@ -548,7 +548,7 @@ export default function VerserCapture({ base, onVerse }: {
       )}
 
       {image && (
-        <div style={{ border: "1px solid var(--bordure)", borderRadius: 8, overflow: "auto",
+        <div style={{ border: "1px solid var(--bordure)", borderRadius: 6, overflow: "auto",
           maxHeight: tailleReelle ? 640 : 440, background: "var(--carte-douce)", marginBottom: 12 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image} alt="Capture de la page fDi" onClick={() => setTailleReelle(t => !t)}
@@ -617,7 +617,7 @@ export default function VerserCapture({ base, onVerse }: {
             {aRevoir && <span style={{ color: "var(--gris)" }}>Cases modifiées : le verdict se refait en quittant la case.</span>}
           </div>
 
-          <div style={{ border: "1px solid rgb(var(--encre-rgb) / 0.10)", borderRadius: 8, overflow: "auto", maxHeight: 620 }}>
+          <div style={{ border: "1px solid rgb(var(--encre-rgb) / 0.10)", borderRadius: 6, overflow: "auto", maxHeight: 620 }}>
             {/* Disposition fixe et bordures séparées : c'est ce qui permet aux
                 colonnes figées de garder leur largeur et leurs filets en défilant. */}
             <table style={{ tableLayout: "fixed", borderCollapse: "separate", borderSpacing: 0,

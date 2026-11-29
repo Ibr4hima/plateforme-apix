@@ -58,7 +58,7 @@ export default function LexiquePage() {
               return (
                 <button key={L} onClick={() => present && goLettre(L)} disabled={!present}
                   aria-label={`Aller à ${L}`}
-                  style={{ width: 27, height: 27, borderRadius: 7, border: "1px solid", cursor: present ? "pointer" : "default",
+                  style={{ width: 27, height: 27, borderRadius: 6, border: "1px solid", cursor: present ? "pointer" : "default",
                     fontSize: 11.5, fontWeight: 700, fontFamily: "var(--font-google-sans)",
                     background: present ? "var(--carte)" : "transparent",
                     borderColor: present ? "var(--bordure-forte)" : "transparent",
@@ -82,10 +82,10 @@ export default function LexiquePage() {
           {loading ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "15px 18px" }}>
+                <div key={i} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "15px 18px" }}>
                   <Skeleton w={`${30 + (i * 13) % 30}%`} h={14} r={6} style={{ marginBottom: 10 }} />
-                  <Skeleton w="92%" h={10} r={5} style={{ marginBottom: 7 }} />
-                  <Skeleton w="80%" h={10} r={5} />
+                  <Skeleton w="92%" h={10} r={6} style={{ marginBottom: 7 }} />
+                  <Skeleton w="80%" h={10} r={6} />
                 </div>
               ))}
             </div>
@@ -103,7 +103,7 @@ export default function LexiquePage() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {arr.map((t) => (
-                  <div key={t.id} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "15px 18px" }}>
+                  <div key={t.id} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "15px 18px" }}>
                     <div style={{ marginBottom: 7 }}>
                       <span style={{ fontSize: 15.5, fontWeight: 700, color: ENCRE }}>{t.terme}</span>
                     </div>

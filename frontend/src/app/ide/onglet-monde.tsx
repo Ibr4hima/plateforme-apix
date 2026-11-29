@@ -43,7 +43,7 @@ function TableauTopPays({ titre, rows, annees, annee, onAnnee, chargement }: {
   const max = Math.max(1e-9, ...enTop.map(r => r.valeur));
   const estSen = (r: TopPays) => r.pays === "Sénégal" || r.pays === "Senegal";
   return (
-    <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid rgb(var(--encre-rgb) / 0.12)", padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
+    <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid rgb(var(--encre-rgb) / 0.12)", padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const }}>
         <h3 style={{ fontWeight: 700, fontSize: 13.5, color: "var(--encre)", margin: 0, flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{titre}</h3>
         {n >= 2 && annee !== null && (
@@ -84,7 +84,7 @@ function TableauTopPays({ titre, rows, annees, annee, onAnnee, chargement }: {
                       <span style={{ flex: 1, height: 1, background: "var(--filet)" }} />
                     </div>
                   )}
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 8,
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6,
                     background: sen ? fondSen : zebre ? "var(--zebre)" : "transparent",
                     border: sen ? "1px solid rgb(var(--bleu-rgb) / 0.30)" : "1px solid transparent",
                     boxShadow: sen ? "0 1px 6px rgb(var(--ombre-rgb) / 0.10)" : "none", transition: "background 0.12s" }}
@@ -101,8 +101,8 @@ function TableauTopPays({ titre, rows, annees, annee, onAnnee, chargement }: {
                     <span style={{ width: 44, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right" as const, flexShrink: 0 }}>
                       {total > 0 ? `${(Math.max(0, r.valeur) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "–"}
                     </span>
-                    <div style={{ width: "26%", height: 8, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
-                      {r.valeur > 0 && <div style={{ height: "100%", width: `${Math.min(100, Math.max(2, r.valeur / max * 100))}%`, borderRadius: 99, background: "var(--bleu-action)", opacity: sen ? 1 : podium ? 0.9 : 0.55 }} />}
+                    <div style={{ width: "26%", height: 8, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden", flexShrink: 0 }}>
+                      {r.valeur > 0 && <div style={{ height: "100%", width: `${Math.min(100, Math.max(2, r.valeur / max * 100))}%`, borderRadius: 6, background: "var(--bleu-action)", opacity: sen ? 1 : podium ? 0.9 : 0.55 }} />}
                     </div>
                   </div>
                 </Fragment>
@@ -269,17 +269,17 @@ function VueMondeGlobale({ sousType, modeAnnees, anneeMin, anneeMax, anneesSpec,
       {/* KPIs mondiaux */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 20 }}>
         {cards.map((c, i) => (
-          <div key={i} style={{ background: "var(--carte)", borderRadius: 8, padding: "13px 14px", border: "1px solid rgb(var(--encre-rgb) / 0.12)", transition: "border-color 0.18s", minWidth: 0 }}
+          <div key={i} style={{ background: "var(--carte)", borderRadius: 6, padding: "13px 14px", border: "1px solid rgb(var(--encre-rgb) / 0.12)", transition: "border-color 0.18s", minWidth: 0 }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = "rgb(var(--bleu-rgb) / 0.35)"; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = "rgb(var(--encre-rgb) / 0.12)"; }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7, flexWrap: "wrap" as const }}>
               <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", color: "var(--bleu)", textTransform: "uppercase" as const, lineHeight: 1.4 }}>{c.label}</p>
-              {c.annee != null && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "1px 7px", borderRadius: 4, lineHeight: 1.5, flexShrink: 0 }}>{c.annee}</span>}
+              {c.annee != null && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "1px 7px", borderRadius: 6, lineHeight: 1.5, flexShrink: 0 }}>{c.annee}</span>}
             </div>
             {/* Un nom de pays s'affiche à la taille d'un montant : les quatre
                 cartes se lisent comme une seule rangée. Les noms longs sont
                 coupés par ellipse, et l'attribut title les rend au survol. */}
-            {c.attente ? <Skeleton w="62%" h={21} r={5} /> : (
+            {c.attente ? <Skeleton w="62%" h={21} r={6} /> : (
               <p title={c.texte ? c.val : undefined} style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{c.val}</p>
             )}
             <div style={{ marginTop: 5, minHeight: 12, display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" as const }}>
@@ -486,7 +486,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
                     const sel=anneesSpec.includes(a);
                     return (
                       <button key={a} onClick={()=>setAnneesSpec(prev=>sel?prev.filter(x=>x!==a):[...prev,a].sort())}
-                        style={{ padding:"5px 0", borderRadius:5, border:`1px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:10, fontWeight:sel?700:400, textAlign:"center" as const, background:sel?"var(--bleu-action)":"var(--carte-douce)", color:sel?"var(--sur-bleu)":"var(--texte)", transition:"all 0.1s" }}>
+                        style={{ padding:"5px 0", borderRadius:6, border:`1px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:10, fontWeight:sel?700:400, textAlign:"center" as const, background:sel?"var(--bleu-action)":"var(--carte-douce)", color:sel?"var(--sur-bleu)":"var(--texte)", transition:"all 0.1s" }}>
                         {a}
                       </button>
                     );
@@ -501,11 +501,11 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
           {/* ── Monde (agrégat mondial) – sélectionné quand rien d'autre ne l'est ── */}
           {(() => { const mondeSel = grpSelec.length === 0; return (
             <button onClick={()=>setGrpSelec([])}
-              style={{ display:"flex", alignItems:"center", gap:9, padding:"7px 10px", borderRadius:8, border:"none", cursor:"pointer", background:mondeSel?"rgb(var(--bleu-rgb) / 0.07)":"transparent", textAlign:"left" as const, width:"100%", marginBottom:10 }}
+              style={{ display:"flex", alignItems:"center", gap:9, padding:"7px 10px", borderRadius:6, border:"none", cursor:"pointer", background:mondeSel?"rgb(var(--bleu-rgb) / 0.07)":"transparent", textAlign:"left" as const, width:"100%", marginBottom:10 }}
               onMouseEnter={e=>{ if(!mondeSel)(e.currentTarget as HTMLElement).style.background="var(--carte-douce)"; }}
               onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background=mondeSel?"rgb(var(--bleu-rgb) / 0.07)":"transparent"; }}>
-              <div style={{ width:11, height:11, borderRadius:"50%", border:`2px solid ${mondeSel?"var(--bleu)":"var(--bordure-forte)"}`, background:mondeSel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                {mondeSel&&<div style={{ width:3.5, height:3.5, borderRadius:"50%", background:"var(--carte)" }}/>}
+              <div style={{ width:11, height:11, borderRadius:"6px", border:`2px solid ${mondeSel?"var(--bleu)":"var(--bordure-forte)"}`, background:mondeSel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                {mondeSel&&<div style={{ width:3.5, height:3.5, borderRadius:"6px", background:"var(--carte)" }}/>}
               </div>
               <span style={{ fontSize:13, color:"var(--encre)", fontWeight:mondeSel?700:500 }}>Monde</span>
             </button>
@@ -528,7 +528,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
               const col = sel ? COMP_PALETTE[grpSelec.indexOf(g.code)] : "var(--bordure-forte)";
               return (
                 <button key={g.code} onClick={()=>toggle(g.code)} title={g.nom_fr}
-                  style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:7, border:"none", cursor:"pointer", background:"transparent", textAlign:"left" as const, width:"100%", marginBottom:1 }}
+                  style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:6, border:"none", cursor:"pointer", background:"transparent", textAlign:"left" as const, width:"100%", marginBottom:1 }}
                   onMouseEnter={e=>{
                     if(!sel)(e.currentTarget as HTMLElement).style.background="var(--carte-douce)";
                     const box=e.currentTarget.querySelector("[data-marquee]") as HTMLElement|null; const sp=box?.firstElementChild as HTMLElement|null;
@@ -539,7 +539,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
                     const box=e.currentTarget.querySelector("[data-marquee]") as HTMLElement|null; const sp=box?.firstElementChild as HTMLElement|null;
                     if(box&&sp){ sp.style.transition="transform 0.4s ease"; sp.style.transform="translateX(0)"; }
                   }}>
-                  <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${sel?col:"var(--bordure-forte)"}`, background:sel?col:"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                  <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${sel?col:"var(--bordure-forte)"}`, background:sel?col:"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
 
                   </div>
                   <span data-marquee style={{ overflow:"hidden", whiteSpace:"nowrap" as const, minWidth:0, flex:1 }}>
@@ -569,7 +569,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
                   <div style={{ display:"flex", gap:6, marginBottom:8 }}>
                     {([{v:"continent",l:"Continents"},{v:"region",l:"Régions"}] as const).map(o=>(
                       <button key={o.v} onClick={()=>{ if(contMode!==o.v){ setContMode(o.v); if(familleActive==="cont") setGrpSelec([]); } }}
-                        style={{ flex:1, padding:"7px 2px", borderRadius:8, border:`1px solid ${contMode===o.v?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11.5, fontWeight:contMode===o.v?700:500, background:contMode===o.v?"rgb(var(--bleu-rgb) / 0.08)":"var(--carte-douce)", color:contMode===o.v?"var(--bleu)":"var(--texte)", fontFamily:"var(--font-google-sans)" }}>
+                        style={{ flex:1, padding:"7px 2px", borderRadius:6, border:`1px solid ${contMode===o.v?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11.5, fontWeight:contMode===o.v?700:500, background:contMode===o.v?"rgb(var(--bleu-rgb) / 0.08)":"var(--carte-douce)", color:contMode===o.v?"var(--bleu)":"var(--texte)", fontFamily:"var(--font-google-sans)" }}>
                         {o.l}
                       </button>
                     ))}
@@ -584,7 +584,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
                           <div key={cont.code} style={{ marginBottom:3 }}>
                             {/* Bandeau continent dépliable (comme les groupes BDEF) */}
                             <button onClick={()=>setContExpanded(prev=>({ ...prev, [cont.code]: !expanded }))}
-                              style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", borderRadius:8, padding:"6px 9px", marginBottom:2 }}>
+                              style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", borderRadius:6, padding:"6px 9px", marginBottom:2 }}>
                               <span style={{ fontSize:10.5, fontWeight:700, color:"var(--bleu)", letterSpacing:"0.1em", textTransform:"uppercase" as const }}>{cont.nom_fr}</span>
                               {expanded ? <ChevronDown size={12} style={{ color:"var(--bleu)", flexShrink:0 }}/> : <ChevronRight size={12} style={{ color:"var(--bleu)", flexShrink:0 }}/>}
                             </button>
@@ -633,7 +633,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
             ) : (
               /* Monde ou sélection unique : le titre EST le choix */
               <>
-                <div style={{ width:10, height:10, borderRadius:"50%", background:"var(--bleu-action)", flexShrink:0 }} />
+                <div style={{ width:10, height:10, borderRadius:"6px", background:"var(--bleu-action)", flexShrink:0 }} />
                 <h2 style={{ fontWeight:800, fontSize:"1.3rem", color:"var(--encre)", margin:0 }}>{grpAvecCouleur[0]?.label ?? "Monde"}</h2>
               </>
             )}

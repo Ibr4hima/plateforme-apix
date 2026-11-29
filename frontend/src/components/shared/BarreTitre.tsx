@@ -75,7 +75,7 @@ export default function BarreTitre({ titre, children, droite, actions, compact, 
 // pastille a une largeur minimale, celle de son attente : un compte jusqu'à
 // quatre chiffres s'y pose sans rien déplacer.
 const PASTILLE_COMPTE: React.CSSProperties = { fontSize: 10.5, fontWeight: 700, lineHeight: 1, padding: "2px 7px",
-  borderRadius: 999, fontVariantNumeric: "tabular-nums", minWidth: 38, boxSizing: "border-box", textAlign: "center" };
+  borderRadius: 6, fontVariantNumeric: "tabular-nums", minWidth: 38, boxSizing: "border-box", textAlign: "center" };
 
 export function BarreTitreSegment<T extends string>({ options, value, onChange }: {
   /** `count` : un nombre l'affiche (zéro ne s'affiche pas) ; `null` dit qu'il
@@ -98,7 +98,7 @@ export function BarreTitreSegment<T extends string>({ options, value, onChange }
                 background: actif ? "var(--bleu-voile)" : "rgb(var(--encre-rgb) / 0.07)", color: actif ? "var(--bleu)" : "var(--gris-fort)" }}>{o.count}</span>
             )}
             {o.badge && (
-              <span style={{ fontSize: 9, fontWeight: 800, lineHeight: 1, padding: "3px 7px", borderRadius: 999, letterSpacing: "0.06em", textTransform: "uppercase",
+              <span style={{ fontSize: 9, fontWeight: 800, lineHeight: 1, padding: "3px 7px", borderRadius: 6, letterSpacing: "0.06em", textTransform: "uppercase",
                 background: actif ? "var(--bleu-voile)" : "rgb(var(--encre-rgb) / 0.07)", color: actif ? "var(--bleu)" : "var(--gris-fort)" }}>{o.badge}</span>
             )}
           </button>
@@ -119,7 +119,7 @@ export function BarreTitreBadge({ label, detail, onClick, icon }: {
       style={{ gap: 8, minWidth: 0, maxWidth: 440, cursor: onClick ? "pointer" : "default", fontWeight: 600 }}>
       {icon
         ? <span style={{ display: "inline-flex", alignItems: "center", flexShrink: 0, color: "var(--bleu)" }}>{icon}</span>
-        : <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--bleu)", flexShrink: 0 }} />}
+        : <span style={{ width: 6, height: 6, borderRadius: "6px", background: "var(--bleu)", flexShrink: 0 }} />}
       <span style={{ fontWeight: 700, color: "var(--encre)", whiteSpace: "nowrap", flexShrink: 0 }}>{label}</span>
       {detail && <span style={{ fontWeight: 500, color: "var(--gris-fort)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{detail}</span>}
     </button>

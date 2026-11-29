@@ -63,9 +63,9 @@ export function EnteteFiltres({ nbFiltres = 0, aDesFiltres, onReinit }: {
 export function AttenteFiltres() {
   const rubrique = (lignes: number, largeurs: number[]) => (
     <div style={{ marginBottom: 22 }}>
-      <Skeleton w={110} h={11} r={4} style={{ marginBottom: 14 }} />
+      <Skeleton w={110} h={11} r={6} style={{ marginBottom: 14 }} />
       {Array.from({ length: lignes }).map((_, i) => (
-        <Skeleton key={i} h={12} r={4} style={{ width: `${largeurs[i % largeurs.length]}%`, margin: "0 8px 12px" }} />
+        <Skeleton key={i} h={12} r={6} style={{ width: `${largeurs[i % largeurs.length]}%`, margin: "0 8px 12px" }} />
       ))}
     </div>
   );
@@ -120,7 +120,7 @@ export function resumePeriode(debut: number, fin: number, annees?: readonly numb
 export function PisteEnAttente() {
   return (
     <div aria-hidden style={{ height: 16, display: "flex", alignItems: "center" }}>
-      <Skeleton h={4} r={999} />
+      <Skeleton h={4} r={6} />
     </div>
   );
 }

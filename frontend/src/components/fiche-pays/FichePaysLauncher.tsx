@@ -63,14 +63,14 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgb(var(--encre-rgb) / 0.45)", backdropFilter: "blur(8px)", zIndex: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div {...dial} aria-label="Choisir deux pays à comparer" onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 400, maxHeight: "84vh", display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--bordure)", boxShadow: "var(--ombre-2)", animation: "vueIn 0.22s ease" }}>
+      <div {...dial} aria-label="Choisir deux pays à comparer" onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 400, maxHeight: "84vh", display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--bordure)", boxShadow: "var(--ombre-2)", animation: "vueIn 0.22s ease" }}>
         <div style={{ padding: "18px 22px 12px", borderBottom: "1px solid var(--bordure)", flexShrink: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <h2 style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--encre)", margin: 0 }}>Fiche Pays</h2>
               <ValeurEntete>{sel.length}/{MAX}</ValeurEntete>
             </div>
-            <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: "50%", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+            <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: "6px", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
               onMouseEnter={e => { e.currentTarget.style.background = "var(--fond-creux2)"; }} onMouseLeave={e => { e.currentTarget.style.background = "var(--carte-douce)"; }}>
               <X size={14} color="var(--texte)" />
             </button>
@@ -78,7 +78,7 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
           <div style={{ position: "relative" }}>
             <Search size={13} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--gris)" }} />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un pays…" autoFocus
-              style={{ width: "100%", paddingLeft: 30, paddingRight: 8, paddingTop: 9, paddingBottom: 9, borderRadius: 8, border: "1px solid var(--bordure-forte)", background: "var(--carte-douce)", fontSize: 12.5, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }} />
+              style={{ width: "100%", paddingLeft: 30, paddingRight: 8, paddingTop: 9, paddingBottom: 9, borderRadius: 6, border: "1px solid var(--bordure-forte)", background: "var(--carte-douce)", fontSize: 12.5, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }} />
             {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 0 }}><X size={11} style={{ color: "var(--gris)" }} /></button>}
           </div>
         </div>
@@ -92,11 +92,11 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
             return (
               <div style={{ marginBottom: 8, marginLeft: 6 }}>
                 <button onClick={() => { if (removable) setSel(prev => prev.filter(x => x !== senId)); else if (canAdd) setSel(prev => [...prev, senId]); }}
-                  style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
+                  style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
                   onMouseEnter={e => { e.currentTarget.style.background = "var(--carte-douce)"; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                  <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
+                  <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
                   <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: on ? 700 : 400 }}>Sénégal</span>
-                  <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 4 }}>Réf.</span>
+                  <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 6 }}>Réf.</span>
                 </button>
               </div>
             );
@@ -108,7 +108,7 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
             return (
               <div key={continent} style={{ marginBottom: 6 }}>
                 <button onClick={() => toggleCont(continent)}
-                  style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 7, background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer", marginBottom: 3 }}>
+                  style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 6, background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer", marginBottom: 3 }}>
                   <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", letterSpacing: "0.1em", textTransform: "uppercase" }}>{continent}</span>
                   <ChevronDown size={11} style={{ color: "var(--bleu)", transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.15s" }} />
                 </button>
@@ -120,18 +120,18 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
                       const col = on ? couleur(p.id) : "var(--gris)";
                       const disabled = !on && sel.length >= MAX;
                       if (p.id === senId) return (
-                        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
-                          <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
+                        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
+                          <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
                           <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
                           <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)" }}>Réf.</span>
                         </div>
                       );
                       return (
                         <button key={p.id} onClick={() => clickPays(p.id)}
-                          style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, border: "none", cursor: disabled ? "not-allowed" : "pointer", background: "transparent", textAlign: "left", width: "100%", opacity: disabled ? 0.4 : 1 }}
+                          style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: disabled ? "not-allowed" : "pointer", background: "transparent", textAlign: "left", width: "100%", opacity: disabled ? 0.4 : 1 }}
                           onMouseEnter={e => { if (!disabled && !on) e.currentTarget.style.background = "var(--carte-douce)"; }}
                           onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                          <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
+                          <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
                           <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: on ? 700 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
                         </button>
                       );
@@ -146,10 +146,10 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
         <div style={{ padding: "14px 22px", borderTop: "1px solid var(--bordure)", background: "var(--carte-douce)", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, gap: 10 }}>
           <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
             {sel.map(id => { const p = pays.find(x => x.id === id); const canRemove = sel.length > 1; return p ? (
-              <span key={id} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: couleur(id), background: `${voile(couleur(id), 7)}`, padding: "3px 5px 3px 9px", borderRadius: 999 }}>
+              <span key={id} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: couleur(id), background: `${voile(couleur(id), 7)}`, padding: "3px 5px 3px 9px", borderRadius: 6 }}>
                 {p.nom}
                 <button onClick={() => canRemove && setSel(prev => prev.filter(x => x !== id))} disabled={!canRemove} title={canRemove ? `Retirer ${p.nom}` : "Au moins un pays requis"}
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: "50%", border: "none", padding: 0, background: "transparent", color: couleur(id), cursor: canRemove ? "pointer" : "not-allowed", opacity: canRemove ? 1 : 0.35 }}
+                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: "6px", border: "none", padding: 0, background: "transparent", color: couleur(id), cursor: canRemove ? "pointer" : "not-allowed", opacity: canRemove ? 1 : 0.35 }}
                   onMouseEnter={e => { if (canRemove) e.currentTarget.style.background = `${voile(couleur(id), 13)}`; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
                   <X size={10} strokeWidth={2.6} />
                 </button>
@@ -219,7 +219,7 @@ export function FichePaysPickerGlobal() {
 export default function FichePaysLauncher({ textColor, textHover }: { textColor: string; textHover: string }) {
   return (
     <button onClick={() => window.dispatchEvent(new Event("apix:fiche-pays-picker"))}
-      style={{ display: "flex", alignItems: "center", height: 36, padding: "0 14px", borderRadius: 8, color: textColor, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, fontFamily: "var(--font-google-sans)", transition: "all 0.15s", letterSpacing: "-0.01em" }}
+      style={{ display: "flex", alignItems: "center", height: 36, padding: "0 14px", borderRadius: 6, color: textColor, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 500, fontFamily: "var(--font-google-sans)", transition: "all 0.15s", letterSpacing: "-0.01em" }}
       onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.07)"; e.currentTarget.style.color = textHover; }}
       onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = textColor; }}>
       Fiche Pays

@@ -298,7 +298,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
               même hauteur maximale que le dessin) : rien ne saute dessous. */}
           <div ref={containerRef} style={{ width:"100%", aspectRatio:"1 / 0.78", maxHeight:"max(320px, calc(100dvh - 130px))" }}/>
           {tooltip && !tooltip.pole && !tooltip.region && (
-            <div style={{ position:"absolute", left:Math.min(tooltip.x+14,300), top:Math.max(tooltip.y-20,6), background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:8, padding:"7px 13px", fontSize:13, fontWeight:600, color:"var(--encre)", pointerEvents:"none", zIndex:20, boxShadow:"var(--ombre-2)", whiteSpace:"nowrap" as const }}>
+            <div style={{ position:"absolute", left:Math.min(tooltip.x+14,300), top:Math.max(tooltip.y-20,6), background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6, padding:"7px 13px", fontSize:13, fontWeight:600, color:"var(--encre)", pointerEvents:"none", zIndex:20, boxShadow:"var(--ombre-2)", whiteSpace:"nowrap" as const }}>
               {tooltip.nom}
             </div>
           )}
@@ -351,14 +351,14 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
       </div>
 
       {/* Légende */}
-      <div style={{ width:196, flexShrink:0, background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:8, padding:"18px 16px" }}>
+      <div style={{ width:196, flexShrink:0, background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6, padding:"18px 16px" }}>
         {mode === "region" ? (
           <>
             <p style={{ fontSize:10, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.12em", marginBottom:14 }}>Régions</p>
             <div style={{ display:"flex", flexDirection:"column" as const, gap:8 }}>
               {Object.entries(REGION_PALETTE).map(([nom, color]) => (
                 <div key={nom} onClick={() => onRegionClickRef.current ? onRegionClickRef.current(nom) : setActiveRegion(prev => prev === nom ? null : nom)}
-                  style={{ display:"flex", alignItems:"center", gap:9, cursor:"pointer", padding:"4px 8px", borderRadius:8, background: activeRegion===nom ? voile(color, 33) : "transparent", transition:"background 0.15s" }}>
+                  style={{ display:"flex", alignItems:"center", gap:9, cursor:"pointer", padding:"4px 8px", borderRadius:6, background: activeRegion===nom ? voile(color, 33) : "transparent", transition:"background 0.15s" }}>
                   <div style={{ width:12, height:12, borderRadius:3, background:color, flexShrink:0, border:"1px solid rgb(var(--ombre-rgb) / 0.08)" }}/>
                   <span style={{ fontSize:12, color:"var(--encre)", lineHeight:1.3 }}>{nom}</span>
                 </div>
@@ -371,7 +371,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
             <div style={{ display:"flex", flexDirection:"column" as const, gap:10 }}>
               {poles.map(p => (
                 <div key={p.id} onClick={() => onPoleClickRef.current ? onPoleClickRef.current(p) : setActivePole((prev:any) => prev?.id === p.id ? null : p)}
-                  style={{ display:"flex", alignItems:"center", gap:9, cursor:"pointer", padding:"5px 8px", borderRadius:8, background: activePole?.id===p.id ? voile(getPoleColor(p.id), 20) : "transparent", transition:"background 0.15s" }}>
+                  style={{ display:"flex", alignItems:"center", gap:9, cursor:"pointer", padding:"5px 8px", borderRadius:6, background: activePole?.id===p.id ? voile(getPoleColor(p.id), 20) : "transparent", transition:"background 0.15s" }}>
                   <div style={{ width:12, height:12, borderRadius:3, background:getPoleColor(p.id), flexShrink:0, border:"1px solid rgb(var(--ombre-rgb) / 0.08)", opacity:0.95 }}/>
                   <span style={{ fontSize:12, color:"var(--encre)", lineHeight:1.3 }}>{p.pole_territoire}</span>
                 </div>

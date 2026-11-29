@@ -105,14 +105,14 @@ export default function AdminCommerceExterieurPage() {
       </p>
 
       {/* ── Import d'un bulletin ── */}
-      <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 8 }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 8 }}>
         <div style={SEC}>Importer un bulletin ANSD</div>
         <div
           onClick={() => inputRef.current?.click()}
           onDragOver={e => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={e => { e.preventDefault(); setDrag(false); pickFile(e.dataTransfer.files); }}
-          style={{ border: `2px dashed ${drag || file ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 8, padding: "24px", textAlign: "center", cursor: "pointer", background: drag ? "var(--bleu-voile)" : file ? "var(--bleu-voile)" : "var(--carte-douce)", transition: "all .15s" }}>
+          style={{ border: `2px dashed ${drag || file ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 6, padding: "24px", textAlign: "center", cursor: "pointer", background: drag ? "var(--bleu-voile)" : file ? "var(--bleu-voile)" : "var(--carte-douce)", transition: "all .15s" }}>
           <input ref={inputRef} type="file" accept=".pdf" style={{ display: "none" }} onChange={e => pickFile(e.target.files)} />
           {file ? (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -131,7 +131,7 @@ export default function AdminCommerceExterieurPage() {
         </div>
 
         {res && (
-          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
+          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 6, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
             ✓ Bulletin de <strong>{fmtMois(res.bulletin)}</strong> importé – mois couverts : {res.mois_couverts.map(fmtMois).join(", ")}.
             <div style={{ marginTop: 6 }}>
               <strong>{res.valeurs.toLocaleString("fr-FR")}</strong> valeurs écrites,{" "}
@@ -141,7 +141,7 @@ export default function AdminCommerceExterieurPage() {
               <ShieldCheck size={15} /> {res.rapport}
             </div>
             {res.avertissements.length > 0 && (
-              <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 8, background: "var(--orange-voile)", border: "1px solid var(--orange-voile)", color: "var(--orange)" }}>
+              <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, background: "var(--orange-voile)", border: "1px solid var(--orange-voile)", color: "var(--orange)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, marginBottom: 4 }}>
                   <AlertTriangle size={14} /> Incohérences internes du bulletin
                 </div>
@@ -151,7 +151,7 @@ export default function AdminCommerceExterieurPage() {
               </div>
             )}
             {(res.pays_a_rattacher?.length ?? 0) > 0 && (
-              <div style={{ marginTop: 10, padding: "10px 14px", borderRadius: 8, background: "var(--orange-voile)", border: "1px solid var(--orange-voile)", color: "var(--orange)" }}>
+              <div style={{ marginTop: 10, padding: "10px 14px", borderRadius: 6, background: "var(--orange-voile)", border: "1px solid var(--orange-voile)", color: "var(--orange)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, marginBottom: 4 }}>
                   <AlertTriangle size={14} /> {res.pays_a_rattacher!.length} libellé(s) pays sans correspondance au référentiel
                 </div>
@@ -169,7 +169,7 @@ export default function AdminCommerceExterieurPage() {
           </div>
         )}
         {erreur && (
-          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "var(--danger-voile)", border: "1px solid var(--danger-voile)", fontSize: 13, color: "var(--danger)", whiteSpace: "pre-wrap" }}>⚠ {erreur}</div>
+          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 6, background: "var(--danger-voile)", border: "1px solid var(--danger-voile)", fontSize: 13, color: "var(--danger)", whiteSpace: "pre-wrap" }}>⚠ {erreur}</div>
         )}
 
         <button onClick={handleImport} disabled={importing || !file}
@@ -185,7 +185,7 @@ export default function AdminCommerceExterieurPage() {
       </p>
 
       {/* ── Bulletins importés ── */}
-      <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px" }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px" }}>
         <div style={SEC}>Bulletins importés</div>
         {bulletins.length === 0 ? (
           <div style={{ textAlign: "center", padding: 24, color: "var(--gris-fort)", fontSize: 13 }}>Aucun bulletin importé pour le moment.</div>
@@ -224,7 +224,7 @@ export default function AdminCommerceExterieurPage() {
                     {estOuvert && (
                       <tr style={{ borderBottom: "1px solid var(--filet)", background: "var(--bleu-voile)" }}>
                         <td colSpan={7} style={{ padding: "0 16px 13px" }}>
-                          <pre style={{ margin: 0, padding: "12px 14px", background: "var(--carte-douce)", border: "1px solid var(--filet-carte)", borderRadius: 8, fontSize: 11.5, lineHeight: 1.6, color: "var(--texte)", whiteSpace: "pre-wrap", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", maxHeight: 320, overflowY: "auto" }}>
+                          <pre style={{ margin: 0, padding: "12px 14px", background: "var(--carte-douce)", border: "1px solid var(--filet-carte)", borderRadius: 6, fontSize: 11.5, lineHeight: 1.6, color: "var(--texte)", whiteSpace: "pre-wrap", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", maxHeight: 320, overflowY: "auto" }}>
                             {b.rapport || "Rapport de vérification indisponible."}
                           </pre>
                         </td>
@@ -243,7 +243,7 @@ export default function AdminCommerceExterieurPage() {
         const sans = corresp.filter(c => c.pays_id === null);
         const visibles = filtreCorresp === "sans" ? sans : corresp;
         return (
-          <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginTop: 20 }}>
+          <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginTop: 20 }}>
             <div style={SEC}>Correspondance des pays</div>
             <p style={{ fontSize: 12.5, color: "var(--gris-fort)", marginBottom: 14, lineHeight: 1.6 }}>
               Les libellés « pays » du bulletin sont rapprochés automatiquement du référentiel à chaque import ;
@@ -279,7 +279,7 @@ export default function AdminCommerceExterieurPage() {
                       <td style={{ padding: "7px 16px", width: 320 }}>
                         <select value={c.pays_id ?? ""} disabled={enregistrant === c.libelle}
                           onChange={e => associer(c.libelle, e.target.value === "" ? null : Number(e.target.value))}
-                          style={{ width: "100%", padding: "6px 10px", borderRadius: 8, fontSize: 12.5, fontFamily: "var(--font-google-sans)",
+                          style={{ width: "100%", padding: "6px 10px", borderRadius: 6, fontSize: 12.5, fontFamily: "var(--font-google-sans)",
                             border: `1px solid ${c.pays_id === null ? "rgb(var(--orange-rgb) / 0.35)" : "var(--bordure-forte)"}`,
                             background: "var(--carte)", color: c.pays_id === null ? "var(--orange)" : "var(--encre)", cursor: "pointer" }}>
                           <option value="">– Non rattaché (exclu de l&apos;affichage) –</option>

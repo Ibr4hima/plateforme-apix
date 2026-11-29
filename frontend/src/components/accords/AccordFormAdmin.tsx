@@ -60,7 +60,7 @@ export default function AccordFormAdmin({ onClose, onSuccess }: { onClose: () =>
 
   const inputStyle = {
     width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)",
-    borderRadius: 8, padding: "10px 14px", fontSize: 13, color: "var(--encre)",
+    borderRadius: 6, padding: "10px 14px", fontSize: 13, color: "var(--encre)",
     outline: "none", fontFamily: "var(--font-body)", boxSizing: "border-box" as const,
   };
   const labelStyle = { fontSize: 12, fontWeight: 600, color: "var(--texte)", marginBottom: 6, display: "block" };
@@ -77,7 +77,7 @@ export default function AccordFormAdmin({ onClose, onSuccess }: { onClose: () =>
       }}
     >
       <div {...dial} aria-label="Nouvel accord ou traité" style={{
-        background: "var(--carte-douce)", borderRadius: 8,
+        background: "var(--carte-douce)", borderRadius: 6,
         border: "1px solid var(--filet-carte)", width: "100%", maxWidth: 680,
         maxHeight: "90vh", overflowY: "auto",
         boxShadow: "var(--ombre-2)",
@@ -92,7 +92,7 @@ export default function AccordFormAdmin({ onClose, onSuccess }: { onClose: () =>
               </h2>
               <p style={{ fontSize: 13, color: "var(--gris)", marginTop: 2 }}>Remplissez les informations de l'accord</p>
             </div>
-            <button onClick={onClose} style={{ background: "var(--fond-creux2)", border: "none", cursor: "pointer", borderRadius: 8, padding: 8 }}>
+            <button onClick={onClose} style={{ background: "var(--fond-creux2)", border: "none", cursor: "pointer", borderRadius: 6, padding: 8 }}>
               <X size={16} color="var(--texte)" />
             </button>
           </div>
@@ -206,7 +206,7 @@ export default function AccordFormAdmin({ onClose, onSuccess }: { onClose: () =>
               <label style={labelStyle}>Fichier PDF</label>
               <label style={{
                 display: "flex", alignItems: "center", gap: 10,
-                padding: "12px 16px", borderRadius: 8, cursor: "pointer",
+                padding: "12px 16px", borderRadius: 6, cursor: "pointer",
                 border: "2px dashed var(--bordure-forte)", background: fichier ? "rgb(var(--bleu-rgb) / 0.04)" : "var(--carte-douce)",
                 transition: "all 0.2s",
               }}>
@@ -235,7 +235,7 @@ export default function AccordFormAdmin({ onClose, onSuccess }: { onClose: () =>
 
             {/* Erreur */}
             {error && (
-              <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "10px 14px", borderRadius: 8, fontSize: 13 }}>
+              <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "10px 14px", borderRadius: 6, fontSize: 13 }}>
                 {error}
               </div>
             )}
@@ -248,7 +248,7 @@ export default function AccordFormAdmin({ onClose, onSuccess }: { onClose: () =>
                 Annuler
               </button>
               <button onClick={handleSubmit} disabled={loading || success} style={{
-                height: 36, padding: "0 28px", borderRadius: 8, border: "none",
+                height: 36, padding: "0 28px", borderRadius: 6, border: "none",
                 background: success ? "var(--vert-voile)" : "var(--bleu-action)",
                 color: success ? "var(--vert-fonce)" : "var(--sur-bleu)",
                 fontSize: 14, fontWeight: 600, cursor: loading ? "wait" : "pointer",

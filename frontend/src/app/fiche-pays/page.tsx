@@ -40,8 +40,8 @@ const HAUTEUR_KPI = 124;
 const LIGNES_ATTENTE = 16;
 const ATTENTE_OUTILS = (
   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-    <Skeleton w={190} h={36} r={8} />
-    <Skeleton w={190} h={36} r={8} />
+    <Skeleton w={190} h={36} r={6} />
+    <Skeleton w={190} h={36} r={6} />
   </div>
 );
 type Indicateur = { code: string; libelle: string; unite: string; categorie: string };
@@ -163,7 +163,7 @@ function TableauComparatif({ cols, cats, parCat, getCell }: {
                 sépare de la précédente. */}
             <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "0 12px 8px" }}>
               {Icone && (
-                <span style={{ display: "inline-flex", width: 24, height: 24, borderRadius: 7,
+                <span style={{ display: "inline-flex", width: 24, height: 24, borderRadius: 6,
                   alignItems: "center", justifyContent: "center", background: "var(--bleu-voile)",
                   color: "var(--bleu)", flexShrink: 0 }}>
                   <Icone size={13} strokeWidth={2.2} />
@@ -202,7 +202,7 @@ function TableauComparatif({ cols, cats, parCat, getCell }: {
               );
               return (
                 <div key={ind.code} className="fp-ligne" style={{ padding: "9px 12px",
-                  borderRadius: 8, background: ri % 2 ? "var(--zebre)" : "transparent" }}>
+                  borderRadius: 6, background: ri % 2 ? "var(--zebre)" : "transparent" }}>
                   <span className="fp-lib" style={{ minWidth: 0, fontSize: 12.5, fontWeight: 650, color: ENCRE }}>
                     {ind.libelle}
                   </span>
@@ -253,7 +253,7 @@ function ColonneRessources({ de, vers, col, total, res }: {
   const liste = res || [];
   const vues = tout ? liste : liste.slice(0, RESSOURCES_VISIBLES);
   return (
-    <div style={{ minWidth: 0, border: "1px solid var(--filet)", borderRadius: 8, overflow: "hidden" }}>
+    <div style={{ minWidth: 0, border: "1px solid var(--filet)", borderRadius: 6, overflow: "hidden" }}>
       <div style={{ padding: "13px 16px", borderBottom: "1px solid var(--filet)",
         background: `color-mix(in srgb, ${col} 5%, transparent)` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, fontWeight: 800, color: ENCRE, minWidth: 0 }}>
@@ -279,8 +279,8 @@ function ColonneRessources({ de, vers, col, total, res }: {
                   <span className="ds-donnee" style={{ fontSize: 12, fontWeight: 700, color: ENCRE, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{fmtUSD(r.valeur)}</span>
                   <span style={{ width: 48, textAlign: "right", fontSize: 11, fontWeight: 700, color: col, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{pct1(part)}</span>
                 </div>
-                <div style={{ height: 6, background: "rgb(var(--encre-rgb) / 0.05)", borderRadius: 99, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${Math.max(part * 100, 1)}%`, background: col, borderRadius: 99, transition: "width .5s ease" }} />
+                <div style={{ height: 6, background: "rgb(var(--encre-rgb) / 0.05)", borderRadius: 6, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${Math.max(part * 100, 1)}%`, background: col, borderRadius: 6, transition: "width .5s ease" }} />
                 </div>
               </div>
             );
@@ -317,7 +317,7 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
     <div className="fp-bi-sens" style={{ minWidth: 0, textAlign: droite ? "right" : "left" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: droite ? "flex-end" : "flex-start",
         fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--gris-fort)" }}>
-        <span style={{ width: 8, height: 8, borderRadius: 99, background: col, flexShrink: 0 }} />
+        <span style={{ width: 8, height: 8, borderRadius: 6, background: col, flexShrink: 0 }} />
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{de.nom}</span>
         <ArrowRight size={11} style={{ flexShrink: 0 }} />
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{vers.nom}</span>
@@ -350,7 +350,7 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
       <div className="fp-bi-tete">
         <Sens de={a} vers={b} col={BLEU} val={ab} dep={bilat.a_vers_b_dependance} />
         <div className="fp-bi-balance" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center",
-          padding: "12px 20px", borderRadius: 8, minWidth: 190,
+          padding: "12px 20px", borderRadius: 6, minWidth: 190,
           // NEUTRE, comme l'encadré de définition des signaux : fond gris
           // clair, filet discret. La teinte reste au MONTANT et au pays qui
           // en profite – c'est là qu'elle dit quelque chose ; un cadre bleu
@@ -429,7 +429,7 @@ function SelectPays({ valeur, pays, exclure, onChange }: {
   }, [pays]);
   return (
     <select value={valeur ?? ""} onChange={e => onChange(Number(e.target.value))}
-      style={{ appearance: "none", height: 36, padding: "0 34px 0 12px", borderRadius: 8, cursor: "pointer",
+      style={{ appearance: "none", height: 36, padding: "0 34px 0 12px", borderRadius: 6, cursor: "pointer",
         background: `var(--carte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 16px`,
         border: "1px solid var(--bordure-forte)", color: "var(--encre)", fontSize: 13, fontWeight: 600,
         fontFamily: "var(--font-google-sans)", outline: "none", maxWidth: 240, textOverflow: "ellipsis" }}>
@@ -513,7 +513,7 @@ function AccordsBandeau({ accords, duo, onOuvrir }: {
           </button>
           {deplie && (
             <div role="menu" style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, zIndex: 60, width: 380, maxWidth: "calc(100vw - 48px)",
-              border: "1px solid var(--filet-carte)", borderRadius: 8, background: "var(--carte)", boxShadow: "var(--ombre-2)", padding: 6,
+              border: "1px solid var(--filet-carte)", borderRadius: 6, background: "var(--carte)", boxShadow: "var(--ombre-2)", padding: 6,
               maxHeight: 320, overflowY: "auto" }}>
               {autres.map(ac => (
                 <button key={ac.id} role="menuitem" onClick={() => { setDeplie(false); onOuvrir(ac); }} title={titreAccord(ac)}
@@ -652,7 +652,7 @@ function ContenuFichePays() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             {[0, 1].map(pos => (
               <span key={pos} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <span style={{ width: 9, height: 9, borderRadius: 999, background: pos === 0 ? "var(--bleu-action)" : "var(--orange-action)", flexShrink: 0 }} />
+                <span style={{ width: 9, height: 9, borderRadius: 6, background: pos === 0 ? "var(--bleu-action)" : "var(--orange-action)", flexShrink: 0 }} />
                 <SelectPays valeur={ids[pos]} pays={pays} exclure={ids[1 - pos]}
                   onChange={id => {
                     const n: [number, number] = [...ids] as [number, number];

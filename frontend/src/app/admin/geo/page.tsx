@@ -9,7 +9,7 @@ import { API_BASE } from "@/lib/api";
 
 const IS: any = {
   width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)",
-  borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)",
+  borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)",
   outline: "none", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" as const,
 };
 const LS: any = { fontSize: 12, fontWeight: 600, color: "var(--texte)", marginBottom: 5, display: "block" };
@@ -267,12 +267,12 @@ export default function AdminGeo() {
           const totalArr  = deps.reduce((acc, d) => acc + arrsDuDep(d.id).length, 0);
 
           return (
-            <div key={reg.id} style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, overflow: "hidden", boxShadow: "var(--ombre-1)" }}>
+            <div key={reg.id} style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, overflow: "hidden", boxShadow: "var(--ombre-1)" }}>
               {/* Header région */}
               <div onClick={() => setExpandedReg(isRegOpen ? null : reg.id)}
                 style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 20px", cursor: "pointer",
                   borderLeft: "4px solid var(--orange)", background: isRegOpen ? "rgb(var(--orange-rgb) / 0.04)" : "var(--carte)" }}>
-                <div style={{ width: 36, height: 36, borderRadius: 8, background: "rgb(var(--orange-rgb) / 0.1)",
+                <div style={{ width: 36, height: 36, borderRadius: 6, background: "rgb(var(--orange-rgb) / 0.1)",
                   display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   <MapPin size={16} style={{ color: "var(--orange)" }}/>
                 </div>
@@ -284,15 +284,15 @@ export default function AdminGeo() {
                 </div>
                 <div style={{ display: "flex", gap: 6 }} onClick={e => e.stopPropagation()}>
                   <button onClick={() => openModal("departement", "create", undefined, reg.id)}
-                    style={{ display: "flex", alignItems: "center", gap: 4, background: "rgb(var(--orange-rgb) / 0.1)", border: "none", cursor: "pointer", borderRadius: 8, padding: "5px 10px", fontSize: 12, fontWeight: 600, color: "var(--orange)" }}>
+                    style={{ display: "flex", alignItems: "center", gap: 4, background: "rgb(var(--orange-rgb) / 0.1)", border: "none", cursor: "pointer", borderRadius: 6, padding: "5px 10px", fontSize: 12, fontWeight: 600, color: "var(--orange)" }}>
                     <Plus size={11}/> Dép.
                   </button>
                   <button onClick={() => openModal("region", "edit", reg)}
-                    style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 8, padding: "6px 8px" }}>
+                    style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 6, padding: "6px 8px" }}>
                     <Pencil size={13} style={{ color: "var(--texte)" }}/>
                   </button>
                   <button onClick={() => handleDelete("region", reg.id, reg.nom)} disabled={deleting === reg.id}
-                    style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 8, padding: "6px 8px" }}>
+                    style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "6px 8px" }}>
                     {deleting === reg.id
                       ? <Loader2 size={13} style={{ color: "var(--danger)", animation: "spin 1s linear infinite" }}/>
                       : <Trash2 size={13} style={{ color: "var(--danger)" }}/>}
@@ -315,7 +315,7 @@ export default function AdminGeo() {
                         const isDepOpen = expandedDep === dep.id;
 
                         return (
-                          <div key={dep.id} style={{ background: "var(--carte-douce)", borderRadius: 8, border: "1px solid var(--bordure)", overflow: "hidden" }}>
+                          <div key={dep.id} style={{ background: "var(--carte-douce)", borderRadius: 6, border: "1px solid var(--bordure)", overflow: "hidden" }}>
                             {/* Header département */}
                             <div onClick={() => setExpandedDep(isDepOpen ? null : dep.id)}
                               style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", cursor: "pointer" }}>
@@ -323,7 +323,7 @@ export default function AdminGeo() {
                               <span style={{ fontSize: 11, color: "var(--gris)", marginRight: 8 }}>{arrs.length} arr.</span>
                               <div style={{ display: "flex", gap: 5 }} onClick={e => e.stopPropagation()}>
                                 <button onClick={() => openModal("arrondissement", "create", undefined, dep.id)}
-                                  style={{ display: "flex", alignItems: "center", gap: 3, background: "rgb(var(--bleu-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 7, padding: "4px 8px", fontSize: 11, fontWeight: 600, color: "var(--bleu)" }}>
+                                  style={{ display: "flex", alignItems: "center", gap: 3, background: "rgb(var(--bleu-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, color: "var(--bleu)" }}>
                                   <Plus size={10}/> Arr.
                                 </button>
                                 <button onClick={() => openModal("departement", "edit", dep)}
@@ -349,7 +349,7 @@ export default function AdminGeo() {
                                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                                     {arrs.map(arr => (
                                       <div key={arr.id} style={{ display: "flex", alignItems: "center", gap: 6,
-                                        padding: "5px 10px", background: "var(--carte)", borderRadius: 8, border: "1px solid var(--bordure)" }}>
+                                        padding: "5px 10px", background: "var(--carte)", borderRadius: 6, border: "1px solid var(--bordure)" }}>
                                         <span style={{ fontSize: 12, color: "var(--texte)" }}>{arr.nom}</span>
                                         <button onClick={() => openModal("arrondissement", "edit", arr)}
                                           style={{ background: "none", border: "none", cursor: "pointer", padding: 2 }}>
@@ -384,7 +384,7 @@ export default function AdminGeo() {
         <div onClick={e => { if (e.target === e.currentTarget) closeModal(); }}
           style={{ position: "fixed", inset: 0, background: "rgb(var(--ombre-rgb) / 0.35)", backdropFilter: "blur(4px)",
             display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 24 }}>
-          <div style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 420,
+          <div style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 420,
             border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
             <div style={{ height: 4, background: "var(--orange-action)" }}/>
             <div style={{ padding: "22px 26px" }}>
@@ -393,7 +393,7 @@ export default function AdminGeo() {
                   {modal.mode === "create" ? "Nouveau" : "Modifier"}{" "}
                   {modal.type === "region" ? "région" : modal.type === "departement" ? "département" : "arrondissement"}
                 </h2>
-                <button onClick={closeModal} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 8, padding: 7 }}>
+                <button onClick={closeModal} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 6, padding: 7 }}>
                   <X size={14} color="var(--texte)"/>
                 </button>
               </div>
@@ -404,7 +404,7 @@ export default function AdminGeo() {
                     placeholder="Nom officiel" style={IS} autoFocus
                     onKeyDown={e => { if (e.key === "Enter") handleSave(); }}/>
                 </div>
-                {error && <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "9px 12px", borderRadius: 8, fontSize: 12 }}>{error}</div>}
+                {error && <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "9px 12px", borderRadius: 6, fontSize: 12 }}>{error}</div>}
                 <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 4 }}>
                   <button onClick={closeModal} className="ds-bouton ds-bouton--secondaire">Annuler</button>
                   <button onClick={handleSave} disabled={saving || saveOk} className="ds-bouton ds-bouton--accent"
@@ -425,9 +425,9 @@ export default function AdminGeo() {
         <div onClick={e => { if (e.target === e.currentTarget) setImportModal(false); }}
           style={{ position: "fixed", inset: 0, background: "rgb(var(--ombre-rgb) / 0.4)", backdropFilter: "blur(6px)",
             display: "flex", alignItems: "center", justifyContent: "center", zIndex: 300, padding: 24 }}>
-          <div style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 820, maxHeight: "92vh",
+          <div style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 820, maxHeight: "92vh",
             overflowY: "auto", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)" }}>
-            <div style={{ height: 4, background: "var(--orange-action)", borderRadius: "8px 8px 0 0" }}/>
+            <div style={{ height: 4, background: "var(--orange-action)", borderRadius: "6px 6px 0 0" }}/>
             <div style={{ padding: "24px 28px 28px" }}>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
@@ -435,7 +435,7 @@ export default function AdminGeo() {
                   <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--encre)" }}>Importer des arrondissements</h2>
                 </div>
                 <button onClick={() => setImportModal(false)}
-                  style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 8, padding: 7 }}>
+                  style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 6, padding: 7 }}>
                   <X size={14} color="var(--texte)"/>
                 </button>
               </div>
@@ -454,7 +454,7 @@ export default function AdminGeo() {
               {/* ── Onglet Excel ── */}
               {importTab === "excel" && (
                 <div>
-                  <div style={{ background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 8, padding: "14px 16px", marginBottom: 18 }}>
+                  <div style={{ background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 6, padding: "14px 16px", marginBottom: 18 }}>
                     <p style={{ fontSize: 13, fontWeight: 600, color: "var(--bleu)", marginBottom: 6 }}>Mode rapide – tout en une seule fois</p>
                     <ol style={{ fontSize: 12, color: "var(--texte)", lineHeight: 2, paddingLeft: 18, margin: 0 }}>
                       <li>Sélectionnez vos colonnes dans Excel – <strong>Région · Département · Arrondissement · Commune</strong> ou moins</li>
@@ -484,11 +484,11 @@ export default function AdminGeo() {
                       </p>
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
                         {excelPreview.map((row, i) => (
-                          <div key={i} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "10px 12px" }}>
+                          <div key={i} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "10px 12px" }}>
                             <p style={{ fontSize: 12, fontWeight: 700, color: "var(--encre)", marginBottom: 6 }}>{row.dep}</p>
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                               {row.arrs.map((a,j) => (
-                                <span key={j} style={{ fontSize: 11, background: "rgb(var(--orange-rgb) / 0.08)", color: "var(--orange)", padding: "2px 7px", borderRadius: 999 }}>{a}</span>
+                                <span key={j} style={{ fontSize: 11, background: "rgb(var(--orange-rgb) / 0.08)", color: "var(--orange)", padding: "2px 7px", borderRadius: 6 }}>{a}</span>
                               ))}
                             </div>
                           </div>
@@ -518,7 +518,7 @@ export default function AdminGeo() {
                         {deps.map(dep => {
                           const existants = arrsDuDep(dep.id);
                           return (
-                            <div key={dep.id} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "12px 14px" }}>
+                            <div key={dep.id} style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "12px 14px" }}>
                               <div style={{ marginBottom: 8 }}>
                                 <p style={{ fontSize: 13, fontWeight: 700, color: "var(--encre)" }}>{dep.nom}</p>
                                 {existants.length > 0 && <p style={{ fontSize: 10, color: "var(--gris)", marginTop: 2 }}>{existants.length} déjà présent{existants.length>1?"s":""}</p>}
@@ -536,9 +536,9 @@ export default function AdminGeo() {
                 </div>
               )}
 
-              {importError && <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "10px 14px", borderRadius: 8, fontSize: 12, marginBottom: 14 }}>{importError}</div>}
+              {importError && <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "10px 14px", borderRadius: 6, fontSize: 12, marginBottom: 14 }}>{importError}</div>}
               {importResult && (
-                <div style={{ background: "var(--vert-voile)", color: "var(--vert-fonce)", padding: "10px 14px", borderRadius: 8, fontSize: 12, marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ background: "var(--vert-voile)", color: "var(--vert-fonce)", padding: "10px 14px", borderRadius: 6, fontSize: 12, marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
                   <Check size={14}/> <strong>{importResult.created}</strong> arrondissement{importResult.created > 1 ? "s" : ""} importé{importResult.created > 1 ? "s" : ""} avec succès.
                 </div>
               )}

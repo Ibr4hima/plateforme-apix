@@ -21,8 +21,8 @@ import { voile } from "@/lib/couleurs";
  *  12 % d'encre mais d'un trait d'encre PLEINE, presque noir, sur les quatre
  *  pages qui emploient ce composant. */
 export const FILET_CARTE = "var(--filet-carte)";
-export const CARTE: React.CSSProperties = { background: "var(--carte)", border: `1px solid ${FILET_CARTE}`, borderRadius: 8, boxShadow: "var(--ombre-1)" };
-export const IS: React.CSSProperties = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
+export const CARTE: React.CSSProperties = { background: "var(--carte)", border: `1px solid ${FILET_CARTE}`, borderRadius: 6, boxShadow: "var(--ombre-1)" };
+export const IS: React.CSSProperties = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
 // Tableaux : l'en-tête sur un blanc à peine creusé, fermé d'un filet net ; les
 // lignes séparées par un filet fin, et qui respirent
 export const TH: React.CSSProperties = { padding: "12px 16px", fontSize: 9.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--gris-fort)", background: "var(--carte-douce)", textAlign: "left", whiteSpace: "nowrap", borderBottom: "1px solid var(--bordure-forte)", position: "sticky", top: 0, zIndex: 1 };
@@ -35,7 +35,7 @@ export const NUM: React.CSSProperties = { fontVariantNumeric: "tabular-nums" };
 // hauteur vient du rembourrage (36 et 34 px) et non d'une cote : une page qui
 // resserre le rembourrage d'un petit bouton le resserre vraiment.
 export const btnPrincipal = (actif: boolean, couleur = "var(--bleu-action)"): React.CSSProperties => ({
-  background: couleur, color: "var(--sur-bleu)", border: "1px solid transparent", borderRadius: 8,
+  background: couleur, color: "var(--sur-bleu)", border: "1px solid transparent", borderRadius: 6,
   padding: "9px 16px", fontSize: 13, lineHeight: "16px", fontWeight: 600, cursor: actif ? "pointer" : "not-allowed",
   opacity: actif ? 1 : 0.5, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
   fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap", boxShadow: "var(--ombre-bouton)",
@@ -43,13 +43,13 @@ export const btnPrincipal = (actif: boolean, couleur = "var(--bleu-action)"): Re
 });
 export const btnDanger: React.CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, background: "var(--carte)",
-  border: "1px solid rgb(var(--danger-rgb) / 0.35)", color: "var(--danger)", borderRadius: 8, padding: "8px 14px",
+  border: "1px solid rgb(var(--danger-rgb) / 0.35)", color: "var(--danger)", borderRadius: 6, padding: "8px 14px",
   fontSize: 12.5, lineHeight: "16px", fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap",
   boxShadow: "var(--ombre-bouton-borde)",
 };
 export const btnSecondaire: React.CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, background: "var(--carte)", border: "1px solid var(--bordure-forte)",
-  borderRadius: 8, padding: "8px 14px", fontSize: 12.5, lineHeight: "16px", fontWeight: 600, color: "var(--encre)",
+  borderRadius: 6, padding: "8px 14px", fontSize: 12.5, lineHeight: "16px", fontWeight: 600, color: "var(--encre)",
   cursor: "pointer", fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap", boxShadow: "var(--ombre-bouton-borde)",
 };
 
@@ -82,7 +82,7 @@ export function Carte({ titre, aide, extra, children, accent, style }: {
 
 // Pluriel automatique, sauf mots déjà invariables (« pays »)
 export const Compteur = ({ n, mot, couleur = "var(--bleu)" }: { n: number; mot: string; couleur?: string }) => (
-  <span style={{ display: "inline-flex", alignItems: "center", height: 22, fontSize: 11.5, fontWeight: 600, color: couleur, background: "var(--carte)", border: `1px solid ${voile(couleur, 35)}`, padding: "0 10px", borderRadius: 999, whiteSpace: "nowrap" }}>
+  <span style={{ display: "inline-flex", alignItems: "center", height: 22, fontSize: 11.5, fontWeight: 600, color: couleur, background: "var(--carte)", border: `1px solid ${voile(couleur, 35)}`, padding: "0 10px", borderRadius: 6, whiteSpace: "nowrap" }}>
     {n.toLocaleString("fr-FR")} {mot}{n > 1 && !mot.endsWith("s") ? "s" : ""}
   </span>
 );
@@ -90,7 +90,7 @@ export const Compteur = ({ n, mot, couleur = "var(--bleu)" }: { n: number; mot: 
 // ── Tableau : filet fin, coins arrondis, défilement interne ───────────────────
 export function Tableau({ children, hauteurMax }: { children: React.ReactNode; hauteurMax?: number }) {
   return (
-    <div style={{ border: "1px solid var(--filet-carte)", borderRadius: 8, overflow: "hidden", background: "var(--carte)", boxShadow: "var(--ombre-1)" }}>
+    <div style={{ border: "1px solid var(--filet-carte)", borderRadius: 6, overflow: "hidden", background: "var(--carte)", boxShadow: "var(--ombre-1)" }}>
       <div style={{ overflowX: "auto", overflowY: hauteurMax ? "auto" : undefined, maxHeight: hauteurMax }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>{children}</table>
       </div>
@@ -139,7 +139,7 @@ export function ChampRecherche({ value, onChange, placeholder, style, arrondi }:
 // sans cela les onglets s'élargissaient à l'arrivée des comptes, et ce qui
 // les suit sur la ligne passait à la suivante.
 const PASTILLE_SEGMENT: React.CSSProperties = { fontSize: 10, fontWeight: 800, lineHeight: 1, padding: "3px 6px",
-  borderRadius: 999, minWidth: 26, boxSizing: "border-box", textAlign: "center" };
+  borderRadius: 6, minWidth: 26, boxSizing: "border-box", textAlign: "center" };
 
 export function Segments<T extends string>({ options, value, onChange, accent = "var(--bleu)" }: {
   options: readonly { v: T; l: string; n?: number | null }[]; value: T; onChange: (v: T) => void; accent?: string;
@@ -170,7 +170,7 @@ export function Segments<T extends string>({ options, value, onChange, accent = 
 export const Avis = ({ ton, children }: { ton: "ok" | "erreur" | "info"; children: React.ReactNode }) => {
   const c = ton === "ok" ? "var(--vert)" : ton === "erreur" ? "var(--danger)" : "var(--bleu)";
   return (
-    <div style={{ padding: "11px 15px", borderRadius: 8, background: `${voile(c, 6)}`, border: `1px solid ${voile(c, 20)}`, fontSize: 12.5, color: c, lineHeight: 1.6 }}>
+    <div style={{ padding: "11px 15px", borderRadius: 6, background: `${voile(c, 6)}`, border: `1px solid ${voile(c, 20)}`, fontSize: 12.5, color: c, lineHeight: 1.6 }}>
       {children}
     </div>
   );
@@ -189,7 +189,7 @@ export function FileZone({ files, onChange, label, hint, compact }: {
       <div onClick={() => inputRef.current?.click()}
         onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={e => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); }}
-        style={{ border: `1.5px dashed ${actif ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 8, padding: compact ? "16px 14px" : "28px 16px", textAlign: "center", cursor: "pointer", background: drag ? "rgb(var(--bleu-rgb) / 0.06)" : actif ? "rgb(var(--bleu-rgb) / 0.03)" : "var(--carte)", transition: "all .15s" }}>
+        style={{ border: `1.5px dashed ${actif ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 6, padding: compact ? "16px 14px" : "28px 16px", textAlign: "center", cursor: "pointer", background: drag ? "rgb(var(--bleu-rgb) / 0.06)" : actif ? "rgb(var(--bleu-rgb) / 0.03)" : "var(--carte)", transition: "all .15s" }}>
         <input ref={inputRef} type="file" accept=".csv,.xlsx,.xls" multiple style={{ display: "none" }} onChange={e => addFiles(e.target.files)} />
         <UploadCloud size={compact ? 18 : 22} color={actif ? "var(--bleu)" : "var(--gris)"} style={{ marginBottom: compact ? 5 : 7 }} />
         <div style={{ fontSize: compact ? 12.5 : 13, fontWeight: 700, color: actif ? "var(--bleu)" : "var(--texte)" }}>{label || "Déposez le ou les fichiers Excel / CSV"}</div>
@@ -198,7 +198,7 @@ export function FileZone({ files, onChange, label, hint, compact }: {
       {files.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
           {files.map((f, i) => (
-            <div key={f.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgb(var(--bleu-rgb) / 0.04)", border: "1px solid rgb(var(--bleu-rgb) / 0.12)", borderRadius: 8, padding: "6px 11px", fontSize: 12 }}>
+            <div key={f.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgb(var(--bleu-rgb) / 0.04)", border: "1px solid rgb(var(--bleu-rgb) / 0.12)", borderRadius: 6, padding: "6px 11px", fontSize: 12 }}>
               <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
                 <CheckCircle size={12} color="var(--bleu)" style={{ flexShrink: 0 }} />
                 <span style={{ color: "var(--encre)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
@@ -219,7 +219,7 @@ export function Case({ checked, indeterminate, onChange, disabled, titre }: {
 }) {
   return (
     <button onClick={e => { e.stopPropagation(); if (!disabled) onChange(); }} disabled={disabled} title={titre} aria-checked={checked} role="checkbox"
-      style={{ width: 17, height: 17, borderRadius: 5, flexShrink: 0, cursor: disabled ? "not-allowed" : "pointer", padding: 0,
+      style={{ width: 17, height: 17, borderRadius: 6, flexShrink: 0, cursor: disabled ? "not-allowed" : "pointer", padding: 0,
         border: `1.5px solid ${checked || indeterminate ? "var(--bleu)" : "var(--bordure-forte)"}`,
         background: checked || indeterminate ? "var(--bleu-action)" : "var(--carte)",
         opacity: disabled ? 0.35 : 1, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}>

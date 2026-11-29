@@ -79,7 +79,7 @@ function CarteProspect({ p, onglet, onOpen, onOpenInfos, onSurvol }: { p: CarteP
 
   return (
     <div {...(onOpen ? carteCliquable(onOpen, `Ouvrir la fiche : ${p.nom}`) : {})}
-      style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, cursor: onOpen ? "pointer" : "default", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow: "var(--ombre-1)", display: "flex", flexDirection: "column" as const, overflow: "hidden" }}
+      style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, cursor: onOpen ? "pointer" : "default", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow: "var(--ombre-1)", display: "flex", flexDirection: "column" as const, overflow: "hidden" }}
       onMouseEnter={e => { onSurvol?.(); e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }}
       onMouseLeave={e => { e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none"; e.currentTarget.style.borderColor = "var(--filet-carte)"; }}>
 

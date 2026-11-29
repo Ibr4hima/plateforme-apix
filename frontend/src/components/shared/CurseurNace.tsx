@@ -34,33 +34,33 @@ export const varsAccent = (a: AccentNace) =>
 
 export const pastilleCurseur = (a: AccentNace): React.CSSProperties => ({
   fontSize: 12, fontWeight: 800, color: a.trait, background: a.voile, padding: "3px 11px",
-  borderRadius: 999, fontVariantNumeric: "tabular-nums", minWidth: 46, textAlign: "center", whiteSpace: "nowrap",
+  borderRadius: 6, fontVariantNumeric: "tabular-nums", minWidth: 46, textAlign: "center", whiteSpace: "nowrap",
   flexShrink: 0,
 });
 
 export function StylesCurseurNace() {
   return (
     <style>{`
-      .nace-curseur { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px;
+      .nace-curseur { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 6px;
         background: var(--nace-piste, rgb(var(--bleu-rgb) / 0.18)); outline: none; cursor: pointer; }
       .nace-curseur::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px;
-        border-radius: 50%; background: var(--nace-accent, var(--bleu-action)); border: 2.5px solid var(--carte); box-shadow: var(--ombre-1); cursor: grab; }
+        border-radius: 6px; background: var(--nace-accent, var(--bleu-action)); border: 2.5px solid var(--carte); box-shadow: var(--ombre-1); cursor: grab; }
       .nace-curseur::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.12); }
-      .nace-curseur::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%;
+      .nace-curseur::-moz-range-thumb { width: 15px; height: 15px; border-radius: 6px;
         background: var(--nace-accent, var(--bleu-action)); border: 2.5px solid var(--carte); box-shadow: var(--ombre-1); cursor: grab; }
-      .nace-curseur::-moz-range-track { height: 4px; border-radius: 999px; background: var(--nace-piste, rgb(var(--bleu-rgb) / 0.18)); }
+      .nace-curseur::-moz-range-track { height: 4px; border-radius: 6px; background: var(--nace-piste, rgb(var(--bleu-rgb) / 0.18)); }
       .nace-plage { position: relative; height: 16px; }
       .nace-plage .nace-piste { position: absolute; top: 6px; left: 0; right: 0; height: 4px;
-        border-radius: 999px; background: var(--nace-piste, rgb(var(--bleu-rgb) / 0.18)); }
-      .nace-plage .nace-remplie { position: absolute; top: 6px; height: 4px; border-radius: 999px;
+        border-radius: 6px; background: var(--nace-piste, rgb(var(--bleu-rgb) / 0.18)); }
+      .nace-plage .nace-remplie { position: absolute; top: 6px; height: 4px; border-radius: 6px;
         background: var(--nace-accent, var(--bleu-action)); opacity: 0.55; }
       .nace-plage input { position: absolute; top: 0; left: 0; width: 100%; height: 16px; margin: 0;
         -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; outline: none; }
       .nace-plage input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto;
-        width: 15px; height: 15px; border-radius: 50%; background: var(--nace-accent, var(--bleu-action)); border: 2.5px solid var(--carte);
+        width: 15px; height: 15px; border-radius: 6px; background: var(--nace-accent, var(--bleu-action)); border: 2.5px solid var(--carte);
         box-shadow: var(--ombre-1); cursor: grab; }
       .nace-plage input::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.12); }
-      .nace-plage input::-moz-range-thumb { pointer-events: auto; width: 15px; height: 15px; border-radius: 50%;
+      .nace-plage input::-moz-range-thumb { pointer-events: auto; width: 15px; height: 15px; border-radius: 6px;
         background: var(--nace-accent, var(--bleu-action)); border: 2.5px solid var(--carte); box-shadow: var(--ombre-1); cursor: grab; }
       .nace-plage input::-moz-range-track { height: 4px; background: transparent; }
     `}</style>

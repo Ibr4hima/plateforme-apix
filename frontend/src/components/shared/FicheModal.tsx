@@ -309,7 +309,7 @@ export function FicheGrille({ children }: { children: React.ReactNode }) {
 export const FICHE_BLOC: React.CSSProperties = {
   background: "rgb(var(--bleu-rgb) / 0.04)",
   border: "1px solid rgb(var(--bleu-rgb) / 0.10)",
-  borderRadius: 8,
+  borderRadius: 6,
 };
 
 export function FicheBloc({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
@@ -334,7 +334,7 @@ export function FicheLien({ href, children }: { href: string; children: React.Re
 
 // ── Carte neutre (texte libre, contacts…) ─────────────────────────────────────
 export function FicheCarteNeutre({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
-  return <div style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "12px 14px", ...style }}>{children}</div>;
+  return <div style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "12px 14px", ...style }}>{children}</div>;
 }
 
 // Texte riche (description, résumé) dans une carte neutre
@@ -396,7 +396,7 @@ export function FicheArbre({ data }: { data: Niveau[] }) {
       {data.map(sec => (
         <div key={sec.cle}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: sec.enfants?.length ? 8 : 0 }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--bleu-action)", flexShrink: 0 }} />
+            <span style={{ width: 7, height: 7, borderRadius: "6px", background: "var(--bleu-action)", flexShrink: 0 }} />
             <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--encre)" }}>{sec.nom}</span>
           </div>
           {!!sec.enfants?.length && (

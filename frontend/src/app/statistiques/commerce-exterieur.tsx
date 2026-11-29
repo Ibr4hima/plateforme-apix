@@ -309,7 +309,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
         // défilement que déclencherait Espace.
         onKeyDown={ouvrable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOuvrir!(l); } } : undefined}
         title={ouvrable ? `Voir le détail de « ${l.nom} »` : undefined}
-        style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 8,
+        style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6,
           cursor: ouvrable ? "pointer" : "default", transition: "background .12s",
           background: epingle || (rang != null && rang % 2 === 0) ? "var(--zebre)" : "transparent" }}
         onMouseEnter={e => { if (ouvrable) e.currentTarget.style.background = "var(--bleu-voile)"; }}
@@ -419,7 +419,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
           {visibles.map(l => <Ligne key={l.cle} l={l} rang={rangDe.get(l.cle) ?? null} />)}
           {!q && !focus && filtres.length > top && (
             <button onClick={() => setTout(t => !t)}
-              style={{ margin: "4px 0 2px", padding: "7px 0", borderRadius: 8, border: "1px dashed var(--bordure-forte)", background: "transparent", cursor: "pointer", fontSize: 11.5, fontWeight: 700, color: couleur, fontFamily: "var(--font-google-sans)" }}>
+              style={{ margin: "4px 0 2px", padding: "7px 0", borderRadius: 6, border: "1px dashed var(--bordure-forte)", background: "transparent", cursor: "pointer", fontSize: 11.5, fontWeight: 700, color: couleur, fontFamily: "var(--font-google-sans)" }}>
               {tout ? `Réduire au top ${top}` : `Voir les ${filtres.length - top} autres`}
             </button>
           )}
@@ -579,7 +579,7 @@ function EnTeteSectionNace({ n, titre, commandes }: {
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "30px 0 14px" }}>
-      <span style={{ width: 30, height: 30, borderRadius: 8, background: "rgb(var(--bleu-rgb) / 0.09)", color: "var(--bleu)",
+      <span style={{ width: 30, height: 30, borderRadius: 6, background: "rgb(var(--bleu-rgb) / 0.09)", color: "var(--bleu)",
         display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 800, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>
         {String(n).padStart(2, "0")}
       </span>
@@ -827,7 +827,7 @@ function ZoneGeographique({ periode, cont, reg, pys, portee, setPortee, sens, me
                 <button onClick={() => setPortee(c.p)} disabled={dernier}
                   style={dernier
                     ? { ...badgeSens, fontWeight: 700, cursor: "default", fontFamily: "var(--font-google-sans)" }
-                    : { border: "none", background: "transparent", padding: "4px 11px", borderRadius: 7,
+                    : { border: "none", background: "transparent", padding: "4px 11px", borderRadius: 6,
                         fontSize: 11, fontWeight: 600, color: "var(--gris-fort)", cursor: "pointer", fontFamily: "var(--font-google-sans)" }}>
                   {c.l}
                 </button>
@@ -1159,7 +1159,7 @@ function TopPartenaires({ titre, lignes, total, couleur, montrerRegion, interval
         ? <p style={{ fontSize: 12, color: "var(--gris)", textAlign: "center", padding: "14px 0" }}>Aucun échange.</p>
         : lignes.map((l, i) => (
           <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0,
-            padding: "4px 8px", borderRadius: 8, background: i % 2 === 1 ? "var(--zebre)" : "transparent" }}>
+            padding: "4px 8px", borderRadius: 6, background: i % 2 === 1 ? "var(--zebre)" : "transparent" }}>
             <PastilleRang n={i + 1} accent={couleur} />
             <DrapeauPays iso={l.iso2} nom={l.nom} />
             <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "baseline", gap: 7 }}>
@@ -1486,7 +1486,7 @@ function CommerceExterieurPanel() {
           <div key={k.label} className="ds-carte" style={{ padding: "14px 16px", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
               <p style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--bleu)", textTransform: "uppercase", lineHeight: 1.4, margin: 0 }}>{k.label}</p>
-              <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--carte-douce)", padding: "1px 6px", borderRadius: 4, whiteSpace: "nowrap" }}>{an}</span>
+              <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--carte-douce)", padding: "1px 6px", borderRadius: 6, whiteSpace: "nowrap" }}>{an}</span>
             </div>
             <p className="ds-donnee" style={{ fontSize: "1.2rem", fontWeight: 800, color: k.rouge ? "var(--danger)" : "var(--encre)", lineHeight: 1.15, margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k.valeur}</p>
             <div style={{ marginTop: 6, minHeight: 14, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -1507,7 +1507,7 @@ function CommerceExterieurPanel() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))", gap: "9px 28px" }}>
             {aRetenir.map((t, i) => (
               <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <span style={{ width: 6, height: 6, borderRadius: 999, background: "var(--bleu-action)", marginTop: 6.5, flexShrink: 0 }} />
+                <span style={{ width: 6, height: 6, borderRadius: 6, background: "var(--bleu-action)", marginTop: 6.5, flexShrink: 0 }} />
                 <p style={{ fontSize: 12.5, color: "var(--encre)", margin: 0, lineHeight: 1.55, fontWeight: 500 }}>{t}</p>
               </div>
             ))}

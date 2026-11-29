@@ -172,11 +172,16 @@
      7 px pour les petits contrôles (30 px de haut et moins) et pour les
      éléments d'un groupe (onglets d'un segment) ; 10 px pour le cadre d'un
      groupe d'onglets. Restent ronds : badges, avatars, pastilles, points. */
-  --rayon-controle:    8px;
-  --rayon-controle-sm: 7px;
-  --rayon-groupe:      10px;
+  /* TOUS LES COINS ARRONDIS À 6 PX – contrôles, groupes, blocs –, ceux des
+     étiquettes des fiches (fiche-puce). Ils allaient de 7 à 10 px selon les
+     éléments, et deux éléments voisins (un sélecteur à onglets et un badge)
+     ne s'arrondissaient pas pareil. Les formes rondes (pilule, rond) gardent
+     leur rayon. */
+  --rayon-controle:    6px;
+  --rayon-controle-sm: 6px;
+  --rayon-groupe:      6px;
   --rayon-bloc:        var(--rayon-controle);
-  --rayon-pilule:      999px;
+  --rayon-pilule:      6px;   /* même les pilules : 6 px, comme le reste */
 
   /* Les ombres, en couches à très basse opacité : la profondeur vient de la
      superposition, jamais d'une tache grise.
@@ -405,7 +410,7 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
   color: var(--gris); transition: color 0.15s;
 }
 .filtres-effacer:hover, .filtres-effacer:focus-visible { color: var(--bleu); }
-.filtres-effacer:focus-visible { outline: 2px solid rgb(var(--bleu-rgb) / 0.35); outline-offset: 2px; border-radius: 4px; }
+.filtres-effacer:focus-visible { outline: 2px solid rgb(var(--bleu-rgb) / 0.35); outline-offset: 2px; border-radius: 6px; }
 
 /* ── Tableaux : un seul dessin de lignes ──────────────────────────────────────
    Les lignes alternent blanc et gris très clair (--zebre), sans filet entre
@@ -417,8 +422,8 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
 table.ds-zebre { border-collapse: separate; border-spacing: 0; }
 table.ds-zebre > tbody > tr > td { transition: background-color .12s; }
 table.ds-zebre > tbody > tr:nth-child(even) > td { background-color: var(--zebre); }
-table.ds-zebre > tbody > tr > td:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
-table.ds-zebre > tbody > tr > td:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+table.ds-zebre > tbody > tr > td:first-child { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+table.ds-zebre > tbody > tr > td:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
 /* La ligne survolée d'un tableau cliquable passe devant l'alternance. Sa
    teinte peut venir du tableau (--ds-survol), qui la règle sur son accent. */
 table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-survol, var(--fond-creux)); }
@@ -538,8 +543,8 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .acc-projet { grid-template-columns: 100px minmax(0, 1.2fr) minmax(0, 1fr) 84px; text-decoration: none; transition: background-color 0.15s; }
 .acc-projet:hover { background: var(--fond-creux); }
 .acc-pays { grid-template-columns: 18px minmax(0, 1.6fr) minmax(0, 1fr) 72px; }
-.acc-pays-barre { height: 8px; border-radius: 999px; background: var(--fond-creux); overflow: hidden; }
-.acc-pays-barre > span { display: block; height: 100%; border-radius: 999px; background: var(--bleu); }
+.acc-pays-barre { height: 8px; border-radius: 6px; background: var(--fond-creux); overflow: hidden; }
+.acc-pays-barre > span { display: block; height: 100%; border-radius: 6px; background: var(--bleu); }
 
 /* Entre deux colonnes et une : à parts égales, l'origine garde la place de
    son titre et de sa bascule sur une ligne */
@@ -593,7 +598,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .fiche-panneau {
   position: relative; width: 100%; max-height: calc(100dvh - 2 * max(20px, 6dvh));
   display: flex; flex-direction: column; overflow: hidden;
-  background: var(--carte); border-radius: 8px;
+  background: var(--carte); border-radius: 6px;
   box-shadow: 0 0 0 1px rgb(var(--ombre-rgb) / 0.05), 0 2px 6px rgb(var(--ombre-rgb) / 0.05),
               0 28px 72px -16px rgb(var(--ombre-rgb) / 0.32);
   animation: fichePanneauIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards;
@@ -606,7 +611,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .fiche-surtitre { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 /* Le statut : un mot sur un aplat de sa couleur, sans point ni icône */
 .fiche-statut {
-  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 4px;
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px;
   font-size: 12px; font-weight: 650; line-height: 1.2; letter-spacing: 0.01em;
 }
 .fiche-statut[data-ton="bleu"] { color: var(--bleu); background: rgb(var(--bleu-rgb) / 0.08); }
@@ -631,7 +636,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
   padding: 0 16px; border-left: 1px solid var(--bordure-forte);
 }
 .fiche-fermer {
-  flex-shrink: 0; width: 36px; height: 36px; margin-top: -4px; border-radius: 50%;
+  flex-shrink: 0; width: 36px; height: 36px; margin-top: -4px; border-radius: 6px;
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; border: none; cursor: pointer; color: var(--gris-fort);
   transition: background 0.15s, color 0.15s;
@@ -658,7 +663,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .fiche-rubrique > h3 .fiche-compte { margin-left: 8px; color: var(--gris); font-weight: 600; letter-spacing: 0; }
 .fiche-faits {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px 24px;
-  padding: 18px 20px; border-radius: 8px; background: var(--carte-douce);
+  padding: 18px 20px; border-radius: 6px; background: var(--carte-douce);
 }
 .fiche-fait-libelle { font-size: 12px; font-weight: 500; color: var(--gris-fort); margin-bottom: 5px; }
 .fiche-fait-valeur { font-size: 14.5px; font-weight: 650; color: var(--encre); line-height: 1.4; }
@@ -681,7 +686,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .fiche-lien:hover { text-decoration: underline; text-underline-offset: 2px; }
 /* Les personnes à joindre : une rangée chacune – le nom et la fonction à
    gauche, les coordonnées à droite */
-.fiche-personnes { border: 1px solid var(--bordure); border-radius: 8px; }
+.fiche-personnes { border: 1px solid var(--bordure); border-radius: 6px; }
 .fiche-personne {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 24px;
   padding: 14px 18px;
@@ -695,7 +700,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 }
 /* Une liste de lignes dans un cadre fin (les zones d'un pôle, les
    entreprises d'une zone…) ; une ligne cliquable ouvre une fiche */
-.fiche-lignes { border: 1px solid var(--bordure); border-radius: 8px; overflow: hidden; }
+.fiche-lignes { border: 1px solid var(--bordure); border-radius: 6px; overflow: hidden; }
 .fiche-ligne { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 16px; }
 .fiche-ligne + .fiche-ligne { border-top: 1px solid var(--filet); }
 button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; }
@@ -713,7 +718,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 .fiche-ligne-titre { font-size: 14px; font-weight: 600; color: var(--encre); line-height: 1.45; }
 /* Les échanges d'une prospection, dans l'ordre : la date et le canal, les
    personnes, le compte rendu, ses documents, puis quand il a été saisi */
-.fiche-echanges { border: 1px solid var(--bordure); border-radius: 8px; overflow: hidden; }
+.fiche-echanges { border: 1px solid var(--bordure); border-radius: 6px; overflow: hidden; }
 .fiche-echange { padding: 16px 18px; }
 .fiche-echange + .fiche-echange { border-top: 1px solid var(--filet); }
 .fiche-echange-tete { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
@@ -727,7 +732,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 .fiche-echange .fiche-docs { margin-top: 12px; }
 .fiche-echange-saisie { margin-top: 12px; font-size: 12px; font-weight: 500; color: var(--gris); }
 /* Les cycles passés : leur issue en tête, leur détail sur demande */
-.fiche-cycles { border: 1px solid var(--bordure); border-radius: 8px; overflow: hidden; }
+.fiche-cycles { border: 1px solid var(--bordure); border-radius: 6px; overflow: hidden; }
 .fiche-cycle + .fiche-cycle { border-top: 1px solid var(--filet); }
 .fiche-cycle-tete {
   display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 13px 16px;
@@ -760,13 +765,13 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 .fiche-ligne-note { flex-shrink: 0; font-size: 13px; font-weight: 500; color: var(--gris-fort); font-variant-numeric: tabular-nums; }
 /* Un code court sur l'aplat de sa couleur (le type d'une zone…) */
 .fiche-code {
-  flex-shrink: 0; min-width: 40px; text-align: center; padding: 4px 7px; border-radius: 4px;
+  flex-shrink: 0; min-width: 40px; text-align: center; padding: 4px 7px; border-radius: 6px;
   font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em;
 }
 .fiche-note-rubrique { margin: -6px 0 14px; font-size: 13px; font-weight: 500; color: var(--gris-fort); }
 /* Un chiffre clé, en grand, sur l'aplat gris des faits : la valeur, puis ce
    qui la situe */
-.fiche-chiffre { padding: 20px 22px; border-radius: 8px; background: var(--carte-douce); }
+.fiche-chiffre { padding: 20px 22px; border-radius: 6px; background: var(--carte-douce); }
 .fiche-chiffre-valeur {
   margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
   color: var(--encre); font-variant-numeric: tabular-nums;
@@ -810,7 +815,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 /* L'infobulle de la carte territoriale : le dessin des fiches, en petit */
 .carte-infobulle {
   position: absolute; z-index: 20; width: 236px; padding: 14px 16px; pointer-events: none;
-  background: var(--carte); border: 1px solid var(--filet-carte); border-radius: 8px; box-shadow: var(--ombre-2);
+  background: var(--carte); border: 1px solid var(--filet-carte); border-radius: 6px; box-shadow: var(--ombre-2);
 }
 .carte-infobulle-titre { font-size: 14px; font-weight: 700; color: var(--encre); line-height: 1.3; }
 .carte-infobulle-detail { margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--gris-fort); line-height: 1.4; }
@@ -847,13 +852,13 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 .fiche-arbre-activites { font-weight: 450; color: var(--gris-fort); }
 .fiche-docs { display: flex; flex-direction: column; gap: 8px; }
 .fiche-doc {
-  display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px;
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 6px;
   border: 1px solid var(--bordure); background: var(--carte); text-decoration: none;
   transition: border-color 0.15s, background 0.15s;
 }
 .fiche-doc:hover { border-color: rgb(var(--bleu-rgb) / 0.35); background: rgb(var(--bleu-rgb) / 0.03); }
 .fiche-doc-format {
-  flex-shrink: 0; min-width: 40px; text-align: center; padding: 4px 7px; border-radius: 4px;
+  flex-shrink: 0; min-width: 40px; text-align: center; padding: 4px 7px; border-radius: 6px;
   font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--bleu); background: rgb(var(--bleu-rgb) / 0.08);
 }
 .fiche-doc-nom { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--encre); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -901,13 +906,13 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 
 /* L'en-tête d'une carte de graphe : le titre en petites capitales, la période
    à sa suite en gris, l'export en bouton discret */
-.graphe-carte { background: var(--carte); border-radius: 8px; border: 1px solid rgb(var(--encre-rgb) / 0.12); padding: 18px 20px 14px; min-width: 0; }
+.graphe-carte { background: var(--carte); border-radius: 6px; border: 1px solid rgb(var(--encre-rgb) / 0.12); padding: 18px 20px 14px; min-width: 0; }
 .graphe-carte-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .graphe-carte-titre { margin: 0; min-width: 0; font-size: 11px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bleu); line-height: 1.5; }
 .graphe-carte-periode { color: var(--gris); font-weight: 650; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .graphe-carte-note { margin: 3px 0 0; font-size: 11.5px; color: var(--gris); }
 .graphe-export {
-  flex-shrink: 0; width: 30px; height: 30px; margin: -6px -6px 0 0; border-radius: 8px; border: 0; background: transparent;
+  flex-shrink: 0; width: 30px; height: 30px; margin: -6px -6px 0 0; border-radius: 6px; border: 0; background: transparent;
   color: var(--gris); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -929,7 +934,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 }
 .visionneuse-groupes { display: flex; align-items: center; gap: 8px; }
 .visionneuse-groupe {
-  display: inline-flex; align-items: stretch; height: 34px; border-radius: 8px;
+  display: inline-flex; align-items: stretch; height: 34px; border-radius: 6px;
   border: 1px solid var(--bordure); background: var(--carte); overflow: hidden;
 }
 .visionneuse-commande {
@@ -946,7 +951,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 }
 .visionneuse-sur { font-weight: 500; color: var(--gris-fort); }
 .visionneuse-ajuster {
-  height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--carte);
+  height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--bordure); background: var(--carte);
   font: inherit; font-size: 13px; font-weight: 600; color: var(--encre); cursor: pointer; transition: background 0.15s;
 }
 .visionneuse-ajuster:hover:not(:disabled) { background: var(--carte-douce); }

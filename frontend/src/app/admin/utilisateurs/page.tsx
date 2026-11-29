@@ -43,7 +43,7 @@ const MODULE_LABELS: Record<string, string> = {
 
 const TH: React.CSSProperties = { padding: "12px 14px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", background: "var(--carte-douce)", textTransform: "uppercase", letterSpacing: "0.12em", whiteSpace: "nowrap" };
 const TD: React.CSSProperties = { padding: "10px 14px", verticalAlign: "middle" };
-const INPUT: React.CSSProperties = { width: "100%", minWidth: 90, background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "7px 10px", fontSize: 12.5, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" };
+const INPUT: React.CSSProperties = { width: "100%", minWidth: 90, background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "7px 10px", fontSize: 12.5, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" };
 
 export default function UtilisateursAdminPage() {
   const { data: session } = useSession();
@@ -160,7 +160,7 @@ export default function UtilisateursAdminPage() {
       </div>
 
       {error && (
-        <div style={{ background: "rgb(var(--danger-rgb) / 0.06)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", color: "var(--danger)", fontSize: 12.5, fontWeight: 500, padding: "9px 13px", borderRadius: 8, margin: "14px 0" }}>{error}</div>
+        <div style={{ background: "rgb(var(--danger-rgb) / 0.06)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", color: "var(--danger)", fontSize: 12.5, fontWeight: 500, padding: "9px 13px", borderRadius: 6, margin: "14px 0" }}>{error}</div>
       )}
 
       {loading ? (
@@ -168,7 +168,7 @@ export default function UtilisateursAdminPage() {
           <Loader2 size={28} style={{ color: "var(--gris)", animation: "spin 1s linear infinite" }}/>
         </div>
       ) : (
-        <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", overflow: "visible", boxShadow: "var(--ombre-1)", marginTop: 18 }}>
+        <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", overflow: "visible", boxShadow: "var(--ombre-1)", marginTop: 18 }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--bordure-forte)" }}>
@@ -212,7 +212,7 @@ export default function UtilisateursAdminPage() {
                       {(() => {
                         const c = ROLE_COLORS[u.role] || "var(--texte)";
                         const badge = (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: c, background: `${voile(c, 8)}`, padding: "4px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: c, background: `${voile(c, 8)}`, padding: "4px 12px", borderRadius: 6, whiteSpace: "nowrap" }}>
                             {ROLE_LABELS[u.role] || u.role}
                             {!estDev && <ChevronDown size={11} style={{ opacity: 0.7 }}/>}
                           </span>
@@ -234,27 +234,27 @@ export default function UtilisateursAdminPage() {
                     {/* Accès admin (admin_plus) : menu déroulant à cases */}
                     <td style={{ ...TD, position: "relative" }}>
                       {estDev ? (
-                        <span style={{ display: "inline-flex", alignItems: "center", fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.08)", padding: "4px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>Tout</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.08)", padding: "4px 12px", borderRadius: 6, whiteSpace: "nowrap" }}>Tout</span>
                       ) : u.role !== "admin_plus" ? (
                         <span style={{ fontSize: 11.5, color: "var(--gris)" }}>–</span>
                       ) : (
                         <div ref={accesOpen === u.id ? popRef : undefined} style={{ position: "relative", display: "inline-block" }}>
                           <button onClick={() => setAccesOpen(o => o === u.id ? null : u.id)}
-                            style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "rgb(var(--bleu-rgb) / 0.08)", border: "none", borderRadius: 7, padding: "4px 12px", fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", cursor: "pointer", fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap" }}>
+                            style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "rgb(var(--bleu-rgb) / 0.08)", border: "none", borderRadius: 6, padding: "4px 12px", fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", cursor: "pointer", fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap" }}>
                             {(u.modules || []).length ? `${u.modules.length} page${u.modules.length > 1 ? "s" : ""}` : "Aucune page"}
                             <ChevronDown size={12} style={{ transform: accesOpen === u.id ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}/>
                           </button>
                           {accesOpen === u.id && (
-                            <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, zIndex: 50, width: 240, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, padding: 6, boxShadow: "var(--ombre-2)" }}>
+                            <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, zIndex: 50, width: 240, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, padding: 6, boxShadow: "var(--ombre-2)" }}>
                               <p style={{ margin: 0, padding: "6px 10px 8px", fontSize: 9.5, fontWeight: 800, color: "var(--gris)", letterSpacing: "0.1em", textTransform: "uppercase", borderBottom: "1px solid var(--bordure)" }}>Pages admin éditables</p>
                               {modules.map(slug => {
                                 const on = (u.modules || []).includes(slug);
                                 return (
                                   <button key={slug} onClick={() => toggleModule(u, slug)}
-                                    style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "7px 10px", borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", textAlign: "left", fontFamily: "var(--font-google-sans)" }}
+                                    style={{ display: "flex", alignItems: "center", gap: 9, width: "100%", padding: "7px 10px", borderRadius: 6, border: "none", background: "transparent", cursor: "pointer", textAlign: "left", fontFamily: "var(--font-google-sans)" }}
                                     onMouseEnter={e => { e.currentTarget.style.background = "var(--fond-creux)"; }}
                                     onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                                    <span style={{ width: 15, height: 15, borderRadius: 4, border: `1.5px solid ${on ? "var(--bleu)" : "var(--bordure-forte)"}`, background: on ? "var(--bleu-action)" : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                                    <span style={{ width: 15, height: 15, borderRadius: 6, border: `1.5px solid ${on ? "var(--bleu)" : "var(--bordure-forte)"}`, background: on ? "var(--bleu-action)" : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                       {on && <Check size={10} color="var(--sur-bleu)"/>}
                                     </span>
                                     <span style={{ fontSize: 12, fontWeight: on ? 700 : 500, color: on ? "var(--bleu)" : "var(--texte)" }}>{MODULE_LABELS[slug] || slug}</span>
@@ -285,7 +285,7 @@ export default function UtilisateursAdminPage() {
                         {savedId === u.id && <Check size={13} style={{ color: "var(--vert)" }}/>}
                         {!estDev && (
                           <button onClick={() => supprimer(u)} title="Supprimer ce compte"
-                            style={{ background: "rgb(var(--danger-rgb) / 0.07)", border: "none", cursor: "pointer", borderRadius: 999, width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "background 0.15s" }}
+                            style={{ background: "rgb(var(--danger-rgb) / 0.07)", border: "none", cursor: "pointer", borderRadius: 6, width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "background 0.15s" }}
                             onMouseEnter={e => (e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.14)")}
                             onMouseLeave={e => (e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.07)")}>
                             <Trash2 size={13} style={{ color: "var(--danger)" }}/>

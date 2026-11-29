@@ -41,7 +41,7 @@ export const STYLE_GRILLE = `
   gap: 16px; align-items: start; }
 /* La carte des grilles : blanche, posée par son filet ; au survol elle se
    soulève de 2 px et son filet passe à la marque (cf. .ds-carte--interactive). */
-.adm-carte { background: var(--carte); border-radius: 8px; cursor: pointer; display: flex;
+.adm-carte { background: var(--carte); border-radius: 6px; cursor: pointer; display: flex;
   flex-direction: column; overflow: hidden; border: 1px solid var(--filet-carte);
   box-shadow: var(--ombre-1);
   transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s; }
@@ -95,7 +95,7 @@ export function ActionCarte({ onClick, titre, teinte, enCours, desactive, icone,
       style={{ display: "inline-flex", alignItems: "center", gap: 6, border: "none",
         background: "transparent", color: desactive ? "var(--gris)" : "var(--gris-fort)",
         cursor: enCours ? "default" : desactive ? "not-allowed" : "pointer",
-        padding: "6px 10px", borderRadius: 8, fontSize: 11, fontWeight: 650,
+        padding: "6px 10px", borderRadius: 6, fontSize: 11, fontWeight: 650,
         fontFamily: "var(--font-google-sans)", transition: "background 0.14s, color 0.14s" }}
       onMouseEnter={ev => { if (inerte) return; ev.currentTarget.style.color = teinte;
         ev.currentTarget.style.background = `color-mix(in srgb, ${teinte} 9%, transparent)`; }}
@@ -203,7 +203,7 @@ export function PastilleContexte({ teinte, rgb, children }: {
 }) {
   return (
     <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.10em",
-      textTransform: "uppercase", color: teinte, padding: "3px 9px", borderRadius: 999,
+      textTransform: "uppercase", color: teinte, padding: "3px 9px", borderRadius: 6,
       background: `rgb(${rgb} / 0.10)`, flexShrink: 0, whiteSpace: "nowrap" }}>{children}</span>
   );
 }
@@ -220,7 +220,7 @@ export const TexteContexte = ({ children }: { children: React.ReactNode }) => (
 export const EtiquetteNonPublie = () => (
   <span style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.08em",
     textTransform: "uppercase", color: "var(--gris)", background: "rgb(var(--encre-rgb) / 0.06)",
-    padding: "3px 8px", borderRadius: 999, whiteSpace: "nowrap" }}>Non publié</span>
+    padding: "3px 8px", borderRadius: 6, whiteSpace: "nowrap" }}>Non publié</span>
 );
 
 /** Un état vide d'administration : un pictogramme dans sa tuile, une phrase qui
@@ -236,8 +236,8 @@ export function EtatVide({ icone, titre, texte, action }: {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center",
       textAlign: "center", padding: "78px 24px", background: "var(--carte)",
-      border: "1px dashed var(--bordure-forte)", borderRadius: 8 }}>
-      <span aria-hidden style={{ width: 54, height: 54, borderRadius: 8, display: "flex",
+      border: "1px dashed var(--bordure-forte)", borderRadius: 6 }}>
+      <span aria-hidden style={{ width: 54, height: 54, borderRadius: 6, display: "flex",
         alignItems: "center", justifyContent: "center", background: "rgb(var(--bleu-rgb) / 0.07)",
         color: "var(--bleu)", marginBottom: 16 }}>{icone}</span>
       <p style={{ fontSize: 15.5, fontWeight: 800, color: "var(--encre)", letterSpacing: "-0.01em" }}>{titre}</p>

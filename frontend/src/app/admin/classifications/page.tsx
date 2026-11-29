@@ -71,7 +71,7 @@ function LierModal({ classe, systeme, onClose, onSaved }: {
   return (
     <div onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       style={{ position: "fixed", inset: 0, background: "rgb(var(--ombre-rgb) / 0.5)", backdropFilter: "blur(8px)", zIndex: 400, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 600, maxHeight: "88vh", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 600, maxHeight: "88vh", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
         <div style={{ height: 4, background: color }} />
         <div style={{ padding: "18px 22px 0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
@@ -85,12 +85,12 @@ function LierModal({ classe, systeme, onClose, onSaved }: {
               </div>
               <p style={{ fontSize: 12, color: "var(--gris)", marginTop: 4 }}>{selected.length} activité{selected.length > 1 ? "s" : ""} sélectionnée{selected.length > 1 ? "s" : ""}</p>
             </div>
-            <button onClick={onClose} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 8, padding: 7 }}><X size={14} color="var(--texte)" /></button>
+            <button onClick={onClose} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 6, padding: 7 }}><X size={14} color="var(--texte)" /></button>
           </div>
           <div style={{ position: "relative", marginBottom: 10 }}>
             <Search size={13} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--gris)" }} />
             <input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Rechercher une activité NAEMA…"
-              style={{ width: "100%", paddingLeft: 32, paddingRight: 8, paddingTop: 8, paddingBottom: 8, borderRadius: 8, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 13, outline: "none", boxSizing: "border-box" as const, fontFamily: "var(--font-google-sans)" }} />
+              style={{ width: "100%", paddingLeft: 32, paddingRight: 8, paddingTop: 8, paddingBottom: 8, borderRadius: 6, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 13, outline: "none", boxSizing: "border-box" as const, fontFamily: "var(--font-google-sans)" }} />
           </div>
         </div>
         <div style={{ flex: 1, overflowY: "auto", padding: "4px 22px 4px" }}>
@@ -102,13 +102,13 @@ function LierModal({ classe, systeme, onClose, onSaved }: {
             const sel = selected.includes(act.id);
             return (
               <button key={act.id} onClick={() => toggle(act.id)}
-                style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 10px", borderRadius: 8, border: "none", cursor: "pointer", background: sel ? `${voile(color, 5)}` : "transparent", textAlign: "left", marginBottom: 2 }}
+                style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "8px 10px", borderRadius: 6, border: "none", cursor: "pointer", background: sel ? `${voile(color, 5)}` : "transparent", textAlign: "left", marginBottom: 2 }}
                 onMouseEnter={e => { if (!sel) e.currentTarget.style.background = "var(--fond-creux)"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = sel ? `${voile(color, 5)}` : "transparent"; }}>
-                <div style={{ width: 18, height: 18, borderRadius: 5, border: `2px solid ${sel ? color : "var(--gris)"}`, background: sel ? color : "transparent", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.12s" }}>
+                <div style={{ width: 18, height: 18, borderRadius: 6, border: `2px solid ${sel ? color : "var(--gris)"}`, background: sel ? color : "transparent", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.12s" }}>
                   {sel && <svg width="10" height="8" viewBox="0 0 9 7"><path d="M1 3.5L3.5 6L8 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                 </div>
-                <code style={{ fontSize: 10, fontWeight: 700, color: sel ? color : "var(--gris)", background: sel ? `${voile(color, 8)}` : "var(--carte-douce)", padding: "1px 6px", borderRadius: 4, flexShrink: 0 }}>{act.naema_code}</code>
+                <code style={{ fontSize: 10, fontWeight: 700, color: sel ? color : "var(--gris)", background: sel ? `${voile(color, 8)}` : "var(--carte-douce)", padding: "1px 6px", borderRadius: 6, flexShrink: 0 }}>{act.naema_code}</code>
                 <span style={{ fontSize: 13, color: sel ? "var(--encre)" : "var(--texte)", fontWeight: sel ? 600 : 400 }}>{act.nom}</span>
               </button>
             );
@@ -117,7 +117,7 @@ function LierModal({ classe, systeme, onClose, onSaved }: {
         <div style={{ padding: "12px 22px 18px", borderTop: "1px solid var(--bordure)", display: "flex", gap: 10, justifyContent: "flex-end" }}>
           <button onClick={onClose} className="ds-bouton ds-bouton--secondaire">Annuler</button>
           <button onClick={save} disabled={saving || ok}
-            style={{ display: "flex", alignItems: "center", gap: 7, height: 34, padding: "0 18px", borderRadius: 8, border: "none", background: ok ? "var(--vert-action)" : color, color: "var(--sur-bleu)", fontSize: 12.5, fontWeight: 600, cursor: "pointer", boxShadow: "var(--ombre-bouton)" }}>
+            style={{ display: "flex", alignItems: "center", gap: 7, height: 34, padding: "0 18px", borderRadius: 6, border: "none", background: ok ? "var(--vert-action)" : color, color: "var(--sur-bleu)", fontSize: 12.5, fontWeight: 600, cursor: "pointer", boxShadow: "var(--ombre-bouton)" }}>
             {ok ? <><Check size={13} /> Enregistré</> : saving ? <><Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> Enregistrement…</> : <><Link2 size={13} /> Enregistrer</>}
           </button>
         </div>
@@ -202,8 +202,8 @@ function OngletClassification({ systeme }: { systeme: "citi" | "nace" }) {
                 <span style={{ fontWeight: 700, color }}>{stats.classes_liees}</span>
                 <span style={{ color: "var(--gris)" }}>/{stats.classes} classes liées</span>
               </span>
-              <div style={{ width: 100, height: 5, background: "var(--carte-douce)", borderRadius: 999, overflow: "hidden" }}>
-                <div style={{ width: `${(stats.classes_liees / stats.classes) * 100}%`, height: "100%", background: color, borderRadius: 999, transition: "width 0.5s" }} />
+              <div style={{ width: 100, height: 5, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden" }}>
+                <div style={{ width: `${(stats.classes_liees / stats.classes) * 100}%`, height: "100%", background: color, borderRadius: 6, transition: "width 0.5s" }} />
               </div>
             </div>
           )}
@@ -211,7 +211,7 @@ function OngletClassification({ systeme }: { systeme: "citi" | "nace" }) {
             <Search size={13} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--gris)" }} />
             <input value={searchQ} onChange={e => setSearchQ(e.target.value)}
               placeholder={`Rechercher parmi ${classes.length} classes ${label}…`}
-              style={{ width: "100%", paddingLeft: 32, paddingRight: 8, paddingTop: 8, paddingBottom: 8, borderRadius: 8, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 12, outline: "none", boxSizing: "border-box" as const, fontFamily: "var(--font-google-sans)" }} />
+              style={{ width: "100%", paddingLeft: 32, paddingRight: 8, paddingTop: 8, paddingBottom: 8, borderRadius: 6, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 12, outline: "none", boxSizing: "border-box" as const, fontFamily: "var(--font-google-sans)" }} />
           </div>
           {searchQ && <p style={{ fontSize: 11, color: "var(--gris)", marginTop: 5 }}>{classesFiltrees.length} résultat{classesFiltrees.length > 1 ? "s" : ""}</p>}
         </div>
@@ -228,10 +228,10 @@ function OngletClassification({ systeme }: { systeme: "citi" | "nace" }) {
                 style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "9px 14px", border: "none", background: isSelected ? `${voile(color, 6)}` : "transparent", cursor: "pointer", textAlign: "left", borderLeft: `3px solid ${isSelected ? color : "transparent"}`, borderBottom: "1px solid var(--filet)" }}
                 onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = "var(--fond-creux)"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = isSelected ? `${voile(color, 6)}` : "transparent"; }}>
-                <code style={{ fontSize: 10, fontWeight: 700, color: isSelected ? color : "var(--gris)", background: isSelected ? `${voile(color, 8)}` : "var(--carte-douce)", padding: "2px 7px", borderRadius: 5, flexShrink: 0, minWidth: 52, textAlign: "center" as const }}>{code}</code>
+                <code style={{ fontSize: 10, fontWeight: 700, color: isSelected ? color : "var(--gris)", background: isSelected ? `${voile(color, 8)}` : "var(--carte-douce)", padding: "2px 7px", borderRadius: 6, flexShrink: 0, minWidth: 52, textAlign: "center" as const }}>{code}</code>
                 <span style={{ fontSize: 12, color: isSelected ? "var(--encre)" : "var(--texte)", fontWeight: isSelected ? 600 : 400, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cls.libelle}</span>
                 {cls.nb_correspondances > 0 && (
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "var(--vert)", background: "rgb(var(--vert-rgb) / 0.12)", padding: "2px 7px", borderRadius: 999, flexShrink: 0 }}>{cls.nb_correspondances}</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "var(--vert)", background: "rgb(var(--vert-rgb) / 0.12)", padding: "2px 7px", borderRadius: 6, flexShrink: 0 }}>{cls.nb_correspondances}</span>
                 )}
               </button>
             );
@@ -270,11 +270,11 @@ function OngletClassification({ systeme }: { systeme: "citi" | "nace" }) {
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {corrs.map(c => (
-                    <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: 8, background: "var(--carte)", border: "1px solid var(--filet-carte)" }}>
-                      <code style={{ fontSize: 10, fontWeight: 700, color: "var(--gris)", background: "var(--carte-douce)", padding: "2px 7px", borderRadius: 5, flexShrink: 0 }}>{c.naema_code}</code>
+                    <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px", borderRadius: 6, background: "var(--carte)", border: "1px solid var(--filet-carte)" }}>
+                      <code style={{ fontSize: 10, fontWeight: 700, color: "var(--gris)", background: "var(--carte-douce)", padding: "2px 7px", borderRadius: 6, flexShrink: 0 }}>{c.naema_code}</code>
                       <span style={{ fontSize: 13, color: "var(--encre)", flex: 1 }}>{c.activite.nom}</span>
                       <button onClick={() => delCorr(c.id)} disabled={deleting === c.id}
-                        style={{ width: 28, height: 28, borderRadius: 7, border: "none", cursor: "pointer", background: "rgb(var(--danger-rgb) / 0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        style={{ width: 28, height: 28, borderRadius: 6, border: "none", cursor: "pointer", background: "rgb(var(--danger-rgb) / 0.07)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         {deleting === c.id ? <Loader2 size={11} style={{ color: "var(--danger)", animation: "spin 1s linear infinite" }} /> : <Unlink size={11} style={{ color: "var(--danger)" }} />}
                       </button>
                     </div>
@@ -285,7 +285,7 @@ function OngletClassification({ systeme }: { systeme: "citi" | "nace" }) {
           </>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--gris)" }}>
-            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--fond)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+            <div style={{ width: 64, height: 64, borderRadius: "6px", background: "var(--fond)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
               <Link2 size={28} style={{ opacity: 0.3 }} />
             </div>
             <p style={{ fontSize: 16, fontWeight: 600, color: "var(--texte)", marginBottom: 6 }}>Sélectionnez une classe {label}</p>

@@ -45,7 +45,7 @@ export function SupprimerLigne({ visible, occupe, onConfirmer }: {
   visible: boolean; occupe: boolean; onConfirmer: () => void;
 }) {
   const [confirmer, setConfirmer] = useState(false);
-  const petit = { padding: "4px 10px", fontSize: 11.5, height: "auto", borderRadius: 7 };
+  const petit = { padding: "4px 10px", fontSize: 11.5, height: "auto", borderRadius: 6 };
   if (confirmer) {
     return (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}

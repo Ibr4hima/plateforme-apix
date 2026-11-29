@@ -141,10 +141,10 @@ export default function RegisterPage() {
         </div>
 
         {/* Carte */}
-        <div style={{ width: "100%", maxWidth: 432, background: "var(--carte)", borderRadius: 8, overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-1)" }}>
+        <div style={{ width: "100%", maxWidth: 432, background: "var(--carte)", borderRadius: 6, overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-1)" }}>
             {pending ? (
             <div style={{ padding: "30px 34px 28px", textAlign: "center" }}>
-              <span style={{ width: 46, height: 46, borderRadius: "50%", background: "rgb(var(--vert-rgb) / 0.10)", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+              <span style={{ width: 46, height: 46, borderRadius: "6px", background: "rgb(var(--vert-rgb) / 0.10)", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
                 <ShieldCheck size={22} style={{ color: "var(--vert)" }} />
               </span>
               <h1 style={{ fontWeight: 800, fontSize: "1.25rem", color: "var(--encre)", letterSpacing: "-0.02em", margin: 0 }}>Compte créé</h1>
@@ -153,7 +153,7 @@ export default function RegisterPage() {
                 est en attente de validation par un administrateur. Vous pourrez vous connecter dès qu&apos;il aura été activé.
               </p>
               <Link href="/login" className="login-cta"
-                style={{ display: "inline-flex", alignItems: "center", gap: 8, justifyContent: "center", marginTop: 20, height: 44, padding: "0 24px", borderRadius: 8, background: "var(--bleu-action)", color: "var(--sur-bleu)", fontWeight: 600, fontSize: 14, textDecoration: "none", boxShadow: "var(--ombre-bouton)" }}>
+                style={{ display: "inline-flex", alignItems: "center", gap: 8, justifyContent: "center", marginTop: 20, height: 44, padding: "0 24px", borderRadius: 6, background: "var(--bleu-action)", color: "var(--sur-bleu)", fontWeight: 600, fontSize: 14, textDecoration: "none", boxShadow: "var(--ombre-bouton)" }}>
                 Retour à la connexion
               </Link>
             </div>
@@ -177,7 +177,7 @@ export default function RegisterPage() {
                       placeholder="Entrez votre adresse email"
                       value={email}
                       onChange={e => setEmail(e.target.value)}
-                      style={{ width: "100%", height: 44, padding: "0 14px 0 40px", border: "1px solid var(--bordure-forte)", borderRadius: 8, fontSize: 14, color: "var(--encre)", background: "var(--carte)", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }}
+                      style={{ width: "100%", height: 44, padding: "0 14px 0 40px", border: "1px solid var(--bordure-forte)", borderRadius: 6, fontSize: 14, color: "var(--encre)", background: "var(--carte)", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }}
                     />
                   </div>
                 </div>
@@ -194,10 +194,10 @@ export default function RegisterPage() {
                       placeholder="12 caractères minimum"
                       value={password}
                       onChange={e => setPassword(e.target.value)}
-                      style={{ width: "100%", height: 44, padding: "0 44px 0 40px", border: "1px solid var(--bordure-forte)", borderRadius: 8, fontSize: 14, color: "var(--encre)", background: "var(--carte)", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }}
+                      style={{ width: "100%", height: 44, padding: "0 44px 0 40px", border: "1px solid var(--bordure-forte)", borderRadius: 6, fontSize: 14, color: "var(--encre)", background: "var(--carte)", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }}
                     />
                     <button type="button" className="login-eye" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                      style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--gris-fort)" }}>
+                      style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "6px", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--gris-fort)" }}>
                       {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
                   </div>
@@ -207,7 +207,7 @@ export default function RegisterPage() {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3px 12px", margin: "-4px 2px 0" }}>
                     {regles.map(r => (
                       <span key={r.l} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 600, color: r.ok ? "var(--vert)" : "var(--gris)", transition: "color 0.15s" }}>
-                        <span style={{ width: 12, height: 12, borderRadius: "50%", background: r.ok ? "rgb(var(--vert-rgb) / 0.12)" : "var(--fond-creux)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 8, lineHeight: 1, flexShrink: 0 }}>{r.ok ? "✓" : ""}</span>
+                        <span style={{ width: 12, height: 12, borderRadius: "6px", background: r.ok ? "rgb(var(--vert-rgb) / 0.12)" : "var(--fond-creux)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 8, lineHeight: 1, flexShrink: 0 }}>{r.ok ? "✓" : ""}</span>
                         {r.l}
                       </span>
                     ))}
@@ -226,23 +226,23 @@ export default function RegisterPage() {
                       placeholder="••••••••"
                       value={confirm}
                       onChange={e => setConfirm(e.target.value)}
-                      style={{ width: "100%", height: 44, padding: "0 44px 0 40px", border: "1px solid var(--bordure-forte)", borderRadius: 8, fontSize: 14, color: "var(--encre)", background: "var(--carte)", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }}
+                      style={{ width: "100%", height: 44, padding: "0 44px 0 40px", border: "1px solid var(--bordure-forte)", borderRadius: 6, fontSize: 14, color: "var(--encre)", background: "var(--carte)", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" }}
                     />
                     <button type="button" className="login-eye" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                      style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "50%", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--gris-fort)" }}>
+                      style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, borderRadius: "6px", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--gris-fort)" }}>
                       {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
                   </div>
                 </div>
 
                 {error && (
-                  <div className="login-error" style={{ background: "rgb(var(--danger-rgb) / 0.06)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", color: "var(--danger)", fontSize: 12.5, fontWeight: 500, padding: "9px 13px", borderRadius: 8, textAlign: "center" }}>
+                  <div className="login-error" style={{ background: "rgb(var(--danger-rgb) / 0.06)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", color: "var(--danger)", fontSize: 12.5, fontWeight: 500, padding: "9px 13px", borderRadius: 6, textAlign: "center" }}>
                     {error}
                   </div>
                 )}
 
                 <button type="submit" disabled={loading} className="login-cta"
-                  style={{ width: "100%", height: 46, borderRadius: 8, border: "1px solid transparent", cursor: "pointer", background: "var(--bleu-action)", color: "var(--sur-bleu)", fontWeight: 600, fontSize: 14.5, letterSpacing: "0.01em", boxShadow: "var(--ombre-bouton)", fontFamily: "var(--font-google-sans)", marginTop: 2 }}>
+                  style={{ width: "100%", height: 46, borderRadius: 6, border: "1px solid transparent", cursor: "pointer", background: "var(--bleu-action)", color: "var(--sur-bleu)", fontWeight: 600, fontSize: 14.5, letterSpacing: "0.01em", boxShadow: "var(--ombre-bouton)", fontFamily: "var(--font-google-sans)", marginTop: 2 }}>
                   {loading ? (
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 8, justifyContent: "center" }}>
                       <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> Création…

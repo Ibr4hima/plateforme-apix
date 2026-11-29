@@ -61,7 +61,7 @@ function TuilePotentialite({ p, couleur, onOuvrir, onSurvol }: { p:any; couleur:
   const nbActs = (p.activite_ids||[]).length;
   return (
     <div {...carteCliquable(onOuvrir)}
-      style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:8,cursor:"pointer",transition:"border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s",minWidth:0}}
+      style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:6,cursor:"pointer",transition:"border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s",minWidth:0}}
       onMouseEnter={ev=>{
         onSurvol();
         ev.currentTarget.style.borderColor="var(--filet-carte-survol)";ev.currentTarget.style.background="var(--carte)";ev.currentTarget.style.transform="translateY(-1px)";ev.currentTarget.style.boxShadow="var(--ombre-survol)";
@@ -75,7 +75,7 @@ function TuilePotentialite({ p, couleur, onOuvrir, onSurvol }: { p:any; couleur:
         const span = (ev.currentTarget.querySelector("[data-marquee]") as HTMLElement | null)?.firstElementChild as HTMLElement | null;
         if (span) { span.style.transition = "transform 0.4s ease"; span.style.transform = "translateX(0)"; }
       }}>
-      <span style={{width:6,height:6,borderRadius:"50%",background:couleur,flexShrink:0}}/>
+      <span style={{width:6,height:6,borderRadius:"6px",background:couleur,flexShrink:0}}/>
       <div data-marquee style={{flex:1,minWidth:0,fontSize:12.5,fontWeight:600,color:"var(--encre)",overflow:"hidden",whiteSpace:"nowrap" as const}}>
         <span style={{display:"inline-block"}}>{potTitle(p)}</span>
       </div>
@@ -201,7 +201,7 @@ export default function OpportunitesPage() {
   const grilleProjets = useMemo(() => projets.map(p=>{
       return (
       <div key={p.id} {...carteCliquable(()=>setProjSelId(p.id))}
-        style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:8,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:13}}
+        style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:6,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:13}}
         onMouseEnter={ev=>{precharger(urlProjet(p.id));ev.currentTarget.style.boxShadow="var(--ombre-survol)";ev.currentTarget.style.transform="translateY(-2px)";ev.currentTarget.style.borderColor="var(--filet-carte-survol)";}}
         onMouseLeave={ev=>{ev.currentTarget.style.boxShadow="var(--ombre-1)";ev.currentTarget.style.transform="none";ev.currentTarget.style.borderColor="var(--filet-carte)";
             ev.currentTarget.querySelectorAll("[data-marquee]").forEach(box=>{
@@ -236,10 +236,10 @@ export default function OpportunitesPage() {
     const meta = NIVEAUX_POTS.find(x=>x.key===selectedNiveau)!;
     const items = pots.filter((p:any)=>p.niveau===selectedNiveau);
     const bandeau = (
-      <div style={{display:"flex",alignItems:"center",gap:15,padding:"15px 20px",margin:"26px 0 18px",borderRadius:8,
+      <div style={{display:"flex",alignItems:"center",gap:15,padding:"15px 20px",margin:"26px 0 18px",borderRadius:6,
         background:voile(meta.color, 4),
         border:`1px solid ${voile(meta.color, 13)}`}}>
-        <div style={{width:44,height:44,borderRadius:8,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:"var(--carte)",border:`1px solid ${voile(meta.color, 20)}`,boxShadow:"var(--ombre-1)"}}>
+        <div style={{width:44,height:44,borderRadius:6,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:"var(--carte)",border:`1px solid ${voile(meta.color, 20)}`,boxShadow:"var(--ombre-1)"}}>
           <span style={{fontSize:14,fontWeight:800,color:meta.color,fontVariantNumeric:"tabular-nums"}}>{items.length}</span>
         </div>
         <div style={{minWidth:0,flex:1}}>
@@ -273,7 +273,7 @@ export default function OpportunitesPage() {
           onOuvrir={()=>setPotSel(p)} onSurvol={()=>precharger(urlPotentialite(p.id))}/>;
         // Pôles : pas de regroupement pertinent → conteneur sans en-tête
         if (selectedNiveau==="pole") return (
-          <div style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:8,boxShadow:"var(--ombre-1)"}}>
+          <div style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:6,boxShadow:"var(--ombre-1)"}}>
             <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,padding:16}}>
               {items.map(tuile)}
             </div>
@@ -287,10 +287,10 @@ export default function OpportunitesPage() {
           return (
             <div key={cle}>
               {/* Bandeau du rattachement territorial */}
-              <div style={{display:"flex",alignItems:"center",gap:15,padding:"15px 20px",marginBottom:14,borderRadius:8,
+              <div style={{display:"flex",alignItems:"center",gap:15,padding:"15px 20px",marginBottom:14,borderRadius:6,
                 background:voile(meta.color, 4),
                 border:`1px solid ${voile(meta.color, 13)}`}}>
-                <div style={{width:44,height:44,borderRadius:8,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:"var(--carte)",border:`1px solid ${voile(meta.color, 20)}`,boxShadow:"var(--ombre-1)"}}>
+                <div style={{width:44,height:44,borderRadius:6,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:"var(--carte)",border:`1px solid ${voile(meta.color, 20)}`,boxShadow:"var(--ombre-1)"}}>
                   <span style={{fontSize:14,fontWeight:800,color:meta.color,fontVariantNumeric:"tabular-nums"}}>{fiches.length}</span>
                 </div>
                 <div style={{minWidth:0,flex:1}}>
@@ -299,7 +299,7 @@ export default function OpportunitesPage() {
                 </div>
               </div>
               {/* Fiches du groupe */}
-              <div style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:8,boxShadow:"var(--ombre-1)"}}>
+              <div style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:6,boxShadow:"var(--ombre-1)"}}>
                 <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,padding:16}}>
                   {fiches.map(tuile)}
                 </div>
@@ -329,10 +329,10 @@ export default function OpportunitesPage() {
         {bras.map(bra=>(
           <div key={bra.id}>
             {/* Bandeau de la branche */}
-            <div style={{display:"flex",alignItems:"center",gap:15,padding:"15px 20px",marginBottom:14,borderRadius:8,
+            <div style={{display:"flex",alignItems:"center",gap:15,padding:"15px 20px",marginBottom:14,borderRadius:6,
               background:voile(meta.color, 4),
               border:`1px solid ${voile(meta.color, 13)}`}}>
-              <div style={{width:44,height:44,borderRadius:8,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:"var(--carte)",border:`1px solid ${voile(meta.color, 20)}`,boxShadow:"var(--ombre-1)"}}>
+              <div style={{width:44,height:44,borderRadius:6,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",background:"var(--carte)",border:`1px solid ${voile(meta.color, 20)}`,boxShadow:"var(--ombre-1)"}}>
                 <span style={{fontSize:14,fontWeight:800,color:meta.color,fontVariantNumeric:"tabular-nums"}}>{bra.items.length}</span>
               </div>
               <div style={{minWidth:0,flex:1}}>
@@ -341,11 +341,11 @@ export default function OpportunitesPage() {
               </div>
             </div>
             {/* Activités de la branche */}
-            <div style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:8,boxShadow:"var(--ombre-1)"}}>
+            <div style={{background:"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:6,boxShadow:"var(--ombre-1)"}}>
               <div style={{display:"grid",gridTemplateColumns:`repeat(${selectedSecAvg==="secondaire"?2:3},1fr)`,gap:10,padding:16}}>
                 {bra.items.map((a:any)=>(
                   <div key={a.id} {...carteCliquable(()=>setAvgSel(a))}
-                    style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:8,cursor:"pointer",transition:"border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s",minWidth:0}}
+                    style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:6,cursor:"pointer",transition:"border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s",minWidth:0}}
                     onMouseEnter={ev=>{
                       precharger(urlAvantage(a.id));
                       ev.currentTarget.style.borderColor="var(--filet-carte-survol)";ev.currentTarget.style.background="var(--carte)";ev.currentTarget.style.transform="translateY(-1px)";ev.currentTarget.style.boxShadow="var(--ombre-survol)";
@@ -359,7 +359,7 @@ export default function OpportunitesPage() {
                       const span = (ev.currentTarget.querySelector("[data-marquee]") as HTMLElement | null)?.firstElementChild as HTMLElement | null;
                       if (span) { span.style.transition = "transform 0.4s ease"; span.style.transform = "translateX(0)"; }
                     }}>
-                    <span style={{width:6,height:6,borderRadius:"50%",background:meta.color,flexShrink:0}}/>
+                    <span style={{width:6,height:6,borderRadius:"6px",background:meta.color,flexShrink:0}}/>
                     <div data-marquee style={{flex:1,minWidth:0,fontSize:12.5,fontWeight:600,color:"var(--encre)",overflow:"hidden",whiteSpace:"nowrap" as const}}>
                       <span style={{display:"inline-block"}}>{a.activite_nom}</span>
                     </div>
@@ -462,13 +462,13 @@ export default function OpportunitesPage() {
                       const pct = total>0 ? Math.round(count/total*100) : 0;
                       return (
                         <div key={n.key} {...(count>0?carteCliquable(()=>setSelectedNiveau(selectedNiveau===n.key?null:n.key)):{})}
-                          style={{background:"var(--carte)",border:selectedNiveau===n.key?`1px solid ${voile(n.color, 53)}`:"1px solid var(--filet-carte)",borderRadius:8,cursor:count>0?"pointer":"default",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:selectedNiveau===n.key?"var(--ombre-survol)":"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:14,opacity:count>0?1:0.55}}
+                          style={{background:"var(--carte)",border:selectedNiveau===n.key?`1px solid ${voile(n.color, 53)}`:"1px solid var(--filet-carte)",borderRadius:6,cursor:count>0?"pointer":"default",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:selectedNiveau===n.key?"var(--ombre-survol)":"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:14,opacity:count>0?1:0.55}}
                           onMouseEnter={ev=>{if(count>0){precharger(urlNiveau(n.key));ev.currentTarget.style.boxShadow="var(--ombre-survol)";ev.currentTarget.style.transform="translateY(-2px)";ev.currentTarget.style.borderColor=selectedNiveau===n.key?`${voile(n.color, 53)}`:"var(--filet-carte-survol)";}}}
                           onMouseLeave={ev=>{ev.currentTarget.style.boxShadow=selectedNiveau===n.key?"var(--ombre-survol)":"var(--ombre-1)";ev.currentTarget.style.transform="none";ev.currentTarget.style.borderColor=selectedNiveau===n.key?`${voile(n.color, 53)}`:"var(--filet-carte)";}}>
 
                           {/* Niveau */}
                           <div style={{display:"flex",alignItems:"center",gap:7,minWidth:0}}>
-                            <span style={{width:7,height:7,borderRadius:"50%",background:n.color,flexShrink:0}}/>
+                            <span style={{width:7,height:7,borderRadius:"6px",background:n.color,flexShrink:0}}/>
                             <span style={{fontSize:10.5,fontWeight:800,color:n.color,letterSpacing:"0.1em",textTransform:"uppercase" as const,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{n.label}</span>
                           </div>
 
@@ -480,8 +480,8 @@ export default function OpportunitesPage() {
 
                           {/* Couverture des fiches */}
                           <div style={{marginTop:"auto"}}>
-                            <div style={{height:6,background:"var(--carte-douce)",borderRadius:99,overflow:"hidden",marginBottom:7}}>
-                              <div style={{height:"100%",width:`${Math.max(pct>0?4:0,pct)}%`,background:n.color,borderRadius:99,transition:"width 0.4s ease"}}/>
+                            <div style={{height:6,background:"var(--carte-douce)",borderRadius:6,overflow:"hidden",marginBottom:7}}>
+                              <div style={{height:"100%",width:`${Math.max(pct>0?4:0,pct)}%`,background:n.color,borderRadius:6,transition:"width 0.4s ease"}}/>
                             </div>
                             <p style={{fontSize:11,fontWeight:600,color:count>0?"var(--texte)":"var(--gris)"}}>
                               {count>0
@@ -531,13 +531,13 @@ export default function OpportunitesPage() {
                       const pct = actCount>0 ? Math.round(count/actCount*100) : 0;
                       return (
                         <div key={s.key} {...(count>0?carteCliquable(()=>setSelectedSecAvg(selectedSecAvg===s.key?null:s.key)):{})}
-                          style={{background:"var(--carte)",border:selectedSecAvg===s.key?`1px solid ${voile(s.color, 53)}`:"1px solid var(--filet-carte)",borderRadius:8,cursor:count>0?"pointer":"default",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:selectedSecAvg===s.key?"var(--ombre-survol)":"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:14,opacity:count>0?1:0.55}}
+                          style={{background:"var(--carte)",border:selectedSecAvg===s.key?`1px solid ${voile(s.color, 53)}`:"1px solid var(--filet-carte)",borderRadius:6,cursor:count>0?"pointer":"default",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:selectedSecAvg===s.key?"var(--ombre-survol)":"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:14,opacity:count>0?1:0.55}}
                           onMouseEnter={ev=>{if(count>0){ev.currentTarget.style.boxShadow="var(--ombre-survol)";ev.currentTarget.style.transform="translateY(-2px)";ev.currentTarget.style.borderColor=selectedSecAvg===s.key?`${voile(s.color, 53)}`:"var(--filet-carte-survol)";}}}
                           onMouseLeave={ev=>{ev.currentTarget.style.boxShadow=selectedSecAvg===s.key?"var(--ombre-survol)":"var(--ombre-1)";ev.currentTarget.style.transform="none";ev.currentTarget.style.borderColor=selectedSecAvg===s.key?`${voile(s.color, 53)}`:"var(--filet-carte)";}}>
 
                           {/* Secteur */}
                           <div style={{display:"flex",alignItems:"center",gap:7,minWidth:0}}>
-                            <span style={{width:7,height:7,borderRadius:"50%",background:s.color,flexShrink:0}}/>
+                            <span style={{width:7,height:7,borderRadius:"6px",background:s.color,flexShrink:0}}/>
                             <span style={{fontSize:10.5,fontWeight:800,color:s.color,letterSpacing:"0.1em",textTransform:"uppercase" as const,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{s.label}</span>
                           </div>
 
@@ -549,8 +549,8 @@ export default function OpportunitesPage() {
 
                           {/* Couverture des avantages */}
                           <div style={{marginTop:"auto"}}>
-                            <div style={{height:6,background:"var(--carte-douce)",borderRadius:99,overflow:"hidden",marginBottom:7}}>
-                              <div style={{height:"100%",width:`${Math.max(pct>0?4:0,pct)}%`,background:s.color,borderRadius:99,transition:"width 0.4s ease"}}/>
+                            <div style={{height:6,background:"var(--carte-douce)",borderRadius:6,overflow:"hidden",marginBottom:7}}>
+                              <div style={{height:"100%",width:`${Math.max(pct>0?4:0,pct)}%`,background:s.color,borderRadius:6,transition:"width 0.4s ease"}}/>
                             </div>
                             <p style={{fontSize:11,fontWeight:600,color:count>0?"var(--texte)":"var(--gris)"}}>
                               {count>0

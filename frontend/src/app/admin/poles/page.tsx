@@ -29,22 +29,22 @@ function RegionsMultiSelect({
   return (
     <div style={{ position: "relative" }}>
       <div onClick={() => setOpen(!open)} style={{
-        background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8,
+        background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6,
         padding: "9px 12px", fontSize: 13, cursor: "pointer", minHeight: 38,
         display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4,
       }}>
         {noms.length === 0
           ? <span style={{ color: "var(--gris)" }}>Sélectionner des régions…</span>
           : noms.map(n => (
-            <span key={n} style={{ fontSize: 11, fontWeight: 600, color: "var(--violet)", background: "rgb(var(--violet-rgb) / 0.1)", padding: "2px 8px", borderRadius: 999 }}>{n}</span>
+            <span key={n} style={{ fontSize: 11, fontWeight: 600, color: "var(--violet)", background: "rgb(var(--violet-rgb) / 0.1)", padding: "2px 8px", borderRadius: 6 }}>{n}</span>
           ))
         }
       </div>
       {open && (
-        <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 200, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, boxShadow: "var(--ombre-2)", maxHeight: 260, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 200, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-2)", maxHeight: 260, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <div style={{ padding: "8px 10px", borderBottom: "1px solid var(--bordure)" }}>
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher…"
-              style={{ width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "6px 10px", fontSize: 12, outline: "none", boxSizing: "border-box" as const }} />
+              style={{ width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "6px 10px", fontSize: 12, outline: "none", boxSizing: "border-box" as const }} />
           </div>
           <div style={{ overflowY: "auto", maxHeight: 210 }}>
             {filtered.map(r => (
@@ -53,7 +53,7 @@ function RegionsMultiSelect({
                 onMouseEnter={e => { if (!selected.includes(r.id)) e.currentTarget.style.background = "var(--fond-creux)"; }}
                 onMouseLeave={e => { e.currentTarget.style.background = selected.includes(r.id) ? "rgb(var(--violet-rgb) / 0.05)" : "var(--carte)"; }}
               >
-                <div style={{ width: 18, height: 18, borderRadius: 5, border: `2px solid ${selected.includes(r.id) ? "var(--violet)" : "var(--bordure-forte)"}`, background: selected.includes(r.id) ? "var(--violet-action)" : "var(--carte)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div style={{ width: 18, height: 18, borderRadius: 6, border: `2px solid ${selected.includes(r.id) ? "var(--violet)" : "var(--bordure-forte)"}`, background: selected.includes(r.id) ? "var(--violet-action)" : "var(--carte)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   {selected.includes(r.id) && <Check size={11} color="var(--sur-bleu)" strokeWidth={3} />}
                 </div>
                 <span style={{ fontSize: 13, color: "var(--encre)" }}>{r.nom}</span>
@@ -85,7 +85,7 @@ function PoleForm({
   const [description,setDescription]= useState(initial?.description || "");
   const [error,      setError]      = useState("");
 
-  const IS: any = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
+  const IS: any = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
   const LS: any = { fontSize: 12, fontWeight: 600, color: "var(--texte)", marginBottom: 4, display: "block" };
 
   const handleSubmit = async () => {
@@ -95,7 +95,7 @@ function PoleForm({
   };
 
   return (
-    <div style={{ background: "var(--carte-douce)", border: "1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius: 8, padding: "20px 24px" }}>
+    <div style={{ background: "var(--carte-douce)", border: "1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius: 6, padding: "20px 24px" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
           <label style={LS}>Nom du pôle *</label>
@@ -218,9 +218,9 @@ export default function PolesPage() {
                   saving={savingId === p.id}
                 />
               ) : (
-                <div style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderLeft: "4px solid var(--violet)", borderRadius: 8, padding: "14px 20px", display: "flex", alignItems: "flex-start", gap: 16 }}>
+                <div style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderLeft: "4px solid var(--violet)", borderRadius: 6, padding: "14px 20px", display: "flex", alignItems: "flex-start", gap: 16 }}>
                   {/* Numéro */}
-                  <div style={{ width: 36, height: 36, borderRadius: 8, background: "rgb(var(--violet-rgb) / 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 6, background: "rgb(var(--violet-rgb) / 0.1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <span style={{ fontSize: 12, fontWeight: 800, color: "var(--violet)" }}>{p.id}</span>
                   </div>
                   {/* Infos */}
@@ -233,10 +233,10 @@ export default function PolesPage() {
                   </div>
                   {/* Actions */}
                   <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                    <button onClick={() => setEditingId(p.id)} style={{ background: "rgb(var(--violet-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 7, padding: "6px 9px" }}>
+                    <button onClick={() => setEditingId(p.id)} style={{ background: "rgb(var(--violet-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "6px 9px" }}>
                       <Pencil size={13} style={{ color: "var(--violet)" }} />
                     </button>
-                    <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 7, padding: "6px 9px" }}>
+                    <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id} style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "6px 9px" }}>
                       {deletingId === p.id ? <Loader2 size={13} style={{ color: "var(--danger)", animation: "spin 1s linear infinite" }} /> : <Trash2 size={13} style={{ color: "var(--danger)" }} />}
                     </button>
                   </div>
@@ -255,7 +255,7 @@ export default function PolesPage() {
               />
             ) : (
               <button onClick={() => setShowCreate(true)}
-                style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "12px 20px", borderRadius: 8, border: "2px dashed var(--bordure-forte)", background: "transparent", color: "var(--gris)", fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "all 0.2s", fontFamily: "var(--font-google-sans)" }}
+                style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "12px 20px", borderRadius: 6, border: "2px dashed var(--bordure-forte)", background: "transparent", color: "var(--gris)", fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "all 0.2s", fontFamily: "var(--font-google-sans)" }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--violet)"; e.currentTarget.style.color = "var(--violet)"; e.currentTarget.style.background = "rgb(var(--violet-rgb) / 0.03)"; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--bordure-forte)"; e.currentTarget.style.color = "var(--gris)"; e.currentTarget.style.background = "transparent"; }}
               >

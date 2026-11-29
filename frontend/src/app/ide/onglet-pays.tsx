@@ -275,14 +275,14 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                   return (
                     <div style={{ marginBottom:8, marginLeft:6 }}>
                       <button onClick={()=>{ setPaysSelec("Sénégal"); setPaysComp(prev=>prev.filter(n=>n!=="Sénégal")); }}
-                        style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:7, border:"none", cursor:"pointer", background:"transparent", textAlign:"left" as const, width:"100%" }}
+                        style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:6, border:"none", cursor:"pointer", background:"transparent", textAlign:"left" as const, width:"100%" }}
                         onMouseEnter={e=>{(e.currentTarget as HTMLElement).style.background="var(--carte-douce)";}}
                         onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.background="transparent";}}>
-                        <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, background:sel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                        <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, background:sel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
                           
                         </div>
                         <span style={{ fontSize:12, color:"var(--texte)", fontWeight:sel?700:400 }}>Sénégal</span>
-                        <span style={{ marginLeft:"auto", fontSize:9, color:"var(--gris)", fontWeight:600, background:"var(--carte-douce)", padding:"1px 5px", borderRadius:4 }}>Réf.</span>
+                        <span style={{ marginLeft:"auto", fontSize:9, color:"var(--gris)", fontWeight:600, background:"var(--carte-douce)", padding:"1px 5px", borderRadius:6 }}>Réf.</span>
                       </button>
                     </div>
                   );
@@ -300,7 +300,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                     return (
                       <div key={continent} style={{ marginBottom:6 }}>
                         <button onClick={()=>toggleCont(continent)}
-                          style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"5px 8px", borderRadius:7, background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", marginBottom:3 }}>
+                          style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"5px 8px", borderRadius:6, background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", marginBottom:3 }}>
                           <span style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", letterSpacing:"0.1em", textTransform:"uppercase" as const }}>{continent}</span>
                           <ChevronDown size={11} style={{ color:"var(--bleu)", transform:isOpen?"rotate(0deg)":"rotate(-90deg)", transition:"transform 0.15s" }}/>
                         </button>
@@ -310,8 +310,8 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                             {(paysInZone as any[]).map((p:any) => {
                               const sel = paysSelec === p.nom;
                               if (p.nom==="Sénégal") return (
-                                <div key={p.nom} style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:7, width:"100%", opacity:0.35, cursor:"not-allowed" as const }}>
-                                  <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, background:sel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                                <div key={p.nom} style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:6, width:"100%", opacity:0.35, cursor:"not-allowed" as const }}>
+                                  <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, background:sel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
                                     
                                   </div>
                                   <span style={{ fontSize:12, color:"var(--texte)", fontWeight:400, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{p.nom}</span>
@@ -320,10 +320,10 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                               );
                               return (
                                 <button key={p.nom} onClick={()=>{ setPaysSelec(p.nom); setPaysComp(prev=>prev.filter(n=>n!==p.nom)); }}
-                                  style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:7, border:"none", cursor:"pointer", background:"transparent", textAlign:"left" as const, width:"100%" }}
+                                  style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 8px", borderRadius:6, border:"none", cursor:"pointer", background:"transparent", textAlign:"left" as const, width:"100%" }}
                                   onMouseEnter={e=>{if(!sel)(e.currentTarget as HTMLElement).style.background="var(--carte-douce)";}}
                                   onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.background="transparent";}}>
-                                  <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, background:sel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                                  <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, background:sel?"var(--bleu-action)":"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
                                     
                                   </div>
                                   <span style={{ fontSize:12, color:"var(--texte)", fontWeight:sel?700:400, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{p.nom}</span>
@@ -370,7 +370,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                         const sel=anneesSpec.includes(a);
                         return (
                           <button key={a} onClick={()=>setAnneesSpec(prev=>sel?prev.filter(x=>x!==a):[...prev,a].sort())}
-                            style={{ padding:"5px 0", borderRadius:5, border:`1px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:10, fontWeight:sel?700:400, textAlign:"center" as const, background:sel?"var(--bleu-action)":"var(--carte-douce)", color:sel?"var(--sur-bleu)":"var(--texte)", transition:"all 0.1s" }}>
+                            style={{ padding:"5px 0", borderRadius:6, border:`1px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:10, fontWeight:sel?700:400, textAlign:"center" as const, background:sel?"var(--bleu-action)":"var(--carte-douce)", color:sel?"var(--sur-bleu)":"var(--texte)", transition:"all 0.1s" }}>
                             {a}
                           </button>
                         );
@@ -423,7 +423,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                   </>
                 ) : (
                   <>
-                    <div style={{ width:10, height:10, borderRadius:"50%", background:couleur, flexShrink:0 }} />
+                    <div style={{ width:10, height:10, borderRadius:"6px", background:couleur, flexShrink:0 }} />
                     <h2 style={{ fontWeight:800, fontSize:"1.3rem", color:"var(--encre)" }}>{paysSelec}</h2>
                   </>
                 );
@@ -457,12 +457,12 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
           {!estComparatif && !loading && <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10, marginBottom:20 }}>
             {stCards ? stCards.map(c=>(
               <div key={c.label} {...carteCliquable(()=>ficheKpi.ouvrir({ kpi: c.kpi, definition: c.definition }))}
-                style={{ background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:"1px solid rgb(var(--encre-rgb) / 0.12)", cursor:"pointer", boxShadow:"none", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", minWidth:0 }}
+                style={{ background:"var(--carte)", borderRadius:6, padding:"13px 14px", border:"1px solid rgb(var(--encre-rgb) / 0.12)", cursor:"pointer", boxShadow:"none", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", minWidth:0 }}
                 onMouseEnter={e=>{ e.currentTarget.style.boxShadow="var(--ombre-survol)"; e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.35)"; }}
                 onMouseLeave={e=>{ e.currentTarget.style.boxShadow="none"; e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.borderColor="rgb(var(--encre-rgb) / 0.12)"; }}>
                 <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:7, flexWrap:"wrap" as const }}>
                   <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:"var(--bleu)", textTransform:"uppercase" as const, lineHeight:1.4 }}>{c.label}</p>
-                  {c.annee != null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:4, lineHeight:1.5, flexShrink:0 }}>{c.annee}</span>}
+                  {c.annee != null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:6, lineHeight:1.5, flexShrink:0 }}>{c.annee}</span>}
                 </div>
                 <p style={{ fontSize:"1.15rem", fontWeight:800, color:"var(--encre)", lineHeight:1 }}>{c.val}</p>
                 <div style={{ marginTop:5, minHeight:12, display:"flex", alignItems:"center", gap:5, flexWrap:"wrap" as const }}>
@@ -479,7 +479,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
               const pickerOuvert = pickerSlot === slot;
               return (
                 <div key={k.id} className="kpi-card" {...carteCliquable(()=>ficheKpi.ouvrir({ kpi: k, definition: null }))}
-                  style={{ position:"relative", background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:`1px solid ${pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"}`, cursor:"pointer", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow:"none", minWidth:0, zIndex:pickerOuvert?5:undefined }}
+                  style={{ position:"relative", background:"var(--carte)", borderRadius:6, padding:"13px 14px", border:`1px solid ${pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"}`, cursor:"pointer", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow:"none", minWidth:0, zIndex:pickerOuvert?5:undefined }}
                   onMouseEnter={e=>{ e.currentTarget.style.boxShadow="var(--ombre-survol)"; e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.35)"; }}
                   onMouseLeave={e=>{ e.currentTarget.style.boxShadow="none"; e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.borderColor=pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"; }}>
                   {/* Remplacer ce KPI – icône révélée au survol de la card */}
@@ -488,7 +488,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                     <div style={{ marginBottom:7, paddingRight:26 }}>
                       <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" as const }}>
                         <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:"var(--bleu)", textTransform:"uppercase" as const, lineHeight:1.4 }}>{main}</p>
-                        {k.annee != null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:4, lineHeight:1.5, flexShrink:0 }}>{k.annee}</span>}
+                        {k.annee != null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:6, lineHeight:1.5, flexShrink:0 }}>{k.annee}</span>}
                       </div>
                       {k.annee == null && suffix && <p style={{ fontSize:8.5, fontWeight:600, letterSpacing:"0.06em", color:"var(--gris)", textTransform:"uppercase" as const, marginTop:2, lineHeight:1.3 }}>{suffix}</p>}
                     </div>
@@ -511,7 +511,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
               const pickerOuvert = pickerSlot === slot;
               return (
                 <div key={`empty-${i}`} data-picker-trigger {...carteCliquable(()=>setPickerSlot(pickerOuvert?-1:slot), "Ajouter un indicateur")}
-                  style={{ position:"relative", background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:`1.5px dashed ${pickerOuvert?"var(--bleu)":"var(--bordure-forte)"}`, display:"flex", flexDirection:"column" as const, alignItems:"center", justifyContent:"center", gap:4, minHeight:90, cursor:"pointer", transition:"border-color 0.15s", zIndex:pickerOuvert?5:undefined }}
+                  style={{ position:"relative", background:"var(--carte)", borderRadius:6, padding:"13px 14px", border:`1.5px dashed ${pickerOuvert?"var(--bleu)":"var(--bordure-forte)"}`, display:"flex", flexDirection:"column" as const, alignItems:"center", justifyContent:"center", gap:4, minHeight:90, cursor:"pointer", transition:"border-color 0.15s", zIndex:pickerOuvert?5:undefined }}
                   onMouseEnter={e=>{ e.currentTarget.style.borderColor="var(--bleu)"; }}
                   onMouseLeave={e=>{ if(!pickerOuvert) e.currentTarget.style.borderColor="var(--bordure-forte)"; }}>
                   <span style={{ fontSize:20, color:pickerOuvert?"var(--bleu)":"var(--gris)", lineHeight:1 }}>+</span>

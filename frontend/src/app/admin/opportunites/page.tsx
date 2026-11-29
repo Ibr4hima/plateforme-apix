@@ -41,7 +41,7 @@ const SECTEURS_AVGS = [
   {key:"tertiaire",  label:"Secteur Tertiaire",  color:"var(--vert)"},
 ] as const;
 
-const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:8, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
+const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:6, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
 const LS: any  = { fontSize:12, fontWeight:600, color:"var(--texte)", marginBottom:5, display:"block" };
 const SEC: any = { fontSize:11, fontWeight:700, color:"var(--orange)", letterSpacing:"0.12em", textTransform:"uppercase" as const, marginBottom:12, paddingBottom:8, borderBottom:"1px solid var(--bordure-forte)" };
 
@@ -219,7 +219,7 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
 
       {/* Zone géographique – titre fixe en mode édition, sélection en mode création */}
       {edit ? (
-        <div style={{ padding:"14px 18px", background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:8 }}>
+        <div style={{ padding:"14px 18px", background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:6 }}>
           <div style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", textTransform:"uppercase" as const, letterSpacing:"0.12em", marginBottom:6 }}>Fiche de potentialités</div>
           <div style={{ fontSize:16, fontWeight:700, color:"var(--encre)" }}>{titreAuto() || edit.titre}</div>
         </div>
@@ -316,7 +316,7 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
         {fichiers.length > 0 && (
           <div style={{ display:"flex", flexDirection:"column" as const, gap:5, marginBottom:8 }}>
             {fichiers.map((f:any)=>(
-              <div key={f.id} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:8, padding:"8px 12px" }}>
+              <div key={f.id} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:6, padding:"8px 12px" }}>
                 <FileText size={13} style={{ color:"var(--bleu)", flexShrink:0 }}/>
                 <LienDocument href={`${API}/opportunites/potentialites/${edit?.id}/fichiers/${f.id}/download`}
                   style={{ fontSize:13, flex:1, color:"var(--encre)", fontWeight:500, textDecoration:"none" }}>{f.titre||f.fichier_nom}</LienDocument>
@@ -328,7 +328,7 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
             ))}
           </div>
         )}
-        <label style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", borderRadius:8, cursor:"pointer", border:"2px dashed var(--bordure-forte)", background:"var(--carte-douce)", transition:"border-color 0.15s" }}
+        <label style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", borderRadius:6, cursor:"pointer", border:"2px dashed var(--bordure-forte)", background:"var(--carte-douce)", transition:"border-color 0.15s" }}
           onMouseEnter={e=>e.currentTarget.style.borderColor="var(--bleu)"}
           onMouseLeave={e=>e.currentTarget.style.borderColor="var(--bordure-forte)"}>
           <Upload size={14} color="var(--gris)"/>
@@ -342,7 +342,7 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
         {pdfQueue.length > 0 && (
           <div style={{ display:"flex", flexDirection:"column" as const, gap:5, marginTop:8 }}>
             {pdfQueue.map((p,i)=>(
-              <div key={i} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--violet-rgb) / 0.05)", border:"1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius:8, padding:"8px 12px" }}>
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--violet-rgb) / 0.05)", border:"1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius:6, padding:"8px 12px" }}>
                 <FileText size={13} style={{color:"var(--violet)",flexShrink:0}}/>
                 <input value={p.titre} onChange={e=>setPdfQueue(prev=>prev.map((x,j)=>j===i?{...x,titre:e.target.value}:x))}
                   placeholder="Titre du document" style={{ flex:1, background:"transparent", border:"none", borderBottom:"1px solid rgb(var(--violet-rgb) / 0.3)", outline:"none", fontSize:12.5, padding:"2px 0", fontFamily:"var(--font-google-sans)" }}/>
@@ -447,14 +447,14 @@ function AvantageModal({ open, onClose, edit, onSaved }:
   // Colonne de sélection simple (cascade Secteur → Branche → Activité)
   const AvgCol = ({ title, color, open: colOpen, onToggle, count, children }: any) => (
     <div style={{flex:1,minWidth:0}}>
-      <button onClick={onToggle} style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",padding:"8px 10px",background:count>0?voile(color, 3):"var(--carte-douce)",border:`1px solid ${count>0?voile(color, 19):"var(--bordure-forte)"}`,borderRadius:8,cursor:"pointer",marginBottom:colOpen?4:0,transition:"all 0.15s"}}>
+      <button onClick={onToggle} style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",padding:"8px 10px",background:count>0?voile(color, 3):"var(--carte-douce)",border:`1px solid ${count>0?voile(color, 19):"var(--bordure-forte)"}`,borderRadius:6,cursor:"pointer",marginBottom:colOpen?4:0,transition:"all 0.15s"}}>
         <div style={{display:"flex",alignItems:"center",gap:6}}>
           <span style={{fontSize:11,fontWeight:700,color:count>0?color:"var(--gris)",textTransform:"uppercase" as const,letterSpacing:"0.08em"}}>{title}</span>
-          {count>0&&<span style={{fontSize:10,fontWeight:700,color,background:voile(color, 8),padding:"1px 6px",borderRadius:999}}>1</span>}
+          {count>0&&<span style={{fontSize:10,fontWeight:700,color,background:voile(color, 8),padding:"1px 6px",borderRadius:6}}>1</span>}
         </div>
         {colOpen?<ChevronUp size={12} style={{color:"var(--gris)"}}/>:<ChevronDown size={12} style={{color:"var(--gris)"}}/>}
       </button>
-      {colOpen&&<div style={{border:`1px solid ${voile(color, 13)}`,borderRadius:8,overflow:"hidden",maxHeight:200,overflowY:"auto" as const}}>{children}</div>}
+      {colOpen&&<div style={{border:`1px solid ${voile(color, 13)}`,borderRadius:6,overflow:"hidden",maxHeight:200,overflowY:"auto" as const}}>{children}</div>}
     </div>
   );
   const AvgItem = ({ label, sel, color, disabled, onClick }: any) => (
@@ -462,7 +462,7 @@ function AvantageModal({ open, onClose, edit, onSaved }:
       style={{display:"flex",alignItems:"center",gap:8,padding:"6px 10px",border:"none",cursor:disabled?"not-allowed":"pointer",background:sel?voile(color, 7):"transparent",width:"100%",textAlign:"left" as const,transition:"background 0.12s",opacity:disabled?0.45:1}}
       onMouseEnter={e=>{if(!sel&&!disabled)e.currentTarget.style.background="var(--carte-douce)";}}
       onMouseLeave={e=>{e.currentTarget.style.background=sel?voile(color, 7):"transparent";}}>
-      <div style={{width:13,height:13,borderRadius:"50%",border:`2px solid ${sel?color:"var(--gris)"}`,background:sel?color:"transparent",flexShrink:0,transition:"all 0.12s"}}/>
+      <div style={{width:13,height:13,borderRadius:"6px",border:`2px solid ${sel?color:"var(--gris)"}`,background:sel?color:"transparent",flexShrink:0,transition:"all 0.12s"}}/>
       <span style={{fontSize:12,color:sel?"var(--encre)":"var(--texte)",fontWeight:sel?600:400}}>{label}</span>
     </button>
   );
@@ -479,12 +479,12 @@ function AvantageModal({ open, onClose, edit, onSaved }:
 
       {/* Activité concernée */}
       {edit ? (
-        <div style={{padding:"14px 18px",background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:8}}>
+        <div style={{padding:"14px 18px",background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:6}}>
           <div style={{fontSize:10,fontWeight:700,color:"var(--bleu)",textTransform:"uppercase" as const,letterSpacing:"0.12em",marginBottom:8}}>Activité choisie</div>
           <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap" as const}}>
-            {edit.secteur_nom&&<span style={{fontSize:11,fontWeight:600,color:"var(--bleu)",background:"rgb(var(--bleu-rgb) / 0.08)",padding:"3px 10px",borderRadius:99}}>{edit.secteur_nom}</span>}
-            {edit.branche_nom&&<><span style={{fontSize:11,color:"var(--gris)"}}>›</span><span style={{fontSize:11,fontWeight:600,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:99}}>{edit.branche_nom}</span></>}
-            {edit.activite_nom&&<><span style={{fontSize:11,color:"var(--gris)"}}>›</span><span style={{fontSize:12,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.1)",border:"1px solid rgb(var(--vert-rgb) / 0.25)",padding:"4px 12px",borderRadius:99}}>{edit.activite_nom}</span></>}
+            {edit.secteur_nom&&<span style={{fontSize:11,fontWeight:600,color:"var(--bleu)",background:"rgb(var(--bleu-rgb) / 0.08)",padding:"3px 10px",borderRadius:6}}>{edit.secteur_nom}</span>}
+            {edit.branche_nom&&<><span style={{fontSize:11,color:"var(--gris)"}}>›</span><span style={{fontSize:11,fontWeight:600,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:6}}>{edit.branche_nom}</span></>}
+            {edit.activite_nom&&<><span style={{fontSize:11,color:"var(--gris)"}}>›</span><span style={{fontSize:12,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.1)",border:"1px solid rgb(var(--vert-rgb) / 0.25)",padding:"4px 12px",borderRadius:6}}>{edit.activite_nom}</span></>}
           </div>
         </div>
       ) : (
@@ -492,15 +492,15 @@ function AvantageModal({ open, onClose, edit, onSaved }:
           {/* Chips de résumé */}
           {(form.secteur_id||form.branche_id||form.activite_id) && (
             <div style={{display:"flex",flexWrap:"wrap" as const,gap:5,marginBottom:10}}>
-              {form.secteur_id&&<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgb(var(--bleu-rgb) / 0.06)",color:"var(--bleu)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:999,padding:"2px 8px",fontSize:11,fontWeight:600}}>
+              {form.secteur_id&&<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgb(var(--bleu-rgb) / 0.06)",color:"var(--bleu)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:600}}>
                 {secteurs.find((s:any)=>s.id===form.secteur_id)?.nom||""}
                 <button onClick={()=>{upd("secteur_id",null);upd("branche_id",null);upd("activite_id",null);}} style={{background:"none",border:"none",cursor:"pointer",padding:0,display:"flex"}}><X size={10} style={{color:"var(--bleu)"}}/></button>
               </span>}
-              {form.branche_id&&<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgb(var(--orange-rgb) / 0.06)",color:"var(--orange)",border:"1px solid rgb(var(--orange-rgb) / 0.15)",borderRadius:999,padding:"2px 8px",fontSize:11,fontWeight:600}}>
+              {form.branche_id&&<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgb(var(--orange-rgb) / 0.06)",color:"var(--orange)",border:"1px solid rgb(var(--orange-rgb) / 0.15)",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:600}}>
                 {branches.find((b:any)=>b.id===form.branche_id)?.nom||""}
                 <button onClick={()=>{upd("branche_id",null);upd("activite_id",null);}} style={{background:"none",border:"none",cursor:"pointer",padding:0,display:"flex"}}><X size={10} style={{color:"var(--orange)"}}/></button>
               </span>}
-              {form.activite_id&&<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgb(var(--vert-rgb) / 0.06)",color:"var(--vert)",border:"1px solid rgb(var(--vert-rgb) / 0.15)",borderRadius:999,padding:"2px 8px",fontSize:11,fontWeight:600}}>
+              {form.activite_id&&<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgb(var(--vert-rgb) / 0.06)",color:"var(--vert)",border:"1px solid rgb(var(--vert-rgb) / 0.15)",borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:600}}>
                 {activites.find((a:any)=>a.id===form.activite_id)?.nom||""}
                 <button onClick={()=>upd("activite_id",null)} style={{background:"none",border:"none",cursor:"pointer",padding:0,display:"flex"}}><X size={10} style={{color:"var(--vert)"}}/></button>
               </span>}
@@ -548,7 +548,7 @@ function AvantageModal({ open, onClose, edit, onSaved }:
         {fichiers.length>0&&(
           <div style={{display:"flex",flexDirection:"column" as const,gap:5,marginBottom:8}}>
             {fichiers.map((f:any)=>(
-              <div key={f.id} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:8,padding:"8px 12px"}}>
+              <div key={f.id} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:6,padding:"8px 12px"}}>
                 <FileText size={13} style={{color:"var(--bleu)",flexShrink:0}}/>
                 <LienDocument href={`${API}/opportunites/avantages/${edit?.id}/fichiers/${f.id}/download`}
                   style={{fontSize:13,flex:1,color:"var(--encre)",fontWeight:500,textDecoration:"none"}}>{f.titre||f.fichier_nom}</LienDocument>
@@ -560,7 +560,7 @@ function AvantageModal({ open, onClose, edit, onSaved }:
             ))}
           </div>
         )}
-        <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",borderRadius:8,cursor:"pointer",border:"2px dashed var(--bordure-forte)",background:"var(--carte-douce)",transition:"border-color 0.15s"}}
+        <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",borderRadius:6,cursor:"pointer",border:"2px dashed var(--bordure-forte)",background:"var(--carte-douce)",transition:"border-color 0.15s"}}
           onMouseEnter={e=>{e.currentTarget.style.borderColor="var(--bleu)";}}
           onMouseLeave={e=>{e.currentTarget.style.borderColor="var(--bordure-forte)";}}>
           <Upload size={14} color="var(--gris)"/>
@@ -574,7 +574,7 @@ function AvantageModal({ open, onClose, edit, onSaved }:
         {pdfQueue.length>0&&(
           <div style={{display:"flex",flexDirection:"column" as const,gap:5,marginTop:8}}>
             {pdfQueue.map((p,i)=>(
-              <div key={i} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--violet-rgb) / 0.05)",border:"1px solid rgb(var(--violet-rgb) / 0.2)",borderRadius:8,padding:"8px 12px"}}>
+              <div key={i} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--violet-rgb) / 0.05)",border:"1px solid rgb(var(--violet-rgb) / 0.2)",borderRadius:6,padding:"8px 12px"}}>
                 <FileText size={13} style={{color:"var(--violet)",flexShrink:0}}/>
                 <input value={p.titre} onChange={e=>setPdfQueue(prev=>prev.map((x,j)=>j===i?{...x,titre:e.target.value}:x))}
                   placeholder="Titre du document" style={{flex:1,background:"transparent",border:"none",borderBottom:"1px solid rgb(var(--violet-rgb) / 0.3)",outline:"none",fontSize:12.5,padding:"2px 0",fontFamily:"var(--font-google-sans)"}}/>
@@ -676,7 +676,7 @@ function PotentialiteVueModal({ pot, onClose, onEdit }: {
     <div onClick={e=>{if(e.target===e.currentTarget)onClose();}}
       style={{position:"fixed",inset:0,background:"rgb(var(--encre-rgb) / 0.45)",backdropFilter:"blur(8px)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div style={{background:"var(--carte)",borderRadius:8,width:"100%",maxWidth:660,maxHeight:"92vh",display:"flex",flexDirection:"column" as const,overflow:"hidden",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",animation:"vueIn 0.22s ease"}}>
+      <div style={{background:"var(--carte)",borderRadius:6,width:"100%",maxWidth:660,maxHeight:"92vh",display:"flex",flexDirection:"column" as const,overflow:"hidden",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",animation:"vueIn 0.22s ease"}}>
 
         {/* En-tête */}
         <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:16,padding:"18px 28px 16px",borderBottom:"1px solid var(--bordure)",flexShrink:0}}>
@@ -689,12 +689,12 @@ function PotentialiteVueModal({ pot, onClose, onEdit }: {
             </h2>
             {zoneNom&&(
               <div style={{display:"flex",gap:6,flexWrap:"wrap" as const,marginTop:8}}>
-                <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:nivColor,background:voile(nivColor, 7),padding:"3px 10px",borderRadius:999}}>{zoneNom}</span>
+                <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:nivColor,background:voile(nivColor, 7),padding:"3px 10px",borderRadius:6}}>{zoneNom}</span>
               </div>
             )}
           </div>
           <button onClick={onClose}
-            style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:99,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
+            style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:6,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
             onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
             onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
             <X size={15} color="var(--texte)"/>
@@ -716,7 +716,7 @@ function PotentialiteVueModal({ pot, onClose, onEdit }: {
                   return (
                     <div key={secId}>
                       <div style={{display:"inline-flex",alignItems:"center",gap:6,marginBottom:brasDuSec.length?5:0}}>
-                        <div style={{width:8,height:8,borderRadius:"50%",background:"var(--bleu-action)",flexShrink:0}}/>
+                        <div style={{width:8,height:8,borderRadius:"6px",background:"var(--bleu-action)",flexShrink:0}}/>
                         <span style={{fontSize:12,fontWeight:700,color:"var(--bleu)"}}>{sec.nom}</span>
                       </div>
                       {brasDuSec.length > 0 && (
@@ -726,14 +726,14 @@ function PotentialiteVueModal({ pot, onClose, onEdit }: {
                             return (
                               <div key={bra.id}>
                                 <div style={{display:"inline-flex",alignItems:"center",gap:6,marginBottom:actsDeBra.length?3:0}}>
-                                  <div style={{width:6,height:6,borderRadius:"50%",background:"var(--orange-action)",flexShrink:0}}/>
+                                  <div style={{width:6,height:6,borderRadius:"6px",background:"var(--orange-action)",flexShrink:0}}/>
                                   <span style={{fontSize:11,fontWeight:600,color:"var(--orange)"}}>{bra.nom}</span>
                                 </div>
                                 {actsDeBra.length > 0 && (
                                   <div style={{paddingLeft:18,display:"flex",flexDirection:"column" as const,gap:3}}>
                                     {actsDeBra.map((act:any) => (
                                       <div key={act.id} style={{display:"flex",alignItems:"center",gap:6}}>
-                                        <div style={{width:5,height:5,borderRadius:"50%",background:"var(--vert-action)",flexShrink:0}}/>
+                                        <div style={{width:5,height:5,borderRadius:"6px",background:"var(--vert-action)",flexShrink:0}}/>
                                         <span style={{fontSize:11,color:"var(--vert)",fontWeight:500}}>{act.nom}</span>
                                       </div>
                                     ))}
@@ -755,7 +755,7 @@ function PotentialiteVueModal({ pot, onClose, onEdit }: {
           {p.description&&(
             <section>
               <SecTitle>Description</SecTitle>
-              <div style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:8,padding:"13px 15px"}}>
+              <div style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:6,padding:"13px 15px"}}>
                 <style>{`[data-rte] ul{padding-left:20px;list-style-type:disc} [data-rte] ol{padding-left:20px;list-style-type:decimal} [data-rte] li{margin-bottom:2px}`}</style>
                 <div data-rte style={{fontSize:13,color:"var(--texte)",lineHeight:1.7}} dangerouslySetInnerHTML={{__html:p.description}}/>
               </div>
@@ -769,7 +769,7 @@ function PotentialiteVueModal({ pot, onClose, onEdit }: {
               <div style={{display:"flex",flexDirection:"column" as const,gap:5}}>
                 {fichiers.map((f:any)=>(
                   <LienDocument key={f.id} href={`${API}/opportunites/potentialites/${p.id}/fichiers/${f.id}/download`}
-                    style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:8,padding:"9px 12px",textDecoration:"none"}}>
+                    style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:6,padding:"9px 12px",textDecoration:"none"}}>
                     <FileText size={13} style={{color:"var(--bleu)",flexShrink:0}}/>
                     <span style={{fontSize:12.5,color:"var(--bleu)",fontWeight:600}}>{f.titre||f.fichier_nom}</span>
                   </LienDocument>
@@ -817,7 +817,7 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
     <div onClick={e=>{if(e.target===e.currentTarget)onClose();}}
       style={{position:"fixed",inset:0,background:"rgb(var(--encre-rgb) / 0.45)",backdropFilter:"blur(8px)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div style={{background:"var(--carte)",borderRadius:8,width:"100%",maxWidth:620,maxHeight:"92vh",display:"flex",flexDirection:"column" as const,overflow:"hidden",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",animation:"vueIn 0.22s ease"}}>
+      <div style={{background:"var(--carte)",borderRadius:6,width:"100%",maxWidth:620,maxHeight:"92vh",display:"flex",flexDirection:"column" as const,overflow:"hidden",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",animation:"vueIn 0.22s ease"}}>
 
         {/* En-tête */}
         <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:16,padding:"18px 28px 16px",borderBottom:"1px solid var(--bordure)",flexShrink:0}}>
@@ -829,12 +829,12 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
               <span style={{display:"inline-block"}}>{data.activite_nom}</span>
             </h2>
             <div style={{display:"flex",gap:6,marginTop:8,minWidth:0}}>
-              {data.secteur_nom&&<span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--bleu)",background:"rgb(var(--bleu-rgb) / 0.07)",padding:"3px 10px",borderRadius:999,whiteSpace:"nowrap" as const,flexShrink:0}}>{data.secteur_nom}</span>}
+              {data.secteur_nom&&<span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--bleu)",background:"rgb(var(--bleu-rgb) / 0.07)",padding:"3px 10px",borderRadius:6,whiteSpace:"nowrap" as const,flexShrink:0}}>{data.secteur_nom}</span>}
               {data.branche_nom&&(
                 <span title={data.branche_nom}
                   onMouseEnter={ev=>{const box=ev.currentTarget.querySelector("[data-marquee]") as HTMLElement|null;const sp=box?.firstElementChild as HTMLElement|null;if(!box||!sp)return;const d=sp.scrollWidth-box.clientWidth;if(d>0){sp.style.transition=`transform ${Math.max(0.6,d/40)}s ease`;sp.style.transform=`translateX(-${d}px)`;}}}
                   onMouseLeave={ev=>{const sp=(ev.currentTarget.querySelector("[data-marquee]") as HTMLElement|null)?.firstElementChild as HTMLElement|null;if(!sp)return;sp.style.transition="transform 0.4s ease";sp.style.transform="translateX(0)";}}
-                  style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:999,minWidth:0}}>
+                  style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:6,minWidth:0}}>
                   <span data-marquee style={{overflow:"hidden",whiteSpace:"nowrap" as const,minWidth:0}}>
                     <span style={{display:"inline-block"}}>{data.branche_nom}</span>
                   </span>
@@ -843,7 +843,7 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
             </div>
           </div>
           <button onClick={onClose}
-            style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:99,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
+            style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:6,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
             onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
             onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
             <X size={15} color="var(--texte)"/>
@@ -859,9 +859,9 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
               <SecTitle>Avantages &amp; incitations</SecTitle>
               <div style={{display:"flex",flexDirection:"column" as const,gap:8}}>
                 {(data.selections||[]).map((s:any)=>(
-                  <div key={s.id} style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:8,padding:"12px 14px"}}>
+                  <div key={s.id} style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:6,padding:"12px 14px"}}>
                     <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:s.commentaire?6:0}}>
-                      <div style={{width:8,height:8,borderRadius:"50%",background:"var(--vert-action)",flexShrink:0}}/>
+                      <div style={{width:8,height:8,borderRadius:"6px",background:"var(--vert-action)",flexShrink:0}}/>
                       <span style={{fontSize:13,fontWeight:700,color:"var(--vert)"}}>{s.type_libelle}</span>
                     </div>
                     {s.commentaire&&<p style={{fontSize:13,color:"var(--texte)",lineHeight:1.7,marginLeft:14,whiteSpace:"pre-wrap" as const}}>{s.commentaire}</p>}
@@ -875,7 +875,7 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
           {data.avantages&&(
             <section>
               <SecTitle>Description</SecTitle>
-              <div style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:8,padding:"13px 15px"}}>
+              <div style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:6,padding:"13px 15px"}}>
                 <style>{`[data-rte] ul{padding-left:20px;list-style-type:disc}[data-rte] ol{padding-left:20px;list-style-type:decimal}[data-rte] li{margin-bottom:2px}`}</style>
                 <div data-rte dangerouslySetInnerHTML={{__html:data.avantages}} style={{fontSize:13,color:"var(--texte)",lineHeight:1.7}}/>
               </div>
@@ -889,7 +889,7 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
               <div style={{display:"flex",flexDirection:"column" as const,gap:5}}>
                 {(data.fichiers||[]).map((f:any)=>(
                   <LienDocument key={f.id} href={`${API}/opportunites/avantages/${data.id}/fichiers/${f.id}/download`}
-                    style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:8,padding:"9px 12px",textDecoration:"none"}}>
+                    style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:6,padding:"9px 12px",textDecoration:"none"}}>
                     <FileText size={13} style={{color:"var(--bleu)",flexShrink:0}}/>
                     <span style={{fontSize:12.5,color:"var(--bleu)",fontWeight:600}}>{f.titre||f.fichier_nom}</span>
                   </LienDocument>
@@ -1224,7 +1224,7 @@ export default function OpportunitesAdminPage() {
                         badge={p.niveau_nom ? (
                           <span title={p.niveau_nom}
                             style={{fontSize:11,fontWeight:700,color:meta.color,padding:"4px 12px",
-                              borderRadius:999,border:`1px solid ${voile(meta.color, 35)}`,
+                              borderRadius:6,border:`1px solid ${voile(meta.color, 35)}`,
                               background:`${voile(meta.color, 5)}`,whiteSpace:"nowrap" as const,
                               overflow:"hidden",textOverflow:"ellipsis",flexShrink:1,minWidth:0}}>
                             {p.niveau_nom}
@@ -1333,7 +1333,7 @@ export default function OpportunitesAdminPage() {
                         badge={a.branche_nom ? (
                           <span title={a.branche_nom}
                             style={{fontSize:11,fontWeight:700,color:meta.color,padding:"4px 12px",
-                              borderRadius:999,border:`1px solid ${voile(meta.color, 35)}`,
+                              borderRadius:6,border:`1px solid ${voile(meta.color, 35)}`,
                               background:`${voile(meta.color, 5)}`,whiteSpace:"nowrap" as const,
                               overflow:"hidden",textOverflow:"ellipsis",flexShrink:1,minWidth:0}}>
                             {a.branche_nom}

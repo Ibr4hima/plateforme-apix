@@ -27,7 +27,7 @@ export const fuiInput: React.CSSProperties = {
   // surchargent borderColor conditionnellement, et React interdit de mélanger
   // raccourci et propriété détaillée sur la même valeur entre deux rendus.
   width: "100%", background: "var(--carte)",
-  borderWidth: 1, borderStyle: "solid", borderColor: "var(--bordure-forte)", borderRadius: 8,
+  borderWidth: 1, borderStyle: "solid", borderColor: "var(--bordure-forte)", borderRadius: 6,
   padding: "10px 13px", fontSize: 13.5, color: "var(--encre)", outline: "none",
   fontFamily: "var(--font-google-sans)", boxSizing: "border-box",
   transition: "border-color 0.15s, box-shadow 0.15s, background 0.15s",
@@ -55,7 +55,7 @@ export function FSection({ title, extra, children, style }: {
   title: string; extra?: React.ReactNode; children: React.ReactNode; style?: React.CSSProperties;
 }) {
   return (
-    <section style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, boxShadow: "var(--ombre-1)", padding: "16px 18px 18px", ...style }}>
+    <section style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-1)", padding: "16px 18px 18px", ...style }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 14, minHeight: 20 }}>
         <p style={{ fontSize: 10.5, fontWeight: 800, color: FORM_COLORS.primary, letterSpacing: "0.14em", textTransform: "uppercase" as const, margin: 0 }}>{title}</p>
         {extra}
@@ -74,7 +74,7 @@ export function FGrid({ cols = 2, gap = 14, children, style }: {
 
 // Encadré doux (sous-formulaires conditionnels, ex. récurrence)
 export function FPanel({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
-  return <div style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 8, padding: 16, ...style }}>{children}</div>;
+  return <div style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure)", borderRadius: 6, padding: 16, ...style }}>{children}</div>;
 }
 
 // Filet de séparation à l'intérieur d'une carte (sous-groupes d'une section)
@@ -107,8 +107,8 @@ export function FSegmented<T>({ options, value, onChange }: {
 export function FToggle({ checked, onChange, label }: { checked: boolean; onChange: () => void; label?: string }) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10, cursor: "pointer", fontSize: 13, color: "var(--texte)", userSelect: "none" }} onClick={onChange}>
-      <span style={{ width: 36, height: 20, borderRadius: 999, background: checked ? FORM_COLORS.primary : "var(--bordure-forte)", position: "relative", transition: "background 0.2s", flexShrink: 0, display: "inline-block" }}>
-        <span style={{ position: "absolute", top: 2, left: checked ? 18 : 2, width: 16, height: 16, borderRadius: "50%", background: "var(--carte)", transition: "left 0.2s", boxShadow: "0 1px 3px rgb(var(--ombre-rgb) / 0.2)" }} />
+      <span style={{ width: 36, height: 20, borderRadius: 6, background: checked ? FORM_COLORS.primary : "var(--bordure-forte)", position: "relative", transition: "background 0.2s", flexShrink: 0, display: "inline-block" }}>
+        <span style={{ position: "absolute", top: 2, left: checked ? 18 : 2, width: 16, height: 16, borderRadius: "6px", background: "var(--carte)", transition: "left 0.2s", boxShadow: "0 1px 3px rgb(var(--ombre-rgb) / 0.2)" }} />
       </span>
       {label && <span style={{ fontWeight: checked ? 600 : 400 }}>{label}</span>}
     </span>
@@ -123,7 +123,7 @@ export function FButton({ children, loading, success, style, disabled, ...rest }
 }) {
   return (
     <button {...rest} disabled={disabled}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, height: 36, padding: "0 16px", borderRadius: 8,
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, height: 36, padding: "0 16px", borderRadius: 6,
         border: "1px solid transparent",
         background: success ? "rgb(var(--vert-rgb) / 0.12)" : "var(--bleu-action)",
         color: success ? FORM_COLORS.success : "var(--sur-bleu)", fontSize: 13, fontWeight: 600,
@@ -139,7 +139,7 @@ export function FButton({ children, loading, success, style, disabled, ...rest }
 export function FButtonGhost({ children, style, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button {...rest}
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, height: 36, padding: "0 16px", borderRadius: 8,
+      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, height: 36, padding: "0 16px", borderRadius: 6,
         border: "1px solid var(--bordure-forte)", background: "var(--carte)", color: "var(--encre)", boxShadow: "var(--ombre-bouton-borde)",
         fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap",
         transition: "background-color 0.15s ease-out", ...style }}>
@@ -151,7 +151,7 @@ export function FButtonGhost({ children, style, ...rest }: React.ButtonHTMLAttri
 // ── Bandeaux ──────────────────────────────────────────────────────────────────
 export function FError({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
-    <div role="alert" style={{ display: "flex", alignItems: "flex-start", gap: 8, background: "rgb(var(--danger-rgb) / 0.07)", border: "1px solid rgb(var(--danger-rgb) / 0.22)", color: "var(--danger)", padding: "9px 13px", borderRadius: 8, fontSize: 12.5, lineHeight: 1.5, ...style }}>
+    <div role="alert" style={{ display: "flex", alignItems: "flex-start", gap: 8, background: "rgb(var(--danger-rgb) / 0.07)", border: "1px solid rgb(var(--danger-rgb) / 0.22)", color: "var(--danger)", padding: "9px 13px", borderRadius: 6, fontSize: 12.5, lineHeight: 1.5, ...style }}>
       <AlertCircle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
       <span style={{ minWidth: 0 }}>{children}</span>
     </div>
@@ -160,7 +160,7 @@ export function FError({ children, style }: { children: React.ReactNode; style?:
 
 export function FInfo({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ fontSize: 12.5, color: FORM_COLORS.primary, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 8, padding: "9px 13px", lineHeight: 1.55 }}>
+    <div style={{ fontSize: 12.5, color: FORM_COLORS.primary, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 6, padding: "9px 13px", lineHeight: 1.55 }}>
       {children}
     </div>
   );
@@ -203,7 +203,7 @@ export function FModal({ open, onClose, title, subtitle, children, footer, maxWi
         @keyframes fuiIn{from{opacity:0; transform:translateY(10px) scale(0.985);}to{opacity:1; transform:none;}}
         @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
       `}</style>
-      <div {...dial} aria-label={typeof title === "string" ? title : "Fenêtre de dialogue"} style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth, maxHeight: "92vh", display: "flex", flexDirection: "column" as const, overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", animation: "fuiIn 0.22s ease" }}>
+      <div {...dial} aria-label={typeof title === "string" ? title : "Fenêtre de dialogue"} style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth, maxHeight: "92vh", display: "flex", flexDirection: "column" as const, overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", animation: "fuiIn 0.22s ease" }}>
 
         {/* En-tête */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "18px 28px", borderBottom: "1px solid var(--bordure)", flexShrink: 0 }}>
@@ -212,7 +212,7 @@ export function FModal({ open, onClose, title, subtitle, children, footer, maxWi
             {subtitle && <p style={{ fontSize: 12, color: "var(--gris)", marginTop: 2 }}>{subtitle}</p>}
           </div>
           <button onClick={onClose} aria-label="Fermer"
-            style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: "50%", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
+            style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: "6px", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
             onMouseEnter={e => (e.currentTarget.style.background = "var(--fond-creux)")}
             onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
             <X size={15} color="var(--texte)" />

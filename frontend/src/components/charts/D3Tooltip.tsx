@@ -18,7 +18,7 @@ export default function D3Tooltip() {
         pointerEvents: "none",
         background: "var(--encre)",
         color: "#fff",
-        borderRadius: 8,
+        borderRadius: 6,
         padding: "8px 11px",
         fontSize: 12,
         lineHeight: 1.45,

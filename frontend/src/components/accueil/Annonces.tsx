@@ -61,7 +61,7 @@ function EtatListe({ chargement, message }: { chargement: boolean; message: stri
     <>
       {Array.from({ length: NB }, (_, i) => (
         <div key={i} className="acc-annonces-ligne" style={{ borderTop: i ? "1px solid var(--filet)" : "none", display: "flex" }}>
-          <Skeleton h={14} r={4} style={{ width: `${72 - (i % 3) * 14}%` }} />
+          <Skeleton h={14} r={6} style={{ width: `${72 - (i % 3) * 14}%` }} />
         </div>
       ))}
     </>

@@ -256,7 +256,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
               <div style={{ display:"flex", gap:6 }}>
                 {([{v:"secteur",l:"Secteurs"},{v:"branche",l:"Branches"}] as const).map(o=>(
                   <button key={o.v} onClick={()=>{ setCompNiveau(o.v); setSelecIds(o.v==="secteur"?[1,2,3]:[]); }}
-                    style={{ flex:1, padding:"7px 2px", borderRadius:8, border:`1px solid ${compNiveau===o.v?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11.5, fontWeight:compNiveau===o.v?700:500, background:compNiveau===o.v?"rgb(var(--bleu-rgb) / 0.08)":"var(--carte-douce)", color:compNiveau===o.v?"var(--bleu)":"var(--texte)", fontFamily:"var(--font-google-sans)" }}>
+                    style={{ flex:1, padding:"7px 2px", borderRadius:6, border:`1px solid ${compNiveau===o.v?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11.5, fontWeight:compNiveau===o.v?700:500, background:compNiveau===o.v?"rgb(var(--bleu-rgb) / 0.08)":"var(--carte-douce)", color:compNiveau===o.v?"var(--bleu)":"var(--texte)", fontFamily:"var(--font-google-sans)" }}>
                     {o.l}
                   </button>
                 ))}
@@ -279,7 +279,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
                     style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 8px", borderRadius:6, background:"transparent", opacity:disabled?0.35:1, cursor:disabled?"not-allowed":"pointer", transition:"background 0.1s" }}
                     onMouseEnter={e=>{ if(!disabled) (e.currentTarget as HTMLElement).style.background="var(--carte-douce)"; }}
                     onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}>
-                    <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${sel?col:"var(--bordure-forte)"}`, background:sel?col:"transparent", flexShrink:0 }}/>
+                    <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${sel?col:"var(--bordure-forte)"}`, background:sel?col:"transparent", flexShrink:0 }}/>
                     <span style={{ fontSize:12, color:"var(--texte)", fontWeight:sel?700:400, lineHeight:1.3, flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{nom}</span>
                   </div>
                 );
@@ -295,7 +295,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
                   if (!(s.branches||[]).length) return null;
                   return (
                     <div key={s.id}>
-                      <button onClick={()=>toggleCompCat(s.id)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", borderRadius:7, padding:"5px 8px", marginTop:6, marginBottom:3 }}>
+                      <button onClick={()=>toggleCompCat(s.id)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 8px", marginTop:6, marginBottom:3 }}>
                         <span style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", letterSpacing:"0.1em", textTransform:"uppercase" as const }}>{s.nom_fr}</span>
                         <ChevronDown size={11} style={{ color:"var(--bleu)", transform:open?"rotate(0deg)":"rotate(-90deg)", transition:"transform 0.15s" }}/>
                       </button>
@@ -335,7 +335,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
                     const sel=anneesSpec.includes(a);
                     return (
                       <button key={a} onClick={()=>setAnneesSpec(prev=>sel?prev.filter(x=>x!==a):[...prev,a].sort())}
-                        style={{ padding:"5px 0", borderRadius:5, border:`1px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:10, fontWeight:sel?700:400, textAlign:"center" as const, background:sel?"var(--bleu-action)":"var(--carte-douce)", color:sel?"var(--sur-bleu)":"var(--texte)", transition:"all 0.1s" }}>
+                        style={{ padding:"5px 0", borderRadius:6, border:`1px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:10, fontWeight:sel?700:400, textAlign:"center" as const, background:sel?"var(--bleu-action)":"var(--carte-douce)", color:sel?"var(--sur-bleu)":"var(--texte)", transition:"all 0.1s" }}>
                         {a}
                       </button>
                     );
@@ -366,9 +366,9 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
           );
           return typeAnalyse === "secteur" ? (
             <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:16, flexWrap:"wrap" as const }}>
-              <div style={{ width:10, height:10, borderRadius:"50%", background:accent, flexShrink:0 }} />
+              <div style={{ width:10, height:10, borderRadius:"6px", background:accent, flexShrink:0 }} />
               <h2 style={{ fontWeight:800, fontSize:"1.3rem", color:"var(--encre)" }}>{selecIds.length ? nomById.get(selecIds[0]) : "Secteur"}</h2>
-              {niveauSel!=="global"&&<span style={{ display:"inline-flex", alignItems:"center", padding:"1px 7px", borderRadius:5, background:"var(--fond)", border:"1px solid var(--bordure-forte)", fontSize:9, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.05em", flexShrink:0 }}>
+              {niveauSel!=="global"&&<span style={{ display:"inline-flex", alignItems:"center", padding:"1px 7px", borderRadius:6, background:"var(--fond)", border:"1px solid var(--bordure-forte)", fontSize:9, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.05em", flexShrink:0 }}>
                 {niveauSel==="secteur"?"Secteur":"Branche d'activité"}
               </span>}
               {badgePeriode}
@@ -381,7 +381,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:10, flexWrap:"wrap" as const }}>
                 {qRef.isPending
-                  ? <Skeleton w={280} h={22} r={999}/>
+                  ? <Skeleton w={280} h={22} r={6}/>
                   : selecIds.map((id, i) => (
                   <BadgeSerie key={id} i={i} couleur={couleurDe(i)}>{nomById.get(id)}</BadgeSerie>
                 ))}
@@ -399,12 +399,12 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
           <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:10, marginBottom:20 }}>
             {stCards.map(c=>(
               <div key={c.label}
-                style={{ background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:"1px solid rgb(var(--encre-rgb) / 0.12)", boxShadow:"none", transition:"border-color 0.18s", minWidth:0 }}
+                style={{ background:"var(--carte)", borderRadius:6, padding:"13px 14px", border:"1px solid rgb(var(--encre-rgb) / 0.12)", boxShadow:"none", transition:"border-color 0.18s", minWidth:0 }}
                 onMouseEnter={e=>{ e.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.35)"; }}
                 onMouseLeave={e=>{ e.currentTarget.style.borderColor="rgb(var(--encre-rgb) / 0.12)"; }}>
                 <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:7, flexWrap:"wrap" as const }}>
                   <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:accent, textTransform:"uppercase" as const, lineHeight:1.4 }}>{c.label}</p>
-                  {c.annee != null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:4, lineHeight:1.5, flexShrink:0 }}>{c.annee}</span>}
+                  {c.annee != null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:6, lineHeight:1.5, flexShrink:0 }}>{c.annee}</span>}
                 </div>
                 <p style={{ fontSize:"1.15rem", fontWeight:800, color:"var(--encre)", lineHeight:1 }}>{c.val}</p>
                 <div style={{ marginTop:5, minHeight:12, display:"flex", alignItems:"center", gap:5, flexWrap:"wrap" as const }}>
