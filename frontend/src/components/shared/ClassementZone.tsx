@@ -60,7 +60,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <p title={nomComplet} style={{ fontSize: 11, fontWeight: 800, color: "var(--bleu)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, flex: 1, display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ whiteSpace: "nowrap" }}>{titre}</span>
-          {tag && <span style={{ fontSize: 9, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 8px", borderRadius: 5, letterSpacing: "0.04em", textTransform: "none", fontVariantNumeric: "tabular-nums" }}>{tag}</span>}
+          {tag && <span style={{ fontSize: 9, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 8px", borderRadius: 6, letterSpacing: "0.04em", textTransform: "none", fontVariantNumeric: "tabular-nums" }}>{tag}</span>}
         </p>
         <div className="ds-segments" style={{ padding: 3, gap: 2, flexShrink: 0 }}>
           {([["entrant", "Flux entrants"], ["sortant", "Flux sortants"]] as const).map(([v, l]) => (
@@ -78,7 +78,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
           <div aria-hidden style={{ height: HAUTEUR_ENTETES }} />
           <div aria-hidden style={{ display: "flex", flexDirection: "column", gap: 2, minHeight: hauteurListe, ...(etire ? { flex: "1 1 auto", justifyContent: "space-between" } : {}) }}>
             {Array.from({ length: top + 1 }, (_, i) => (
-              <div key={i} style={{ height: 34, borderRadius: 8, background: i % 2 ? "rgb(var(--encre-rgb) / 0.04)" : "rgb(var(--encre-rgb) / 0.07)" }} />
+              <div key={i} style={{ height: 34, borderRadius: 6, background: i % 2 ? "rgb(var(--encre-rgb) / 0.04)" : "rgb(var(--encre-rgb) / 0.07)" }} />
             ))}
           </div>
         </>
@@ -110,7 +110,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
                       <span style={{ flex: 1, height: 1, background: "var(--filet)" }} />
                     </div>
                   )}
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 8,
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 6,
                     background: sen ? fondSen : zebre ? "var(--zebre)" : "transparent",
                     border: sen ? "1px solid rgb(var(--bleu-rgb) / 0.30)" : "1px solid transparent" }}>
                     <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
@@ -124,8 +124,8 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
                     <span style={{ width: 40, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right", flexShrink: 0 }}>
                       {total > 0 ? `${nf(Math.max(0, r.valeur) / total * 100)} %` : "–"}
                     </span>
-                    <div className="classement-zone-barre" style={{ width: "22%", height: 7, background: "var(--bleu-voile)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
-                      {r.valeur > 0 && <div style={{ height: "100%", width: `${Math.min(100, Math.max(2, r.valeur / max * 100))}%`, borderRadius: 99, background: "var(--bleu)", opacity: sen ? 1 : podium ? 0.9 : 0.55 }} />}
+                    <div className="classement-zone-barre" style={{ width: "22%", height: 7, background: "var(--bleu-voile)", borderRadius: 6, overflow: "hidden", flexShrink: 0 }}>
+                      {r.valeur > 0 && <div style={{ height: "100%", width: `${Math.min(100, Math.max(2, r.valeur / max * 100))}%`, borderRadius: 6, background: "var(--bleu)", opacity: sen ? 1 : podium ? 0.9 : 0.55 }} />}
                     </div>
                   </div>
                 </Fragment>

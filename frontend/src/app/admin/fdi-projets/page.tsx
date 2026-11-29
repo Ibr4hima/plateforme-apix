@@ -145,7 +145,7 @@ function Pastille({ children, couleur, titre }: {
     <span title={titre} style={{
       fontSize: 9, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
       color: couleur, background: `color-mix(in srgb, ${couleur} 10%, transparent)`,
-      padding: "2px 7px", borderRadius: 999, whiteSpace: "nowrap", flexShrink: 0,
+      padding: "2px 7px", borderRadius: 6, whiteSpace: "nowrap", flexShrink: 0,
     }}>{children}</span>
   );
 }
@@ -278,7 +278,7 @@ function ChampListe({ options, valeur, onChoisir, placeholder, vide, autoriseVid
           role="listbox"
           style={{
             position: "absolute", zIndex: 5, top: "calc(100% + 5px)", left: 0, right: 0,
-            background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8,
+            background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6,
             boxShadow: "var(--ombre-2)", overflow: "hidden",
           }}
         >
@@ -386,7 +386,7 @@ function Coche({ actif, onBascule, titre }: {
       }}
     >
       <span style={{
-        width: 15, height: 15, borderRadius: 4, flexShrink: 0,
+        width: 15, height: 15, borderRadius: 6, flexShrink: 0,
         border: `1.5px solid ${actif ? "var(--orange)" : "var(--bordure-forte, var(--bordure))"}`,
         background: actif ? "var(--orange)" : "transparent",
         display: "inline-flex", alignItems: "center", justifyContent: "center",
@@ -531,7 +531,7 @@ function FormulaireLigne({ valeurs, ids, nomenclature, titre, verrous, notes,
         backdropFilter: "blur(2px)", display: "flex", alignItems: "flex-start",
         justifyContent: "center", padding: "4vh 16px", overflowY: "auto" }}
     >
-      <div style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8,
+      <div style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6,
         padding: "24px 28px 22px", width: "100%", maxWidth: 880,
         boxShadow: "var(--ombre-2)" }}>
 
@@ -1110,7 +1110,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
         {/* La même navigation en haut. Les deux barres lisent et écrivent le
             MÊME état : il n'y a rien à synchroniser, il n'y a qu'une vérité. */}
         <Navigation courante={courante} pages={pages} onPage={onPage} marge={0} bas={14} />
-        <div style={{ border: "1px solid rgb(var(--encre-rgb) / 0.10)", borderRadius: 8, overflow: "hidden" }}>
+        <div style={{ border: "1px solid rgb(var(--encre-rgb) / 0.10)", borderRadius: 6, overflow: "hidden" }}>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
@@ -1198,7 +1198,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
                         style={{
                           ...btnSecondaire, padding: 6, lineHeight: 0, gap: 0,
                           // Un carré de 28 px : la hauteur de 34 de la brique l'étirerait.
-                          height: "auto", borderRadius: 7,
+                          height: "auto", borderRadius: 6,
                           opacity: survol === p.id || ouverture === p.id ? 1 : 0,
                           transition: "opacity 0.12s",
                         }}>
@@ -1326,7 +1326,7 @@ function Navigation({ courante, pages, onPage, marge = 16, bas = 0 }: {
         />
         <button type="button" onClick={aller} disabled={!saut}
           title={`Aller à la page indiquée (1 à ${pages})`}
-          style={{ ...btnSecondaire, padding: "6px 12px", fontSize: 12, height: 30, borderRadius: 7,
+          style={{ ...btnSecondaire, padding: "6px 12px", fontSize: 12, height: 30, borderRadius: 6,
             opacity: saut ? 1 : 0.45, cursor: saut ? "pointer" : "default" }}>
           OK
         </button>
@@ -1348,7 +1348,7 @@ function BoutonPage({ children, onClick, actif, inactif, titre }: {
       type="button" onClick={onClick} disabled={inactif} title={titre}
       aria-current={actif ? "page" : undefined}
       style={{
-        minWidth: 30, height: 30, padding: "0 8px", borderRadius: 8, cursor: inactif ? "default" : "pointer",
+        minWidth: 30, height: 30, padding: "0 8px", borderRadius: 6, cursor: inactif ? "default" : "pointer",
         display: "inline-flex", alignItems: "center", justifyContent: "center",
         fontSize: 12, fontWeight: actif ? 800 : 600, fontVariantNumeric: "tabular-nums",
         border: `1px solid ${actif ? "var(--bleu)" : "var(--bordure)"}`,
@@ -1700,7 +1700,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
             ) : prop && g.tronque ? "Aucune proposition : le nom est à chercher dans fDi."
             : null;
           return (
-            <div key={g.brut} style={{ border: "1px solid var(--bordure)", borderRadius: 8, padding: "14px 16px" }}>
+            <div key={g.brut} style={{ border: "1px solid var(--bordure)", borderRadius: 6, padding: "14px 16px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
                 <span style={{ fontSize: 14, fontWeight: 700, color: "var(--encre)" }}>{g.brut}</span>
                 {g.tronque && <Pastille couleur="var(--orange)" titre="Nom coupé par la source">tronqué</Pastille>}
@@ -1786,7 +1786,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
                   </span>
                   {(exclus[g.brut]?.length ?? 0) > 0 && (
                     <button onClick={() => setExclus(x => { const s = { ...x }; delete s[g.brut]; return s; })}
-                      style={{ ...btnSecondaire, padding: "2px 9px", fontSize: 11, height: "auto", borderRadius: 7 }}>Tout recocher</button>
+                      style={{ ...btnSecondaire, padding: "2px 9px", fontSize: 11, height: "auto", borderRadius: 6 }}>Tout recocher</button>
                   )}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -1803,7 +1803,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
                           fontSize: 11, color: pris ? "var(--gris-fort)" : "var(--gris)",
                           background: pris ? "var(--carte-douce)" : "transparent",
                           border: `1px solid ${pris ? "var(--filet)" : "var(--bordure)"}`,
-                          borderRadius: 8, padding: "3px 9px", whiteSpace: "nowrap",
+                          borderRadius: 6, padding: "3px 9px", whiteSpace: "nowrap",
                           opacity: pris ? 1 : 0.5, textDecoration: pris ? "none" : "line-through" }}>
                         <b style={{ fontWeight: 700, color: pris ? "var(--encre)" : "inherit" }}>{p.destination ?? "?"}</b>
                         {" · "}{p.periode} · {p.secteur ?? "?"}

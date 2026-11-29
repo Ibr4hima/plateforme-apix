@@ -8,7 +8,7 @@ import { confirmer } from "@/components/shared/Confirmation";
 
 import { API_BASE as API } from "@/lib/api";
 import { LienDocument } from "@/components/shared/Visionneuse";
-const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:8, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
+const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:6, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
 const LS: any  = { fontSize:12, fontWeight:600, color:"var(--texte)", marginBottom:5, display:"block" };
 
 // ── Numérotation ordinale ─────────────────────────────────────────────────────
@@ -28,7 +28,7 @@ function InlineForm({ label, initial, onSave, onCancel, saving, placeholder = "I
       <button onClick={()=>onSave(val)} disabled={saving||!val.trim()} className="ds-bouton ds-bouton--accent" style={{ height:36, fontSize:13 }}>
         {saving ? <Loader2 size={13} style={{animation:"spin 1s linear infinite"}} /> : <Check size={13} />} {label}
       </button>
-      <button onClick={onCancel} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:8, padding:"8px 10px" }}><X size={14} color="var(--texte)" /></button>
+      <button onClick={onCancel} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, padding:"8px 10px" }}><X size={14} color="var(--texte)" /></button>
     </div>
   );
 }
@@ -46,7 +46,7 @@ function TitreContenuForm({ label, initialTitre, initialContenu, onSave, onCance
           className="ds-bouton ds-bouton--accent" style={{ height:36, fontSize:13 }}>
           {saving ? <Loader2 size={13} style={{animation:"spin 1s linear infinite"}} /> : <Check size={13} />} {label}
         </button>
-        <button onClick={onCancel} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:8, padding:"8px 10px" }}><X size={14} color="var(--texte)" /></button>
+        <button onClick={onCancel} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, padding:"8px 10px" }}><X size={14} color="var(--texte)" /></button>
       </div>
       <RichTextEditor value={contenu} onChange={setContenu} />
     </div>
@@ -60,7 +60,7 @@ function ArticleEditor({ art, sections, onSave, onCancel, saving }: any) {
   const [secId,   setSecId]   = useState(art?.section_id || "");
 
   return (
-    <div style={{ background:"var(--carte-douce)", border:"1px solid var(--filet-carte)", borderRadius:8, padding:"16px 18px" }}>
+    <div style={{ background:"var(--carte-douce)", border:"1px solid var(--filet-carte)", borderRadius:6, padding:"16px 18px" }}>
       <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr", gap:10, marginBottom:10 }}>
         <div>
           <label style={LS}>Titre de l'article</label>
@@ -261,7 +261,7 @@ export default function CodeInvestissementPage() {
           onSave={(data:any)=>saveArt(data, a.chapitre_id, a.id)}
           onCancel={()=>setEditArt(null)} saving={saving} />
       ) : (
-        <div style={{ background:"var(--carte)", borderRadius:8, border:"1px solid var(--filet-carte)", padding:"10px 14px", display:"flex", alignItems:"flex-start", gap:10 }}>
+        <div style={{ background:"var(--carte)", borderRadius:6, border:"1px solid var(--filet-carte)", padding:"10px 14px", display:"flex", alignItems:"flex-start", gap:10 }}>
           <div style={{ flex:1 }}>
             <div style={{ fontSize:13, fontWeight:700, color:"var(--encre)", marginBottom:a.contenu?4:0 }}>
               <span style={{ color:"var(--orange)" }}>Article {a.num_display}</span>
@@ -333,11 +333,11 @@ export default function CodeInvestissementPage() {
                   <button onClick={savePdfTitre} disabled={saving} className="ds-bouton ds-bouton--accent">
                     {saving ? <Loader2 size={12} style={{animation:"spin 1s linear infinite"}} /> : <Check size={12} />}
                   </button>
-                  <button onClick={()=>setPdfTitreEdit(false)} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:7, padding:"7px 9px" }}><X size={12} color="var(--texte)" /></button>
+                  <button onClick={()=>setPdfTitreEdit(false)} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, padding:"7px 9px" }}><X size={12} color="var(--texte)" /></button>
                 </>
               ) : (
                 <button onClick={()=>{ setPdfTitreVal(pdfInfo.titre||""); setPdfTitreEdit(true); }}
-                  style={{ display:"flex", alignItems:"center", gap:5, background:"none", border:"1px dashed var(--bordure-forte)", cursor:"pointer", borderRadius:7, padding:"5px 10px", fontSize:12, color:"var(--gris)" }}>
+                  style={{ display:"flex", alignItems:"center", gap:5, background:"none", border:"1px dashed var(--bordure-forte)", cursor:"pointer", borderRadius:6, padding:"5px 10px", fontSize:12, color:"var(--gris)" }}>
                   <Pencil size={11} /> {pdfInfo.titre || "Code des investissements"}
                 </button>
               )}
@@ -368,11 +368,11 @@ export default function CodeInvestissementPage() {
             ].sort((a:any,b:any)=>a.numero-b.numero);
 
             return (
-              <div key={c.id} style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderLeft:"4px solid var(--orange)", borderRadius:8, overflow:"hidden" }}>
+              <div key={c.id} style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderLeft:"4px solid var(--orange)", borderRadius:6, overflow:"hidden" }}>
                 {/* Header chapitre */}
                 <div onClick={()=>setExpandedChap(isOpen?null:c.id)}
                   style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 20px", cursor:"pointer", background:isOpen?"rgb(var(--orange-rgb) / 0.03)":"var(--carte)" }}>
-                  <div style={{ width:36, height:36, borderRadius:8, background:"rgb(var(--orange-rgb) / 0.1)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  <div style={{ width:36, height:36, borderRadius:6, background:"rgb(var(--orange-rgb) / 0.1)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <BookOpen size={16} style={{color:"var(--orange)"}} />
                   </div>
                   {editChap === c.id ? (
@@ -392,8 +392,8 @@ export default function CodeInvestissementPage() {
                   )}
                   {editChap !== c.id && (
                     <div style={{display:"flex",gap:5,flexShrink:0}} onClick={e=>e.stopPropagation()}>
-                      <button onClick={()=>setEditChap(c.id)} style={{background:"rgb(var(--orange-rgb) / 0.08)",border:"none",cursor:"pointer",borderRadius:7,padding:"5px 8px"}}><Pencil size={12} style={{color:"var(--orange)"}} /></button>
-                      <button onClick={()=>delChap(c.id)} style={{background:"rgb(var(--danger-rgb) / 0.08)",border:"none",cursor:"pointer",borderRadius:7,padding:"5px 8px"}}><Trash2 size={12} style={{color:"var(--danger)"}} /></button>
+                      <button onClick={()=>setEditChap(c.id)} style={{background:"rgb(var(--orange-rgb) / 0.08)",border:"none",cursor:"pointer",borderRadius:6,padding:"5px 8px"}}><Pencil size={12} style={{color:"var(--orange)"}} /></button>
+                      <button onClick={()=>delChap(c.id)} style={{background:"rgb(var(--danger-rgb) / 0.08)",border:"none",cursor:"pointer",borderRadius:6,padding:"5px 8px"}}><Trash2 size={12} style={{color:"var(--danger)"}} /></button>
                     </div>
                   )}
                   {isOpen ? <ChevronDown size={16} style={{color:"var(--gris)",flexShrink:0}} /> : <ChevronRight size={16} style={{color:"var(--gris)",flexShrink:0}} />}
@@ -459,7 +459,7 @@ export default function CodeInvestissementPage() {
                     <div style={{ display:"flex", gap:8, marginTop:14 }}>
                       {newArtChap !== c.id && (
                         <button onClick={()=>{ setNewArtChap(c.id); setNewSecForm(null); }}
-                          style={{ display:"flex", alignItems:"center", gap:5, padding:"7px 14px", borderRadius:8, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:12, fontWeight:600, cursor:"pointer" }}
+                          style={{ display:"flex", alignItems:"center", gap:5, padding:"7px 14px", borderRadius:6, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:12, fontWeight:600, cursor:"pointer" }}
                           onMouseEnter={e=>{ e.currentTarget.style.borderColor="var(--orange)"; e.currentTarget.style.color="var(--orange)"; }}
                           onMouseLeave={e=>{ e.currentTarget.style.borderColor="var(--bordure-forte)"; e.currentTarget.style.color="var(--gris)"; }}>
                           <Plus size={12} /> Article
@@ -467,7 +467,7 @@ export default function CodeInvestissementPage() {
                       )}
                       {newSecForm !== c.id && (
                         <button onClick={()=>{ setNewSecForm(c.id); setNewArtChap(null); }}
-                          style={{ display:"flex", alignItems:"center", gap:5, padding:"7px 14px", borderRadius:8, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:12, fontWeight:600, cursor:"pointer" }}
+                          style={{ display:"flex", alignItems:"center", gap:5, padding:"7px 14px", borderRadius:6, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:12, fontWeight:600, cursor:"pointer" }}
                           onMouseEnter={e=>{ e.currentTarget.style.borderColor="var(--bleu)"; e.currentTarget.style.color="var(--bleu)"; }}
                           onMouseLeave={e=>{ e.currentTarget.style.borderColor="var(--bordure-forte)"; e.currentTarget.style.color="var(--gris)"; }}>
                           <Plus size={12} /> Section
@@ -482,14 +482,14 @@ export default function CodeInvestissementPage() {
 
           {/* Nouveau chapitre */}
           {newChapForm ? (
-            <div style={{ background:"var(--carte)", border:"1px solid rgb(var(--orange-rgb) / 0.3)", borderRadius:8, padding:"16px 20px" }}>
+            <div style={{ background:"var(--carte)", border:"1px solid rgb(var(--orange-rgb) / 0.3)", borderRadius:6, padding:"16px 20px" }}>
               <p style={{ fontSize:12, fontWeight:700, color:"var(--orange)", marginBottom:10 }}>Nouveau Chapitre {toRoman(nextChapNum())}</p>
               <TitreContenuForm label="Créer" saving={saving} placeholder="Titre du chapitre…"
                 onSave={(data:any)=>saveChap(data)} onCancel={()=>setNewChapForm(false)} />
             </div>
           ) : (
             <button onClick={()=>setNewChapForm(true)}
-              style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"14px 20px", borderRadius:8, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"var(--font-google-sans)" }}
+              style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"14px 20px", borderRadius:6, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"var(--font-google-sans)" }}
               onMouseEnter={e=>{ e.currentTarget.style.borderColor="var(--orange)"; e.currentTarget.style.color="var(--orange)"; }}
               onMouseLeave={e=>{ e.currentTarget.style.borderColor="var(--bordure-forte)"; e.currentTarget.style.color="var(--gris)"; }}>
               <Plus size={15} /> Ajouter un chapitre

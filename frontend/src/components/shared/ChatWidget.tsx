@@ -45,7 +45,7 @@ function inline(texte: string, cle: string): React.ReactNode[] {
       parts.push(<strong key={`${cle}b${i}`} style={{ color: ENCRE }}>{tok.slice(2, -2)}</strong>);
     } else {
       parts.push(
-        <code key={`${cle}c${i}`} style={{ background: "rgb(var(--orange-rgb) / 0.08)", padding: "1px 5px", borderRadius: 5, fontSize: 12.5, fontFamily: "ui-monospace, SFMono-Regular, monospace" }}>
+        <code key={`${cle}c${i}`} style={{ background: "rgb(var(--orange-rgb) / 0.08)", padding: "1px 5px", borderRadius: 6, fontSize: 12.5, fontFamily: "ui-monospace, SFMono-Regular, monospace" }}>
           {tok.slice(1, -1)}
         </code>,
       );
@@ -315,7 +315,7 @@ export default function ChatWidget() {
           50%     { box-shadow: 0 0 0 7px rgb(var(--ombre-rgb) / 0.08); }
         }
         .apix-chat-fil::-webkit-scrollbar { width: 5px; }
-        .apix-chat-fil::-webkit-scrollbar-thumb { background: rgb(var(--orange-rgb) / 0.25); border-radius: 99px; }
+        .apix-chat-fil::-webkit-scrollbar-thumb { background: rgb(var(--orange-rgb) / 0.25); border-radius: 6px; }
         .apix-chat-fil::-webkit-scrollbar-track { background: transparent; }
         .apix-chat-saisie:focus {
           border-color: rgb(var(--orange-rgb) / 0.55) !important;
@@ -335,7 +335,7 @@ export default function ChatWidget() {
             width: 46,
             height: 46,
             padding: 0,
-            borderRadius: 8,
+            borderRadius: 6,
             background:
               "linear-gradient(180deg, rgb(var(--orange-rgb) / 0.10), rgb(var(--orange-rgb) / 0.03)), var(--carte-douce)",
             border: "1px solid rgb(var(--orange-rgb) / 0.16)",
@@ -366,7 +366,7 @@ export default function ChatWidget() {
             width: "min(410px, calc(100vw - 40px))",
             height: "min(600px, calc(100vh - 104px))",
             background: "var(--carte)",
-            borderRadius: 8,
+            borderRadius: 6,
             boxShadow: "var(--ombre-2)",
             zIndex: 60,
             display: "flex",
@@ -392,7 +392,7 @@ export default function ChatWidget() {
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 8,
+                borderRadius: 6,
                 background: "rgb(var(--carte-rgb) / 0.92)",
                 display: "flex",
                 alignItems: "center",
@@ -417,7 +417,7 @@ export default function ChatWidget() {
                 color: "var(--sur-bleu)",
                 width: 30,
                 height: 30,
-                borderRadius: 8,
+                borderRadius: 6,
                 cursor: "pointer",
                 fontSize: 17,
                 lineHeight: 1,
@@ -466,7 +466,7 @@ export default function ChatWidget() {
                     width: 62,
                     height: 62,
                     margin: "0 auto 18px",
-                    borderRadius: 8,
+                    borderRadius: 6,
                     background: "rgb(var(--orange-rgb) / 0.07)",
                     border: "1px solid rgb(var(--orange-rgb) / 0.16)",
                     display: "flex",
@@ -509,7 +509,7 @@ export default function ChatWidget() {
                       background: ORANGE_APLAT,
                       color: "var(--sur-bleu)",
                       padding: "10px 14px",
-                      borderRadius: "8px 8px 5px 8px",
+                      borderRadius: "6px 6px 5px 6px",
                       fontSize: 13.5,
                       lineHeight: 1.55,
                       whiteSpace: "pre-wrap",
@@ -533,7 +533,7 @@ export default function ChatWidget() {
                       background: "var(--carte)",
                       color: "var(--encre)",
                       padding: "11px 14px",
-                      borderRadius: "8px 8px 8px 5px",
+                      borderRadius: "6px 6px 6px 5px",
                       fontSize: 13.5,
                       lineHeight: 1.6,
                       border: "1px solid rgb(var(--orange-rgb) / 0.10)",
@@ -579,7 +579,7 @@ export default function ChatWidget() {
                 resize: "none",
                 maxHeight: 110,
                 border: "1px solid rgb(var(--encre-rgb) / 0.14)",
-                borderRadius: 8,
+                borderRadius: 6,
                 padding: "11px 13px",
                 fontSize: 13.5,
                 fontFamily: "inherit",
@@ -597,7 +597,7 @@ export default function ChatWidget() {
               style={{
                 width: 42,
                 height: 42,
-                borderRadius: 8,
+                borderRadius: 6,
                 border: "none",
                 background:
                   enCours || !saisie.trim()
@@ -655,7 +655,7 @@ function Points() {
           style={{
             width: 6,
             height: 6,
-            borderRadius: "50%",
+            borderRadius: "6px",
             background: ORANGE_APLAT,
             animation: "apixPulse 1s infinite",
             animationDelay: `${i * 0.15}s`,

@@ -48,12 +48,12 @@ const STYLE = `
 /* La rangée : l'icône tient dans une case ronde de 24 px – sur la page
    ouverte, elle passe dans un rond plein sans décaler le mot. */
 .nav-lien { position: relative; display: flex; align-items: center; gap: 8px;
-  padding: 5px 10px; border-radius: 7px; text-decoration: none; border: none;
+  padding: 5px 10px; border-radius: 6px; text-decoration: none; border: none;
   background: transparent; width: 100%; cursor: pointer; text-align: left;
   font-family: inherit; font-size: 13px; font-weight: 500; color: var(--encre);
   transition: background-color 0.15s, color 0.15s; }
 .nav-ico { flex: none; width: 24px; height: 24px; display: grid; place-items: center;
-  border-radius: 50%; color: var(--gris-fort); transition: color 0.15s; }
+  border-radius: 6px; color: var(--gris-fort); transition: color 0.15s; }
 .nav-lien:hover { background: rgb(var(--encre-rgb) / 0.05); }
 .nav-lien:hover .nav-ico { color: var(--encre); }
 .nav-lien:focus-visible { outline: 2px solid rgb(var(--bleu-rgb) / 0.4); outline-offset: -2px; }
@@ -66,7 +66,7 @@ const STYLE = `
 .nav-txt { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .nav-bascule { position: absolute; top: 25px; right: -13px; width: 26px; height: 26px;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: var(--carte); border: 1px solid var(--bordure-forte); cursor: pointer;
   color: var(--gris-fort); box-shadow: var(--ombre-bouton-borde); padding: 0;
   transition: color 0.15s, border-color 0.15s; z-index: 2; }
@@ -115,7 +115,7 @@ export default function Sidebar() {
             <span style={{ display: "inline-flex", alignItems: "center", height: 20, padding: "0 8px",
               fontSize: 9.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase",
               color: "var(--orange-fonce)", background: "var(--carte)",
-              border: "1px solid rgb(var(--orange-rgb) / 0.45)", borderRadius: 999, whiteSpace: "nowrap" }}>Admin</span>
+              border: "1px solid rgb(var(--orange-rgb) / 0.45)", borderRadius: 6, whiteSpace: "nowrap" }}>Admin</span>
           </>
         )}
       </div>
@@ -180,7 +180,7 @@ export default function Sidebar() {
           <div title={afficheNom}
             style={{ display: "flex", alignItems: "center", gap: 10,
               padding: replie ? "4px 0 10px" : "4px 8px 10px", justifyContent: centre }}>
-            <span style={{ width: 32, height: 32, borderRadius: "50%", flexShrink: 0,
+            <span style={{ width: 32, height: 32, borderRadius: "6px", flexShrink: 0,
               textTransform: "uppercase", color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.09)",
               display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12.5, fontWeight: 700 }}>
               {(afficheNom || session.user.email || "?").trim().charAt(0)}

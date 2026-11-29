@@ -10,7 +10,7 @@ import { fmtCompact, nf } from "@/lib/format";
 import { API_BASE as API } from "@/lib/api";
 
 const SEC: any = { fontSize: 11, fontWeight: 700, color: "var(--bleu)", letterSpacing: "0.12em", textTransform: "uppercase" as const, marginBottom: 12, paddingBottom: 8, borderBottom: "1px solid var(--bordure-forte)" };
-const IS: any  = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
+const IS: any  = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
 
 // La virgule décimale de fr-FR, et non le point de `toFixed`. Les taux et
 // ratios gardent la précision de contrôle de l'administration (2 et 4
@@ -64,7 +64,7 @@ function SecteurPicker({ options, value, onSelect }: { options: Secteur[]; value
         style={{ ...IS, borderColor: chosen ? "var(--bleu)" : undefined }}
       />
       {open && filtered.length > 0 && (
-        <div style={{ position: "absolute", zIndex: 200, top: "100%", left: 0, right: 0, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, boxShadow: "var(--ombre-2)", maxHeight: 240, overflowY: "auto", marginTop: 2 }}>
+        <div style={{ position: "absolute", zIndex: 200, top: "100%", left: 0, right: 0, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-2)", maxHeight: 240, overflowY: "auto", marginTop: 2 }}>
           {filtered.map(o => (
             <div key={o.id} onClick={() => { onSelect(o.id); setOpen(false); }}
               style={{ padding: "8px 12px", fontSize: 13, cursor: "pointer", background: o.id === value ? "var(--bleu-voile)" : "" }}
@@ -84,7 +84,7 @@ function ScoreBadge({ score }: { score: number | null }) {
   if (score == null) return null;
   const color = score >= 90 ? "var(--vert-fonce)" : score >= 80 ? "var(--orange)" : "var(--danger)";
   const bg    = score >= 90 ? "var(--vert-voile)" : score >= 80 ? "var(--orange-voile)" : "var(--danger-voile)";
-  return <span style={{ background: bg, color, border: `1px solid ${voile(color, 20)}`, borderRadius: 999, padding: "2px 9px", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{score.toFixed(0)} %</span>;
+  return <span style={{ background: bg, color, border: `1px solid ${voile(color, 20)}`, borderRadius: 6, padding: "2px 9px", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{score.toFixed(0)} %</span>;
 }
 
 // ── Jauge de score de qualité ─────────────────────────────────────────────────
@@ -92,7 +92,7 @@ function ScoreGauge({ score }: { score: number }) {
   const color = score >= 95 ? "var(--vert-fonce)" : score >= 80 ? "var(--orange)" : "var(--danger)";
   const bg    = score >= 95 ? "var(--vert-voile)" : score >= 80 ? "var(--orange-voile)" : "var(--danger-voile)";
   return (
-    <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", gap: 12, background: bg, border: `1px solid ${voile(color, 20)}`, borderRadius: 8, padding: "12px 18px" }}>
+    <div style={{ flex: "0 0 auto", display: "flex", alignItems: "center", gap: 12, background: bg, border: `1px solid ${voile(color, 20)}`, borderRadius: 6, padding: "12px 18px" }}>
       <ShieldCheck size={26} color={color} />
       <div>
         <div style={{ fontSize: 26, fontWeight: 700, color, lineHeight: 1 }}>{score.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %</div>
@@ -104,7 +104,7 @@ function ScoreGauge({ score }: { score: number }) {
 
 function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
-    <div style={{ flex: "0 0 auto", border: "1px solid var(--filet-carte)", borderRadius: 8, padding: "12px 18px", minWidth: 110 }}>
+    <div style={{ flex: "0 0 auto", border: "1px solid var(--filet-carte)", borderRadius: 6, padding: "12px 18px", minWidth: 110 }}>
       <div style={{ fontSize: 22, fontWeight: 700, color: color || "var(--encre)", lineHeight: 1 }}>{value.toLocaleString("fr-FR")}</div>
       <div style={{ fontSize: 11, color: "var(--gris-fort)", marginTop: 4 }}>{label}</div>
     </div>
@@ -338,14 +338,14 @@ export default function AdminBdefPage() {
       </p>
 
       {/* ── Import ── */}
-      <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 20 }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 20 }}>
         <div style={SEC}>Importer un fichier BDEF</div>
         <div
           onClick={() => inputRef.current?.click()}
           onDragOver={e => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={e => { e.preventDefault(); setDrag(false); pickFile(e.dataTransfer.files); }}
-          style={{ border: `2px dashed ${drag || file ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 8, padding: "24px", textAlign: "center", cursor: "pointer", background: drag ? "var(--bleu-voile)" : file ? "var(--bleu-voile)" : "var(--carte-douce)", transition: "all .15s" }}>
+          style={{ border: `2px dashed ${drag || file ? "var(--bleu)" : "var(--bordure-forte)"}`, borderRadius: 6, padding: "24px", textAlign: "center", cursor: "pointer", background: drag ? "var(--bleu-voile)" : file ? "var(--bleu-voile)" : "var(--carte-douce)", transition: "all .15s" }}>
           <input ref={inputRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={e => pickFile(e.target.files)} />
           {file ? (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -364,7 +364,7 @@ export default function AdminBdefPage() {
         </div>
 
         {res && res.statut === "termine" && (
-          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
+          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 6, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
             ✓ Import terminé – <strong>{res.nb_secteurs}</strong> secteurs, <strong>{res.nb_valeurs}</strong> valeurs écrites (années {res.annees?.[0]}–{res.annees?.[res.annees.length - 1]}).
             {res.fidelite && (
               res.fidelite.divergences.length === 0 ? (
@@ -380,7 +380,7 @@ export default function AdminBdefPage() {
           </div>
         )}
         {res && res.statut === "erreur" && (
-          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "var(--danger-voile)", border: "1px solid var(--danger-voile)", fontSize: 13, color: "var(--danger)" }}>⚠ {res.erreur}</div>
+          <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 6, background: "var(--danger-voile)", border: "1px solid var(--danger-voile)", fontSize: 13, color: "var(--danger)" }}>⚠ {res.erreur}</div>
         )}
 
         <button onClick={() => handleImport()} disabled={importing || !file}
@@ -392,7 +392,7 @@ export default function AdminBdefPage() {
 
       {/* ── Revue (secteurs à valider) ── */}
       {res && res.statut === "en_revue" && res.revue.length > 0 && (
-        <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid rgb(var(--orange-rgb) / 0.33)", padding: "24px 28px", marginBottom: 20 }}>
+        <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid rgb(var(--orange-rgb) / 0.33)", padding: "24px 28px", marginBottom: 20 }}>
           <div style={{ ...SEC, color: "var(--orange)", borderBottomColor: "var(--orange-voile)" }}>
             {res.revue.length} secteur(s) à valider – import bloqué
           </div>
@@ -405,7 +405,7 @@ export default function AdminBdefPage() {
               const opts = (secteurs as any)?.[ri.niveau] as Secteur[] || [];
               const key  = `${ri.niveau}|${ri.libelle_brut}`;
               return (
-                <div key={key} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: "var(--orange-voile)", borderRadius: 8, border: "1px solid var(--orange-voile)" }}>
+                <div key={key} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: "var(--orange-voile)", borderRadius: 6, border: "1px solid var(--orange-voile)" }}>
                   <div style={{ flex: "0 0 300px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: "var(--orange)" }}>{ri.libelle_brut}</span>
@@ -431,7 +431,7 @@ export default function AdminBdefPage() {
       )}
 
       {/* ── Rapport de vérification ── */}
-      <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 20 }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={SEC}>Rapport de vérification</div>
           <button onClick={loadVerification} disabled={loadingR}
@@ -459,11 +459,11 @@ export default function AdminBdefPage() {
             {(() => {
               const erreurs = rapport.anomalies.filter(a => a.severite === "erreur");
               return erreurs.length === 0 ? (
-                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 8, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 6, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
                   <CheckCircle size={16} /> Aucune erreur détectée – toutes les valeurs passent les contrôles.
                 </div>
               ) : (
-                <div style={{ maxHeight: 400, overflowY: "auto", border: "1px solid var(--bordure)", borderRadius: 8 }}>
+                <div style={{ maxHeight: 400, overflowY: "auto", border: "1px solid var(--bordure)", borderRadius: 6 }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
                     <thead>
                       <tr style={{ borderBottom: "1px solid var(--bordure-forte)", background: "var(--carte-douce)" }}>
@@ -481,10 +481,10 @@ export default function AdminBdefPage() {
                         return (
                           <tr key={i} style={{ borderBottom: "1px solid var(--filet)" }}>
                             <td style={{ padding: "13px 16px", verticalAlign: "top" }}>
-                              <span style={{ display: "inline-block", width: 9, height: 9, borderRadius: 99, background: s.color }} />
+                              <span style={{ display: "inline-block", width: 9, height: 9, borderRadius: 6, background: s.color }} />
                             </td>
                             <td style={{ padding: "13px 16px", verticalAlign: "top" }}>
-                              <span style={{ background: s.bg, color: s.color, borderRadius: 999, padding: "2px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{CAT_LABEL[a.categorie] || a.categorie}</span>
+                              <span style={{ background: s.bg, color: s.color, borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{CAT_LABEL[a.categorie] || a.categorie}</span>
                             </td>
                             <td style={{ padding: "13px 16px", color: "var(--encre)", fontWeight: 500, verticalAlign: "top" }}>{a.indicateur_libelle || a.indicateur}</td>
                             <td style={{ padding: "13px 16px", color: "var(--texte)", verticalAlign: "top" }}>{a.libelle_cible}</td>
@@ -501,7 +501,7 @@ export default function AdminBdefPage() {
                                     value={corrVal}
                                     onChange={e => setCorrections(p => ({ ...p, [key]: e.target.value }))}
                                     placeholder="Valeur corrigée"
-                                    style={{ width: 120, height: 30, padding: "0 8px", fontSize: 12, background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 7, outline: "none" }}
+                                    style={{ width: 120, height: 30, padding: "0 8px", fontSize: 12, background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, outline: "none" }}
                                   />
                                   <button
                                     onClick={() => corrigerValeur(a)}
@@ -531,7 +531,7 @@ export default function AdminBdefPage() {
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {rapport.couverture.filter(c => c.taux < 1).map(c => (
                     <span key={c.code} title={`${c.nb_present}/${c.nb_attendu} valeurs`}
-                      style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, border: `1px solid ${c.taux === 0 ? "var(--danger)" : "var(--orange-voile)"}`, background: c.taux === 0 ? "var(--danger-voile)" : "var(--orange-voile)", color: c.taux === 0 ? "var(--danger)" : "var(--orange)" }}>
+                      style={{ fontSize: 12, padding: "4px 10px", borderRadius: 6, border: `1px solid ${c.taux === 0 ? "var(--danger)" : "var(--orange-voile)"}`, background: c.taux === 0 ? "var(--danger-voile)" : "var(--orange-voile)", color: c.taux === 0 ? "var(--danger)" : "var(--orange)" }}>
                       {c.libelle} · {(c.taux * 100).toFixed(0)} %
                     </span>
                   ))}
@@ -543,7 +543,7 @@ export default function AdminBdefPage() {
       </div>
 
       {/* ── Consultation des données ── */}
-      <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 20 }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px", marginBottom: 20 }}>
         <div style={SEC}>Consulter les données</div>
         <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
           <select value={vNiveau} onChange={e => { setVNiveau(e.target.value); setVCible(null); }} style={{ ...IS, flex: "0 0 200px" }}>
@@ -611,7 +611,7 @@ export default function AdminBdefPage() {
       </div>
 
       {/* ── Historique des imports ── */}
-      <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "24px 28px" }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "24px 28px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 0 }}>
           <div style={SEC}>Historique des imports</div>
           <button onClick={viderDonnees} disabled={viding || imports.length === 0}
@@ -640,7 +640,7 @@ export default function AdminBdefPage() {
                     onMouseEnter={e => (e.currentTarget.style.background = "var(--fond-creux)")}
                     onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
                     <td style={{ padding: "13px 16px", color: "var(--encre)" }}>{im.fichier}</td>
-                    <td style={{ padding: "13px 16px" }}><span style={{ background: bg, color: c, borderRadius: 999, padding: "2px 10px", fontSize: 12, fontWeight: 600 }}>{im.statut}</span></td>
+                    <td style={{ padding: "13px 16px" }}><span style={{ background: bg, color: c, borderRadius: 6, padding: "2px 10px", fontSize: 12, fontWeight: 600 }}>{im.statut}</span></td>
                     <td style={{ padding: "13px 16px", color: "var(--texte)" }}>{im.annees?.length ? `${im.annees[0]}–${im.annees[im.annees.length - 1]}` : "–"}</td>
                     <td style={{ padding: "13px 16px", color: "var(--texte)", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{im.nb_valeurs ? im.nb_valeurs.toLocaleString("fr-FR") : "–"}</td>
                     <td style={{ padding: "13px 16px", color: "var(--texte)", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{im.nb_revue ? im.nb_revue.toLocaleString("fr-FR") : "–"}</td>
@@ -663,20 +663,20 @@ export default function AdminBdefPage() {
         return (
           <div onClick={() => !savingEdit && setEditCell(null)}
             style={{ position: "fixed", inset: 0, background: "rgb(var(--ombre-rgb) / 0.4)", backdropFilter: "blur(4px)", zIndex: 900, display: "flex", alignItems: "center", justifyContent: "center", padding: 40 }}>
-            <div onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 420, border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
+            <div onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 420, border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
               <div style={{ padding: "18px 22px 14px", borderBottom: "1px solid var(--bordure)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
                   <div>
                     <div style={{ fontSize: 15, fontWeight: 700, color: "var(--encre)" }}>{ind.libelle}</div>
                     <div style={{ fontSize: 12, color: "var(--gris-fort)", marginTop: 2 }}>Année {annee} · {ind.unite}</div>
                   </div>
-                  <button onClick={() => setEditCell(null)} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 8, padding: "6px 7px", display: "flex" }}><X size={14} color="var(--texte)" /></button>
+                  <button onClick={() => setEditCell(null)} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 6, padding: "6px 7px", display: "flex" }}><X size={14} color="var(--texte)" /></button>
                 </div>
               </div>
               <div style={{ padding: "18px 22px 22px" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
                   <label style={{ fontSize: 11, fontWeight: 700, color: "var(--gris)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Valeur actuelle</label>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: modifie ? "var(--orange)" : "var(--encre)", background: "var(--carte-douce)", borderRadius: 8, padding: "9px 12px", fontVariantNumeric: "tabular-nums" }}>{fmt(v)}</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: modifie ? "var(--orange)" : "var(--encre)", background: "var(--carte-douce)", borderRadius: 6, padding: "9px 12px", fontVariantNumeric: "tabular-nums" }}>{fmt(v)}</div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 16 }}>
                   <label style={{ fontSize: 11, fontWeight: 700, color: "var(--bleu)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Nouvelle valeur</label>
@@ -686,7 +686,7 @@ export default function AdminBdefPage() {
                     style={{ ...IS, borderColor: "var(--bleu)" }} />
                 </div>
                 {modifie && (
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--orange-voile)", border: "1px solid var(--orange-voile)", borderRadius: 8, padding: "9px 12px", marginBottom: 16 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, background: "var(--orange-voile)", border: "1px solid var(--orange-voile)", borderRadius: 6, padding: "9px 12px", marginBottom: 16 }}>
                     <span style={{ fontSize: 12, color: "var(--orange)" }}>Valeur initiale (import) : <strong>{fmt(vi)}</strong></span>
                     <button onClick={() => enregistrerEdition({ reset: true })} disabled={savingEdit}
                       className="ds-bouton ds-bouton--secondaire ds-bouton--petit">

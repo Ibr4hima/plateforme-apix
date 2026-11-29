@@ -41,7 +41,7 @@ export function AttenteCartes({ entete = false, hauteur }: { entete?: boolean; h
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20, height: 36 }}>
           <Skeleton w={280} h={24} r={6} />
           <div style={{ flex: 1 }} />
-          <Skeleton w={300} h={36} r={8} />
+          <Skeleton w={300} h={36} r={6} />
         </div>
       )}
       <SkeletonCards n={9} min={320} gap={14} height={hauteur} />
@@ -196,7 +196,7 @@ export function BtnAjoutPaysComp({ paysDispo, exclus, plein, onPick, onOpenChang
     <div ref={ref} style={{ position:"relative", display:"inline-flex" }}>
       <button onClick={() => !plein && setOpen(o => !o)} disabled={plein}
         aria-label="Comparer avec d'autres pays" title={plein ? "4 pays maximum" : "Comparer avec d'autres pays"}
-        style={{ width:28, height:28, borderRadius:999, border:`1.5px dashed ${plein ? "var(--bordure-forte)" : open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
+        style={{ width:28, height:28, borderRadius:6, border:`1.5px dashed ${plein ? "var(--bordure-forte)" : open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
           background: open ? "rgb(var(--bleu-rgb) / 0.08)" : "rgb(var(--carte-rgb) / 0.7)", color: plein ? "var(--gris)" : "var(--bleu)",
           cursor: plein ? "not-allowed" : "pointer",
           display:"inline-flex", alignItems:"center", justifyContent:"center", transition:"all 0.15s", flexShrink:0 }}
@@ -206,7 +206,7 @@ export function BtnAjoutPaysComp({ paysDispo, exclus, plein, onPick, onOpenChang
       </button>
       {open && (
         <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, zIndex:60, width:300,
-          border:"1px solid var(--filet-carte)", borderRadius:8, background:"var(--carte)", boxShadow:"var(--ombre-2)", overflow:"hidden" }}>
+          border:"1px solid var(--filet-carte)", borderRadius:6, background:"var(--carte)", boxShadow:"var(--ombre-2)", overflow:"hidden" }}>
           <div style={{ padding:8, borderBottom:"1px solid var(--bordure)" }}>
             <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un pays…"
               className="ds-champ" style={{ height:36, padding:"0 11px", fontSize:12.5 }} />
@@ -285,7 +285,7 @@ export function BtnAjoutGroupement({ groupements, exclus, type, plein, changer, 
       <button onClick={() => !plein && setOpen(o => !o)} disabled={plein}
         aria-label={changer ? "Changer de vue" : "Comparer avec d'autres groupements"}
         title={plein ? "4 sélections maximum" : changer ? "Voir un continent, une région ou un groupement" : "Comparer avec d'autres groupements"}
-        style={{ width:28, height:28, borderRadius:999, border:`1.5px dashed ${plein ? "var(--bordure-forte)" : open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
+        style={{ width:28, height:28, borderRadius:6, border:`1.5px dashed ${plein ? "var(--bordure-forte)" : open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
           background: open ? "rgb(var(--bleu-rgb) / 0.08)" : "rgb(var(--carte-rgb) / 0.7)", color: plein ? "var(--gris)" : "var(--bleu)",
           cursor: plein ? "not-allowed" : "pointer",
           display:"inline-flex", alignItems:"center", justifyContent:"center", transition:"all 0.15s", flexShrink:0 }}
@@ -295,7 +295,7 @@ export function BtnAjoutGroupement({ groupements, exclus, type, plein, changer, 
       </button>
       {open && (
         <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, zIndex:60, width:300,
-          border:"1px solid var(--filet-carte)", borderRadius:8, background:"var(--carte)", boxShadow:"var(--ombre-2)", overflow:"hidden" }}>
+          border:"1px solid var(--filet-carte)", borderRadius:6, background:"var(--carte)", boxShadow:"var(--ombre-2)", overflow:"hidden" }}>
           <div style={{ padding:8, borderBottom:"1px solid var(--bordure)" }}>
             <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un groupement…"
               className="ds-champ" style={{ height:36, padding:"0 11px", fontSize:12.5 }} />
@@ -390,8 +390,8 @@ export function TopAnneesFlux({ rows, grand, accent = "var(--bleu)" }: { rows: {
         <div key={r.annee} style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ width: 16, fontSize: grand ? 11 : 9.5, fontWeight: 800, color: i < 3 ? accent : "var(--gris)", textAlign: "right" as const, flexShrink: 0 }}>{i + 1}</span>
           <span style={{ width: 32, fontSize: grand ? 12 : 10.5, fontWeight: 700, color: "var(--encre)", flexShrink: 0 }}>{r.annee}</span>
-          <div style={{ flex: 1, height: grand ? 12 : 8, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${Math.max(2, r.valeur / max * 100)}%`, borderRadius: 99,
+          <div style={{ flex: 1, height: grand ? 12 : 8, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden" }}>
+            <div style={{ height: "100%", width: `${Math.max(2, r.valeur / max * 100)}%`, borderRadius: 6,
               background: remplissage, opacity: i === 0 ? 1 : Math.max(0.35, 1 - i * 0.08) }} />
           </div>
           <span style={{ width: grand ? 86 : 68, fontSize: grand ? 11.5 : 10, fontWeight: 700, color: accent, textAlign: "right" as const, flexShrink: 0, whiteSpace: "nowrap" as const }}>{fmtVal(r.valeur)}</span>
@@ -487,7 +487,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
   );
 
   return (
-    <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
+    <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
       <h3 style={{ fontWeight: 700, fontSize: 13.5, color: "var(--encre)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{titre}</h3>
       {valides.length === 0 ? (
         <p style={{ fontSize: 12, color: "var(--gris)", textAlign: "center" as const, padding: "26px 0" }}>Aucune donnée</p>
@@ -507,7 +507,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
             {affichees.map((r, i) => {
               const pic = r.annee === anneePic;
               return (
-                <div key={r.annee} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 8px", borderRadius: 8,
+                <div key={r.annee} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 8px", borderRadius: 6,
                   background: pic ? voile(accent, 8) : i % 2 ? "var(--zebre)" : "transparent" }}>
                   <span style={{ width: 34, fontSize: 11.5, fontWeight: pic ? 800 : 600, color: "var(--encre)", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{r.annee}</span>
                   <span style={{ width: largeurValeur, fontSize: 11.5, fontWeight: 800, color: accent, textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{fmt(r.valeur)}</span>
@@ -518,12 +518,12 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
                   ); })()}
                   <span style={{ width: largeurEcart, textAlign: "right" as const, flexShrink: 0 }}><Ecart e={ecartDe(r.annee)} /></span>
                   {barre ? (
-                    <div style={{ flex: 1, height: 7, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${Math.max(2, r.valeur / maxVal * 100)}%`, borderRadius: 99, background: accent, opacity: pic ? 1 : 0.55 }} />
+                    <div style={{ flex: 1, height: 7, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: `${Math.max(2, r.valeur / maxVal * 100)}%`, borderRadius: 6, background: accent, opacity: pic ? 1 : 0.55 }} />
                     </div>
                   ) : <span style={{ flex: 1 }} />}
                   {pic
-                    ? <span style={{ width: 34, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.08em", color: accent, background: voile(accent, 16), padding: "2px 6px", borderRadius: 999, flexShrink: 0, textAlign: "center" as const, boxSizing: "border-box" as const }}>PIC</span>
+                    ? <span style={{ width: 34, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.08em", color: accent, background: voile(accent, 16), padding: "2px 6px", borderRadius: 6, flexShrink: 0, textAlign: "center" as const, boxSizing: "border-box" as const }}>PIC</span>
                     : <span style={{ width: 34, flexShrink: 0 }} />}
                 </div>
               );
@@ -585,7 +585,7 @@ export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }:
   const max = Math.max(1e-9, ...lignes.map(l => l.valeur ?? 0));
 
   return (
-    <div style={{ gridColumn: "1 / -1", background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
+    <div style={{ gridColumn: "1 / -1", background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" as const }}>
         <h3 style={{ fontWeight: 700, fontSize: 13.5, color: "var(--encre)", margin: 0, flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{titre}</h3>
         {n >= 2 && annee !== null && (
@@ -610,11 +610,11 @@ export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }:
         {lignes.map((l, i) => {
           const zebre = i % 2 === 1;
           return (
-            <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 8, background: zebre ? "var(--zebre)" : "transparent", transition: "background 0.12s" }}
+            <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 6, background: zebre ? "var(--zebre)" : "transparent", transition: "background 0.12s" }}
               onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.05)"; }}
               onMouseLeave={e => { e.currentTarget.style.background = zebre ? "var(--zebre)" : "transparent"; }}>
               <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: l.couleur, flexShrink: 0 }} />
+                <span style={{ width: 8, height: 8, borderRadius: "6px", background: l.couleur, flexShrink: 0 }} />
                 <span title={l.nom} style={{ fontSize: 12, fontWeight: 700, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{l.nom}</span>
               </span>
               <span style={{ width: 44, fontSize: 11.5, fontWeight: 800, color: l.valeur === null ? "var(--gris)" : "var(--bleu)", textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{l.valeur === null ? "–" : fmtNombre(l.valeur)}</span>
@@ -625,8 +625,8 @@ export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }:
               <span style={{ width: 44, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right" as const, flexShrink: 0 }}>
                 {l.valeur !== null && total > 0 ? `${(Math.max(0, l.valeur) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "–"}
               </span>
-              <div style={{ width: "30%", height: 8, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
-                {l.valeur !== null && l.valeur > 0 && <div style={{ height: "100%", width: `${Math.max(2, l.valeur / max * 100)}%`, borderRadius: 99, background: l.couleur, opacity: 0.85 }} />}
+              <div style={{ width: "30%", height: 8, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden", flexShrink: 0 }}>
+                {l.valeur !== null && l.valeur > 0 && <div style={{ height: "100%", width: `${Math.max(2, l.valeur / max * 100)}%`, borderRadius: 6, background: l.couleur, opacity: 0.85 }} />}
               </div>
             </div>
           );
@@ -692,7 +692,7 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:600, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div {...dialTable} onClick={e=>e.stopPropagation()} style={{ background:"var(--carte)", borderRadius:8, width:"100%", maxWidth:1200, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div {...dialTable} onClick={e=>e.stopPropagation()} style={{ background:"var(--carte)", borderRadius:6, width:"100%", maxWidth:1200, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
 
         {/* En-tête fixe */}
         <div style={{ padding:"18px 28px 16px", borderBottom:"1px solid var(--bordure)", flexShrink:0 }}>
@@ -700,7 +700,7 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
                 <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", margin:0, lineHeight:1.35, flexShrink:0 }}>Tableau de données</h2>
-                {annees.length>0&&<span style={{ display:"inline-flex", alignItems:"center", padding:"3px 10px", borderRadius:999, background:"var(--fond-creux2)", border:"1px solid var(--bordure-forte)", fontSize:10.5, fontWeight:700, color:"var(--encre)", letterSpacing:"0.02em", flexShrink:0 }}>
+                {annees.length>0&&<span style={{ display:"inline-flex", alignItems:"center", padding:"3px 10px", borderRadius:6, background:"var(--fond-creux2)", border:"1px solid var(--bordure-forte)", fontSize:10.5, fontWeight:700, color:"var(--encre)", letterSpacing:"0.02em", flexShrink:0 }}>
                   {annees[0]} – {annees[annees.length-1]}
                 </span>}
               </div>
@@ -717,8 +717,8 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
                   return (
                     <span key={p.nom} title={p.label||p.nom}
                       onMouseEnter={e=>marquee(e,false)} onMouseLeave={e=>marquee(e,true)}
-                      style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"3px 10px", borderRadius:999, background:`${voile(p.couleur, 5)}`, border:`1px solid ${voile(p.couleur, 18)}`, fontSize:10.5, fontWeight:700, color:p.couleur, minWidth:0 }}>
-                      <span style={{ width:7, height:7, borderRadius:"50%", background:p.couleur, display:"inline-block", flexShrink:0 }} />
+                      style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"3px 10px", borderRadius:6, background:`${voile(p.couleur, 5)}`, border:`1px solid ${voile(p.couleur, 18)}`, fontSize:10.5, fontWeight:700, color:p.couleur, minWidth:0 }}>
+                      <span style={{ width:7, height:7, borderRadius:"6px", background:p.couleur, display:"inline-block", flexShrink:0 }} />
                       <span data-marquee style={{ overflow:"hidden", whiteSpace:"nowrap" as const, minWidth:0 }}>
                         <span style={{ display:"inline-block" }}>{p.abrege||p.nom}</span>
                       </span>
@@ -727,7 +727,7 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
                 })}
               </div>
             </div>
-            <button onClick={onClose} aria-label="Fermer" style={{ width:32, height:32, borderRadius:"50%", background:"var(--carte-douce)", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+            <button onClick={onClose} aria-label="Fermer" style={{ width:32, height:32, borderRadius:"6px", background:"var(--carte-douce)", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
               onMouseEnter={e=>{e.currentTarget.style.background="var(--fond-creux2)";}} onMouseLeave={e=>{e.currentTarget.style.background="var(--carte-douce)";}}>
               <X size={15} color="var(--texte)" />
             </button>
@@ -749,7 +749,7 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
                   <tr>
                     <td colSpan={annees.length+1} style={{ padding:"12px 28px 6px", background:"var(--carte)" }}>
                       <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                        <span style={{ width:8, height:8, borderRadius:"50%", background:pays.couleur, flexShrink:0 }} />
+                        <span style={{ width:8, height:8, borderRadius:"6px", background:pays.couleur, flexShrink:0 }} />
                         <span style={{ fontSize:12.5, fontWeight:800, color:pays.couleur }}>{pays.abrege||pays.nom}</span>
                       </div>
                     </td>
@@ -1061,11 +1061,11 @@ export function BdefRow({ label, niveau, selected, onSelect, expandable, expande
         </button>
       ) : <span style={{ width:16, flexShrink:0 }}/>}
       <button onClick={onSelect}
-        style={{ display:"flex", alignItems:"center", gap:9, padding:"6px 9px", borderRadius:8, border:"none", cursor:"pointer", background:(selected&&!niveau)?selBg:"transparent", textAlign:"left" as const, width:"100%" }}
+        style={{ display:"flex", alignItems:"center", gap:9, padding:"6px 9px", borderRadius:6, border:"none", cursor:"pointer", background:(selected&&!niveau)?selBg:"transparent", textAlign:"left" as const, width:"100%" }}
         onMouseEnter={e=>{if(!(selected&&!niveau))(e.currentTarget as HTMLElement).style.background="var(--carte-douce)";}}
         onMouseLeave={e=>{(e.currentTarget as HTMLElement).style.background=(selected&&!niveau)?selBg:"transparent";}}>
-        <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${selected?st.color:voile(dotColor, 60)}`, background:selected?st.color:"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.12s" }}>
-          {selected&&!niveau&&<div style={{ width:3, height:3, borderRadius:"50%", background:"var(--carte)" }}/>}
+        <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${selected?st.color:voile(dotColor, 60)}`, background:selected?st.color:"transparent", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.12s" }}>
+          {selected&&!niveau&&<div style={{ width:3, height:3, borderRadius:"6px", background:"var(--carte)" }}/>}
         </div>
         <span style={{ fontSize:st.fs, color:"var(--texte)", fontWeight:selected?700:400, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const, letterSpacing:niveau==="macro_secteur"?"-0.01em":"0" }}>{label}</span>
       </button>
@@ -1101,7 +1101,7 @@ export const ETIQ = { fontSize: 9, fontWeight: 800, letterSpacing: "0.11em",
     marques différentes pour un même geste donneraient l'impression de deux
     produits. */
 export const Pastille = ({ coche, teinte = "var(--bleu)" }: { coche: boolean; teinte?: string }) => (
-  <span style={{ width: 9, height: 9, borderRadius: "50%", flexShrink: 0,
+  <span style={{ width: 9, height: 9, borderRadius: "6px", flexShrink: 0,
     border: `2px solid ${coche ? teinte : "var(--bordure-forte)"}`,
     background: coche ? teinte : "transparent" }} />
 );
@@ -1109,7 +1109,7 @@ export const Pastille = ({ coche, teinte = "var(--bleu)" }: { coche: boolean; te
 /** Une ligne de facette : la pastille, le libellé, le compte à droite.
     Partagée pour la même raison. */
 export const LIGNE_FACETTE = { display: "flex", alignItems: "center", gap: 8, padding: "5px 8px",
-  borderRadius: 7, border: "none", cursor: "pointer", background: "transparent",
+  borderRadius: 6, border: "none", cursor: "pointer", background: "transparent",
   textAlign: "left" as const, width: "100%" } as const;
 
 /** Le titre d'une section de filtres. */
@@ -1213,7 +1213,7 @@ export function Facette({ titre, options, choix, setChoix, filtrable }: {
           const sel = choix.includes(o.nom);
           return (
             <button key={o.nom} onClick={() => bascule(o.nom)} title={o.nom}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7,
+              style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6,
                 border: "none", cursor: "pointer", background: "transparent", textAlign: "left" as const,
                 width: "100%", opacity: o.nb === 0 && !sel ? 0.45 : 1 }}
               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--carte-douce)"; }}
@@ -1468,7 +1468,7 @@ export function FacetteUnique({ titre, options, valeur, onChange, chercher }: {
     soutenu. Rien qui se nomme, tout qui se voit quand on passe de l'un à
     l'autre. Une seule définition, donc, et plus de dérive possible. */
 export const btnVue = (actif: boolean): React.CSSProperties => ({
-  textAlign: "left", padding: "7px 10px", borderRadius: 8, border: "none",
+  textAlign: "left", padding: "7px 10px", borderRadius: 6, border: "none",
   cursor: "pointer", fontSize: 12, width: "100%",
   fontWeight: actif ? 700 : 500,
   background: actif ? "rgb(var(--bleu-rgb) / 0.08)" : "transparent",
@@ -1488,7 +1488,7 @@ export const btnVue = (actif: boolean): React.CSSProperties => ({
     endroit de la même colonne. Deux définitions auraient fini par diverger
     d'un demi-point de corps, et cela se voit en passant de l'un à l'autre. */
 export const btnSegment = (actif: boolean): React.CSSProperties => ({
-  flex: 1, padding: "7px 2px", borderRadius: 8,
+  flex: 1, padding: "7px 2px", borderRadius: 6,
   border: `1px solid ${actif ? "var(--bleu)" : "var(--bordure-forte)"}`,
   cursor: "pointer", fontSize: 11.5, fontWeight: actif ? 700 : 500,
   background: actif ? "rgb(var(--bleu-rgb) / 0.08)" : "var(--carte-douce)",
@@ -1527,7 +1527,7 @@ export function survolCarte(teinte: string) {
 /** Le gabarit d'une carte cliquable, partagé par les trois vues. */
 export const CARTE_CLIQUABLE: React.CSSProperties = {
   display: "flex", flexDirection: "column", background: "var(--carte)",
-  border: "1px solid var(--filet-carte)", borderRadius: 8,
+  border: "1px solid var(--filet-carte)", borderRadius: 6,
   padding: "15px 17px 13px", cursor: "pointer",
   // Le soulèvement passe par `top`, pas par `transform` : une transition de
   // transform compose la carte à part, et le navigateur redécoupe en calques
@@ -1623,13 +1623,13 @@ export function Pagination({ courante, pages, onPage, nom = "page" }: {
 
   const fleche = (actif: boolean): React.CSSProperties => ({
     display: "inline-flex", alignItems: "center", gap: 6, height: 34,
-    padding: "0 14px", borderRadius: 7, border: "none", background: "transparent",
+    padding: "0 14px", borderRadius: 6, border: "none", background: "transparent",
     fontSize: 12.5, fontWeight: 600, fontFamily: "var(--font-google-sans)",
     color: actif ? "var(--encre)" : "var(--gris)",
     cursor: actif ? "pointer" : "default", opacity: actif ? 1 : 0.45,
   });
   const numero = (sel: boolean): React.CSSProperties => ({
-    minWidth: 34, height: 34, padding: "0 10px", borderRadius: 7, border: "none",
+    minWidth: 34, height: 34, padding: "0 10px", borderRadius: 6, border: "none",
     fontSize: 12.5, fontWeight: sel ? 700 : 500, fontFamily: "var(--font-google-sans)",
     fontVariantNumeric: "tabular-nums", cursor: sel ? "default" : "pointer",
     background: sel ? "var(--bleu-action)" : "transparent",
@@ -1648,7 +1648,7 @@ export function Pagination({ courante, pages, onPage, nom = "page" }: {
       {/* La barre : les deux flèches encadrent la bande, séparées d'un filet –
           leur geste n'est pas le même que celui d'un numéro. */}
       <div style={{ display: "inline-flex", alignItems: "center", gap: 2,
-        padding: 4, borderRadius: 10, background: "var(--carte)",
+        padding: 4, borderRadius: 6, background: "var(--carte)",
         border: "1px solid var(--filet-carte)",
         boxShadow: "var(--ombre-1)" }}>
 
@@ -1816,14 +1816,14 @@ export function ChiffreCle({ label, valeur, note, annee }: {
   label: string; valeur: string; note?: string | null; annee?: string | null;
 }) {
   return (
-    <div style={{ background: "var(--carte)", borderRadius: 8, padding: "15px 16px",
+    <div style={{ background: "var(--carte)", borderRadius: 6, padding: "15px 16px",
       border: "1px solid var(--filet-carte)", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8, flexWrap: "wrap" as const }}>
         <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", color: "var(--bleu)",
           textTransform: "uppercase" as const, lineHeight: 1.4 }}>{label}</p>
         {annee && (
           <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)",
-            padding: "1px 7px", borderRadius: 4, lineHeight: 1.5, fontVariantNumeric: "tabular-nums" }}>{annee}</span>
+            padding: "1px 7px", borderRadius: 6, lineHeight: 1.5, fontVariantNumeric: "tabular-nums" }}>{annee}</span>
         )}
       </div>
       <p style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1 }}>{valeur}</p>
@@ -1839,7 +1839,7 @@ export function ChiffreCle({ label, valeur, note, annee }: {
 export function ARetenir({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ background: "var(--bleu-voile)", border: "1px solid rgb(var(--bleu-rgb) / 0.22)",
-      borderRadius: 8, padding: "14px 17px", marginTop: 16 }}>
+      borderRadius: 6, padding: "14px 17px", marginTop: 16 }}>
       <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase" as const,
         color: "var(--bleu)", marginBottom: 7 }}>À retenir</p>
       <p style={{ fontSize: 13, color: "var(--texte)", lineHeight: 1.75 }}>{children}</p>
@@ -1849,14 +1849,14 @@ export function ARetenir({ children }: { children: React.ReactNode }) {
 
 export function CarteRapport({ titre, tag, children }: { titre: string; tag?: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--carte)", borderRadius: 8,
+    <div style={{ background: "var(--carte)", borderRadius: 6,
       border: "1px solid var(--filet-carte)", padding: "16px 18px", minWidth: 0 }}>
       <p style={{ fontSize: 11, fontWeight: 800, color: "var(--bleu)", letterSpacing: "0.14em",
         textTransform: "uppercase" as const, marginBottom: 14, display: "flex",
         alignItems: "center", gap: 8, flexWrap: "wrap" as const }}>
         {titre}
         {tag && <span style={{ fontSize: 9, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)",
-          padding: "2px 8px", borderRadius: 5, textTransform: "none" as const,
+          padding: "2px 8px", borderRadius: 6, textTransform: "none" as const,
           letterSpacing: "0.04em", fontVariantNumeric: "tabular-nums" }}>{tag}</span>}
       </p>
       {children}
@@ -1986,7 +1986,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
   const ENT = { fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em",
     color: "var(--gris)", textTransform: "uppercase" as const };
   return (
-    <div style={{ background: "var(--carte)", borderRadius: 8,
+    <div style={{ background: "var(--carte)", borderRadius: 6,
       border: "1px solid var(--filet-carte)", padding: "16px 18px",
       minWidth: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
       <p style={{ fontSize: 11, fontWeight: 800, color: accent, letterSpacing: "0.12em",
@@ -1994,7 +1994,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
         alignItems: "center", gap: 8, flexWrap: "wrap" as const }}>
         {titre}
         {tag && <span style={{ fontSize: 9, fontWeight: 700, color: "var(--gris)",
-          background: "var(--bleu-voile)", padding: "2px 8px", borderRadius: 5,
+          background: "var(--bleu-voile)", padding: "2px 8px", borderRadius: 6,
           textTransform: "none" as const, letterSpacing: "0.04em" }}>{tag}</span>}
       </p>
 
@@ -2025,7 +2025,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
               </div>
             )}
             <div style={{ display: "flex", alignItems: "center",
-              gap: 8, padding: "4px 8px", borderRadius: 8,
+              gap: 8, padding: "4px 8px", borderRadius: 6,
               background: sen ? `${voile(accent, 7)}`
                 : i % 2 ? "var(--zebre)" : "transparent",
               border: sen ? `1px solid ${voile(accent, 30)}` : "1px solid transparent",
@@ -2058,8 +2058,8 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
                 textAlign: "right" as const, flexShrink: 0,
                 fontVariantNumeric: "tabular-nums" }}>{fmtNombre(r.nb)}</span>
               <div style={{ width: "24%", height: 7, background: "var(--bleu-voile)",
-                borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
-                <div style={{ height: "100%", borderRadius: 99, background: accent,
+                borderRadius: 6, overflow: "hidden", flexShrink: 0 }}>
+                <div style={{ height: "100%", borderRadius: 6, background: accent,
                   opacity: sen ? 1 : podium ? 0.9 : 0.55,
                   width: `${Math.min(100, Math.max(3, r.nb / sommet * 100))}%` }} />
               </div>

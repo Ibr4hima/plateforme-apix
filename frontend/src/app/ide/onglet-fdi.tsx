@@ -168,7 +168,7 @@ const BarreRepli = ({ titre, ouvert, onBasculer }: {
 }) => (
   <button onClick={onBasculer} aria-expanded={ouvert}
     style={{ width: "100%", display: "flex", alignItems: "center",
-      justifyContent: "space-between", gap: 8, padding: "5px 8px", borderRadius: 7,
+      justifyContent: "space-between", gap: 8, padding: "5px 8px", borderRadius: 6,
       background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer",
       marginBottom: 3, fontFamily: "inherit" }}>
     <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)",
@@ -813,7 +813,7 @@ export default function OngletFdi({ onVue }: {
                         <span style={{ fontSize: 10, color: "var(--gris)",
                           fontVariantNumeric: "tabular-nums" }}>{fmtNombre(paysReference.nb)}</span>
                         <span style={{ fontSize: 9, fontWeight: 600, color: "var(--gris)",
-                          background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 4 }}>Réf.</span>
+                          background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 6 }}>Réf.</span>
                       </span>
                     </button>
                     <div style={{ height: 1, background: "var(--filet)", margin: "8px 0" }} />
@@ -887,7 +887,7 @@ export default function OngletFdi({ onVue }: {
                   qualification (« Projets reçus ») : la vue le dit déjà, et le
                   titre n'a pas à le répéter. */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const, marginBottom: 20 }}>
-                <span style={{ width: 9, height: 9, borderRadius: "50%", background: "var(--bleu-action)", flexShrink: 0 }} />
+                <span style={{ width: 9, height: 9, borderRadius: "6px", background: "var(--bleu-action)", flexShrink: 0 }} />
                 <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.1 }}>
                   {(echelle === "regions" ? region : pays) ?? "–"}
                 </h2>

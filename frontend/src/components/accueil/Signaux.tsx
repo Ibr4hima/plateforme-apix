@@ -96,7 +96,7 @@ export default function DerniersSignaux() {
       <div ref={liste} style={{ borderTop: "1px solid var(--filet)", flex: 1, minHeight: 0, overflow: "hidden" }}>
         {q.isPending ? (
           <div style={{ padding: "4px 22px 10px" }}>
-            {[0, 1, 2, 3, 4].map(i => <Skeleton key={i} h={16} r={4} style={{ margin: "12px 0" }} />)}
+            {[0, 1, 2, 3, 4].map(i => <Skeleton key={i} h={16} r={6} style={{ margin: "12px 0" }} />)}
           </div>
         ) : signaux.length === 0 ? (
           <p style={{ fontSize: 13, color: "var(--gris-fort)", padding: "16px 22px", margin: 0 }}>

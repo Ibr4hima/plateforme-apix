@@ -68,7 +68,7 @@ function BoutonAjoutPays({ allPays, exclusIds, onPick, fermerApresChoix = false 
   return (
     <div ref={ref} style={{ position: "relative", display: "inline-flex" }}>
       <button onClick={() => setOpen(o => !o)} aria-label="Ajouter un pays" title="Ajouter un pays"
-        style={{ width: 28, height: 28, borderRadius: 999, border: `1.5px dashed ${open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
+        style={{ width: 28, height: 28, borderRadius: 6, border: `1.5px dashed ${open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
           background: open ? "rgb(var(--bleu-rgb) / 0.08)" : "rgb(var(--carte-rgb) / 0.7)", color: "var(--bleu)", cursor: "pointer",
           display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s", flexShrink: 0 }}
         onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--bleu)"; e.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.08)"; }}
@@ -77,10 +77,10 @@ function BoutonAjoutPays({ allPays, exclusIds, onPick, fermerApresChoix = false 
       </button>
       {open && (
         <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, zIndex: 220, width: 300,
-          border: "1px solid var(--filet-carte)", borderRadius: 8, background: "var(--carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
+          border: "1px solid var(--filet-carte)", borderRadius: 6, background: "var(--carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
           <div style={{ padding: 8, borderBottom: "1px solid var(--bordure)" }}>
             <input ref={inputRef} className="fui-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un pays…"
-              style={{ width: "100%", boxSizing: "border-box" as const, background: "var(--carte)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--bordure-forte)", borderRadius: 8, padding: "8px 11px", fontSize: 12.5, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)" }} />
+              style={{ width: "100%", boxSizing: "border-box" as const, background: "var(--carte)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--bordure-forte)", borderRadius: 6, padding: "8px 11px", fontSize: 12.5, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)" }} />
           </div>
           <div style={{ maxHeight: 240, overflowY: "auto" as const }}>
             {groupes.map(([continent, pays]: any) => (
@@ -317,9 +317,9 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
         ) : (
           <>
             <div style={{display:"flex",flexWrap:"wrap" as const,gap:6,marginBottom:8}}>
-              <span style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgb(var(--bleu-rgb) / 0.1)",color:"var(--bleu)",border:"1px solid rgb(var(--bleu-rgb) / 0.2)",borderRadius:999,padding:"3px 10px",fontSize:12,fontWeight:600}}>APIX S.A</span>
+              <span style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgb(var(--bleu-rgb) / 0.1)",color:"var(--bleu)",border:"1px solid rgb(var(--bleu-rgb) / 0.2)",borderRadius:6,padding:"3px 10px",fontSize:12,fontWeight:600}}>APIX S.A</span>
               {(form.orgs as string[]).map((org:string)=>(
-                <span key={org} style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgb(var(--orange-rgb) / 0.1)",color:"var(--orange)",border:"1px solid rgb(var(--orange-rgb) / 0.2)",borderRadius:999,padding:"3px 10px",fontSize:12,fontWeight:600}}>
+                <span key={org} style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgb(var(--orange-rgb) / 0.1)",color:"var(--orange)",border:"1px solid rgb(var(--orange-rgb) / 0.2)",borderRadius:6,padding:"3px 10px",fontSize:12,fontWeight:600}}>
                   {org}<button onClick={()=>update("orgs",(form.orgs as string[]).filter((x:string)=>x!==org))} style={{background:"none",border:"none",cursor:"pointer",padding:0,display:"flex"}}><X size={10}/></button>
                 </span>
               ))}
@@ -366,7 +366,7 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
         {fichiers.length>0&&(
           <div style={{display:"flex",flexDirection:"column" as const,gap:5,marginBottom:8}}>
             {fichiers.map((f:any)=>(
-              <div key={f.id} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:8,padding:"8px 12px"}}>
+              <div key={f.id} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--bleu-rgb) / 0.05)",border:"1px solid rgb(var(--bleu-rgb) / 0.15)",borderRadius:6,padding:"8px 12px"}}>
                 <FileText size={13} style={{color:"var(--bleu)",flexShrink:0}}/>
                 <LienDocument href={`${API_BASE}/accords/${editItem?.id}/fichiers/${f.id}/download`}
                   style={{fontSize:13,flex:1,color:"var(--encre)",fontWeight:500,textDecoration:"none"}}>{f.titre||f.fichier_nom}</LienDocument>
@@ -376,7 +376,7 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
             ))}
           </div>
         )}
-        <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",borderRadius:8,cursor:"pointer",border:"2px dashed var(--bordure-forte)",background:"var(--carte-douce)",transition:"border-color 0.15s"}}
+        <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px",borderRadius:6,cursor:"pointer",border:"2px dashed var(--bordure-forte)",background:"var(--carte-douce)",transition:"border-color 0.15s"}}
           onMouseEnter={e=>e.currentTarget.style.borderColor="var(--bleu)"}
           onMouseLeave={e=>e.currentTarget.style.borderColor="var(--bordure-forte)"}>
           <Upload size={14} color="var(--gris)"/>
@@ -390,7 +390,7 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
         {pdfQueue.length>0&&(
           <div style={{display:"flex",flexDirection:"column" as const,gap:5,marginTop:8}}>
             {pdfQueue.map((p,i)=>(
-              <div key={i} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--violet-rgb) / 0.05)",border:"1px solid rgb(var(--violet-rgb) / 0.2)",borderRadius:8,padding:"8px 12px"}}>
+              <div key={i} style={{display:"flex",alignItems:"center",gap:8,background:"rgb(var(--violet-rgb) / 0.05)",border:"1px solid rgb(var(--violet-rgb) / 0.2)",borderRadius:6,padding:"8px 12px"}}>
                 <FileText size={13} style={{color:"var(--violet)",flexShrink:0}}/>
                 <input value={p.titre} onChange={e=>setPdfQueue(prev=>prev.map((x,j)=>j===i?{...x,titre:e.target.value}:x))}
                   placeholder="Titre du document"

@@ -476,7 +476,7 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
         {fichiers.length > 0 && (
           <div style={{ display:"flex", flexDirection:"column", gap:5, marginBottom:8 }}>
             {fichiers.map((fi: any) => (
-              <div key={fi.id} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:8, padding:"8px 12px" }}>
+              <div key={fi.id} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:6, padding:"8px 12px" }}>
                 <FileText size={13} style={{ color:"var(--bleu)" }} />
                 <LienDocument href={`${API_BASE}/evenements/${editItem?.id}/fichiers/${fi.id}/download`}
                   style={{ fontSize:13, flex:1, color:"var(--encre)", fontWeight:500, textDecoration:"none" }}>{fi.titre}</LienDocument>
@@ -485,7 +485,7 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
             ))}
           </div>
         )}
-        <label style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", borderRadius:8, cursor:"pointer", border:"2px dashed var(--bordure-forte)", background:"var(--carte-douce)", transition:"border-color 0.15s" }}
+        <label style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", borderRadius:6, cursor:"pointer", border:"2px dashed var(--bordure-forte)", background:"var(--carte-douce)", transition:"border-color 0.15s" }}
           onMouseEnter={e=>e.currentTarget.style.borderColor="var(--bleu)"}
           onMouseLeave={e=>e.currentTarget.style.borderColor="var(--bordure-forte)"}>
           <Upload size={14} color="var(--gris)" />
@@ -496,7 +496,7 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
         {pdfQueue.length > 0 && (
           <div style={{ display:"flex", flexDirection:"column", gap:5, marginTop:8 }}>
             {pdfQueue.map((pq, i) => (
-              <div key={i} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--violet-rgb) / 0.05)", border:"1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius:8, padding:"8px 12px" }}>
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--violet-rgb) / 0.05)", border:"1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius:6, padding:"8px 12px" }}>
                 <FileText size={13} style={{ color:"var(--violet)" }} />
                 <input value={pq.titre} onChange={e=>setPdfQueue(prev=>prev.map((x,j)=>j===i?{ ...x, titre:e.target.value }:x))} placeholder="Titre du document"
                   style={{ flex:1, background:"transparent", border:"none", borderBottom:"1px solid rgb(var(--violet-rgb) / 0.3)", outline:"none", fontSize:12.5, padding:"2px 0", fontFamily:"var(--font-google-sans)" }} />

@@ -11,7 +11,7 @@ import { type Terme } from "@/lib/lexique";
 import { API_BASE as API } from "@/lib/api";
 const BLEU = "var(--bleu)", ENCRE = "var(--encre)";
 
-const IS: React.CSSProperties = { width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 13.5, color: ENCRE, outline: "none", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
+const IS: React.CSSProperties = { width: "100%", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 13.5, color: ENCRE, outline: "none", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
 const LS: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6, display: "block" };
 
 // ── Modal ajout / édition ─────────────────────────────────────────────────────
@@ -50,10 +50,10 @@ function ModalTerme({ edit, onClose, onSaved }: { edit: Terme | null; onClose: (
   return (
     <div onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       style={{ position: "fixed", inset: 0, background: "rgb(var(--encre-rgb) / 0.5)", backdropFilter: "blur(6px)", zIndex: 900, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 560, border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
+      <div style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 560, border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 22px", borderBottom: "1px solid var(--bordure)" }}>
           <h2 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800, color: ENCRE }}>{edit ? "Modifier le terme" : "Nouveau terme"}</h2>
-          <button onClick={onClose} aria-label="Fermer" style={{ width: 30, height: 30, borderRadius: "50%", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button onClick={onClose} aria-label="Fermer" style={{ width: 30, height: 30, borderRadius: "6px", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <X size={15} color="var(--texte)" />
           </button>
         </div>
@@ -164,11 +164,11 @@ export default function AdminLexiquePage() {
             <span style={{ fontSize: 12.5, color: t.definition?.trim() ? "var(--gris-fort)" : "var(--orange)", fontStyle: t.definition?.trim() ? "normal" : "italic", lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", paddingRight: 12 }}>{t.definition?.trim() || "Définition à compléter"}</span>
             <span style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
               <button onClick={() => { setEdit(t); setModal(true); }} title="Modifier"
-                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid var(--bordure-forte)", background: "var(--carte)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: BLEU }}>
+                style={{ width: 32, height: 32, borderRadius: 6, border: "1px solid var(--bordure-forte)", background: "var(--carte)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: BLEU }}>
                 <Pencil size={14} />
               </button>
               <button onClick={() => setASupprimer(t)} title="Supprimer"
-                style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid rgb(var(--danger-rgb) / 0.25)", background: "var(--carte)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--danger)" }}>
+                style={{ width: 32, height: 32, borderRadius: 6, border: "1px solid rgb(var(--danger-rgb) / 0.25)", background: "var(--carte)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--danger)" }}>
                 <Trash2 size={14} />
               </button>
             </span>
@@ -182,7 +182,7 @@ export default function AdminLexiquePage() {
       {aSupprimer && (
         <div onClick={e => { if (e.target === e.currentTarget) setASupprimer(null); }}
           style={{ position: "fixed", inset: 0, background: "rgb(var(--encre-rgb) / 0.5)", backdropFilter: "blur(6px)", zIndex: 950, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <div style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 420, padding: "24px", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)" }}>
+          <div style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 420, padding: "24px", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)" }}>
             <h3 style={{ margin: "0 0 8px", fontSize: "1.05rem", fontWeight: 800, color: ENCRE }}>Supprimer ce terme ?</h3>
             <p style={{ margin: "0 0 20px", fontSize: 13.5, color: "var(--gris-fort)" }}>« {aSupprimer.terme} » sera retiré définitivement du lexique.</p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>

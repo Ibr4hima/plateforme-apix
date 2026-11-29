@@ -27,7 +27,7 @@ function EnteteRepliable({ label, badges, open, onToggle, controlsId }: {
         <span style={{fontSize:11,fontWeight:700,color:"var(--gris)",textTransform:"uppercase" as const,letterSpacing:"0.1em"}}>{label}</span>
         {badges}
       </div>
-      <span style={{width:20,height:20,borderRadius:"50%",background:"var(--carte-douce)",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+      <span style={{width:20,height:20,borderRadius:"6px",background:"var(--carte-douce)",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
         {open?<ChevronUp size={11} style={{color:"var(--texte)"}}/>:<ChevronDown size={11} style={{color:"var(--texte)"}}/>}
       </span>
     </button>
@@ -39,10 +39,10 @@ function LigneOption({ sel, couleur, texte, onClick }: {
 }) {
   return (
     <button onClick={onClick} aria-pressed={sel}
-      style={{display:"flex",alignItems:"center",gap:8,padding:"5px 8px",borderRadius:7,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const}}
+      style={{display:"flex",alignItems:"center",gap:8,padding:"5px 8px",borderRadius:6,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const}}
       onMouseEnter={e=>{e.currentTarget.style.background="var(--fond-creux)";}}
       onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}>
-      <div style={{width:9,height:9,borderRadius:"50%",border:`2px solid ${sel?couleur:"var(--gris)"}`,background:sel?couleur:"transparent",flexShrink:0}}/>
+      <div style={{width:9,height:9,borderRadius:"6px",border:`2px solid ${sel?couleur:"var(--gris)"}`,background:sel?couleur:"transparent",flexShrink:0}}/>
       <span style={{fontSize:12,color:sel?couleur:"var(--texte)",fontWeight:sel?700:400,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{texte}</span>
     </button>
   );
@@ -71,7 +71,7 @@ export function SideFilter({ label, items, selected, onToggle, color, colorOf, s
           {searchable&&<div style={{position:"relative" as const,marginBottom:6}}>
             <Search size={11} style={{position:"absolute" as const,left:8,top:"50%",transform:"translateY(-50%)",color:"var(--gris)"}}/>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher…" aria-label={`Rechercher dans ${label}`} className="ds-champ"
-              style={{height:28,paddingLeft:24,paddingRight:8,borderRadius:7,fontSize:11}}/>
+              style={{height:28,paddingLeft:24,paddingRight:8,borderRadius:6,fontSize:11}}/>
           </div>}
           <div id={idContenu} style={{display:"flex",flexDirection:"column" as const,gap:2,maxHeight:listMaxHeight,overflowY:listMaxHeight?"auto" as const:undefined}}>
             {filtered.map(item=>(

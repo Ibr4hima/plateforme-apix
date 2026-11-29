@@ -258,7 +258,7 @@ export default function VueEntreprisesPubliques({ filtres, onChange }: {
           périmètre (« Afrique ») ; seul reste le compte des investisseurs. */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const,
         marginBottom: 20 }}>
-        <span style={{ width: 9, height: 9, borderRadius: "50%",
+        <span style={{ width: 9, height: 9, borderRadius: "6px",
           background: "var(--bleu-action)", flexShrink: 0 }} />
         <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.1 }}>
           Entreprises
@@ -299,7 +299,7 @@ export default function VueEntreprisesPubliques({ filtres, onChange }: {
 /** Le jeton de l'en-tête : le nombre d'investisseurs relevés. */
 const Jeton = ({ children }: { children: React.ReactNode }) => (
   <span style={{ display: "inline-flex", alignItems: "center", padding: "1px 7px",
-    borderRadius: 5, background: "var(--fond)", border: "1px solid var(--bordure-forte)",
+    borderRadius: 6, background: "var(--fond)", border: "1px solid var(--bordure-forte)",
     fontSize: 9, fontWeight: 700, color: "var(--gris)", textTransform: "uppercase" as const,
     letterSpacing: "0.05em", flexShrink: 0 }}>{children}</span>
 );

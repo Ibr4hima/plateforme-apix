@@ -231,7 +231,7 @@ export default function PhoneInput({ value, onChange, placeholder = "Numéro" }:
   const selectedPays = pays.find(p => p.code_iso2 === iso2);
 
   const IS: React.CSSProperties = {
-    background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8,
+    background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6,
     padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none",
     fontFamily: "var(--font-google-sans)", width: "100%", boxSizing: "border-box",
   };
@@ -254,7 +254,7 @@ export default function PhoneInput({ value, onChange, placeholder = "Numéro" }:
 
         {/* ── Bloc unique : pays (ISO3) · indicatif · numéro ── */}
         <div style={{ display:"flex", alignItems:"center", height:40, background:"var(--carte)",
-          border:`1px solid ${borderColor}`, borderRadius:8, overflow:"hidden",
+          border:`1px solid ${borderColor}`, borderRadius:6, overflow:"hidden",
           boxShadow:halo, transition:"border-color 0.18s, box-shadow 0.18s" }}>
 
           {/* Segment pays */}
@@ -305,7 +305,7 @@ export default function PhoneInput({ value, onChange, placeholder = "Numéro" }:
 
         {open && (
           <div style={{ position:"absolute", top:"calc(100% + 4px)", left:0, width:280, zIndex:500,
-            background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:8,
+            background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6,
             boxShadow: "var(--ombre-2)", maxHeight:280, display:"flex", flexDirection:"column" }}>
             <div style={{ padding:"8px 10px", borderBottom:"1px solid var(--bordure)", flexShrink:0 }}>
               <div style={{ position:"relative" }}>

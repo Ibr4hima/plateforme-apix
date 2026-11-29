@@ -24,7 +24,7 @@ export function BtnSwapKpi({ ouvert, onClick }: { ouvert: boolean; onClick: () =
     <button className="kpi-swap" data-open={ouvert} data-picker-trigger
       aria-label="Remplacer cet indicateur" title="Remplacer cet indicateur"
       onClick={e => { e.stopPropagation(); onClick(); }}
-      style={{ position: "absolute", top: 8, right: 8, width: 24, height: 24, borderRadius: 999, border: "none",
+      style={{ position: "absolute", top: 8, right: 8, width: 24, height: 24, borderRadius: 6, border: "none",
         background: ouvert ? "var(--bleu-action)" : "rgb(var(--bleu-rgb) / 0.08)", color: ouvert ? "var(--sur-bleu)" : "var(--bleu)",
         display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
       <IconeCached />
@@ -65,10 +65,10 @@ export default function PickerKpi({ items, alignDroite, onPick, onClose }: {
   return (
     <div ref={ref} onClick={e => e.stopPropagation()}
       style={{ position:"absolute", top:"calc(100% + 8px)", ...(alignDroite ? { right: 0 } : { left: 0 }), zIndex:60, width:320,
-        border:"1px solid var(--filet-carte)", borderRadius:8, background:"var(--carte)", boxShadow:"var(--ombre-2)", overflow:"hidden", cursor:"default", textAlign:"left" as const }}>
+        border:"1px solid var(--filet-carte)", borderRadius:6, background:"var(--carte)", boxShadow:"var(--ombre-2)", overflow:"hidden", cursor:"default", textAlign:"left" as const }}>
       <div style={{ padding:8, borderBottom:"1px solid var(--bordure)" }}>
         <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un indicateur…"
-          style={{ width:"100%", boxSizing:"border-box" as const, background:"var(--carte)", borderWidth:1, borderStyle:"solid", borderColor:"var(--bordure-forte)", borderRadius:8, padding:"8px 11px", fontSize:12.5, color:"var(--encre)", outline:"none", fontFamily:"var(--font-google-sans)" }} />
+          style={{ width:"100%", boxSizing:"border-box" as const, background:"var(--carte)", borderWidth:1, borderStyle:"solid", borderColor:"var(--bordure-forte)", borderRadius:6, padding:"8px 11px", fontSize:12.5, color:"var(--encre)", outline:"none", fontFamily:"var(--font-google-sans)" }} />
       </div>
       <div style={{ maxHeight:262, overflowY:"auto" as const }}>
         {dispo.map((it, i) => (
@@ -82,7 +82,7 @@ export default function PickerKpi({ items, alignDroite, onPick, onClose }: {
               onMouseEnter={e => e.currentTarget.style.background = "var(--fond-creux)"}
               onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
               <span style={{ fontSize:12, color:"var(--encre)", fontWeight:500, flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{it.label}</span>
-              {it.badge && <span style={{ fontSize:9, color:"var(--gris)", fontWeight:600, background:"var(--carte-douce)", padding:"1px 5px", borderRadius:4, whiteSpace:"nowrap" as const, flexShrink:0 }}>{it.badge}</span>}
+              {it.badge && <span style={{ fontSize:9, color:"var(--gris)", fontWeight:600, background:"var(--carte-douce)", padding:"1px 5px", borderRadius:6, whiteSpace:"nowrap" as const, flexShrink:0 }}>{it.badge}</span>}
               {/* Aperçu de la valeur : on voit ce qu'on obtient avant de remplacer */}
               <span style={{ fontSize:11.5, fontWeight:700, color:"var(--bleu)", whiteSpace:"nowrap" as const, flexShrink:0 }}>{it.valeur}</span>
             </button>

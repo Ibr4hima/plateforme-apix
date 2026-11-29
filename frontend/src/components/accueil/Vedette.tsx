@@ -113,7 +113,7 @@ function Courbe({ points, fmt }: { points: Point[]; fmt: (v: number) => string }
             background: "rgb(var(--bleu-rgb) / 0.25)" }} />
         )}
         <span aria-hidden style={{ position: "absolute", left: `calc(${xPct(i)}% - 4px)`, top: `calc(${yPct(p.valeur)}% - 4px)`, width: 8, height: 8,
-          borderRadius: "50%", background: "var(--bleu)", boxShadow: "0 0 0 3px var(--carte)" }} />
+          borderRadius: "6px", background: "var(--bleu)", boxShadow: "0 0 0 3px var(--carte)" }} />
         {vise != null && (
           <span className="acc-infobulle" style={{ left: `${xPct(i)}%`, top: `${yPct(p.valeur)}%`,
             transform: `translate(${xPct(i) > 80 ? "-100%" : xPct(i) < 20 ? "0" : "-50%"}, calc(-100% - 12px))` }}>
@@ -184,8 +184,8 @@ export default function Vedette() {
         <div key={actif} className="acc-apparition" style={{ marginTop: 10, minHeight: 78 }}>
           {chargement[actif] ? (
             <>
-              <Skeleton w={210} h={44} r={8} />
-              <Skeleton w={130} h={12} r={4} style={{ marginTop: 12 }} />
+              <Skeleton w={210} h={44} r={6} />
+              <Skeleton w={130} h={12} r={6} style={{ marginTop: 12 }} />
             </>
           ) : enPanne ? (
             <button onClick={() => qEnt.refetch()} className="ds-bouton ds-bouton--secondaire ds-bouton--petit" style={{ gap: 6, marginTop: 8 }}>
@@ -203,7 +203,7 @@ export default function Vedette() {
 
         {/* La courbe prend toute la hauteur restante de la carte */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingTop: 16, minHeight: 130 }}>
-          {chargement[actif] ? <Skeleton h="100%" r={8} style={{ minHeight: 116 }} /> : <Courbe key={actif} points={serie} fmt={fmt(actif)} />}
+          {chargement[actif] ? <Skeleton h="100%" r={6} style={{ minHeight: 116 }} /> : <Courbe key={actif} points={serie} fmt={fmt(actif)} />}
         </div>
       </div>
 
@@ -217,7 +217,7 @@ export default function Vedette() {
               <span className="acc-repere-titre">{SERIES[cle].titre}{d ? ` · ${d.annee}` : ""}</span>
               {chargement[cle]
                 // La boîte de la valeur, à sa hauteur de ligne (24 px).
-                ? <span aria-hidden style={{ height: 24, display: "flex", alignItems: "center" }}><Skeleton w={90} h={16} r={4} /></span>
+                ? <span aria-hidden style={{ height: 24, display: "flex", alignItems: "center" }}><Skeleton w={90} h={16} r={6} /></span>
                 : <span className="acc-repere-valeur">{d ? fmt(cle)(d.valeur) : "–"}</span>}
             </button>
           );

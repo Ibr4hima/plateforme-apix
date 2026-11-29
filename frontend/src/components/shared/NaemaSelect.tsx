@@ -32,10 +32,10 @@ interface Props {
 function CheckItem({ label, selected, onToggle, color }: { label:string; selected:boolean; onToggle:()=>void; color:string }) {
   return (
     <button onClick={onToggle}
-      style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 10px", borderRadius:7, border:"none", cursor:"pointer", background:selected?voile(color, 7):"transparent", width:"100%", textAlign:"left" as const, transition:"background 0.12s" }}
+      style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 10px", borderRadius:6, border:"none", cursor:"pointer", background:selected?voile(color, 7):"transparent", width:"100%", textAlign:"left" as const, transition:"background 0.12s" }}
       onMouseEnter={e=>{ if(!selected) e.currentTarget.style.background="var(--fond-creux)"; }}
       onMouseLeave={e=>{ e.currentTarget.style.background=selected?voile(color, 7):"transparent"; }}>
-      <div style={{ width:13, height:13, borderRadius:"50%", border:`2px solid ${selected?color:"var(--gris)"}`, background:selected?color:"transparent", flexShrink:0, transition:"all 0.12s" }} />
+      <div style={{ width:13, height:13, borderRadius:"6px", border:`2px solid ${selected?color:"var(--gris)"}`, background:selected?color:"transparent", flexShrink:0, transition:"all 0.12s" }} />
       <span style={{ fontSize:12, color:selected?"var(--encre)":"var(--texte)", fontWeight:selected?600:400 }}>{label}</span>
     </button>
   );
@@ -45,7 +45,7 @@ function ColSection({ title, color, children, open, onToggle, count }: { title:s
   return (
     <div style={{ flex:1, minWidth:0 }}>
       <button onClick={onToggle}
-        style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", padding:"8px 10px", background:count>0?voile(color, 3):"var(--carte)", border:`1px solid ${count>0?voile(color, 19):"var(--bordure-forte)"}`, borderRadius:8, cursor:"pointer", marginBottom:open?4:0, transition:"all 0.15s" }}>
+        style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", padding:"8px 10px", background:count>0?voile(color, 3):"var(--carte)", border:`1px solid ${count>0?voile(color, 19):"var(--bordure-forte)"}`, borderRadius:6, cursor:"pointer", marginBottom:open?4:0, transition:"all 0.15s" }}>
         <div style={{ display:"flex", alignItems:"center", gap:6 }}>
           <span style={{ fontSize:11, fontWeight:700, color:count>0?color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.08em" }}>{title}</span>
           {count>0 && <ValeurEntete couleur={color}>{count}</ValeurEntete>}
@@ -53,7 +53,7 @@ function ColSection({ title, color, children, open, onToggle, count }: { title:s
         {open ? <ChevronUp size={12} style={{color:"var(--gris)"}}/> : <ChevronDown size={12} style={{color:"var(--gris)"}}/>}
       </button>
       {open && (
-        <div style={{ border:"1px solid var(--filet-carte)", borderRadius:8, overflow:"hidden", maxHeight:220, overflowY:"auto" as const }}>
+        <div style={{ border:"1px solid var(--filet-carte)", borderRadius:6, overflow:"hidden", maxHeight:220, overflowY:"auto" as const }}>
           {children}
         </div>
       )}
@@ -127,7 +127,7 @@ export default function NaemaSelect({ secteurIds, brancheIds, activiteIds, onCha
       {allSelected.length > 0 && (
         <div style={{ display:"flex", flexWrap:"wrap" as const, gap:5, marginBottom:10 }}>
           {allSelected.map(t => (
-            <span key={`${t.color}-${t.id}`} style={{ display:"inline-flex", alignItems:"center", gap:4, background:voile(t.color, 6), color:t.color, border:`1px solid ${voile(t.color, 15)}`, borderRadius:999, padding:"2px 8px", fontSize:11, fontWeight:600 }}>
+            <span key={`${t.color}-${t.id}`} style={{ display:"inline-flex", alignItems:"center", gap:4, background:voile(t.color, 6), color:t.color, border:`1px solid ${voile(t.color, 15)}`, borderRadius:6, padding:"2px 8px", fontSize:11, fontWeight:600 }}>
               {t.nom}
               <button onClick={()=>{
                 if (t.color==="var(--bleu)") toggleSec(t.id);

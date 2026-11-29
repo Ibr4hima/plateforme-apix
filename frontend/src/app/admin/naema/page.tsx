@@ -111,7 +111,7 @@ export default function AdminNaema() {
 
   const inputStyle = {
     width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)",
-    borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)",
+    borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)",
     outline: "none", fontFamily: "var(--font-google-sans)", boxSizing: "border-box" as const,
   };
 
@@ -150,7 +150,7 @@ export default function AdminNaema() {
           return (
             <div key={sec.id} style={{
               background: "var(--carte)", border: "1px solid var(--filet-carte)",
-              borderRadius: 8, overflow: "hidden",
+              borderRadius: 6, overflow: "hidden",
               boxShadow: "var(--ombre-1)",
             }}>
               {/* Header secteur */}
@@ -165,7 +165,7 @@ export default function AdminNaema() {
                 }}
               >
                 <div style={{
-                  width: 36, height: 36, borderRadius: 8,
+                  width: 36, height: 36, borderRadius: 6,
                   background: `${voile(color, 8)}`,
                   display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                 }}>
@@ -185,7 +185,7 @@ export default function AdminNaema() {
                   style={{
                     display: "flex", alignItems: "center", gap: 5,
                     background: `${voile(color, 7)}`, border: "none", cursor: "pointer",
-                    borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 600, color,
+                    borderRadius: 6, padding: "6px 12px", fontSize: 12, fontWeight: 600, color,
                   }}
                 >
                   <Plus size={12} /> Branche
@@ -211,7 +211,7 @@ export default function AdminNaema() {
 
                         return (
                           <div key={branch.id} style={{
-                            background: "var(--carte-douce)", borderRadius: 8,
+                            background: "var(--carte-douce)", borderRadius: 6,
                             border: "1px solid var(--bordure)", overflow: "hidden",
                           }}>
                             {/* Header branche */}
@@ -224,7 +224,7 @@ export default function AdminNaema() {
                             >
                               <span style={{
                                 fontSize: 10, fontWeight: 700, color,
-                                background: `${voile(color, 7)}`, padding: "2px 8px", borderRadius: 999,
+                                background: `${voile(color, 7)}`, padding: "2px 8px", borderRadius: 6,
                                 flexShrink: 0,
                               }}>
                                 {branch.code}
@@ -239,7 +239,7 @@ export default function AdminNaema() {
                                 onClick={e => { e.stopPropagation(); openCreateActivite(branch.id); }}
                                 style={{
                                   background: "rgb(var(--ombre-rgb) / 0.05)", border: "none", cursor: "pointer",
-                                  borderRadius: 7, padding: "4px 8px", fontSize: 11, color: "var(--texte)",
+                                  borderRadius: 6, padding: "4px 8px", fontSize: 11, color: "var(--texte)",
                                   display: "flex", alignItems: "center", gap: 3,
                                 }}
                               >
@@ -280,11 +280,11 @@ export default function AdminNaema() {
                                       <div key={act.id} style={{
                                         display: "flex", alignItems: "center", gap: 10,
                                         padding: "8px 12px", background: "var(--carte)",
-                                        borderRadius: 8, border: "1px solid var(--bordure)",
+                                        borderRadius: 6, border: "1px solid var(--bordure)",
                                       }}>
                                         <span style={{
                                           fontSize: 10, fontWeight: 600, color: "var(--gris)",
-                                          background: "var(--carte-douce)", padding: "1px 6px", borderRadius: 999, flexShrink: 0,
+                                          background: "var(--carte-douce)", padding: "1px 6px", borderRadius: 6, flexShrink: 0,
                                         }}>
                                           {act.code}
                                         </span>
@@ -334,7 +334,7 @@ export default function AdminNaema() {
           }}
         >
           <div style={{
-            background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 480,
+            background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 480,
             border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)",
             overflow: "hidden",
           }}>
@@ -345,7 +345,7 @@ export default function AdminNaema() {
                   {modal.mode === "create" ? "Nouvelle" : "Modifier"}{" "}
                   {modal.type === "branche" ? "branche" : "activité"}
                 </h2>
-                <button onClick={() => setModal({ type: null, mode: "create" })} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 8, padding: 8 }}>
+                <button onClick={() => setModal({ type: null, mode: "create" })} style={{ background: "var(--carte-douce)", border: "none", cursor: "pointer", borderRadius: 6, padding: 8 }}>
                   <X size={15} color="var(--texte)" />
                 </button>
               </div>
@@ -371,7 +371,7 @@ export default function AdminNaema() {
                 </div>
 
                 {error && (
-                  <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "10px 14px", borderRadius: 8, fontSize: 13 }}>
+                  <div style={{ background: "var(--danger-voile)", color: "var(--danger)", padding: "10px 14px", borderRadius: 6, fontSize: 13 }}>
                     {error}
                   </div>
                 )}

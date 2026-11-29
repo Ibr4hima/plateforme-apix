@@ -93,7 +93,7 @@ export const badge = (teinte: Teinte): CSSProperties => {
     display: "inline-flex", alignItems: "center", gap: 5,
     fontSize: 11, fontWeight: 600, color: COULEURS_4[teinte],
     background: "rgb(var(--carte-rgb) / 0.7)", border: `1px solid rgb(${rgb} / 0.20)`,
-    padding: "4px 11px", borderRadius: 999,
+    padding: "4px 11px", borderRadius: 6,
   };
 };
 
@@ -113,7 +113,7 @@ export const badgeJeton = (nom: string): CSSProperties => ({
   display: "inline-flex", alignItems: "center", gap: 5,
   fontSize: 11, fontWeight: 600, color: `var(--${nom})`,
   background: "rgb(var(--carte-rgb) / 0.7)", border: `1px solid rgb(var(--${nom}-rgb) / 0.24)`,
-  padding: "4px 11px", borderRadius: 999,
+  padding: "4px 11px", borderRadius: 6,
 });
 export const fondJeton = (nom: string): CSSProperties => ({
   background: `linear-gradient(180deg, rgb(var(--${nom}-rgb) / 0.06), rgb(var(--${nom}-rgb) / 0.02))`,
@@ -128,7 +128,7 @@ export const badgeDe = (couleur: string): CSSProperties => ({
   display: "inline-flex", alignItems: "center", gap: 5,
   fontSize: 11, fontWeight: 600, color: couleur,
   background: "rgb(var(--carte-rgb) / 0.7)", border: `1px solid ${voile(couleur, 24)}`,
-  padding: "4px 11px", borderRadius: 999,
+  padding: "4px 11px", borderRadius: 6,
 });
 export const fondDe = (couleur: string): CSSProperties => ({
   background: `linear-gradient(180deg, ${voile(couleur, 6)}, ${voile(couleur, 2)})`,
@@ -144,7 +144,7 @@ export const badge_gris: CSSProperties = {
   display: "inline-flex", alignItems: "center", gap: 5,
   fontSize: 11, fontWeight: 600, color: "var(--gris-fort)",
   background: "rgb(var(--carte-rgb) / 0.7)", border: "1px solid rgb(var(--gris-rgb) / 0.40)",
-  padding: "4px 11px", borderRadius: 999,
+  padding: "4px 11px", borderRadius: 6,
 };
 export const fond_gris: CSSProperties = {
   background: "linear-gradient(180deg, rgb(var(--gris-rgb) / 0.08), rgb(var(--gris-rgb) / 0.03))",

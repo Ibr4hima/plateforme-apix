@@ -154,7 +154,7 @@ export default function AccordsPage() {
                     : { label:"Entrée en vigueur", val:a.date_entree_vigueur?fmtDate(a.date_entree_vigueur):"Non définie", vide:!a.date_entree_vigueur };
                   return (
                   <div key={a.id} {...carteCliquable(()=>gate(()=>setSelId(a.id)))}
-                    style={{background:estExpire?"var(--carte-douce)":"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:8,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:13}}
+                    style={{background:estExpire?"var(--carte-douce)":"var(--carte)",border:"1px solid var(--filet-carte)",borderRadius:6,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",padding:"18px 20px 16px",display:"flex",flexDirection:"column" as const,gap:13}}
                     onMouseEnter={ev=>{prechargerFiche(a.id);ev.currentTarget.style.boxShadow="var(--ombre-survol)";ev.currentTarget.style.transform="translateY(-2px)";ev.currentTarget.style.borderColor="var(--filet-carte-survol)";}}
                     onMouseLeave={ev=>{ev.currentTarget.style.boxShadow="var(--ombre-1)";ev.currentTarget.style.transform="none";ev.currentTarget.style.borderColor="var(--filet-carte)";}}>
 
@@ -211,7 +211,7 @@ export default function AccordsPage() {
                       <span style={{fontSize:11,fontWeight:700,color:"var(--gris)",textTransform:"uppercase" as const,letterSpacing:"0.1em"}}>Parties signataires</span>
                       {(paysIdsFiltres.length>0||apixFiltre)&&<ValeurEntete>{paysIdsFiltres.length+(apixFiltre?1:0)}</ValeurEntete>}
                     </div>
-                    <span style={{width:20,height:20,borderRadius:"50%",background:"var(--carte-douce)",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+                    <span style={{width:20,height:20,borderRadius:"6px",background:"var(--carte-douce)",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
           {partiesOpen?<ChevronUp size={11} style={{color:"var(--texte)"}}/>:<ChevronDown size={11} style={{color:"var(--texte)"}}/>}
         </span>
                   </button>
@@ -219,10 +219,10 @@ export default function AccordsPage() {
                     {/* Sénégal */}
                     {senegalId!==undefined&&(()=>{const sel=paysIdsFiltres.includes(senegalId); return (
                       <button onClick={()=>togglePaysId(senegalId)}
-                        style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:7,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const,width:"100%"}}
+                        style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:6,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const,width:"100%"}}
                         onMouseEnter={e=>{e.currentTarget.style.background="var(--carte-douce)";}}
                         onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}>
-                        <div style={{width:9,height:9,borderRadius:"50%",border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`,background:sel?"var(--bleu-action)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                        <div style={{width:9,height:9,borderRadius:"6px",border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`,background:sel?"var(--bleu-action)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
                                                   </div>
                         <span style={{fontSize:12,color:"var(--texte)",fontWeight:sel?700:400}}>Sénégal</span>
                       </button>
@@ -230,10 +230,10 @@ export default function AccordsPage() {
                     {/* APIX S.A */}
                     {(()=>{const sel=apixFiltre; return (
                       <button onClick={()=>setApixFiltre(f=>!f)}
-                        style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:7,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const,width:"100%"}}
+                        style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:6,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const,width:"100%"}}
                         onMouseEnter={e=>{e.currentTarget.style.background="var(--carte-douce)";}}
                         onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}>
-                        <div style={{width:9,height:9,borderRadius:"50%",border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`,background:sel?"var(--bleu-action)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                        <div style={{width:9,height:9,borderRadius:"6px",border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`,background:sel?"var(--bleu-action)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
                                                   </div>
                         <span style={{fontSize:12,color:"var(--texte)",fontWeight:sel?700:400}}>APIX S.A</span>
                       </button>
@@ -244,10 +244,10 @@ export default function AccordsPage() {
                       <div style={{maxHeight:160,overflowY:"auto" as const}}>
                         {autresPays.map((p:any)=>{const sel=paysIdsFiltres.includes(p.id); return (
                           <button key={p.id} onClick={()=>togglePaysId(p.id)}
-                            style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:7,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const,width:"100%"}}
+                            style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:6,border:"none",cursor:"pointer",background:"transparent",textAlign:"left" as const,width:"100%"}}
                             onMouseEnter={e=>{e.currentTarget.style.background="var(--carte-douce)";}}
                             onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}>
-                            <div style={{width:9,height:9,borderRadius:"50%",border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`,background:sel?"var(--bleu-action)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                            <div style={{width:9,height:9,borderRadius:"6px",border:`2px solid ${sel?"var(--bleu)":"var(--bordure-forte)"}`,background:sel?"var(--bleu-action)":"transparent",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
                                                           </div>
                             <span style={{fontSize:12,color:"var(--texte)",fontWeight:sel?700:400}}>{p.nom}</span>
                           </button>

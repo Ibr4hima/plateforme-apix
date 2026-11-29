@@ -15,7 +15,7 @@ import { SkeletonRows } from "@/components/shared/Skeleton";
 import { API_BASE as API } from "@/lib/api";
 
 // ── Styles partagés ────────────────────────────────────────────────────────────
-const IS: any = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:8, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
+const IS: any = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:6, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
 const LS: any = { fontSize:10.5, fontWeight:800, letterSpacing:"0.1em", color:"var(--bleu)", textTransform:"uppercase" as const, marginBottom:6, display:"block" };
 // Boutons : le dessin vient des classes ds-bouton, il ne reste ici que les mesures.
 const BTN_P: any = { height:36, padding:"0 16px", fontSize:13, gap:7 };
@@ -34,7 +34,7 @@ const REVENU_COLOR: Record<string,string> = {
 // ── Composants utilitaires ─────────────────────────────────────────────────────
 function Badge({ label, color="var(--gris)" }: { label:string; color?:string }) {
   return (
-    <span style={{ fontSize:10.5, fontWeight:700, color, background:`${voile(color, 7)}`, padding:"3px 10px", borderRadius:999, whiteSpace:"nowrap" as const }}>
+    <span style={{ fontSize:10.5, fontWeight:700, color, background:`${voile(color, 7)}`, padding:"3px 10px", borderRadius:6, whiteSpace:"nowrap" as const }}>
       {label}
     </span>
   );
@@ -53,7 +53,7 @@ function IconeAction({ onClick, titre, teinte, children }: {
 }) {
   return (
     <button onClick={onClick} title={titre} aria-label={titre}
-      style={{ background:"transparent", border:"none", cursor:"pointer", borderRadius:999, width:28, height:28,
+      style={{ background:"transparent", border:"none", cursor:"pointer", borderRadius:6, width:28, height:28,
         display:"inline-flex", alignItems:"center", justifyContent:"center", color:"var(--gris)",
         transition:"background 0.14s, color 0.14s" }}
       onMouseEnter={e=>{ e.currentTarget.style.color = teinte;
@@ -68,11 +68,11 @@ function IconeAction({ onClick, titre, teinte, children }: {
 function Confirm({ msg, onOui, onNon }: { msg:string; onOui:()=>void; onNon:()=>void }) {
   return (
     <div onClick={e=>{ if(e.target===e.currentTarget) onNon(); }} style={{ position:"fixed" as const, inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:600, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"var(--carte)", borderRadius:8, maxWidth:420, width:"100%", overflow:"hidden", border:"1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div style={{ background:"var(--carte)", borderRadius:6, maxWidth:420, width:"100%", overflow:"hidden", border:"1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
         <div style={{ height:4, background:"var(--danger-action)", flexShrink:0 }} />
         <div style={{ padding:"24px 28px 20px" }}>
           <div style={{ display:"flex", alignItems:"flex-start", gap:14 }}>
-            <span style={{ width:34, height:34, borderRadius:"50%", background:"rgb(var(--danger-rgb) / 0.08)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+            <span style={{ width:34, height:34, borderRadius:"6px", background:"rgb(var(--danger-rgb) / 0.08)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
               <AlertTriangle size={16} style={{ color:"var(--danger)" }} />
             </span>
             <p style={{ fontSize:13.5, color:"var(--encre)", lineHeight:1.65 }}>{msg}</p>
@@ -130,13 +130,13 @@ function ModalPays({ open, onClose, edit, meta, onSaved }: any) {
   if (!open) return null;
   return (
     <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} style={{ position:"fixed" as const, inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"var(--carte)", borderRadius:8, width:"100%", maxWidth:640, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div style={{ background:"var(--carte)", borderRadius:6, width:"100%", maxWidth:640, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
 
         {/* En-tête */}
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, padding:"18px 28px 16px", borderBottom:"1px solid var(--bordure)", flexShrink:0 }}>
           <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", lineHeight:1.3 }}>{edit?"Modifier le pays":"Nouveau pays"}</h2>
           <button onClick={onClose}
-            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:99, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
             onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
             onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
             <X size={15} color="var(--texte)" />
@@ -244,14 +244,14 @@ function ModalGroupement({ open, onClose, edit, onSaved }: any) {
   if (!open) return null;
   return (
     <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} style={{ position:"fixed" as const, inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"var(--carte)", borderRadius:8, width:"100%", maxWidth:520, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div style={{ background:"var(--carte)", borderRadius:6, width:"100%", maxWidth:520, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
         <div style={{ height:4, background:"var(--orange-action)", flexShrink:0 }} />
 
         {/* En-tête */}
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, padding:"18px 28px 16px", borderBottom:"1px solid var(--bordure)", flexShrink:0 }}>
           <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", lineHeight:1.3 }}>{edit?"Modifier le groupement":"Nouveau groupement"}</h2>
           <button onClick={onClose}
-            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:99, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
             onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
             onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
             <X size={15} color="var(--texte)" />
@@ -332,18 +332,18 @@ function PanelMembres({ grp, onClose, allPays, onChanged }: any) {
 
   return (
     <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} style={{ position:"fixed" as const, inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"var(--carte)", borderRadius:8, width:"100%", maxWidth:800, maxHeight:"90vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div style={{ background:"var(--carte)", borderRadius:6, width:"100%", maxWidth:800, maxHeight:"90vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
         <div style={{ height:4, background:"var(--orange-action)", flexShrink:0 }} />
         <div style={{ padding:"18px 28px 16px", borderBottom:"1px solid var(--bordure)", display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:16, flexShrink:0 }}>
           <div style={{ minWidth:0 }}>
             <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", lineHeight:1.3 }}>{grp.nom_fr}</h2>
             <div style={{ display:"flex", gap:6, flexWrap:"wrap" as const, marginTop:8 }}>
-              <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:700, color:"var(--orange)", background:"rgb(var(--orange-rgb) / 0.08)", padding:"3px 10px", borderRadius:999 }}>{grp.code}</span>
-              <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"3px 10px", borderRadius:999 }}>{membres.length} membre{membres.length>1?"s":""}</span>
+              <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:700, color:"var(--orange)", background:"rgb(var(--orange-rgb) / 0.08)", padding:"3px 10px", borderRadius:6 }}>{grp.code}</span>
+              <span style={{ display:"inline-flex", alignItems:"center", fontSize:10.5, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"3px 10px", borderRadius:6 }}>{membres.length} membre{membres.length>1?"s":""}</span>
             </div>
           </div>
           <button onClick={onClose}
-            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:99, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+            style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
             onMouseEnter={ev=>(ev.currentTarget.style.background="var(--fond-creux2)")}
             onMouseLeave={ev=>(ev.currentTarget.style.background="var(--carte-douce)")}>
             <X size={15} color="var(--texte)" />
@@ -356,13 +356,13 @@ function PanelMembres({ grp, onClose, allPays, onChanged }: any) {
             <p style={{ fontSize:10.5, fontWeight:700, color:"var(--bleu)", textTransform:"uppercase" as const, letterSpacing:"0.14em", flexShrink:0 }}>Membres actuels</p>
             <div style={{ overflowY:"auto" as const, display:"flex", flexDirection:"column" as const, gap:4, maxHeight:420 }}>
               {membres.map(m=>(
-                <div key={m.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"7px 10px", background:"var(--carte-douce)", borderRadius:8, border:"1px solid var(--bordure)" }}>
+                <div key={m.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"7px 10px", background:"var(--carte-douce)", borderRadius:6, border:"1px solid var(--bordure)" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-                    <span style={{ fontSize:10.5, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"2px 8px", borderRadius:999, flexShrink:0 }}>{m.code_iso3}</span>
+                    <span style={{ fontSize:10.5, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"2px 8px", borderRadius:6, flexShrink:0 }}>{m.code_iso3}</span>
                     <span style={{ fontSize:13, color:"var(--encre)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{m.nom_fr}</span>
                   </div>
                   <button onClick={()=>handleRetirer(m.id)} disabled={removing===m.id}
-                    style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"1px solid rgb(var(--danger-rgb) / 0.20)", cursor:"pointer", borderRadius:999, width:24, height:24, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+                    style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"1px solid rgb(var(--danger-rgb) / 0.20)", cursor:"pointer", borderRadius:6, width:24, height:24, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
                     onMouseEnter={ev=>(ev.currentTarget.style.background="rgb(var(--danger-rgb) / 0.15)")}
                     onMouseLeave={ev=>(ev.currentTarget.style.background="rgb(var(--danger-rgb) / 0.08)")}>
                     {removing===m.id ? <Loader2 size={11} style={{color:"var(--danger)",animation:"spin 1s linear infinite"}}/> : <X size={11} style={{color:"var(--danger)"}} />}
@@ -384,13 +384,13 @@ function PanelMembres({ grp, onClose, allPays, onChanged }: any) {
             </div>
             <div style={{ overflowY:"auto" as const, display:"flex", flexDirection:"column" as const, gap:4, maxHeight:370 }}>
               {disponibles.map((p:any)=>(
-                <div key={p.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"7px 10px", background:"var(--carte-douce)", borderRadius:8, border:"1px solid var(--bordure)" }}>
+                <div key={p.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"7px 10px", background:"var(--carte-douce)", borderRadius:6, border:"1px solid var(--bordure)" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-                    <span style={{ fontSize:10.5, fontWeight:700, color:"var(--texte)", background:"var(--fond-creux2)", padding:"2px 8px", borderRadius:999, flexShrink:0 }}>{p.code_iso3}</span>
+                    <span style={{ fontSize:10.5, fontWeight:700, color:"var(--texte)", background:"var(--fond-creux2)", padding:"2px 8px", borderRadius:6, flexShrink:0 }}>{p.code_iso3}</span>
                     <span style={{ fontSize:13, color:"var(--encre)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{p.nom_fr}</span>
                   </div>
                   <button onClick={()=>handleAjouter(p.id)} disabled={adding===p.id}
-                    style={{ background:"rgb(var(--bleu-rgb) / 0.07)", border:"1px solid rgb(var(--bleu-rgb) / 0.18)", cursor:"pointer", borderRadius:999, width:24, height:24, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+                    style={{ background:"rgb(var(--bleu-rgb) / 0.07)", border:"1px solid rgb(var(--bleu-rgb) / 0.18)", cursor:"pointer", borderRadius:6, width:24, height:24, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
                     onMouseEnter={ev=>(ev.currentTarget.style.background="rgb(var(--bleu-rgb) / 0.13)")}
                     onMouseLeave={ev=>(ev.currentTarget.style.background="rgb(var(--bleu-rgb) / 0.07)")}>
                     {adding===p.id ? <Loader2 size={11} style={{color:"var(--bleu)",animation:"spin 1s linear infinite"}}/> : <Plus size={11} style={{color:"var(--bleu)"}} />}
@@ -596,7 +596,7 @@ export default function RefPaysPage() {
                   <Ligne key={p.id}>
                     <td style={TD}>
                       {p.code_iso3
-                        ? <span style={{ fontSize:10.5, fontWeight:800, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"3px 10px", borderRadius:999 }}>{p.code_iso3}</span>
+                        ? <span style={{ fontSize:10.5, fontWeight:800, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.07)", padding:"3px 10px", borderRadius:6 }}>{p.code_iso3}</span>
                         : <span style={{ color:"var(--gris)" }}>–</span>}
                     </td>
                     <td style={{ ...TD, fontWeight:700 }}>{p.nom_fr}</td>
@@ -652,7 +652,7 @@ export default function RefPaysPage() {
                 // les groupements portent, et la seule mesure qui dise si un
                 // groupement est renseigné ou resté vide.
                 badge={
-                  <span style={{ fontSize:10.5, fontWeight:800, whiteSpace:"nowrap" as const, padding:"3px 10px", borderRadius:999,
+                  <span style={{ fontSize:10.5, fontWeight:800, whiteSpace:"nowrap" as const, padding:"3px 10px", borderRadius:6,
                     color: g.nb_pays>0 ? "var(--bleu)" : "var(--gris)",
                     background: g.nb_pays>0 ? "rgb(var(--bleu-rgb) / 0.08)" : "rgb(var(--gris-rgb) / 0.12)" }}>
                     {g.nb_pays} pays

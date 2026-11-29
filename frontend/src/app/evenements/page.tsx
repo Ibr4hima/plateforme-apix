@@ -110,7 +110,7 @@ function FriseChronologique({ evenements, onOpen, onSurvol, prochainId, complet 
       <div {...carteCliquable(()=>onOpen(e))}
         onMouseEnter={ev=>{ hoverIn(ev); if(accent){ ev.currentTarget.style.borderColor=accent.b2; } onSurvol(e.id); }}
         onMouseLeave={ev=>{ hoverOut(ev); if(accent){ ev.currentTarget.style.borderColor=accent.b; } }}
-        style={{background:estPasse?"var(--fond)":"var(--carte)",border:accent?`1px solid ${accent.b}`:"1px solid var(--filet-carte)",borderRadius:8,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",overflow:"hidden",minWidth:0,display:"flex",flexDirection:"column" as const}}>
+        style={{background:estPasse?"var(--fond)":"var(--carte)",border:accent?`1px solid ${accent.b}`:"1px solid var(--filet-carte)",borderRadius:6,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",overflow:"hidden",minWidth:0,display:"flex",flexDirection:"column" as const}}>
         {/* Bandeau d'état en aplat, le mot seul : événement en cours (vert) et prochain événement (bleu) */}
         {accent&&(
           <div style={{display:"flex",alignItems:"center",gap:7,background:accent.c,padding:"6px 16px",flexShrink:0}}>
@@ -163,7 +163,7 @@ function FriseChronologique({ evenements, onOpen, onSurvol, prochainId, complet 
           <div key={annee}>
             {/* Jalon année */}
             <div style={{display:"flex",justifyContent:"center",padding:"6px 0 20px",position:"relative" as const,zIndex:1}}>
-              <span style={{background:"var(--bleu-action)",color:"var(--sur-bleu)",fontWeight:800,fontSize:13,letterSpacing:"0.06em",padding:"7px 22px",borderRadius:999,boxShadow: "var(--ombre-bouton)"}}>{annee}</span>
+              <span style={{background:"var(--bleu-action)",color:"var(--sur-bleu)",fontWeight:800,fontSize:13,letterSpacing:"0.06em",padding:"7px 22px",borderRadius:6,boxShadow: "var(--ombre-bouton)"}}>{annee}</span>
             </div>
             {items.map(({e})=>{
               const statut = computeStatutEvenement(e) ?? ((e.prochain_annee||e.prochain_mois) ? "a_venir" : null);
@@ -176,10 +176,10 @@ function FriseChronologique({ evenements, onOpen, onSurvol, prochainId, complet 
                   <div style={{position:"relative" as const,alignSelf:"stretch",display:"flex",alignItems:"center",justifyContent:"center"}}>
                     <div style={{position:"absolute" as const,top:"50%",height:2,background:"rgb(var(--bleu-rgb) / 0.15)",width:24,...(gauche?{right:"50%",marginRight:6}:{left:"50%",marginLeft:6})}}/>
                     {prochainId!=null&&e.id===prochainId
-                      ? <div style={{width:15,height:15,borderRadius:"50%",background:"var(--bleu-action)",border:"3px solid var(--bordure)",animation:"pulseHalo 1.8s ease-out infinite",position:"relative" as const,zIndex:1}}/>
+                      ? <div style={{width:15,height:15,borderRadius:"6px",background:"var(--bleu-action)",border:"3px solid var(--bordure)",animation:"pulseHalo 1.8s ease-out infinite",position:"relative" as const,zIndex:1}}/>
                       : statut==="en_cours"
-                      ? <div style={{width:15,height:15,borderRadius:"50%",background:"var(--vert-action)",border:"3px solid var(--bordure)",animation:"pulseHaloVert 1.8s ease-out infinite",position:"relative" as const,zIndex:1}}/>
-                      : <div style={{width:13,height:13,borderRadius:"50%",background:st?st.c:"var(--bleu)",border:"3px solid var(--bordure)",boxShadow:`0 0 0 1px ${voile(st?st.c:"var(--bleu)", 27)}`,position:"relative" as const,zIndex:1}}/>}
+                      ? <div style={{width:15,height:15,borderRadius:"6px",background:"var(--vert-action)",border:"3px solid var(--bordure)",animation:"pulseHaloVert 1.8s ease-out infinite",position:"relative" as const,zIndex:1}}/>
+                      : <div style={{width:13,height:13,borderRadius:"6px",background:st?st.c:"var(--bleu)",border:"3px solid var(--bordure)",boxShadow:`0 0 0 1px ${voile(st?st.c:"var(--bleu)", 27)}`,position:"relative" as const,zIndex:1}}/>}
                   </div>
                   <div style={{minWidth:0}}>{!gauche&&<Carte e={e}/>}</div>
                 </div>
@@ -336,7 +336,7 @@ export default function EvenementsPage() {
                     const txtC   = estPasse ? "var(--texte)" : "var(--encre)";
                     return (
                       <div key={e.id} {...carteCliquable(()=>gate(()=>setSelId(e.id)))}
-                        style={{background:estPasse?"var(--fond)":"var(--carte)",border:accent?`1px solid ${accent.b}`:"1px solid var(--filet-carte)",borderRadius:8,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",display:"flex",flexDirection:"column" as const,overflow:"hidden"}}
+                        style={{background:estPasse?"var(--fond)":"var(--carte)",border:accent?`1px solid ${accent.b}`:"1px solid var(--filet-carte)",borderRadius:6,cursor:"pointer",transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",boxShadow:"var(--ombre-1)",display:"flex",flexDirection:"column" as const,overflow:"hidden"}}
                         onMouseEnter={ev=>{
                           prechargerFiche(e.id);
                           ev.currentTarget.style.boxShadow="var(--ombre-survol)";ev.currentTarget.style.transform="translateY(-2px)";ev.currentTarget.style.borderColor=accent?accent.b2:"var(--filet-carte-survol)";
@@ -409,7 +409,7 @@ export default function EvenementsPage() {
           const prochain = prochainAgence;
           // Sa place est tenue pendant le premier chargement : il surgissait
           // d'un coup dans la barre, à gauche des commandes.
-          if (!prochain) return liste.isPending ? <Skeleton w={340} h={34} r={8} /> : null;
+          if (!prochain) return liste.isPending ? <Skeleton w={340} h={34} r={6} /> : null;
           return <BarreTitreBadge label="Prochain événement" detail={`${prochain.nom_event}${prochain.date_debut?` · ${fmtDate(prochain.date_debut)}`:""}`} onClick={()=>gate(()=>setSelId(prochain.id))}
             icon={<span className="material-symbols-outlined" style={{fontSize:16,fontVariationSettings:"'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20",lineHeight:1}}>event</span>}/>;
         })()}>

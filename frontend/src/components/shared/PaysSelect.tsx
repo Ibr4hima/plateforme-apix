@@ -50,7 +50,7 @@ export default function PaysSelect({
 
   const inputBase = {
     background: "var(--carte)", border: "1px solid var(--bordure-forte)",
-    borderRadius: 8, padding: "9px 12px", fontSize: 13,
+    borderRadius: 6, padding: "9px 12px", fontSize: 13,
     color: "var(--encre)", outline: "none",
     fontFamily: "var(--font-google-sans)",
     width: "100%", boxSizing: "border-box" as const,
@@ -75,7 +75,7 @@ export default function PaysSelect({
 
       {open && (
         <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 100,
-          background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8,
+          background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6,
           boxShadow: "var(--ombre-2)", maxHeight: 300, overflowY: "auto" }}>
           <div style={{ padding: "8px 10px", borderBottom: "1px solid var(--bordure)", position: "sticky", top: 0, background: "var(--carte)" }}>
             <div style={{ position: "relative" }}>

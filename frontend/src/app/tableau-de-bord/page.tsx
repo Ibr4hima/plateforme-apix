@@ -58,7 +58,7 @@ function Delta({ v, surFonce }: { v: number | null | undefined; surFonce?: boole
 function SectionHead({ n, titre, extra }: { n: number; titre: string; extra?: React.ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
-      <span style={{ width: 34, height: 34, borderRadius: "50%", background: "rgb(var(--bleu-rgb) / 0.09)", color: BLEU, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{String(n).padStart(2, "0")}</span>
+      <span style={{ width: 34, height: 34, borderRadius: "6px", background: "rgb(var(--bleu-rgb) / 0.09)", color: BLEU, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{String(n).padStart(2, "0")}</span>
       <h2 style={{ margin: 0, fontSize: "1.25rem", fontWeight: 800, color: ENCRE, letterSpacing: "-0.01em", whiteSpace: "nowrap", flexShrink: 0 }}>{titre}</h2>
       {extra}
       <div style={{ flex: 1, height: 1, background: "rgb(var(--encre-rgb) / 0.12)" }} />
@@ -115,8 +115,8 @@ function MiniBarres({ data, couleur = BLEU, fmt = (v: number) => nf(v), max = 6 
             <span style={{ fontSize: 12.5, color: "var(--encre)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</span>
             <span className="ds-donnee" style={{ fontSize: 12.5, fontWeight: 700, color: ENCRE, flexShrink: 0 }}>{fmt(r.valeur)}</span>
           </div>
-          <div style={{ height: 7, borderRadius: 999, background: "var(--bleu-voile)", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${Math.max(3, (r.valeur / mx) * 100)}%`, borderRadius: 999, background: couleur }} />
+          <div style={{ height: 7, borderRadius: 6, background: "var(--bleu-voile)", overflow: "hidden" }}>
+            <div style={{ height: "100%", width: `${Math.max(3, (r.valeur / mx) * 100)}%`, borderRadius: 6, background: couleur }} />
           </div>
         </div>
       ))}
@@ -169,7 +169,7 @@ function NavFleches({ libelle, onPrec, onSuiv, titre, fort }: {
   );
   return (
     <span title={titre} style={{ display: "inline-flex", alignItems: "center", flexShrink: 0,
-      ...(fort ? { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 999, padding: "2px 4px" } : {}) }}>
+      ...(fort ? { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "2px 4px" } : {}) }}>
       {fleche(onPrec, "‹", "Précédent")}
       <span style={{ fontSize: fort ? 11 : 10.5, fontWeight: fort ? 800 : 700, color: fort ? "var(--encre)" : "var(--gris)",
         whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{libelle}</span>
@@ -222,7 +222,7 @@ function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, valeur, chargem
         // à l'arrivée des classements.
         <>
           <div aria-hidden style={{ height: "1.76rem", display: "flex", alignItems: "center" }}>
-            <div style={{ height: 22, width: "60%", borderRadius: 7, background: "rgb(var(--encre-rgb) / 0.08)" }} />
+            <div style={{ height: 22, width: "60%", borderRadius: 6, background: "rgb(var(--encre-rgb) / 0.08)" }} />
           </div>
           <div aria-hidden style={{ marginTop: 9, minHeight: 23, display: "flex", alignItems: "center" }}>
             <div style={{ height: 11, width: "70%", borderRadius: 6, background: "rgb(var(--encre-rgb) / 0.05)" }} />
@@ -296,12 +296,12 @@ function Carte({ titre, tag, sousTitre, children, style, attente }: { titre?: st
       {titre && (
         <p style={{ ...TITRE_SEC, marginBottom: sousTitre ? 3 : undefined, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span>{titre}</span>
-          {tag && <span style={{ fontSize: 9, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 8px", borderRadius: 5, letterSpacing: "0.04em", textTransform: "none", fontVariantNumeric: "tabular-nums" }}>{tag}</span>}
+          {tag && <span style={{ fontSize: 9, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 8px", borderRadius: 6, letterSpacing: "0.04em", textTransform: "none", fontVariantNumeric: "tabular-nums" }}>{tag}</span>}
         </p>
       )}
       {sousTitre && <p style={{ margin: "0 0 14px", fontSize: 11, fontWeight: 600, color: "var(--gris)", fontStyle: "italic" }}>{sousTitre}</p>}
       {typeof attente === "number"
-        ? <div aria-hidden style={{ height: attente }}><Skeleton h="100%" r={8} /></div>
+        ? <div aria-hidden style={{ height: attente }}><Skeleton h="100%" r={6} /></div>
         : children}
     </div>
   );

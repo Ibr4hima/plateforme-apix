@@ -9,7 +9,7 @@ import React from "react";
 const PULSE_CSS = `@keyframes skPulse{0%,100%{opacity:1}50%{opacity:0.45}}`;
 
 // Bloc de base – dimensions libres
-export function Skeleton({ w, h, r = 8, style }: {
+export function Skeleton({ w, h, r = 6, style }: {
   w?: number | string; h?: number | string; r?: number; style?: React.CSSProperties;
 }) {
   return (
@@ -25,10 +25,10 @@ export function SkeletonKPIs({ n = 5, height = 96 }: { n?: number; height?: numb
   return (
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${n},1fr)`, gap: 12 }}>
       {Array.from({ length: n }).map((_, i) => (
-        <div key={i} style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "14px 16px", height, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-          <Skeleton w="60%" h={9} r={4} />
+        <div key={i} style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "14px 16px", height, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <Skeleton w="60%" h={9} r={6} />
           <Skeleton w="80%" h={20} r={6} />
-          <Skeleton w="45%" h={8} r={4} />
+          <Skeleton w="45%" h={8} r={6} />
         </div>
       ))}
     </div>
@@ -38,10 +38,10 @@ export function SkeletonKPIs({ n = 5, height = 96 }: { n?: number; height?: numb
 // Carte graphe (en-tête + zone de tracé)
 export function SkeletonChart({ height = 300 }: { height?: number }) {
   return (
-    <div style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 8, padding: "16px 18px", boxSizing: "border-box" }}>
-      <Skeleton w={180} h={11} r={4} style={{ marginBottom: 8 }} />
-      <Skeleton w={120} h={8} r={4} style={{ marginBottom: 16 }} />
-      <Skeleton w="100%" h={height - 80} r={8} />
+    <div style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "16px 18px", boxSizing: "border-box" }}>
+      <Skeleton w={180} h={11} r={6} style={{ marginBottom: 8 }} />
+      <Skeleton w={120} h={8} r={6} style={{ marginBottom: 16 }} />
+      <Skeleton w="100%" h={height - 80} r={6} />
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function SkeletonContinents({ n = 5 }: { n?: number }) {
       <style>{PULSE_CSS}</style>
       {Array.from({ length: n }, (_, i) => (
         <div key={i} style={{ marginBottom: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", padding: "5px 8px", borderRadius: 7, marginBottom: 3,
+          <div style={{ display: "flex", alignItems: "center", padding: "5px 8px", borderRadius: 6, marginBottom: 3,
             background: "rgb(var(--bleu-rgb) / 0.04)", animation: "skPulse 1.4s ease-in-out infinite" }}>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "transparent" }}>{"\u00A0"}</span>
           </div>
@@ -81,7 +81,7 @@ export function SkeletonContinents({ n = 5 }: { n?: number }) {
 export function SkeletonRows({ n = 8, h = 38 }: { n?: number; h?: number }) {
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      {Array.from({ length: n }).map((_, i) => <Skeleton key={i} h={h} r={8} />)}
+      {Array.from({ length: n }).map((_, i) => <Skeleton key={i} h={h} r={6} />)}
     </div>
   );
 }
@@ -95,12 +95,12 @@ export function SkeletonCards({ n = 6, cols = 3, min, height = 190, gap = 16 }: 
   return (
     <div style={{ display: "grid", gridTemplateColumns: min ? `repeat(auto-fill, minmax(${min}px, 1fr))` : `repeat(${cols},1fr)`, gap }}>
       {Array.from({ length: n }).map((_, i) => (
-        <div key={i} style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 8, padding: 18, height, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }}>
-          <Skeleton w="55%" h={12} r={5} />
-          <Skeleton w="85%" h={9} r={4} />
-          <Skeleton w="70%" h={9} r={4} />
+        <div key={i} style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 6, padding: 18, height, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 10 }}>
+          <Skeleton w="55%" h={12} r={6} />
+          <Skeleton w="85%" h={9} r={6} />
+          <Skeleton w="70%" h={9} r={6} />
           <div style={{ flex: 1 }} />
-          <Skeleton w="40%" h={9} r={4} />
+          <Skeleton w="40%" h={9} r={6} />
         </div>
       ))}
     </div>

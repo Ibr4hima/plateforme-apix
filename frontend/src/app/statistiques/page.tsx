@@ -67,7 +67,7 @@ function BtnAjoutPays({ pays, exclus, plein, onPick, onOpenChange }: {
     <div ref={ref} style={{ position: "relative", display: "inline-flex" }}>
       <button onClick={() => !plein && setOpen(o => !o)} disabled={plein}
         aria-label="Comparer avec d'autres pays" title={plein ? "4 pays maximum" : "Comparer avec d'autres pays"}
-        style={{ width: 28, height: 28, borderRadius: 999, border: `1.5px dashed ${plein ? "var(--bordure-forte)" : open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
+        style={{ width: 28, height: 28, borderRadius: 6, border: `1.5px dashed ${plein ? "var(--bordure-forte)" : open ? "var(--bleu)" : "rgb(var(--bleu-rgb) / 0.35)"}`,
           background: open ? "rgb(var(--bleu-rgb) / 0.08)" : "rgb(var(--carte-rgb) / 0.7)", color: plein ? "var(--gris)" : "var(--bleu)",
           cursor: plein ? "not-allowed" : "pointer",
           display: "inline-flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s", flexShrink: 0 }}
@@ -77,7 +77,7 @@ function BtnAjoutPays({ pays, exclus, plein, onPick, onOpenChange }: {
       </button>
       {open && (
         <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, zIndex: 60, width: 300,
-          border: "1px solid var(--filet-carte)", borderRadius: 8, background: "var(--carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
+          border: "1px solid var(--filet-carte)", borderRadius: 6, background: "var(--carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
           <div style={{ padding: 8, borderBottom: "1px solid var(--bordure)" }}>
             <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un pays…"
               className="ds-champ" style={{ height: 36, padding: "0 11px", fontSize: 12.5 }} />
@@ -214,23 +214,23 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgb(var(--encre-rgb) / 0.45)", backdropFilter: "blur(8px)", zIndex: 600, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div {...dialTable} onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 1200, maxHeight: "92vh", display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", animation: "vueIn 0.22s ease" }}>
+      <div {...dialTable} onClick={e => e.stopPropagation()} style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 1200, maxHeight: "92vh", display: "flex", flexDirection: "column", overflow: "hidden", border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", animation: "vueIn 0.22s ease" }}>
         <div style={{ padding: "18px 28px 16px", borderBottom: "1px solid var(--bordure)", flexShrink: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--encre)", margin: 0, lineHeight: 1.35, flexShrink: 0 }}>Tableau de données</h2>
-                {annees.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", padding: "3px 10px", borderRadius: 999, background: "var(--fond-creux2)", border: "1px solid var(--bordure-forte)", fontSize: 10.5, fontWeight: 700, color: "var(--encre)", letterSpacing: "0.02em", flexShrink: 0 }}>{annees[0]} – {annees[annees.length - 1]}</span>}
+                {annees.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", padding: "3px 10px", borderRadius: 6, background: "var(--fond-creux2)", border: "1px solid var(--bordure-forte)", fontSize: 10.5, fontWeight: 700, color: "var(--encre)", letterSpacing: "0.02em", flexShrink: 0 }}>{annees[0]} – {annees[annees.length - 1]}</span>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap", minWidth: 0 }}>
                 {paysSelectionnes.map(p => (
-                  <span key={p.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 999, background: `${voile(p.couleur, 5)}`, border: `1px solid ${voile(p.couleur, 18)}`, fontSize: 10.5, fontWeight: 700, color: p.couleur }}>
-                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: p.couleur, display: "inline-block", flexShrink: 0 }} />{p.nom}
+                  <span key={p.id} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 10px", borderRadius: 6, background: `${voile(p.couleur, 5)}`, border: `1px solid ${voile(p.couleur, 18)}`, fontSize: 10.5, fontWeight: 700, color: p.couleur }}>
+                    <span style={{ width: 7, height: 7, borderRadius: "6px", background: p.couleur, display: "inline-block", flexShrink: 0 }} />{p.nom}
                   </span>
                 ))}
               </div>
             </div>
-            <button onClick={onClose} aria-label="Fermer" style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
+            <button onClick={onClose} aria-label="Fermer" style={{ width: 32, height: 32, borderRadius: "6px", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
               onMouseEnter={e => { e.currentTarget.style.background = "var(--fond-creux2)"; }} onMouseLeave={e => { e.currentTarget.style.background = "var(--carte-douce)"; }}>
               <X size={15} color="var(--texte)" />
             </button>
@@ -250,7 +250,7 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
                   <tr>
                     <td colSpan={annees.length + 1} style={{ padding: "12px 28px 6px", background: "var(--carte)" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <span style={{ width: 8, height: 8, borderRadius: "50%", background: pays.couleur, flexShrink: 0 }} />
+                        <span style={{ width: 8, height: 8, borderRadius: "6px", background: pays.couleur, flexShrink: 0 }} />
                         <span style={{ fontSize: 12.5, fontWeight: 800, color: pays.couleur }}>{pays.nom}</span>
                       </div>
                     </td>
@@ -517,7 +517,7 @@ export default function StatistiquesPage() {
   // indicateurs, un graphe par ligne : rien ne saute quand les données arrivent.
   const attente = (
     <div style={{ display: "grid", gap: 18 }}>
-      <Skeleton w={260} h={30} r={8} />
+      <Skeleton w={260} h={30} r={6} />
       <SkeletonKPIs n={MAX_KPI} height={98} />
       <SkeletonChartGrid n={2} cols={1} height={330} />
     </div>
@@ -577,12 +577,12 @@ export default function StatistiquesPage() {
                 return (
                   <div style={{ marginBottom: 8, marginLeft: 6 }}>
                     <button onClick={() => clickPays(senId)}
-                      style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
+                      style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
                       onMouseEnter={e => { e.currentTarget.style.background = "var(--carte-douce)"; }}
                       onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                      <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${sel ? col : "var(--bordure-forte)"}`, background: sel ? col : "transparent", flexShrink: 0 }} />
+                      <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${sel ? col : "var(--bordure-forte)"}`, background: sel ? col : "transparent", flexShrink: 0 }} />
                       <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: sel ? 700 : 400 }}>Sénégal</span>
-                      <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 4 }}>Réf.</span>
+                      <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 6 }}>Réf.</span>
                     </button>
                   </div>
                 );
@@ -590,7 +590,7 @@ export default function StatistiquesPage() {
               {/* La ligne du Sénégal n'existe qu'une fois la liste des pays
                   arrivée : sa place est tenue, pour que la liste dessous ne
                   descende pas de sa hauteur. */}
-              {senId === null && loading && <Skeleton h={28} r={7} style={{ marginBottom: 8 }} />}
+              {senId === null && loading && <Skeleton h={28} r={6} style={{ marginBottom: 8 }} />}
               <div style={{ height: 1, background: "var(--filet)", marginBottom: 8 }} />
               {/* Hauteur MAXIMALE : la liste prend la place de ce qu'elle
                   montre. Une hauteur fixe tenait la place pendant le
@@ -604,7 +604,7 @@ export default function StatistiquesPage() {
                   return (
                     <div key={continent} style={{ marginBottom: 6 }}>
                       <button onClick={() => toggleCont(continent)}
-                        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 7, background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer", marginBottom: 3 }}>
+                        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 8px", borderRadius: 6, background: "rgb(var(--bleu-rgb) / 0.04)", border: "none", cursor: "pointer", marginBottom: 3 }}>
                         <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", letterSpacing: "0.1em", textTransform: "uppercase" }}>{continent}</span>
                         <ChevronDown size={11} style={{ color: "var(--bleu)", transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)", transition: "transform 0.15s" }} />
                       </button>
@@ -616,18 +616,18 @@ export default function StatistiquesPage() {
                             const col = sel ? couleurPays(p.id) : "var(--gris)";
                             const disabled = !sel && selection.length >= MAX_SEL;
                             if (p.id === senId) return (
-                              <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
-                                <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${sel ? col : "var(--bordure-forte)"}`, background: sel ? col : "transparent", flexShrink: 0 }} />
+                              <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
+                                <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${sel ? col : "var(--bordure-forte)"}`, background: sel ? col : "transparent", flexShrink: 0 }} />
                                 <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
                                 <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)" }}>Réf.</span>
                               </div>
                             );
                             return (
                               <button key={p.id} onClick={() => clickPays(p.id)}
-                                style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 7, border: "none", cursor: disabled ? "not-allowed" : "pointer", background: "transparent", textAlign: "left", width: "100%", opacity: disabled ? 0.4 : 1 }}
+                                style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: disabled ? "not-allowed" : "pointer", background: "transparent", textAlign: "left", width: "100%", opacity: disabled ? 0.4 : 1 }}
                                 onMouseEnter={e => { if (!disabled && !sel) e.currentTarget.style.background = "var(--carte-douce)"; }}
                                 onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                                <div style={{ width: 9, height: 9, borderRadius: "50%", border: `2px solid ${sel ? col : "var(--bordure-forte)"}`, background: sel ? col : "transparent", flexShrink: 0 }} />
+                                <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${sel ? col : "var(--bordure-forte)"}`, background: sel ? col : "transparent", flexShrink: 0 }} />
                                 <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: sel ? 700 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
                               </button>
                             );
@@ -671,7 +671,7 @@ export default function StatistiquesPage() {
                       const sel = anneesSpec.includes(a);
                       return (
                         <button key={a} onClick={() => { setPeriodeTouchee(true); setAnneesSpec(prev => sel ? prev.filter(x => x !== a) : [...prev, a].sort()); }}
-                          style={{ padding: "5px 0", borderRadius: 7, border: `1px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, cursor: "pointer", fontSize: 10, fontWeight: sel ? 700 : 400, textAlign: "center", background: sel ? "var(--bleu-action)" : "var(--carte-douce)", color: sel ? "var(--sur-bleu)" : "var(--texte)", transition: "all 0.1s" }}>
+                          style={{ padding: "5px 0", borderRadius: 6, border: `1px solid ${sel ? "var(--bleu)" : "var(--bordure-forte)"}`, cursor: "pointer", fontSize: 10, fontWeight: sel ? 700 : 400, textAlign: "center", background: sel ? "var(--bleu-action)" : "var(--carte-douce)", color: sel ? "var(--sur-bleu)" : "var(--texte)", transition: "all 0.1s" }}>
                           {a}
                         </button>
                       );
@@ -725,7 +725,7 @@ export default function StatistiquesPage() {
                         ))
                       ) : (
                         <>
-                          <div style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--bleu-action)", flexShrink: 0 }} />
+                          <div style={{ width: 10, height: 10, borderRadius: "6px", background: "var(--bleu-action)", flexShrink: 0 }} />
                           <h2 style={{ fontWeight: 800, fontSize: "1.3rem", color: "var(--encre)", margin: 0 }}>{paysNom(selection[0])}</h2>
                         </>
                       )}
@@ -754,7 +754,7 @@ export default function StatistiquesPage() {
                           const pickerOuvert = pickerSlot === slot;
                           return (
                             <div key={ind.code} className="kpi-card" {...carteCliquable(() => setKpiActif({ ind, valeur: v, annee: refAnnee, historique: histo(ind.code) }), `${ind.libelle} – voir la fiche`)}
-                              style={{ position: "relative", background: "var(--carte)", borderRadius: 8, padding: "13px 14px", border: `1px solid ${pickerOuvert ? "rgb(var(--bleu-rgb) / 0.35)" : "rgb(var(--encre-rgb) / 0.12)"}`, cursor: "pointer", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow: "none", minWidth: 0, zIndex: pickerOuvert ? 5 : undefined }}
+                              style={{ position: "relative", background: "var(--carte)", borderRadius: 6, padding: "13px 14px", border: `1px solid ${pickerOuvert ? "rgb(var(--bleu-rgb) / 0.35)" : "rgb(var(--encre-rgb) / 0.12)"}`, cursor: "pointer", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow: "none", minWidth: 0, zIndex: pickerOuvert ? 5 : undefined }}
                               onMouseEnter={e => { e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.borderColor = "rgb(var(--bleu-rgb) / 0.35)"; }}
                               onMouseLeave={e => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = pickerOuvert ? "rgb(var(--bleu-rgb) / 0.35)" : "rgb(var(--encre-rgb) / 0.12)"; }}>
                               <BtnSwapKpi ouvert={pickerOuvert} onClick={() => setPickerSlot(pickerOuvert ? -1 : slot)} />
@@ -763,7 +763,7 @@ export default function StatistiquesPage() {
                                   plateforme (IDE, monde, national). */}
                               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7, flexWrap: "wrap", paddingRight: 26 }}>
                                 <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.1em", color: "var(--bleu)", textTransform: "uppercase", lineHeight: 1.4 }}>{ind.libelle}</p>
-                                <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "1px 7px", borderRadius: 4, lineHeight: 1.5, flexShrink: 0 }}>{refAnnee}</span>
+                                <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "1px 7px", borderRadius: 6, lineHeight: 1.5, flexShrink: 0 }}>{refAnnee}</span>
                               </div>
                               <p style={{ fontSize: "1.15rem", fontWeight: 800, color: ind.unite === "%" && v !== null && v < 0 ? "var(--danger)" : "var(--encre)", lineHeight: 1 }}>{fmt(v, ind.unite, ind.code)}</p>
                               {varPct !== null && (
@@ -783,7 +783,7 @@ export default function StatistiquesPage() {
                           const pickerOuvert = pickerSlot === slot;
                           return (
                             <div key={`empty-${i}`} data-picker-trigger {...carteCliquable(() => setPickerSlot(pickerOuvert ? -1 : slot), "Ajouter un indicateur")}
-                              style={{ position: "relative", background: "var(--carte)", borderRadius: 8, padding: "13px 14px", border: `1.5px dashed ${pickerOuvert ? "var(--bleu)" : "var(--bordure-forte)"}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 90, cursor: "pointer", transition: "border-color 0.15s", zIndex: pickerOuvert ? 5 : undefined }}
+                              style={{ position: "relative", background: "var(--carte)", borderRadius: 6, padding: "13px 14px", border: `1.5px dashed ${pickerOuvert ? "var(--bleu)" : "var(--bordure-forte)"}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 90, cursor: "pointer", transition: "border-color 0.15s", zIndex: pickerOuvert ? 5 : undefined }}
                               onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--bleu)"; }}
                               onMouseLeave={e => { if (!pickerOuvert) e.currentTarget.style.borderColor = "var(--bordure-forte)"; }}>
                               <span style={{ fontSize: 20, color: pickerOuvert ? "var(--bleu)" : "var(--gris)", lineHeight: 1 }}>+</span>

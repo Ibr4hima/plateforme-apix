@@ -233,7 +233,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
   // précédente n'est pas complète et valide)
   const BtnPlus = ({ ok, onClick, title }: { ok: boolean; onClick: () => void; title?: string }) => (
     <button onClick={()=>ok&&onClick()} disabled={!ok} title={ok?(title||"Ajouter"):(title||"Complétez d'abord l'entrée précédente")}
-      style={{ width:24, height:24, borderRadius:999, border:`1.5px dashed ${ok?"rgb(var(--bleu-rgb) / 0.35)":"var(--bordure-forte)"}`,
+      style={{ width:24, height:24, borderRadius:6, border:`1.5px dashed ${ok?"rgb(var(--bleu-rgb) / 0.35)":"var(--bordure-forte)"}`,
         background:"rgb(var(--carte-rgb) / 0.7)", color:ok?"var(--bleu)":"var(--gris)", cursor:ok?"pointer":"not-allowed",
         display:"inline-flex", alignItems:"center", justifyContent:"center", transition:"all 0.15s", flexShrink:0 }}
       onMouseEnter={e=>{ if(ok){ e.currentTarget.style.borderColor="var(--bleu)"; e.currentTarget.style.background="rgb(var(--bleu-rgb) / 0.08)"; } }}
@@ -455,7 +455,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
         {(()=>{ const ok=focaux.every(pf=>isContactComplete({...pf, civilite: pf.civilite||"Monsieur"},["civilite","nom","prenom"])) && contactsPartages(focaux).length===0; return (
         <button onClick={()=>ok&&setFocaux(prev=>[...prev,{...EMPTY_FOCAL, est_principal: prev.length===0}])} disabled={!ok}
           title={ok?undefined:"Complétez d'abord le point focal précédent (civilité, nom, prénom, téléphone et email valides)"}
-          style={{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"12px 14px",borderRadius:8,cursor:ok?"pointer":"not-allowed",opacity:ok?1:0.45,border:"2px dashed var(--bordure-forte)",background:"var(--carte-douce)",transition:"border-color 0.15s",fontFamily:"var(--font-google-sans)"}}
+          style={{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"12px 14px",borderRadius:6,cursor:ok?"pointer":"not-allowed",opacity:ok?1:0.45,border:"2px dashed var(--bordure-forte)",background:"var(--carte-douce)",transition:"border-color 0.15s",fontFamily:"var(--font-google-sans)"}}
           onMouseEnter={e=>{if(ok)e.currentTarget.style.borderColor="var(--bleu)";}}
           onMouseLeave={e=>e.currentTarget.style.borderColor="var(--bordure-forte)"}>
           <Plus size={14} color="var(--gris)"/>

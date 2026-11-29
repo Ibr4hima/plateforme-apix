@@ -15,7 +15,7 @@ function Tag({ label, color, onRemove }: { label: string; color: string; onRemov
     <span style={{
       display: "inline-flex", alignItems: "center", gap: 5,
       background: voile(color, 8), color, border: `1px solid ${voile(color, 19)}`,
-      borderRadius: 999, padding: "3px 10px", fontSize: 12, fontWeight: 600,
+      borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 600,
     }}>
       {label}
       <button
@@ -43,7 +43,7 @@ function MultiDropdown({ items, selected, onToggle, placeholder, color, disabled
   }, []);
 
   if (disabled) return (
-    <div style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "9px 14px", fontSize: 13, color: "var(--gris)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+    <div style={{ background: "var(--carte-douce)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 14px", fontSize: 13, color: "var(--gris)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
       <span>{placeholder}</span>
       <ChevronDown size={14} style={{ color: "var(--gris)" }} />
     </div>
@@ -55,7 +55,7 @@ function MultiDropdown({ items, selected, onToggle, placeholder, color, disabled
         onClick={() => setOpen(o => !o)}
         style={{
           background: "var(--carte)", border: `1px solid ${open ? color : "var(--bordure-forte)"}`,
-          borderRadius: 8, padding: "9px 14px", fontSize: 13, color: "var(--encre)",
+          borderRadius: 6, padding: "9px 14px", fontSize: 13, color: "var(--encre)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
           cursor: "pointer", transition: "border-color 0.2s", userSelect: "none" as const,
         }}
@@ -72,7 +72,7 @@ function MultiDropdown({ items, selected, onToggle, placeholder, color, disabled
       {open && (
         <div style={{
           position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 200,
-          background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8,
+          background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6,
           boxShadow: "var(--ombre-2)",
           maxHeight: 260, overflowY: "auto",
         }}>
@@ -94,7 +94,7 @@ function MultiDropdown({ items, selected, onToggle, placeholder, color, disabled
                 onMouseLeave={e => { e.currentTarget.style.background = isSelected ? voile(color, 5) : "transparent"; }}
               >
                 <div style={{
-                  width: 17, height: 17, borderRadius: 4, flexShrink: 0,
+                  width: 17, height: 17, borderRadius: 6, flexShrink: 0,
                   border: `2px solid ${isSelected ? color : "var(--gris)"}`,
                   background: isSelected ? color : "transparent",
                   display: "flex", alignItems: "center", justifyContent: "center",
@@ -189,7 +189,7 @@ export function NaemaCascadeMulti({
   const COLORS = { sec: "var(--orange)", bra: "var(--bleu)", act: "var(--vert)" };
 
   return (
-    <div style={{ border: "1px solid var(--filet-carte)", borderRadius: 8, padding: 16, background: "var(--carte)" }}>
+    <div style={{ border: "1px solid var(--filet-carte)", borderRadius: 6, padding: 16, background: "var(--carte)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
           <Filter size={13} style={{ color: "var(--orange)" }} />
@@ -337,7 +337,7 @@ export function NaemaCascade({
     else setActivites([]);
   }, [brancheId]);
 
-  const s = { width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 8, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)", cursor: "pointer", boxSizing: "border-box" as const };
+  const s = { width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", fontFamily: "var(--font-google-sans)", cursor: "pointer", boxSizing: "border-box" as const };
   const dL = { fontSize: 12, fontWeight: 600, color: "var(--texte)", marginBottom: 4, display: "block" };
   const dF = { display: "flex", flexDirection: "column" as const, gap: 3 };
 

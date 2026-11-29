@@ -89,7 +89,7 @@ function Puce({ v, onRetirer }: { v: Valeur; onRetirer?: () => void }) {
     <span title={saisie ? "Ajoutée à la main" : `Relevé : « ${v.brut ?? ""} »`}
       style={{ display: "inline-flex", alignItems: "center", gap: 5,
         fontSize: 11, lineHeight: 1.4, whiteSpace: "nowrap",
-        padding: "2px 7px", borderRadius: 7, marginRight: 4, marginBottom: 3,
+        padding: "2px 7px", borderRadius: 6, marginRight: 4, marginBottom: 3,
         color: v.resolu ? "var(--encre)" : "var(--orange)",
         background: saisie ? "rgb(var(--bleu-rgb) / 0.08)" : "var(--carte-douce)",
         border: `1px solid ${saisie ? "rgb(var(--bleu-rgb) / 0.30)" : "var(--filet)"}` }}>
@@ -156,12 +156,12 @@ function Case({ valeurs, options, onAjouter, onRetirer, occupe }: {
           title="Ajouter des valeurs que le tableau de fDi ne montrait pas"
           style={{ ...btnSecondaire, padding: "1px 6px", fontSize: 11, lineHeight: 1.4,
             // À la hauteur des valeurs voisines : la brique, haute de 34 px, doublerait la ligne.
-            height: 22, borderRadius: 7, gap: 3, opacity: occupe ? 0.4 : 1 }}>
+            height: 22, borderRadius: 6, gap: 3, opacity: occupe ? 0.4 : 1 }}>
           <Plus size={10} />
         </button>
       ) : (
         <div style={{ marginTop: 4, border: "1px solid var(--bordure-forte)",
-          borderRadius: 8, background: "var(--carte)", width: 240 }}>
+          borderRadius: 6, background: "var(--carte)", width: 240 }}>
           <input value={cherche} onChange={e => setCherche(e.target.value)} autoFocus
             placeholder="Rechercher…"
             style={{ ...IS, border: "none", borderBottom: "1px solid var(--filet)",
@@ -206,11 +206,11 @@ function Case({ valeurs, options, onAjouter, onRetirer, occupe }: {
             <button disabled={coches.length === 0}
               onClick={() => { onAjouter(coches); fermer(); }}
               style={{ ...btnSecondaire, padding: "3px 9px", fontSize: 11, gap: 4,
-                height: "auto", borderRadius: 7, opacity: coches.length === 0 ? 0.4 : 1 }}>
+                height: "auto", borderRadius: 6, opacity: coches.length === 0 ? 0.4 : 1 }}>
               <Check size={11} /> Ajouter{coches.length > 0 ? ` (${coches.length})` : ""}
             </button>
             <button onClick={fermer}
-              style={{ ...btnSecondaire, padding: "3px 9px", fontSize: 11, gap: 4, height: "auto", borderRadius: 7 }}>
+              style={{ ...btnSecondaire, padding: "3px 9px", fontSize: 11, gap: 4, height: "auto", borderRadius: 6 }}>
               <X size={11} />
             </button>
           </div>
@@ -327,7 +327,7 @@ function EditeurDescription({ signal, occupe, suivant, onEnregistrer, onFermer }
                 <label key={cle} title={d.deja ? "Le signal porte déjà cette destination"
                     : `Lu dans la fiche : « ${d.brut} »`}
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12,
-                    padding: "3px 9px", borderRadius: 7, cursor: d.deja ? "default" : "pointer",
+                    padding: "3px 9px", borderRadius: 6, cursor: d.deja ? "default" : "pointer",
                     border: `1px solid ${coche && !d.deja ? "rgb(var(--bleu-rgb) / 0.35)" : "var(--filet)"}`,
                     background: coche && !d.deja ? "rgb(var(--bleu-rgb) / 0.07)" : "var(--carte)",
                     color: d.deja ? "var(--gris)" : "var(--encre)" }}>
@@ -453,7 +453,7 @@ function Choix({ options, valeurs, onChange, unique, placeholder, occupe }: {
           {valeurs.map(v => (
             <span key={`${v.nature ?? ""}-${v.id}`}
               style={{ display: "inline-flex", alignItems: "center", gap: 5,
-                fontSize: 11, lineHeight: 1.4, padding: "3px 8px", borderRadius: 7,
+                fontSize: 11, lineHeight: 1.4, padding: "3px 8px", borderRadius: 6,
                 marginRight: 4, marginBottom: 4, color: "var(--encre)",
                 background: "rgb(var(--bleu-rgb) / 0.08)",
                 border: "1px solid rgb(var(--bleu-rgb) / 0.30)" }}>
@@ -480,7 +480,7 @@ function Choix({ options, valeurs, onChange, unique, placeholder, occupe }: {
           {visibles.length > 0 && (
             <div style={{ position: "absolute", zIndex: 5, top: "100%", left: 0, right: 0,
               marginTop: 4, maxHeight: 210, overflowY: "auto", background: "var(--carte)",
-              border: "1px solid var(--filet-carte)", borderRadius: 8,
+              border: "1px solid var(--filet-carte)", borderRadius: 6,
               boxShadow: "var(--ombre-2)" }}>
               {visibles.map(o => (
                 <button key={`${o.nature ?? ""}-${o.id}`}
@@ -577,7 +577,7 @@ function FicheSaisie({ ref, occupe, onEnregistrer, onFermer }: {
       style={{ position: "fixed", inset: 0, background: "rgb(var(--ombre-rgb) / 0.4)",
         backdropFilter: "blur(6px)", display: "flex", alignItems: "center",
         justifyContent: "center", zIndex: 300, padding: 24 }}>
-      <div style={{ background: "var(--carte-douce)", borderRadius: 8, width: "100%",
+      <div style={{ background: "var(--carte-douce)", borderRadius: 6, width: "100%",
         maxWidth: 720, maxHeight: "92vh", display: "flex", flexDirection: "column",
         overflow: "hidden", border: "1px solid var(--filet-carte)",
         boxShadow: "var(--ombre-2)" }}>
@@ -970,7 +970,7 @@ export default function VueSignaux() {
 
       <Navigation courante={page} pages={pages} onPage={setPage} />
 
-      <div style={{ border: "1px solid rgb(var(--encre-rgb) / 0.10)", borderRadius: 8,
+      <div style={{ border: "1px solid rgb(var(--encre-rgb) / 0.10)", borderRadius: 6,
         overflow: "hidden", marginTop: 12 }}>
         {/* Conteneur de requête : le panneau « Décrire », sous une ligne, se
             mesure sur la largeur VISIBLE du tableau (100cqw) et non sur la
@@ -1057,7 +1057,7 @@ export default function VueSignaux() {
                     <button onClick={() => setDecrit(v => v === s.id ? null : s.id)}
                       title={s.description_fr ? "Modifier la description" : "Décrire ce signal"}
                       style={{ ...btnSecondaire, padding: "4px 9px", fontSize: 11, gap: 5,
-                        height: "auto", borderRadius: 7,
+                        height: "auto", borderRadius: 6,
                         color: s.description_fr ? undefined : "var(--gris)" }}>
                       <FileText size={12} />
                       {s.description_fr ? "Décrit" : "Décrire"}
@@ -1124,10 +1124,10 @@ function Navigation({ courante, pages, onPage, marge = 0 }: {
       </span>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         <button disabled={courante <= 1} onClick={() => onPage(courante - 1)}
-          style={{ ...btnSecondaire, padding: "5px 11px", fontSize: 12, height: "auto", borderRadius: 7,
+          style={{ ...btnSecondaire, padding: "5px 11px", fontSize: 12, height: "auto", borderRadius: 6,
             opacity: courante <= 1 ? 0.4 : 1 }}>Précédente</button>
         <button disabled={courante >= pages} onClick={() => onPage(courante + 1)}
-          style={{ ...btnSecondaire, padding: "5px 11px", fontSize: 12, height: "auto", borderRadius: 7,
+          style={{ ...btnSecondaire, padding: "5px 11px", fontSize: 12, height: "auto", borderRadius: 6,
             opacity: courante >= pages ? 0.4 : 1 }}>Suivante</button>
         <form onSubmit={e => {
             e.preventDefault();

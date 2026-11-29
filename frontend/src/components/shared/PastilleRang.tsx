@@ -25,7 +25,7 @@ export default function PastilleRang({ n, fort, accent = "var(--bleu)" }: {
   return (
     <span style={{ display: "flex", width: "fit-content", flexShrink: 0,
       alignItems: "center", justifyContent: "center",
-      minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
+      minWidth: 20, height: 20, padding: "0 3px", borderRadius: 6,
       fontSize: 10, fontWeight: 800, fontVariantNumeric: "tabular-nums",
       background: plein ? accent : "var(--bleu-voile)",
       color: plein ? "var(--sur-bleu)" : "var(--texte)" }}>{n}</span>

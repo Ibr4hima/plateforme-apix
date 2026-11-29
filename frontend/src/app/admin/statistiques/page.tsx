@@ -37,7 +37,7 @@ function AssociatePicker({ paysList, onSelect }: { paysList: RefPays[]; onSelect
       <input value={chosen || search} onChange={e => { setSearch(e.target.value); setChosen(""); setOpen(true); }} onFocus={() => setOpen(true)}
         placeholder="Rechercher un pays du référentiel…" style={{ ...IS, borderColor: chosen ? "var(--bleu)" : "var(--bordure-forte)" }} />
       {open && filtered.length > 0 && !chosen && (
-        <div style={{ position: "absolute", zIndex: 200, top: "100%", left: 0, right: 0, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, boxShadow: "var(--ombre-2)", maxHeight: 220, overflowY: "auto", marginTop: 4 }}>
+        <div style={{ position: "absolute", zIndex: 200, top: "100%", left: 0, right: 0, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-2)", maxHeight: 220, overflowY: "auto", marginTop: 4 }}>
           {filtered.map(p => (
             <div key={p.id} onClick={() => { setChosen(p.nom_fr); setSearch(""); setOpen(false); onSelect(p.id, p.nom_fr); }}
               style={{ padding: "8px 13px", fontSize: 12.5, cursor: "pointer", borderBottom: "1px solid var(--filet)" }}
@@ -200,7 +200,7 @@ export default function AdminStatistiquesPage() {
                 {indActuel && (
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 12.5, color: "var(--gris)", whiteSpace: "nowrap" }}>
                     attendu en
-                    <span style={{ fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.07)", padding: "5px 12px", borderRadius: 999 }}>{uniteAttendue}</span>
+                    <span style={{ fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.07)", padding: "5px 12px", borderRadius: 6 }}>{uniteAttendue}</span>
                   </span>
                 )}
 
@@ -213,7 +213,7 @@ export default function AdminStatistiquesPage() {
                     des cartes du reste de l'administration. */}
                 <button onClick={handleVider} disabled={viding} title={`Vider toutes les données de « ${indActuel?.libelle} » pour tous les pays`}
                   style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 7, background: "transparent",
-                    border: "1px solid var(--bordure-forte)", color: "var(--gris-fort)", borderRadius: 8, padding: "9px 16px",
+                    border: "1px solid var(--bordure-forte)", color: "var(--gris-fort)", borderRadius: 6, padding: "9px 16px",
                     fontSize: 12.5, fontWeight: 650, cursor: viding ? "default" : "pointer", whiteSpace: "nowrap",
                     fontFamily: "var(--font-google-sans)", boxShadow: "var(--ombre-bouton-borde)", transition: "color 0.14s, border-color 0.14s, background 0.14s" }}
                   onMouseEnter={e => { if (viding) return; e.currentTarget.style.color = "var(--danger)";
@@ -260,7 +260,7 @@ export default function AdminStatistiquesPage() {
               extra={<Compteur n={Object.values(assoc).filter(v => v.id).length} mot="associé" couleur="var(--orange)" />}>
               <div className="ro-w" style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                 {res.non_resolus.map(nr => (
-                  <div key={nr.label} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: "rgb(var(--orange-rgb) / 0.04)", borderRadius: 8, border: "1px solid rgb(var(--orange-rgb) / 0.18)" }}>
+                  <div key={nr.label} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", background: "rgb(var(--orange-rgb) / 0.04)", borderRadius: 6, border: "1px solid rgb(var(--orange-rgb) / 0.18)" }}>
                     <div style={{ flex: "0 0 240px", minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 700, color: "var(--orange)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nr.label}</div>
                       <div style={{ fontSize: 11, color: "var(--gris)", marginTop: 2 }}>{nr.nb_lignes} lignes non importées</div>
@@ -314,7 +314,7 @@ export default function AdminStatistiquesPage() {
                         return (
                           <td key={i.code} style={{ ...TD, textAlign: "center" }}>
                             {s ? (
-                              <span style={{ ...NUM, background: "rgb(var(--bleu-rgb) / 0.06)", padding: "3px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--bleu)", whiteSpace: "nowrap" }}>
+                              <span style={{ ...NUM, background: "rgb(var(--bleu-rgb) / 0.06)", padding: "3px 10px", borderRadius: 6, fontSize: 11.5, fontWeight: 600, color: "var(--bleu)", whiteSpace: "nowrap" }}>
                                 {i.code === "superficie" || s.max === 0 ? "✓" : `${s.min}–${s.max}`}
                                 <span style={{ color: "var(--gris)", fontWeight: 500 }}> ({s.nb})</span>
                               </span>
@@ -329,7 +329,7 @@ export default function AdminStatistiquesPage() {
                             suppression la seule chose colorée d'un tableau dont
                             le sujet est la COUVERTURE des données. */}
                         <button onClick={() => handleDelete(c.pays_id, c.pays)} disabled={deleting === c.pays_id} title={`Supprimer toutes les données de ${c.pays}`}
-                          style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: 999, width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--gris)", transition: "background 0.15s, color 0.15s" }}
+                          style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: 6, width: 28, height: 28, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--gris)", transition: "background 0.15s, color 0.15s" }}
                           onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.10)"; e.currentTarget.style.color = "var(--danger)"; }}
                           onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--gris)"; }}>
                           {deleting === c.pays_id ? <Loader2 size={13} style={{ color: "var(--danger)", animation: "spin 1s linear infinite" }} /> : <Trash2 size={13} />}
@@ -462,7 +462,7 @@ function TransactionsPanel({ headers }: { headers: () => Record<string, string> 
           aide="Ces exportateurs / importateurs étaient absents du référentiel (territoires, agrégats…). Ils ont été créés pour ne perdre aucune donnée et n'apparaissent pas dans la liste des pays macro.">
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {res.partenaires_crees.map((pc: any) => (
-              <span key={pc.nom} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11.5, fontWeight: 600, color: "var(--texte)", background: "var(--carte-douce)", padding: "4px 11px", borderRadius: 999 }}>
+              <span key={pc.nom} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11.5, fontWeight: 600, color: "var(--texte)", background: "var(--carte-douce)", padding: "4px 11px", borderRadius: 6 }}>
                 {pc.nom}{pc.code ? <span style={{ color: "var(--gris)" }}>· {pc.code}</span> : null}
               </span>
             ))}
@@ -477,11 +477,11 @@ function TransactionsPanel({ headers }: { headers: () => Record<string, string> 
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {couv.map(cc => (
-              <span key={cc.annee} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.06)", border: "1px solid rgb(var(--bleu-rgb) / 0.14)", borderRadius: 8, padding: "5px 6px 5px 14px", fontSize: 12.5, fontWeight: 700, color: "var(--bleu)", ...NUM }}>
+              <span key={cc.annee} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.06)", border: "1px solid rgb(var(--bleu-rgb) / 0.14)", borderRadius: 6, padding: "5px 6px 5px 14px", fontSize: 12.5, fontWeight: 700, color: "var(--bleu)", ...NUM }}>
                 {cc.annee} <span style={{ color: "var(--gris)", fontWeight: 500 }}>· {cc.nb_lignes.toLocaleString("fr-FR")} lignes</span>
                 {/* Muet au repos, rouge au survol – comme partout ailleurs. */}
                 <button onClick={() => delAnnee(cc.annee)} className="ro-w" title={`Supprimer toutes les transactions de ${cc.annee}`}
-                  style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: 999, width: 22, height: 22, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--gris)", transition: "background 0.15s, color 0.15s" }}
+                  style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: 6, width: 22, height: 22, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--gris)", transition: "background 0.15s, color 0.15s" }}
                   onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.12)"; e.currentTarget.style.color = "var(--danger)"; }}
                   onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--gris)"; }}>
                   {deleting === cc.annee ? <Loader2 size={11} style={{ color: "var(--danger)", animation: "spin 1s linear infinite" }} /> : <Trash2 size={11} />}
@@ -574,7 +574,7 @@ function TransactionsPanel({ headers }: { headers: () => Record<string, string> 
                 <Ligne key={pa.id}>
                   <td style={TD}>
                     {pa.code_iso3
-                      ? <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.07)", padding: "3px 9px", borderRadius: 999 }}>{pa.code_iso3}</span>
+                      ? <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.07)", padding: "3px 9px", borderRadius: 6 }}>{pa.code_iso3}</span>
                       : <span style={{ color: "var(--gris)" }}>–</span>}
                   </td>
                   <td style={{ ...TD, padding: "7px 14px" }}>

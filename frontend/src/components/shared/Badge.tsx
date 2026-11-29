@@ -51,7 +51,7 @@ export default function Badge({ children, variant = "gray", size = "md", style }
       fontSize,
       fontWeight: 700,
       padding,
-      borderRadius: 999,
+      borderRadius: 6,
       color: v.text,
       background: v.bg,
       border: `1px solid ${v.border}`,

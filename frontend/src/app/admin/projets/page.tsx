@@ -11,7 +11,7 @@ import { confirmer } from "@/components/shared/Confirmation";
 import { API_BASE as API } from "@/lib/api";
 import { SANS_CACHE } from "@/lib/lireFrais";
 import { LienDocument } from "@/components/shared/Visionneuse";
-const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:8, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
+const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:6, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
 const LS: any  = { fontSize:12, fontWeight:600, color:"var(--texte)", marginBottom:5, display:"block" };
 const SEC: any = { fontSize:11, fontWeight:700, color:"var(--orange)", letterSpacing:"0.12em", textTransform:"uppercase" as const, marginBottom:12, paddingBottom:8, borderBottom:"1px solid var(--bordure-forte)" };
 
@@ -66,7 +66,7 @@ function FieldErr({ msg }: { msg: string }) {
 function AddBtn({ label, onClick, ok = true, titre }: { label:string; onClick:()=>void; ok?:boolean; titre?:string }) {
   return (
     <button onClick={()=>ok&&onClick()} disabled={!ok} title={ok?undefined:titre}
-      style={{ display:"flex", alignItems:"center", gap:6, width:"100%", padding:"9px 14px", borderRadius:8, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:12, fontWeight:400, cursor:ok?"pointer":"not-allowed", opacity:ok?1:0.45, fontFamily:"var(--font-google-sans)" }}
+      style={{ display:"flex", alignItems:"center", gap:6, width:"100%", padding:"9px 14px", borderRadius:6, border:"2px dashed var(--bordure-forte)", background:"transparent", color:"var(--gris)", fontSize:12, fontWeight:400, cursor:ok?"pointer":"not-allowed", opacity:ok?1:0.45, fontFamily:"var(--font-google-sans)" }}
       onMouseEnter={e=>{ if(ok){ e.currentTarget.style.borderColor="var(--orange)"; e.currentTarget.style.color="var(--orange)"; } }}
       onMouseLeave={e=>{ e.currentTarget.style.borderColor="var(--bordure-forte)"; e.currentTarget.style.color="var(--gris)"; }}>
       <Plus size={13} /> {label}
@@ -79,7 +79,7 @@ function AddBtn({ label, onClick, ok = true, titre }: { label:string; onClick:()
 function BtnPlus({ ok, onClick, title }: { ok: boolean; onClick: () => void; title?: string }) {
   return (
     <button onClick={()=>ok&&onClick()} disabled={!ok} title={ok?(title||"Ajouter"):(title||"Complétez d'abord l'entrée précédente")}
-      style={{ width:24, height:24, borderRadius:999, border:`1.5px dashed ${ok?"rgb(var(--bleu-rgb) / 0.35)":"var(--bordure-forte)"}`,
+      style={{ width:24, height:24, borderRadius:6, border:`1.5px dashed ${ok?"rgb(var(--bleu-rgb) / 0.35)":"var(--bordure-forte)"}`,
         background:"rgb(var(--carte-rgb) / 0.7)", color:ok?"var(--bleu)":"var(--gris)", cursor:ok?"pointer":"not-allowed",
         display:"inline-flex", alignItems:"center", justifyContent:"center", transition:"all 0.15s", flexShrink:0 }}
       onMouseEnter={e=>{ if(ok){ e.currentTarget.style.borderColor="var(--bleu)"; e.currentTarget.style.background="rgb(var(--bleu-rgb) / 0.08)"; } }}
@@ -112,7 +112,7 @@ function PointFocalRow({ pf, idx, onChange, onRemove }: {
   const remMail = (i: number) => upd("mails", (pf.mails||[]).filter((_:any,j:number)=>j!==i));
 
   return (
-    <div style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:8, padding:"14px 16px", marginBottom:8 }}>
+    <div style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6, padding:"14px 16px", marginBottom:8 }}>
       {/* Header */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
         <span style={{ fontSize:12, fontWeight:700, color:"var(--orange)" }}>Point focal {idx+1}</span>
@@ -154,7 +154,7 @@ function PointFocalRow({ pf, idx, onChange, onRemove }: {
                 style={{...IS, borderColor: tel && !validTel(tel) ? "var(--danger)" : "var(--bordure-forte)"}}/>
               {tel && !validTel(tel) && <FieldErr msg={ERR_TEL}/>}
             </div>
-            <button onClick={()=>remTel(i)} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:7, padding:"0 9px", flexShrink:0 }}>
+            <button onClick={()=>remTel(i)} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:6, padding:"0 9px", flexShrink:0 }}>
               <X size={12} style={{ color:"var(--danger)" }}/>
             </button>
           </div>
@@ -174,7 +174,7 @@ function PointFocalRow({ pf, idx, onChange, onRemove }: {
                 style={{...IS, borderColor: mail && !validMail(mail) ? "var(--danger)" : "var(--bordure-forte)"}}/>
               {mail && !validMail(mail) && <FieldErr msg={ERR_MAIL}/>}
             </div>
-            <button onClick={()=>remMail(i)} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:7, padding:"0 9px", flexShrink:0 }}>
+            <button onClick={()=>remMail(i)} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:6, padding:"0 9px", flexShrink:0 }}>
               <X size={12} style={{ color:"var(--danger)" }}/>
             </button>
           </div>
@@ -190,7 +190,7 @@ function PorteurRow({ p: porteur, idx, onChange, onRemove }: {
 }) {
   const upd = (k:string, v:any) => onChange({...porteur, [k]:v});
   return (
-    <div style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:8, padding:"14px 16px", marginBottom:8 }}>
+    <div style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6, padding:"14px 16px", marginBottom:8 }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
         <span style={{ fontSize:12, fontWeight:700, color:"var(--bleu)" }}>Porteur du projet {idx+1}</span>
         <button onClick={onRemove} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:6, padding:"4px 7px" }}>
@@ -396,14 +396,14 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
   return (
     <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }}
       style={{ position:"fixed", inset:0, background:"rgb(var(--ombre-rgb) / 0.4)", backdropFilter:"blur(6px)", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"var(--carte-douce)", borderRadius:8, width:"100%", maxWidth:820, maxHeight:"92vh", overflowY:"auto", border:"1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)" }}>
-        <div style={{ height:4, background:"var(--orange-action)", borderRadius:"8px 8px 0 0" }} />
+      <div style={{ background:"var(--carte-douce)", borderRadius:6, width:"100%", maxWidth:820, maxHeight:"92vh", overflowY:"auto", border:"1px solid var(--filet-carte)", boxShadow:"var(--ombre-2)" }}>
+        <div style={{ height:4, background:"var(--orange-action)", borderRadius:"6px 6px 0 0" }} />
         <div style={{ padding:"24px 32px 32px" }}>
 
           {/* Header modal */}
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
             <h2 style={{ fontWeight:800, fontSize:"1.2rem", color:"var(--encre)" }}>{edit?"Modifier le projet":"Nouveau projet"}</h2>
-            <button onClick={onClose} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:8, padding:7 }}><X size={15} color="var(--texte)"/></button>
+            <button onClick={onClose} style={{ background:"var(--carte-douce)", border:"none", cursor:"pointer", borderRadius:6, padding:7 }}><X size={15} color="var(--texte)"/></button>
           </div>
 
           {/* ── 1. Informations générales ── */}
@@ -431,7 +431,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
             <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
               <button onClick={()=>upd("est_intervalle",!form.est_intervalle)}
                 style={{ display:"flex", alignItems:"center", gap:6, fontSize:12, fontWeight:600, color:form.est_intervalle?"var(--orange)":"var(--gris)", background:"none", border:"none", cursor:"pointer", padding:0 }}>
-                <div style={{ width:16, height:16, borderRadius:4, border:`2px solid ${form.est_intervalle?"var(--orange)":"var(--bordure-forte)"}`, background:form.est_intervalle?"var(--orange-action)":"var(--carte)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <div style={{ width:16, height:16, borderRadius:6, border:`2px solid ${form.est_intervalle?"var(--orange)":"var(--bordure-forte)"}`, background:form.est_intervalle?"var(--orange-action)":"var(--carte)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                   {form.est_intervalle && <Check size={10} color="var(--sur-bleu)" strokeWidth={3}/>}
                 </div>
                 Montant sous forme d'intervalle
@@ -551,13 +551,13 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
                 {fichiers.map((f:any)=>(
                   <div key={f.id} style={{ display:"inline-flex", alignItems:"center", gap:5 }}>
                     <LienDocument href={`${API}/projets/${edit?.id}/fichiers/${f.id}/download`}
-                      style={{ display:"inline-flex", alignItems:"center", gap:5, background:"rgb(var(--orange-rgb) / 0.06)", border:"1px solid rgb(var(--orange-rgb) / 0.18)", borderRadius:7, padding:"4px 10px", fontSize:11, color:"var(--orange)", textDecoration:"none", fontWeight:500 }}>
+                      style={{ display:"inline-flex", alignItems:"center", gap:5, background:"rgb(var(--orange-rgb) / 0.06)", border:"1px solid rgb(var(--orange-rgb) / 0.18)", borderRadius:6, padding:"4px 10px", fontSize:11, color:"var(--orange)", textDecoration:"none", fontWeight:500 }}>
                       <FileText size={11}/> {f.titre||f.fichier_nom}
                     </LienDocument>
                     <button onClick={async()=>{
                       if (edit?.id) await fetch(`${API}/projets/${edit.id}/fichiers/${f.id}`,{method:"DELETE",headers:await authHeaders()});
                       setFichiers(prev=>prev.filter((x:any)=>x.id!==f.id));
-                    }} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:5, padding:"3px 5px", display:"flex", alignItems:"center" }}>
+                    }} style={{ background:"rgb(var(--danger-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:6, padding:"3px 5px", display:"flex", alignItems:"center" }}>
                       <X size={10} style={{ color:"var(--danger)" }}/>
                     </button>
                   </div>
@@ -567,7 +567,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
             {pdfQueue.length > 0 && (
               <div style={{ display:"flex", flexDirection:"column" as const, gap:5, marginBottom:8 }}>
                 {pdfQueue.map((p,i)=>(
-                  <div key={i} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--violet-rgb) / 0.05)", border:"1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius:8, padding:"7px 12px" }}>
+                  <div key={i} style={{ display:"flex", alignItems:"center", gap:8, background:"rgb(var(--violet-rgb) / 0.05)", border:"1px solid rgb(var(--violet-rgb) / 0.2)", borderRadius:6, padding:"7px 12px" }}>
                     <FileText size={13} style={{ color:"var(--violet)", flexShrink:0 }}/>
                     <input value={p.titre} onChange={e=>setPdfQueue(prev=>prev.map((x,j)=>j===i?{...x,titre:e.target.value}:x))}
                       placeholder="Titre du document"
@@ -580,7 +580,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
                 ))}
               </div>
             )}
-            <label style={{ display:"flex", alignItems:"center", gap:10, padding:"11px 14px", borderRadius:8, cursor:"pointer", border:"2px dashed var(--bordure-forte)", background:"var(--carte-douce)" }}
+            <label style={{ display:"flex", alignItems:"center", gap:10, padding:"11px 14px", borderRadius:6, cursor:"pointer", border:"2px dashed var(--bordure-forte)", background:"var(--carte-douce)" }}
               onMouseEnter={e=>e.currentTarget.style.borderColor="var(--orange)"}
               onMouseLeave={e=>e.currentTarget.style.borderColor="var(--bordure-forte)"}>
               <Upload size={14} color="var(--gris)"/>
@@ -601,7 +601,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
               Annuler
             </button>
             <button onClick={handleSave} disabled={saving||ok}
-              style={{ display:"flex", alignItems:"center", gap:7, height:36, padding:"0 22px", borderRadius:8, border:"none", background:ok?"var(--vert-action)":"var(--orange-action)", color:"var(--sur-bleu)", fontWeight:600, cursor:saving?"not-allowed":"pointer", fontSize:13, fontFamily:"var(--font-google-sans)", boxShadow:"var(--ombre-bouton)" }}>
+              style={{ display:"flex", alignItems:"center", gap:7, height:36, padding:"0 22px", borderRadius:6, border:"none", background:ok?"var(--vert-action)":"var(--orange-action)", color:"var(--sur-bleu)", fontWeight:600, cursor:saving?"not-allowed":"pointer", fontSize:13, fontFamily:"var(--font-google-sans)", boxShadow:"var(--ombre-bouton)" }}>
               {saving?<><Loader2 size={14} style={{animation:"spin 1s linear infinite"}}/>Enregistrement…</>
                :ok?<><Check size={14}/>Enregistré!</>
                :<><Check size={14}/>{edit?"Modifier":"Créer le projet"}</>}
@@ -638,37 +638,37 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
   return (
     <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }}
       style={{position:"fixed",inset:0,background:"rgb(var(--ombre-rgb) / 0.45)",backdropFilter:"blur(8px)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
-      <div style={{background:"var(--carte)",borderRadius:8,width:"100%",maxWidth:680,maxHeight:"90vh",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",overflow:"hidden"}}>
+      <div style={{background:"var(--carte)",borderRadius:6,width:"100%",maxWidth:680,maxHeight:"90vh",border:"1px solid var(--filet-carte)",boxShadow:"var(--ombre-2)",overflow:"hidden"}}>
         <div style={{padding:"24px 28px 28px",overflowY:"auto" as const,maxHeight:"calc(90vh - 5px)"}}>
 
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:20}}>
             <div style={{flex:1,paddingRight:16}}>
               <h2 style={{fontWeight:800,fontSize:"1.15rem",color:"var(--encre)",lineHeight:1.3,marginBottom:8}}>{p.titre_projet}</h2>
               <div style={{display:"flex",gap:7,flexWrap:"wrap" as const}}>
-                {p.region_nom && <span style={{fontSize:11,fontWeight:700,color:"var(--danger)",background:"rgb(var(--orange-rgb) / 0.08)",border:"1px solid rgb(var(--orange-rgb) / 0.2)",padding:"2px 9px",borderRadius:999}}>Région de {p.region_nom}</span>}
-                {p.pole_nom   && <span style={{fontSize:11,fontWeight:700,color:"var(--bleu)",background:"rgb(var(--bleu-rgb) / 0.08)",border:"1px solid rgb(var(--bleu-rgb) / 0.2)",padding:"2px 9px",borderRadius:999}}>{p.pole_nom}</span>}
-                {(p.zone_nom||p.zone_investissement) && <span style={{fontSize:11,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.08)",border:"1px solid rgb(var(--vert-rgb) / 0.2)",padding:"2px 9px",borderRadius:999}}>{p.zone_nom||p.zone_investissement}</span>}
-                <span style={{fontSize:11,fontWeight:700,color:p.est_publie?"var(--vert-fonce)":"var(--gris)",background:p.est_publie?"var(--vert-voile)":"var(--carte-douce)",padding:"2px 9px",borderRadius:999}}>{p.est_publie?"Publié":"Non publié"}</span>
+                {p.region_nom && <span style={{fontSize:11,fontWeight:700,color:"var(--danger)",background:"rgb(var(--orange-rgb) / 0.08)",border:"1px solid rgb(var(--orange-rgb) / 0.2)",padding:"2px 9px",borderRadius:6}}>Région de {p.region_nom}</span>}
+                {p.pole_nom   && <span style={{fontSize:11,fontWeight:700,color:"var(--bleu)",background:"rgb(var(--bleu-rgb) / 0.08)",border:"1px solid rgb(var(--bleu-rgb) / 0.2)",padding:"2px 9px",borderRadius:6}}>{p.pole_nom}</span>}
+                {(p.zone_nom||p.zone_investissement) && <span style={{fontSize:11,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.08)",border:"1px solid rgb(var(--vert-rgb) / 0.2)",padding:"2px 9px",borderRadius:6}}>{p.zone_nom||p.zone_investissement}</span>}
+                <span style={{fontSize:11,fontWeight:700,color:p.est_publie?"var(--vert-fonce)":"var(--gris)",background:p.est_publie?"var(--vert-voile)":"var(--carte-douce)",padding:"2px 9px",borderRadius:6}}>{p.est_publie?"Publié":"Non publié"}</span>
               </div>
             </div>
-            <button onClick={onClose} style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:8,padding:7,flexShrink:0}}><X size={14} color="var(--texte)"/></button>
+            <button onClick={onClose} style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:6,padding:7,flexShrink:0}}><X size={14} color="var(--texte)"/></button>
           </div>
 
           {p.description && (
-            <div style={{background:"rgb(var(--orange-rgb) / 0.04)",border:"1px solid rgb(var(--orange-rgb) / 0.1)",borderRadius:8,padding:"12px 14px",marginBottom:18}}>
+            <div style={{background:"rgb(var(--orange-rgb) / 0.04)",border:"1px solid rgb(var(--orange-rgb) / 0.1)",borderRadius:6,padding:"12px 14px",marginBottom:18}}>
               <p style={{fontSize:13,color:"var(--texte)",lineHeight:1.7}}>{p.description}</p>
             </div>
           )}
 
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:16}}>
             {invest && (
-              <div style={{background:"rgb(var(--bleu-rgb) / 0.05)",borderRadius:8,padding:"12px 14px"}}>
+              <div style={{background:"rgb(var(--bleu-rgb) / 0.05)",borderRadius:6,padding:"12px 14px"}}>
                 <LBL>Investissement</LBL>
                 <p style={{fontSize:14,fontWeight:700,color:"var(--encre)"}}>{invest}</p>
               </div>
             )}
             {p.date_debut && (
-              <div style={{background:"var(--carte-douce)",borderRadius:8,padding:"12px 14px"}}>
+              <div style={{background:"var(--carte-douce)",borderRadius:6,padding:"12px 14px"}}>
                 <LBL>Date de début</LBL>
                 <p style={{fontSize:13,fontWeight:600,color:"var(--encre)"}}>{new Date(p.date_debut).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</p>
               </div>
@@ -687,7 +687,7 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
                   return (
                     <div key={secId}>
                       <div style={{display:"inline-flex",alignItems:"center",gap:6,marginBottom:brasduSec.length?5:0}}>
-                        <div style={{width:8,height:8,borderRadius:"50%",background:"var(--danger-action)",flexShrink:0}}/>
+                        <div style={{width:8,height:8,borderRadius:"6px",background:"var(--danger-action)",flexShrink:0}}/>
                         <span style={{fontSize:12,fontWeight:700,color:"var(--danger)"}}>{sec.nom}</span>
                       </div>
                       {brasduSec.length > 0 && (
@@ -697,14 +697,14 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
                             return (
                               <div key={bra.id}>
                                 <div style={{display:"inline-flex",alignItems:"center",gap:6,marginBottom:actsDeBra.length?3:0}}>
-                                  <div style={{width:6,height:6,borderRadius:"50%",background:"var(--bleu-action)",flexShrink:0}}/>
+                                  <div style={{width:6,height:6,borderRadius:"6px",background:"var(--bleu-action)",flexShrink:0}}/>
                                   <span style={{fontSize:11,fontWeight:600,color:"var(--bleu)"}}>{bra.nom}</span>
                                 </div>
                                 {actsDeBra.length > 0 && (
                                   <div style={{paddingLeft:18,display:"flex",flexDirection:"column" as const,gap:3}}>
                                     {actsDeBra.map((act:any)=>(
                                       <div key={act.id} style={{display:"flex",alignItems:"center",gap:6}}>
-                                        <div style={{width:5,height:5,borderRadius:"50%",background:"var(--vert-action)",flexShrink:0}}/>
+                                        <div style={{width:5,height:5,borderRadius:"6px",background:"var(--vert-action)",flexShrink:0}}/>
                                         <span style={{fontSize:11,color:"var(--vert)",fontWeight:500}}>{act.nom}</span>
                                       </div>
                                     ))}
@@ -728,7 +728,7 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
               <LBL>Porteur{p.porteurs.length>1?"s":""} du projet</LBL>
               <div style={{display:"flex",flexDirection:"column" as const,gap:6}}>
                 {p.porteurs.map((porteur:any, i:number)=>(
-                  <div key={i} style={{background:"rgb(var(--bleu-rgb) / 0.05)",borderRadius:8,padding:"12px 14px"}}>
+                  <div key={i} style={{background:"rgb(var(--bleu-rgb) / 0.05)",borderRadius:6,padding:"12px 14px"}}>
                     <p style={{fontWeight:700,fontSize:13,color:"var(--encre)",marginBottom:3}}>{porteur.nom}</p>
                     {(porteur.telephone||porteur.mail) && (
                       <p style={{fontSize:12,color:"var(--texte)"}}>{[porteur.telephone,porteur.mail].filter(Boolean).join(" · ")}</p>
@@ -745,8 +745,8 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
               <LBL>Points focaux</LBL>
               <div style={{display:"flex",flexDirection:"column" as const,gap:6}}>
                 {p.points_focaux.map((pf:any)=>(
-                  <div key={pf.id||pf.ordre} style={{background:"var(--carte-douce)",borderRadius:8,padding:"10px 14px",display:"flex",gap:10,alignItems:"flex-start"}}>
-                    <div style={{width:30,height:30,borderRadius:"50%",background:"rgb(var(--orange-rgb) / 0.1)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:2}}>
+                  <div key={pf.id||pf.ordre} style={{background:"var(--carte-douce)",borderRadius:6,padding:"10px 14px",display:"flex",gap:10,alignItems:"flex-start"}}>
+                    <div style={{width:30,height:30,borderRadius:"6px",background:"rgb(var(--orange-rgb) / 0.1)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:2}}>
                       <User size={13} style={{color:"var(--orange)"}}/>
                     </div>
                     <div style={{flex:1}}>
@@ -771,7 +771,7 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
               <div style={{display:"flex",flexWrap:"wrap" as const,gap:6}}>
                 {p.fichiers.map((f:any)=>(
                   <LienDocument key={f.id} href={`${API}/projets/${p.id}/fichiers/${f.id}/download`}
-                    style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgb(var(--orange-rgb) / 0.06)",border:"1px solid rgb(var(--orange-rgb) / 0.18)",borderRadius:7,padding:"4px 10px",fontSize:11,color:"var(--danger)",textDecoration:"none",fontWeight:500}}>
+                    style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgb(var(--orange-rgb) / 0.06)",border:"1px solid rgb(var(--orange-rgb) / 0.18)",borderRadius:6,padding:"4px 10px",fontSize:11,color:"var(--danger)",textDecoration:"none",fontWeight:500}}>
                     <FileText size={11}/> {f.titre||f.fichier_nom}
                   </LienDocument>
                 ))}
@@ -885,35 +885,35 @@ export default function ProjetsPage() {
               <div style={{ display:"flex", flexDirection:"column" as const, gap:3, marginBottom:12, marginTop:6 }}>
                 {p.region_nom && (
                   <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:12 }}>
-                    <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--danger-action)", flexShrink:0 }}/>
+                    <div style={{ width:6, height:6, borderRadius:"6px", background:"var(--danger-action)", flexShrink:0 }}/>
                     <span style={{ color:"var(--gris)" }}>Région de {p.region_nom}</span>
                   </div>
                 )}
                 {p.pole_nom && (
                   <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:12 }}>
-                    <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--bleu-action)", flexShrink:0 }}/>
+                    <div style={{ width:6, height:6, borderRadius:"6px", background:"var(--bleu-action)", flexShrink:0 }}/>
                     <span style={{ color:"var(--texte)" }}>{p.pole_nom}</span>
                   </div>
                 )}
                 {p.date_debut && (
                   <div style={{ display:"flex", alignItems:"center", gap:5, fontSize:12 }}>
-                    <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--vert-action)", flexShrink:0 }}/>
+                    <div style={{ width:6, height:6, borderRadius:"6px", background:"var(--vert-action)", flexShrink:0 }}/>
                     <span style={{ color:"var(--gris)" }}>Début : {new Date(p.date_debut).toLocaleDateString("fr-FR")}</span>
                   </div>
                 )}
               </div>
               <div style={{ display:"flex", gap:5, borderTop:"1px solid var(--bordure)", paddingTop:10 }} onClick={ev=>ev.stopPropagation()}>
                 <button onClick={()=>{ setEdit(p); setModal(true); }}
-                  style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:4, background:"rgb(var(--bleu-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:7, padding:"6px 0", fontSize:11, color:"var(--bleu)", fontWeight:600 }}>
+                  style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:4, background:"rgb(var(--bleu-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:6, padding:"6px 0", fontSize:11, color:"var(--bleu)", fontWeight:600 }}>
                   <Pencil size={12}/> Modifier
                 </button>
                 <button onClick={()=>handleTogglePublie(p)} disabled={togglingId===p.id}
-                  style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:4, background:p.est_publie?"rgb(var(--vert-rgb) / 0.07)":"rgb(var(--gris-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:7, padding:"6px 0", fontSize:11, color:p.est_publie?"var(--vert-fonce)":"var(--gris-fort)", fontWeight:600 }}
+                  style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:4, background:p.est_publie?"rgb(var(--vert-rgb) / 0.07)":"rgb(var(--gris-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:6, padding:"6px 0", fontSize:11, color:p.est_publie?"var(--vert-fonce)":"var(--gris-fort)", fontWeight:600 }}
                   title={p.est_publie?"Visible dans la page Suivi – cliquer pour masquer":"Masqué – cliquer pour publier"}>
                   {togglingId===p.id?<Loader2 size={12} style={{animation:"spin 1s linear infinite"}}/>:p.est_publie?<><EyeOff size={12}/> Publié</>:<><Eye size={12}/> Publier</>}
                 </button>
                 <button onClick={()=>handleDelete(p.id)} disabled={deleting===p.id}
-                  style={{ display:"flex", alignItems:"center", justifyContent:"center", background:"rgb(var(--danger-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:7, padding:"6px 9px" }}>
+                  style={{ display:"flex", alignItems:"center", justifyContent:"center", background:"rgb(var(--danger-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:6, padding:"6px 9px" }}>
                   {deleting===p.id?<Loader2 size={12} style={{color:"var(--danger)",animation:"spin 1s linear infinite"}}/>:<Trash2 size={12} style={{color:"var(--danger)"}}/>}
                 </button>
               </div>

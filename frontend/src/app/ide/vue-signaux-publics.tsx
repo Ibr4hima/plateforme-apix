@@ -237,7 +237,7 @@ export default function VueSignauxPublics({ filtres, onChange }: {
           des projets n'en porte pas non plus. */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const,
         marginBottom: 20 }}>
-        <span style={{ width: 9, height: 9, borderRadius: "50%",
+        <span style={{ width: 9, height: 9, borderRadius: "6px",
           background: "var(--bleu-action)", flexShrink: 0 }} />
         <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.1 }}>
           Signaux d&apos;investissement
@@ -322,7 +322,7 @@ function CarteSignal({ s, onOuvrir }: { s: Signal; onOuvrir: () => void }) {
                   donne toutes. */}
               {s.destinations.length > 1 && (
                 <span style={{ fontSize: 11, fontWeight: 800, color: "var(--bleu)",
-                  background: "rgb(var(--bleu-rgb) / 0.10)", borderRadius: 999,
+                  background: "rgb(var(--bleu-rgb) / 0.10)", borderRadius: 6,
                   padding: "2px 8px", flexShrink: 0, whiteSpace: "nowrap" }}>
                   +{s.destinations.length - 1}
                 </span>

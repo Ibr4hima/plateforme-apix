@@ -155,7 +155,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgb(var(--encre-rgb) / 0.45)", backdropFilter:"blur(8px)", zIndex:600, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <style>{`@keyframes vueIn{from{opacity:0;transform:translateY(10px) scale(0.985);}to{opacity:1;transform:none;}}`}</style>
-      <div {...dialTable} onClick={e=>e.stopPropagation()} style={{ background:"var(--carte)", borderRadius:8, width:"100%", maxWidth:1200, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--bordure)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
+      <div {...dialTable} onClick={e=>e.stopPropagation()} style={{ background:"var(--carte)", borderRadius:6, width:"100%", maxWidth:1200, maxHeight:"92vh", display:"flex", flexDirection:"column" as const, overflow:"hidden", border: "1px solid var(--bordure)", boxShadow:"var(--ombre-2)", animation:"vueIn 0.22s ease" }}>
 
         {/* En-tête fixe */}
         <div style={{ padding:"18px 28px 16px", borderBottom:"1px solid var(--bordure)", flexShrink:0 }}>
@@ -163,7 +163,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
                 <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", margin:0, lineHeight:1.35, flexShrink:0 }}>Tableau de données</h2>
-                {annees.length>0&&<span style={{ display:"inline-flex", alignItems:"center", padding:"3px 10px", borderRadius:999, background:"var(--fond-creux2)", border:"1px solid var(--bordure-forte)", fontSize:10.5, fontWeight:700, color:"var(--encre)", letterSpacing:"0.02em", flexShrink:0 }}>
+                {annees.length>0&&<span style={{ display:"inline-flex", alignItems:"center", padding:"3px 10px", borderRadius:6, background:"var(--fond-creux2)", border:"1px solid var(--bordure-forte)", fontSize:10.5, fontWeight:700, color:"var(--encre)", letterSpacing:"0.02em", flexShrink:0 }}>
                   {annees.length===1 ? `${annees[0]}` : `${annees[0]} – ${annees[annees.length-1]}`}
                 </span>}
               </div>
@@ -180,8 +180,8 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
                   return (
                     <span key={b.libelle} title={b.libelle}
                       onMouseEnter={e=>marquee(e,false)} onMouseLeave={e=>marquee(e,true)}
-                      style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"3px 10px", borderRadius:999, background:`${voile(b.couleur, 5)}`, border:`1px solid ${voile(b.couleur, 18)}`, fontSize:10.5, fontWeight:700, color:b.couleur, minWidth:0 }}>
-                      <span style={{ width:7, height:7, borderRadius:"50%", background:b.couleur, display:"inline-block", flexShrink:0 }} />
+                      style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"3px 10px", borderRadius:6, background:`${voile(b.couleur, 5)}`, border:`1px solid ${voile(b.couleur, 18)}`, fontSize:10.5, fontWeight:700, color:b.couleur, minWidth:0 }}>
+                      <span style={{ width:7, height:7, borderRadius:"6px", background:b.couleur, display:"inline-block", flexShrink:0 }} />
                       <span data-marquee style={{ overflow:"hidden", whiteSpace:"nowrap" as const, minWidth:0 }}>
                         <span style={{ display:"inline-block" }}>{b.libelle}</span>
                       </span>
@@ -190,7 +190,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
                 })}
               </div>
             </div>
-            <button onClick={onClose} aria-label="Fermer" style={{ width:32, height:32, borderRadius:"50%", background:"var(--carte-douce)", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
+            <button onClick={onClose} aria-label="Fermer" style={{ width:32, height:32, borderRadius:"6px", background:"var(--carte-douce)", border:"none", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"background 0.15s" }}
               onMouseEnter={e=>{e.currentTarget.style.background="var(--fond-creux2)";}} onMouseLeave={e=>{e.currentTarget.style.background="var(--carte-douce)";}}>
               <X size={15} color="var(--texte)" />
             </button>
@@ -213,7 +213,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
                     <tr>
                       <td colSpan={annees.length+1} style={{ padding:"14px 28px 6px", background:"var(--carte)" }}>
                         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                          <span style={{ width:8, height:8, borderRadius:"50%", background:b.couleur, flexShrink:0 }} />
+                          <span style={{ width:8, height:8, borderRadius:"6px", background:b.couleur, flexShrink:0 }} />
                           <span style={{ fontSize:12.5, fontWeight:800, color:b.couleur }}>{b.libelle}</span>
                         </div>
                       </td>
@@ -533,7 +533,7 @@ function OngletNational() {
             <div style={{ display:"flex", flexDirection:"column" as const, gap:2 }}>
               {([{v:"sectorielle",l:"Analyse sectorielle"},{v:"comparative",l:"Analyse comparative"}] as const).map(o=>(
                 <button key={o.v} onClick={()=>setSousVue(o.v)}
-                  style={{ textAlign:"left" as const, padding:"7px 10px", borderRadius:8, border:"none", cursor:"pointer", fontSize:12, fontWeight:sousVue===o.v?700:500, background:sousVue===o.v?"rgb(var(--bleu-rgb) / 0.08)":"transparent", color:sousVue===o.v?"var(--bleu)":"var(--texte)", fontFamily:"var(--font-google-sans)" }}>
+                  style={{ textAlign:"left" as const, padding:"7px 10px", borderRadius:6, border:"none", cursor:"pointer", fontSize:12, fontWeight:sousVue===o.v?700:500, background:sousVue===o.v?"rgb(var(--bleu-rgb) / 0.08)":"transparent", color:sousVue===o.v?"var(--bleu)":"var(--texte)", fontFamily:"var(--font-google-sans)" }}>
                   {o.l}
                 </button>
               ))}
@@ -574,13 +574,13 @@ function OngletNational() {
                       style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 8px", borderRadius:6, background:"transparent", opacity:disabled?0.35:1, cursor:disabled?"not-allowed":"pointer", transition:"background 0.1s" }}
                       onMouseEnter={e=>{ if(!disabled) (e.currentTarget as HTMLElement).style.background="var(--carte-douce)"; }}
                       onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}>
-                      <div style={{ width:9, height:9, borderRadius:"50%", border:`2px solid ${sel?col:"var(--bordure-forte)"}`, background:sel?col:"transparent", flexShrink:0 }}/>
+                      <div style={{ width:9, height:9, borderRadius:"6px", border:`2px solid ${sel?col:"var(--bordure-forte)"}`, background:sel?col:"transparent", flexShrink:0 }}/>
                       <span style={{ fontSize:12, color:"var(--texte)", fontWeight:sel?700:400, lineHeight:1.3, flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{n.libelle}</span>
                     </div>
                   );
                 };
                 const CatHeader = ({txt, open, onToggle}:{txt:string; open:boolean; onToggle:()=>void})=>(
-                  <button onClick={onToggle} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", borderRadius:7, padding:"5px 8px", marginTop:6, marginBottom:3 }}>
+                  <button onClick={onToggle} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", background:"rgb(var(--bleu-rgb) / 0.04)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 8px", marginTop:6, marginBottom:3 }}>
                     <span style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", letterSpacing:"0.1em", textTransform:"uppercase" as const }}>{txt}</span>
                     <ChevronDown size={11} style={{ color:"var(--bleu)", transform:open?"rotate(0deg)":"rotate(-90deg)", transition:"transform 0.15s" }}/>
                   </button>
@@ -630,7 +630,7 @@ function OngletNational() {
                   <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:3 }}>
                     {(compAnneesData.length?compAnneesData:anneesData).map(a=>{ const s=anneesSpec.includes(a); return (
                       <button key={a} onClick={()=>setAnneesSpec(prev=>s?prev.filter(x=>x!==a):[...prev,a].sort())}
-                        style={{ padding:"5px 0", borderRadius:5, border:`1px solid ${s?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11, fontWeight:s?700:400, textAlign:"center" as const, background:s?"var(--bleu-action)":"var(--carte-douce)", color:s?"var(--sur-bleu)":"var(--texte)" }}>{a}</button>
+                        style={{ padding:"5px 0", borderRadius:6, border:`1px solid ${s?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11, fontWeight:s?700:400, textAlign:"center" as const, background:s?"var(--bleu-action)":"var(--carte-douce)", color:s?"var(--sur-bleu)":"var(--texte)" }}>{a}</button>
                     ); })}
                   </div>
                 )}
@@ -736,7 +736,7 @@ function OngletNational() {
               <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:3 }}>
                 {anneesData.map(a=>{ const s=anneesSpec.includes(a); return (
                   <button key={a} onClick={()=>setAnneesSpec(prev=>s?prev.filter(x=>x!==a):[...prev,a].sort())}
-                    style={{ padding:"5px 0", borderRadius:5, border:`1px solid ${s?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11, fontWeight:s?700:400, textAlign:"center" as const, background:s?"var(--bleu-action)":"var(--carte-douce)", color:s?"var(--sur-bleu)":"var(--texte)" }}>{a}</button>
+                    style={{ padding:"5px 0", borderRadius:6, border:`1px solid ${s?"var(--bleu)":"var(--bordure-forte)"}`, cursor:"pointer", fontSize:11, fontWeight:s?700:400, textAlign:"center" as const, background:s?"var(--bleu-action)":"var(--carte-douce)", color:s?"var(--sur-bleu)":"var(--texte)" }}>{a}</button>
                 ); })}
               </div>
             )}
@@ -825,9 +825,9 @@ function OngletNational() {
         <>
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16, flexWrap:"wrap" as const, gap:12 }}>
           <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <div style={{ width:10, height:10, borderRadius:"50%", background:couleur, flexShrink:0 }} />
+            <div style={{ width:10, height:10, borderRadius:"6px", background:couleur, flexShrink:0 }} />
             <h2 style={{ fontWeight:800, fontSize:"1.3rem", color:"var(--encre)", margin:0 }}>{sel.libelle}</h2>
-            {BDEF_NIVEAU_LABEL[sel.niveau]&&<span style={{ display:"inline-flex", alignItems:"center", padding:"1px 7px", borderRadius:5, background:"var(--fond)", border:"1px solid var(--bordure-forte)", fontSize:9, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.05em", flexShrink:0 }}>
+            {BDEF_NIVEAU_LABEL[sel.niveau]&&<span style={{ display:"inline-flex", alignItems:"center", padding:"1px 7px", borderRadius:6, background:"var(--fond)", border:"1px solid var(--bordure-forte)", fontSize:9, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.05em", flexShrink:0 }}>
               {BDEF_NIVEAU_LABEL[sel.niveau]}
             </span>}
             {/* Même pastille de période que l'onglet IDE : les deux titres se
@@ -872,7 +872,7 @@ function OngletNational() {
               // le pointeur, fait quitter le survol pendant l'entrée de la fiche.
               return (
                 <div key={code} className="kpi-card" {...carteCliquable(()=>{ if (ind) ficheKpi.ouvrir(ind); }, ind ? `${ind.libelle} – voir la fiche` : undefined)}
-                  style={{ position:"relative", top:0, background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:`1px solid ${pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"}`, cursor:"pointer", transition:"box-shadow 0.18s, top 0.18s, border-color 0.18s", boxShadow:"none", minWidth:0, zIndex:pickerOuvert?5:undefined }}
+                  style={{ position:"relative", top:0, background:"var(--carte)", borderRadius:6, padding:"13px 14px", border:`1px solid ${pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"}`, cursor:"pointer", transition:"box-shadow 0.18s, top 0.18s, border-color 0.18s", boxShadow:"none", minWidth:0, zIndex:pickerOuvert?5:undefined }}
                   onMouseEnter={e=>{e.currentTarget.style.boxShadow="var(--ombre-survol)";e.currentTarget.style.top="-2px";e.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.35)";}}
                   onMouseLeave={e=>{e.currentTarget.style.boxShadow="none";e.currentTarget.style.top="0";e.currentTarget.style.borderColor=pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)";}}>
                   {/* Remplacer ce KPI – icône révélée au survol de la card */}
@@ -882,7 +882,7 @@ function OngletNational() {
                       de moins sous la valeur. */}
                   <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:7, flexWrap:"wrap" as const, paddingRight:26 }}>
                     <p style={{ fontSize:9, fontWeight:800, color:couleur, textTransform:"uppercase" as const, letterSpacing:"0.1em", lineHeight:1.4 }}>{ind?.libelle??code}</p>
-                    {lastA!==null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:4, lineHeight:1.5, flexShrink:0 }}>{lastA}</span>}
+                    {lastA!==null && <span style={{ fontSize:8.5, fontWeight:700, color:"var(--gris)", background:"var(--bleu-voile)", padding:"1px 7px", borderRadius:6, lineHeight:1.5, flexShrink:0 }}>{lastA}</span>}
                   </div>
                   {/* Le nombre reste d'un bloc ; l'unité passe à la ligne quand
                       la carte se resserre, plutôt que d'être tronquée en
@@ -906,7 +906,7 @@ function OngletNational() {
               const pickerOuvert = pickerSlot === slot;
               return (
                 <div key={`empty-${i}`} data-picker-trigger {...carteCliquable(()=>setPickerSlot(pickerOuvert?-1:slot), "Ajouter un indicateur")}
-                  style={{ position:"relative", background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:`1.5px dashed ${pickerOuvert?"var(--bleu)":"var(--bordure-forte)"}`, display:"flex", flexDirection:"column" as const, alignItems:"center", justifyContent:"center", gap:4, minHeight:90, cursor:"pointer", transition:"border-color 0.15s", zIndex:pickerOuvert?5:undefined }}
+                  style={{ position:"relative", background:"var(--carte)", borderRadius:6, padding:"13px 14px", border:`1.5px dashed ${pickerOuvert?"var(--bleu)":"var(--bordure-forte)"}`, display:"flex", flexDirection:"column" as const, alignItems:"center", justifyContent:"center", gap:4, minHeight:90, cursor:"pointer", transition:"border-color 0.15s", zIndex:pickerOuvert?5:undefined }}
                   onMouseEnter={e=>{ e.currentTarget.style.borderColor="var(--bleu)"; }}
                   onMouseLeave={e=>{ if(!pickerOuvert) e.currentTarget.style.borderColor="var(--bordure-forte)"; }}>
                   <span style={{ fontSize:20, color:pickerOuvert?"var(--bleu)":"var(--gris)", lineHeight:1 }}>+</span>

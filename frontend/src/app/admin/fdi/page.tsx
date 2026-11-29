@@ -68,7 +68,7 @@ function Pastille({ children, couleur = "var(--bleu)", titre }: {
     <span title={titre} style={{
       fontSize: 9, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
       color: couleur, background: `color-mix(in srgb, ${couleur} 10%, transparent)`,
-      padding: "2px 7px", borderRadius: 999, whiteSpace: "nowrap", flexShrink: 0,
+      padding: "2px 7px", borderRadius: 6, whiteSpace: "nowrap", flexShrink: 0,
     }}>{children}</span>
   );
 }
@@ -78,7 +78,7 @@ function BoutonIcone({ onClick, titre, children }: {
 }) {
   return (
     <button onClick={onClick} title={titre} aria-label={titre}
-      style={{ width: 26, height: 26, borderRadius: 8, border: "1px solid var(--bordure)",
+      style={{ width: 26, height: 26, borderRadius: 6, border: "1px solid var(--bordure)",
         background: "var(--carte)", color: "var(--gris)", cursor: "pointer", display: "flex",
         alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.15s" }}
       onMouseEnter={e => { e.currentTarget.style.color = "var(--bleu)";
@@ -101,7 +101,7 @@ function ListePlate({ items, vide, onCorriger }: {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 8 }}>
       {items.map(a => (
-        <div key={a.id} style={{ border: "1px solid var(--bordure)", borderRadius: 8,
+        <div key={a.id} style={{ border: "1px solid var(--bordure)", borderRadius: 6,
           padding: "11px 10px 11px 14px", display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: 1 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: "var(--encre)" }}>{a.libelle_fr}</span>
@@ -278,13 +278,13 @@ export default function AdminFdiClassification() {
             « 6 signals ». */}
         <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--cyan)",
           background: "color-mix(in srgb, var(--cyan) 7%, transparent)",
-          padding: "3px 11px", borderRadius: 999, whiteSpace: "nowrap" }}>
+          padding: "3px 11px", borderRadius: 6, whiteSpace: "nowrap" }}>
           {(t?.signaux ?? 0)} signa{(t?.signaux ?? 0) > 1 ? "ux" : "l"}
         </span>
         {/* « type de projet » : c'est « type » qui s'accorde, pas « projet ». */}
         <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--violet)",
           background: "color-mix(in srgb, var(--violet) 7%, transparent)",
-          padding: "3px 11px", borderRadius: 999, whiteSpace: "nowrap" }}>
+          padding: "3px 11px", borderRadius: 6, whiteSpace: "nowrap" }}>
           {(t?.types_projet ?? 0)} type{(t?.types_projet ?? 0) > 1 ? "s" : ""} de projet
         </span>
         {/* Compteur n'accorde que son dernier mot (« ligne tenue icis ») : ce
@@ -293,7 +293,7 @@ export default function AdminFdiClassification() {
           <span title="Lignes créées ou corrigées depuis cet écran : l'import ne les écrase plus."
             style={{ fontSize: 11.5, fontWeight: 700, color: "var(--vert)",
               background: "color-mix(in srgb, var(--vert) 7%, transparent)",
-              padding: "3px 11px", borderRadius: 999, whiteSpace: "nowrap" }}>
+              padding: "3px 11px", borderRadius: 6, whiteSpace: "nowrap" }}>
             {t.lignes_admin} ligne{t.lignes_admin > 1 ? "s" : ""} tenue{t.lignes_admin > 1 ? "s" : ""} ici
           </span>
         )}
@@ -384,7 +384,7 @@ export default function AdminFdiClassification() {
               {secteursFiltres.map(s => {
                 const ouvert = ouverts.has(s.id);
                 return (
-                  <div key={s.id} style={{ border: "1px solid var(--bordure)", borderRadius: 8, overflow: "hidden" }}>
+                  <div key={s.id} style={{ border: "1px solid var(--bordure)", borderRadius: 6, overflow: "hidden" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 12px 9px 0",
                       background: ouvert ? "var(--bleu-voile)" : "var(--carte)", transition: "background 0.12s" }}>
                       <button onClick={() => basculer(s.id)} aria-expanded={ouvert}
@@ -465,11 +465,11 @@ export default function AdminFdiClassification() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {signauxFiltres.map((g, i) => (
-                <div key={g.id} style={{ border: "1px solid var(--bordure)", borderRadius: 8,
+                <div key={g.id} style={{ border: "1px solid var(--bordure)", borderRadius: 6,
                   padding: "13px 12px 13px 16px", display: "flex", alignItems: "flex-start",
                   gap: 12, minWidth: 0 }}>
                   {/* Le rang rappelle la gradation : 1 = intention la plus avancée. */}
-                  <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 999,
+                  <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 6,
                     background: "var(--bleu-voile)", color: "var(--bleu)", fontSize: 10.5,
                     fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {i + 1}
@@ -537,7 +537,7 @@ export default function AdminFdiClassification() {
             backdropFilter: "blur(6px)", zIndex: 700, display: "flex", alignItems: "center",
             justifyContent: "center", padding: 32 }}>
           <div onClick={e => e.stopPropagation()} role="dialog" aria-modal
-            style={{ background: "var(--carte)", borderRadius: 8, width: "100%", maxWidth: 520,
+            style={{ background: "var(--carte)", borderRadius: 6, width: "100%", maxWidth: 520,
               maxHeight: "90vh", display: "flex", flexDirection: "column",
               border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", overflow: "hidden" }}>
             <div style={{ padding: "18px 24px 14px", borderBottom: "1px solid var(--bordure)", flexShrink: 0,

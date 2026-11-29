@@ -14,7 +14,7 @@ export default function ErreurChargement({ onRetry, message, compact = false }: 
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: compact ? "36px 24px" : "80px 24px", textAlign: "center" }}>
-      <span style={{ width: compact ? 44 : 54, height: compact ? 44 : 54, borderRadius: "50%", background: "rgb(var(--danger-rgb) / 0.08)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <span style={{ width: compact ? 44 : 54, height: compact ? 44 : 54, borderRadius: "6px", background: "rgb(var(--danger-rgb) / 0.08)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <WifiOff size={compact ? 19 : 23} style={{ color: "var(--danger)" }} />
       </span>
       <div>
