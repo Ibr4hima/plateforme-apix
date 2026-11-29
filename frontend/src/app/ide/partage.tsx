@@ -4,7 +4,7 @@ import { useDialogue } from "@/lib/dialogue";
 import GrapheSignature from "@/components/shared/GrapheMultiPays";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { badge_gris, voile } from "@/lib/couleurs";
+import { voile } from "@/lib/couleurs";
 import { X, Plus, Table, ChevronDown, ChevronsUpDown, ChevronUp, FileSpreadsheet, Search } from "lucide-react";
 import { fmtKpi, type KpiResult } from "@/lib/ideKpis";
 import { fmtMillionsUSD, fmtMillionsUSDParts } from "@/lib/format";
@@ -49,12 +49,17 @@ export function AttenteCartes({ entete = false, hauteur }: { entete?: boolean; h
   );
 }
 
+/** Les badges d'un en-tête d'analyse – la période (« 2003 – 2026 ») et
+ *  chaque pays ou secteur comparé – ont EXACTEMENT LE DESSIN DES ÉTIQUETTES
+ *  DES FICHES (« Destinations », « Secteurs ») : la classe fiche-puce, fond de
+ *  carte, filet fin, coins à 6 px, texte encre. C'étaient des pastilles grises
+ *  arrondies en gélule, d'un autre dessin que tout le reste de la page. */
 export function BadgePeriode({ children }: { children: React.ReactNode }) {
-  return <span style={{ ...badge_gris, fontWeight: 700, flexShrink: 0, whiteSpace: "nowrap" as const }}>{children}</span>;
+  return <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{children}</span>;
 }
 export function BadgeSerie({ couleur, title, children }: { i?: number; couleur: string; title?: string; children: React.ReactNode }) {
   return (
-    <span title={title} style={{ ...badge_gris, color: "var(--encre)", fontWeight: 600, gap: 7, flexShrink: 0, whiteSpace: "nowrap" as const }}>
+    <span title={title} className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
       <span style={{ width: 12, height: 3, borderRadius: 2, background: couleur, display: "inline-block", flexShrink: 0 }} />
       {children}
     </span>

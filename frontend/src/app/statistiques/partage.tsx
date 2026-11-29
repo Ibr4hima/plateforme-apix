@@ -1,6 +1,5 @@
 "use client";
 import GrapheSignature from "@/components/shared/GrapheMultiPays";
-import { badge_gris } from "@/lib/couleurs";
 import { fmtCompact as fmtValGen } from "@/lib/format";
 /**
  * Symboles partagés par les trois onglets de la page Statistiques.
@@ -40,9 +39,14 @@ export function sortContinents(conts: string[], sansAutre = false) {
   });
 }
 
-// ── Pastilles (pays / période) ────────────────────────────────────────────────
+// ── Badge de période ──────────────────────────────────────────────────────────
+/** Les badges d'un en-tête d'analyse – la période (« 2003 – 2026 ») et
+ *  chaque pays ou secteur comparé – ont EXACTEMENT LE DESSIN DES ÉTIQUETTES
+ *  DES FICHES (« Destinations », « Secteurs ») : la classe fiche-puce, fond de
+ *  carte, filet fin, coins à 6 px, texte encre. C'étaient des pastilles grises
+ *  arrondies en gélule, d'un autre dessin que tout le reste de la page. */
 export function BadgePeriode({ children }: { children: React.ReactNode }) {
-  return <span style={{ ...badge_gris, fontWeight: 700, flexShrink: 0, whiteSpace: "nowrap" as const }}>{children}</span>;
+  return <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{children}</span>;
 }
 
 
