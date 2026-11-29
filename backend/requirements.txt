@@ -27,6 +27,10 @@ httpx==0.27.0
 # Assistant IA (API Claude / Anthropic)
 anthropic>=0.49,<1
 
+# Documents PDF (fiche pays) : le moteur de composition Typst, en roue pip,
+# sans dépendance système. Version figée : le gabarit suit sa syntaxe.
+typst==0.15.2
+
 # Utilitaires
 python-dotenv==1.0.1
 apscheduler==3.10.4

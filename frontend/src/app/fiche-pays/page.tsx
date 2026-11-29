@@ -408,6 +408,43 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
   );
 }
 
+/** LA FICHE EN PDF – le document à emporter en mission, composé par le
+    serveur aux couleurs de la charte de l'APIX (couverture, synthèse,
+    indicateurs, échanges, investissements, sources). Les mêmes données que la
+    page, arrondies de la même façon.
+
+    Le fichier arrive en une à deux secondes : le bouton le dit pendant ce
+    temps (« Préparation… »), à largeur fixe pour que le bandeau ne bouge pas,
+    puis le navigateur l'enregistre sous le nom des deux pays. */
+function BoutonPdf({ ids, nomA, nomB }: { ids: [number, number] | null; nomA: string; nomB: string }) {
+  const [etat, setEtat] = useState<"repos" | "prepare" | "echec">("repos");
+  const telecharger = async () => {
+    if (!ids || etat === "prepare") return;
+    setEtat("prepare");
+    try {
+      const r = await fetch(`${API}/documents/fiche-pays?pays=${ids.join(",")}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const lien = URL.createObjectURL(await r.blob());
+      const a = document.createElement("a");
+      a.href = lien;
+      a.download = `Fiche pays ${nomA} - ${nomB}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(lien), 10_000);
+      setEtat("repos");
+    } catch {
+      setEtat("echec");
+    }
+  };
+  return (
+    <button type="button" onClick={telecharger} disabled={!ids} aria-busy={etat === "prepare"}
+      title={etat === "echec" ? "Le PDF n'a pas pu être préparé : réessayer" : `Fiche pays ${nomA} × ${nomB}, en PDF`}
+      className="ds-bouton ds-bouton--primaire"
+      style={{ minWidth: 172, justifyContent: "center", cursor: etat === "prepare" ? "progress" : undefined }}>
+      {etat === "prepare" ? "Préparation…" : etat === "echec" ? "Échec, réessayer" : "Télécharger le PDF"}
+    </button>
+  );
+}
+
 const CONT_ORDER = ["Afrique", "Amérique", "Asie", "Europe", "Océanie", "Autre"];
 
 // Le composant partagé rend le globe pour les lignes sans code ISO ; ici on
@@ -647,6 +684,7 @@ function ContenuFichePays() {
       <BandeauDocument largeur={1240}
         titre={ids ? `${nomDe(ids[0])} × ${nomDe(ids[1])}` : "Fiche Pays"}
         sousTitre="Analyse comparative · Indicateurs économiques · Échanges bilatéraux"
+        actions={<BoutonPdf ids={ids} nomA={ids ? nomDe(ids[0]) : ""} nomB={ids ? nomDe(ids[1]) : ""} />}
         outils={ids && pays.length > 0 ? <>
           {/* Sélecteurs : changer les deux pays sans quitter la page */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -747,8 +785,11 @@ function ContenuFichePays() {
 function AttenteFichePays() {
   return (
     <div style={{ fontFamily: "var(--font-google-sans)", background: "var(--ds-fond, var(--champ))", minHeight: "100vh" }}>
+      {/* Le bouton du PDF est déjà là, inactif : il ne fait pas glisser les
+          commandes du bandeau en apparaissant. */}
       <BandeauDocument largeur={1240} titre="Fiche Pays"
         sousTitre="Analyse comparative · Indicateurs économiques · Échanges bilatéraux"
+        actions={<BoutonPdf ids={null} nomA="" nomB="" />}
         outils={ATTENTE_OUTILS} />
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 40px 70px", boxSizing: "content-box" }}>
         <SkeletonKPIs n={4} height={HAUTEUR_KPI} />
