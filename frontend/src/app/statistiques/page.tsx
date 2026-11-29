@@ -4,7 +4,7 @@ import { useDialogue } from "@/lib/dialogue";
 import NavActions from "@/components/layout/NavActions";
 import BarreTitre, { BarreTitreSegment } from "@/components/shared/BarreTitre";
 import { Skeleton, SkeletonKPIs, SkeletonChartGrid, SkeletonContinents } from "@/components/shared/Skeleton";
-import { PALETTE_COMPARAISON as PALETTE, badge_gris, voile } from "@/lib/couleurs";
+import { PALETTE_COMPARAISON as PALETTE, voile } from "@/lib/couleurs";
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import { fmtUnite as fmt, plageAnnees } from "@/lib/format";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -29,9 +29,10 @@ import { API, sortContinents, BadgePeriode, GrapheMultiPays, type Indicateur, ty
 const MAX_KPI = 3;
 const KPI_DEFAUT = ["population", "pib", "pib_hab"];
 
+// Le dessin des étiquettes des fiches (classe fiche-puce), comme la période.
 function BadgeSerie({ couleur, children }: { couleur: string; children: React.ReactNode }) {
   return (
-    <span style={{ ...badge_gris, color: "var(--encre)", fontWeight: 600, gap: 7, flexShrink: 0, whiteSpace: "nowrap" as const }}>
+    <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
       <span style={{ width: 12, height: 3, borderRadius: 2, background: couleur, display: "inline-block", flexShrink: 0 }} />
       {children}
     </span>
