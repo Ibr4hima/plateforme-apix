@@ -146,8 +146,7 @@ export default function RapportEntreprises() {
         @media (max-width: 980px) { .rap-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .rap-duo { grid-template-columns: 1fr; } }
         @media (max-width: 560px) { .rap-kpis { grid-template-columns: 1fr; } }
         /* La rangée sous le curseur se teinte, comme dans les tableaux de la charte. */
-        .rap-tableau tbody tr { transition: background-color .15s; }
-        .rap-tableau tbody tr:hover { background: var(--fond-creux); }
+        table.rap-tableau.ds-zebre > tbody > tr:hover > td { background-color: var(--fond-creux); }
         @media print {
           .rap-eviter-coupure { break-inside: avoid; }
         }
@@ -366,7 +365,7 @@ function TableauAgrege({ titre, colonne, colonneDetail, lignes, periode, drapeau
     <div style={{ marginTop: 16 }} className="rap-eviter-coupure">
       <Carte titre={titre} tag={periode}>
         <div style={{ overflowX: "auto" as const }}>
-          <table className="rap-tableau" style={{ width: "100%", borderCollapse: "collapse" as const }}>
+          <table className="rap-tableau ds-zebre" style={{ width: "100%" }}>
             <thead>
               <tr>
                 <th style={{ ...ENT_RAP, width: 34, textAlign: "left" as const }}>#</th>
@@ -488,7 +487,7 @@ function TableauInvestisseurs({ titre, aide, lignes, periode, colonneSenegal, co
     <div style={{ marginTop: 16 }} className="rap-eviter-coupure">
       <Carte titre={titre} tag={periode}>
         <div style={{ overflowX: "auto" as const }}>
-          <table className="rap-tableau" style={{ width: "100%", borderCollapse: "collapse" as const }}>
+          <table className="rap-tableau ds-zebre" style={{ width: "100%" }}>
             <thead>
               <tr>
                 {/* LE RANG A SA COLONNE. Sans lui, « troisième du classement »

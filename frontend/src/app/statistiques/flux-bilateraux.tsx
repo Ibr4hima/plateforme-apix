@@ -62,8 +62,11 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
   const colPart = expDir ? "Importateur" : "Exportateur";
   const totalRows = partenaires.reduce((s, p) => s + Math.max(1, p.lignes.length), 0);
   const grand = partenaires.reduce((s, p) => s + p.total, 0);
-  const TH: any = { padding: "12px 14px", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", background: "var(--carte-douce)", letterSpacing: "0.12em", textTransform: "uppercase", textAlign: "left", position: "sticky", top: 0, zIndex: 2, whiteSpace: "nowrap", border: "1px solid var(--bordure-forte)" };
-  const cell: any = { border: "1px solid var(--bordure-forte)", padding: "8px 14px", verticalAlign: "middle", fontSize: 12.5 };
+  // Le dessin commun des tableaux : en-têtes sans bandeau (fond de carte,
+  // opaque parce qu'ils restent collés en haut au défilement), cellules sans
+  // grille, et un partenaire sur deux sur le gris d'alternance (--zebre).
+  const TH: any = { padding: "12px 14px", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", background: "var(--carte)", letterSpacing: "0.12em", textTransform: "uppercase", textAlign: "left", position: "sticky", top: 0, zIndex: 2, whiteSpace: "nowrap" };
+  const cell: any = { padding: "8px 14px", verticalAlign: "middle", fontSize: 12.5 };
 
   const exporterExcel = async () => {
     if (!selId) return;
@@ -140,10 +143,10 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
             <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12 }}>
               <thead>
                 <tr>
-                  <th style={{ ...TH, borderTopLeftRadius: 8 }}>{colSelf}</th>
+                  <th style={TH}>{colSelf}</th>
                   <th style={TH}>{colPart}</th>
                   <th style={TH}>Ressource</th>
-                  <th style={{ ...TH, textAlign: "right", borderTopRightRadius: 8 }}>Valeur</th>
+                  <th style={{ ...TH, textAlign: "right" }}>Valeur</th>
                 </tr>
               </thead>
               <tbody>
@@ -152,7 +155,7 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
                   let firstOverall = true;
                   partenaires.forEach((p, pi) => {
                     const lignes = p.lignes.length ? p.lignes : [{ ressource: "—", valeur: 0 }];
-                    const bg = pi % 2 === 0 ? "var(--carte)" : "var(--carte-douce)";
+                    const bg = pi % 2 === 0 ? "transparent" : "var(--zebre)";
                     lignes.forEach((lg, li) => {
                       rows.push(
                         <tr key={`${pi}-${li}`}>
@@ -790,9 +793,9 @@ function TableauPoidsRessources({ data, total, accent }: {
         const autres = d.label === "Autres";
         const zebre = i % 2 === 1;
         return (
-          <div key={d.label} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", borderRadius: 8, background: zebre ? "var(--carte-douce)" : "transparent", transition: "background 0.12s" }}
+          <div key={d.label} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", borderRadius: 8, background: zebre ? "var(--zebre)" : "transparent", transition: "background 0.12s" }}
             onMouseEnter={e => { e.currentTarget.style.background = accent.voile; }}
-            onMouseLeave={e => { e.currentTarget.style.background = zebre ? "var(--carte-douce)" : "transparent"; }}>
+            onMouseLeave={e => { e.currentTarget.style.background = zebre ? "var(--zebre)" : "transparent"; }}>
             <span title={d.label} style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 600, color: autres ? "var(--gris)" : "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.label}</span>
             <span style={{ width: 84, fontSize: 11.5, fontWeight: 800, color: autres ? "var(--gris)" : accent.trait, textAlign: "right", flexShrink: 0, whiteSpace: "nowrap" }}>{fmtUSD(d.valeur)}</span>
             <span style={{ width: 56, fontSize: 10.5, fontWeight: 700, color: "var(--texte)", textAlign: "right", flexShrink: 0 }}>{(d.valeur / somme * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %</span>
@@ -827,16 +830,20 @@ function TableauPartenairesRessources({ partenaires, ressources, accent, epingle
       <style>{`.ligne-part .pin-fantome{opacity:0;transition:opacity .12s}
 .ligne-part:hover .pin-fantome{opacity:1}
 .ligne-part .pin-fantome:focus-visible{opacity:1}`}</style>
-      <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 560 }}>
+      {/* Le dessin commun des tableaux (ds-zebre) : lignes alternées, sans
+          filet ; les épinglés et la ligne survolée prennent la teinte de
+          l'accent. */}
+      <table className="ds-zebre" style={{ width: "100%", minWidth: 560,
+        ["--ds-avant" as string]: accent.voile, ["--ds-survol" as string]: accent.voile } as React.CSSProperties}>
         <thead>
           <tr>
-            <th style={{ borderBottom: "1px solid var(--bordure)", width: 22 }}><span className="sr-only">Épinglé</span></th>
-            <th style={{ textAlign: "left", padding: "8px 6px 8px 4px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase", borderBottom: "1px solid var(--bordure)", width: 34 }}>#</th>
-            <th style={{ textAlign: "left", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase", borderBottom: "1px solid var(--bordure)" }}>Pays</th>
+            <th style={{ width: 22 }}><span className="sr-only">Épinglé</span></th>
+            <th style={{ textAlign: "left", padding: "8px 6px 8px 4px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase", width: 34 }}>#</th>
+            <th style={{ textAlign: "left", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" }}>Pays</th>
             {ressources.map(r => (
-              <th key={r} style={{ textAlign: "right", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.06em", color: "var(--gris)", textTransform: "uppercase", borderBottom: "1px solid var(--bordure)", whiteSpace: "nowrap" }}>{r}</th>
+              <th key={r} style={{ textAlign: "right", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.06em", color: "var(--gris)", textTransform: "uppercase", whiteSpace: "nowrap" }}>{r}</th>
             ))}
-            <th style={{ textAlign: "right", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: accent.trait, textTransform: "uppercase", borderBottom: "1px solid var(--bordure)" }}>Total</th>
+            <th style={{ textAlign: "right", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: accent.trait, textTransform: "uppercase" }}>Total</th>
           </tr>
         </thead>
         <tbody>
@@ -844,20 +851,13 @@ function TableauPartenairesRessources({ partenaires, ressources, accent, epingle
             // Ressource dominante du partenaire : sa valeur ressort en vert
             const vMax = Math.max(0, ...p.valeurs.map(v => v ?? 0));
             const epingle = epingles.includes(p.nom);
-            const zebre = i % 2 === 1;
-            const fond = epingle ? accent.voile : zebre ? "var(--carte-douce)" : "transparent";
             // Le rang vient du serveur : lors d'une recherche, la 37e destination
             // reste la 37e, elle ne devient pas la 1re parce qu'elle est seule.
             const rang = p.rang ?? i + 1;
             const podium = rang <= 3;
-            // Le filet qui sépare les épinglés du reste du classement.
-            const bordure = i === pins.length - 1 && libres.length > 0
-              ? "2px solid var(--bordure-forte)" : "1px solid var(--bordure)";
             return (
-            <tr key={p.nom} className="ligne-part" style={{ background: fond, transition: "background 0.12s" }}
-              onMouseEnter={e => { (e.currentTarget as HTMLTableRowElement).style.background = accent.voile; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLTableRowElement).style.background = fond; }}>
-              <td style={{ padding: "7px 0 7px 8px", borderBottom: bordure }}>
+            <tr key={p.nom} className={`ligne-part ds-survol${epingle ? " ds-avant" : ""}`}>
+              <td style={{ padding: "7px 0 7px 8px" }}>
                 <button className={epingle ? undefined : "pin-fantome"} onClick={() => onPin(p.nom)}
                   aria-label={epingle ? `Désépingler ${p.nom}` : `Épingler ${p.nom}`}
                   title={epingle ? "Désépingler" : "Épingler ce pays en tête du tableau"}
@@ -865,11 +865,11 @@ function TableauPartenairesRessources({ partenaires, ressources, accent, epingle
                   <Pin size={11} fill={epingle ? accent.trait : "none"} />
                 </button>
               </td>
-              <td style={{ padding: "7px 6px 7px 4px", borderBottom: bordure }}>
+              <td style={{ padding: "7px 6px 7px 4px" }}>
                 <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: "50%",
                   background: podium ? accent.trait : "var(--sur-bleu)", color: podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: rang > 99 ? 9 : 10.5, fontWeight: 800 }}>{rang}</span>
               </td>
-              <td style={{ padding: "7px 10px", borderBottom: bordure }}>
+              <td style={{ padding: "7px 10px" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
                   <DrapeauPays iso={p.code_iso2} nom={p.nom} />
                   <span style={{ fontSize: 12.5, fontWeight: epingle ? 800 : 700, color: "var(--encre)", whiteSpace: "nowrap" }}>{p.nom}</span>
@@ -878,9 +878,9 @@ function TableauPartenairesRessources({ partenaires, ressources, accent, epingle
               {ressources.map((r, ri) => {
                 const v = p.valeurs[ri] ?? 0;
                 const dominante = v > 0 && v === vMax;
-                return <td key={r} style={{ padding: "7px 10px", fontSize: 11.5, fontWeight: dominante ? 800 : v > 0 ? 600 : 400, color: dominante ? "var(--vert)" : v > 0 ? "var(--encre)" : "var(--gris)", textAlign: "right", whiteSpace: "nowrap", borderBottom: bordure, fontVariantNumeric: "tabular-nums" }}>{v > 0 ? fmtUSD(v) : "—"}</td>;
+                return <td key={r} style={{ padding: "7px 10px", fontSize: 11.5, fontWeight: dominante ? 800 : v > 0 ? 600 : 400, color: dominante ? "var(--vert)" : v > 0 ? "var(--encre)" : "var(--gris)", textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{v > 0 ? fmtUSD(v) : "—"}</td>;
               })}
-              <td style={{ padding: "7px 10px", fontSize: 12, fontWeight: 800, color: accent.trait, textAlign: "right", whiteSpace: "nowrap", borderBottom: bordure, fontVariantNumeric: "tabular-nums" }}>{fmtUSD(p.total)}</td>
+              <td style={{ padding: "7px 10px", fontSize: 12, fontWeight: 800, color: accent.trait, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{fmtUSD(p.total)}</td>
             </tr>
             );
           })}

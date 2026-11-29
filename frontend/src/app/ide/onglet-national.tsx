@@ -201,8 +201,8 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
         <div style={{ overflowY:"auto" as const, flex:1, overflowX:"auto" as const }}>
           <table style={{ width:"100%", borderCollapse:"collapse" as const, fontSize:12 }}>
             <thead style={{ position:"sticky" as const, top:0, zIndex:2 }}>
-              <tr style={{ background:"var(--carte-douce)" }}>
-                <th style={{ padding:"11px 28px", textAlign:"left" as const, fontSize:9.5, fontWeight:800, color:"var(--gris-fort)", letterSpacing:"0.12em", textTransform:"uppercase" as const, position:"sticky" as const, left:0, background:"var(--carte-douce)", borderRight:"1px solid var(--bordure)", borderBottom:"1px solid var(--bordure-forte)", whiteSpace:"nowrap" as const, minWidth:200 }}>Indicateur</th>
+              <tr style={{ background:"var(--carte)" }}>
+                <th style={{ padding:"11px 28px", textAlign:"left" as const, fontSize:9.5, fontWeight:800, color:"var(--gris-fort)", letterSpacing:"0.12em", textTransform:"uppercase" as const, position:"sticky" as const, left:0, background:"var(--carte)", borderRight:"1px solid var(--bordure)", borderBottom:"1px solid var(--bordure-forte)", whiteSpace:"nowrap" as const, minWidth:200 }}>Indicateur</th>
                 {annees.map(a=><th key={a} style={{ padding:"11px 12px", fontSize:9.5, fontWeight:800, color:"var(--gris-fort)", letterSpacing:"0.12em", textAlign:"right" as const, minWidth:80, borderBottom:"1px solid var(--bordure-forte)" }}>{a}</th>)}
               </tr>
             </thead>
@@ -222,12 +222,16 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
                   {parCatDe(b.indicateurs).map(({cat,inds})=>(
                     <Fragment key={`${b.libelle}-${cat}`}>
                       <tr><td colSpan={annees.length+1} style={{ padding:multi?"9px 28px 4px 44px":"10px 28px 4px", fontSize:10, fontWeight:800, color:b.couleur, letterSpacing:"0.1em", textTransform:"uppercase" as const, background:"var(--carte)" }}>{cat}</td></tr>
-                      {inds.map(ind=>{
+                      {inds.map((ind, ii)=>{
                         const { unite:uAff, scale } = uniteEtEchelle(ind);
+                        // Le dessin commun des tableaux : une ligne sur deux sur le
+                        // gris d'alternance, sans filet ; opaque (--zebre-plein),
+                        // parce que la colonne des libellés, collée, en hérite.
+                        const fondLigne = ii % 2 ? "var(--zebre-plein)" : "var(--carte)";
                         return (
-                        <tr key={ind.code} style={{ borderBottom:"1px solid var(--filet)", background:"var(--carte)", transition:"background 0.1s" }}
+                        <tr key={ind.code} style={{ background:fondLigne, transition:"background 0.1s" }}
                           onMouseEnter={e=>e.currentTarget.style.background="var(--fond-creux)"}
-                          onMouseLeave={e=>e.currentTarget.style.background="var(--carte)"}>
+                          onMouseLeave={e=>e.currentTarget.style.background=fondLigne}>
                           <td style={{ padding:multi?"9px 28px 9px 58px":"9px 28px 9px 44px", position:"sticky" as const, left:0, background:"inherit", borderRight:"1px solid var(--bordure)", whiteSpace:"nowrap" as const }}>
                             <span style={{ fontSize:12, color:"var(--texte)", fontWeight:500 }}>{ind.libelle}</span> <span style={{ fontSize:10, color:"var(--gris)" }}>· {uAff}</span>
                           </td>
@@ -334,7 +338,7 @@ function MiniModalBdefKpi({ ind, annees, libelle, onClose }: {
 
       {lignes.length > 1 && (
         <FicheRubrique titre="Évolution">
-          <table className="fiche-tableau">
+          <table className="fiche-tableau ds-zebre">
             <thead><tr><th>Année</th><th>Valeur</th><th>{LIBELLE_ECART_BDEF[nature]}</th></tr></thead>
             <tbody>
               {lignes.map(l => (

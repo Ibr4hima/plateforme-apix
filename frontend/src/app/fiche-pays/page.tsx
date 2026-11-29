@@ -202,7 +202,7 @@ function TableauComparatif({ cols, cats, parCat, getCell }: {
               );
               return (
                 <div key={ind.code} className="fp-ligne" style={{ padding: "9px 12px",
-                  borderRadius: 8, background: ri % 2 ? "rgb(var(--encre-rgb) / 0.022)" : "transparent" }}>
+                  borderRadius: 8, background: ri % 2 ? "var(--zebre)" : "transparent" }}>
                   <span className="fp-lib" style={{ minWidth: 0, fontSize: 12.5, fontWeight: 650, color: ENCRE }}>
                     {ind.libelle}
                   </span>

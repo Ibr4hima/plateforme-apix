@@ -128,17 +128,17 @@ function TopTable({ rows, couleur = BLEU, fmt = (v: number) => nf(v), colNom = "
   const data = (rows || []).slice(0, max);
   if (data.length === 0) return <p style={{ color: "var(--gris)", fontSize: 13, textAlign: "center", padding: "30px 0" }}>Aucune donnée.</p>;
   return (
-    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
+    // Le dessin commun des tableaux (ds-zebre) : lignes alternées blanc / gris
+    // très clair, sans filet ni bandeau d'en-tête.
+    <table className="ds-zebre" style={{ width: "100%", fontSize: 12.5 }}>
       <thead><tr>
-        <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", background: "var(--carte-douce)", borderBottom: "1px solid var(--bordure-forte)", width: 30 }}>#</th>
-        <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", background: "var(--carte-douce)", borderBottom: "1px solid var(--bordure-forte)" }}>{colNom}</th>
-        <th style={{ padding: "12px 16px", textAlign: "right", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", background: "var(--carte-douce)", borderBottom: "1px solid var(--bordure-forte)" }}>{colVal}</th>
+        <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", width: 30 }}>#</th>
+        <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em" }}>{colNom}</th>
+        <th style={{ padding: "12px 16px", textAlign: "right", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em" }}>{colVal}</th>
       </tr></thead>
       <tbody>
         {data.map((r, i) => (
-          <tr key={r.nom + i} style={{ borderBottom: "1px solid var(--filet)", transition: "background 0.15s" }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = "var(--fond-creux)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
+          <tr key={r.nom + i}>
             <td style={{ padding: "13px 16px" }}>
               <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: 999, background: i < 3 ? couleur : "var(--bleu-voile)", color: i < 3 ? "var(--sur-bleu)" : "var(--texte)", fontSize: 10, fontWeight: 800 }}>{i + 1}</span>
             </td>
@@ -252,25 +252,26 @@ function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, valeur, chargem
 function MatriceRessources({ ressources, partenaires, fmt = (v: number) => nf(v), colPartenaire = "Partenaire" }: { ressources: string[]; partenaires: { nom: string; valeurs: number[] }[]; fmt?: (v: number) => string; colPartenaire?: string }) {
   if (!partenaires.length || !ressources.length) return <p style={{ color: "var(--gris)", fontSize: 13, textAlign: "center", padding: "30px 0" }}>Aucune donnée.</p>;
   const max = Math.max(1, ...partenaires.flatMap((p) => p.valeurs));
-  const thRes: React.CSSProperties = { padding: "12px 16px", textAlign: "center", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", background: "var(--carte-douce)", borderBottom: "1px solid var(--bordure-forte)", verticalAlign: "bottom", minWidth: 74, maxWidth: 110, lineHeight: 1.15 };
+  const thRes: React.CSSProperties = { padding: "12px 16px", textAlign: "center", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", background: "var(--carte)", verticalAlign: "bottom", minWidth: 74, maxWidth: 110, lineHeight: 1.15 };
   return (
     <div style={{ overflowX: "auto" }}>
-      <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 12 }}>
+      {/* Le dessin commun des tableaux (ds-zebre) : un partenaire sur deux sur
+          le gris d'alternance, sans filet. La colonne des noms, collée à
+          gauche au défilement, prend la version opaque de ce gris. */}
+      <table className="ds-zebre" style={{ width: "100%", fontSize: 12 }}>
         <thead><tr>
-          <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", borderBottom: "1px solid var(--bordure-forte)", position: "sticky", left: 0, background: "var(--carte-douce)", zIndex: 1 }}>{colPartenaire}</th>
+          <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", textTransform: "uppercase", letterSpacing: "0.12em", position: "sticky", left: 0, background: "var(--carte)", zIndex: 1 }}>{colPartenaire}</th>
           {ressources.map((r) => <th key={r} style={thRes}>{r}</th>)}
         </tr></thead>
         <tbody>
-          {partenaires.map((p) => (
-            <tr key={p.nom} style={{ background: "var(--carte)", transition: "background 0.15s" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "var(--fond-creux)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = "var(--carte)"; }}>
-              <td style={{ padding: "13px 16px", fontWeight: 700, color: ENCRE, whiteSpace: "nowrap", position: "sticky", left: 0, background: "inherit", borderBottom: "1px solid var(--filet)" }}>{p.nom}</td>
+          {partenaires.map((p, pi) => (
+            <tr key={p.nom}>
+              <td style={{ padding: "13px 16px", fontWeight: 700, color: ENCRE, whiteSpace: "nowrap", position: "sticky", left: 0, background: pi % 2 ? "var(--zebre-plein)" : "var(--carte)" }}>{p.nom}</td>
               {p.valeurs.map((v, i) => {
                 const t = v > 0 ? v / max : 0;
                 return (
                   <td key={i} title={v > 0 ? `${p.nom} · ${ressources[i]} : ${fmt(v)}` : undefined}
-                    style={{ textAlign: "center", padding: "13px 16px", fontSize: 11, fontWeight: 650, whiteSpace: "nowrap", borderBottom: "1px solid var(--filet)", background: v > 0 ? `rgba(0,79,145,${(0.06 + t * 0.52).toFixed(3)})` : "transparent", color: t > 0.5 ? "var(--sur-bleu)" : "var(--texte)" }}>
+                    style={{ textAlign: "center", padding: "13px 16px", fontSize: 11, fontWeight: 650, whiteSpace: "nowrap", background: v > 0 ? `rgba(0,79,145,${(0.06 + t * 0.52).toFixed(3)})` : undefined, color: t > 0.5 ? "var(--sur-bleu)" : "var(--texte)" }}>
                     {v > 0 ? fmt(v) : "·"}
                   </td>
                 );

@@ -76,9 +76,10 @@ function survolLigne(ouvrir: () => void) {
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); }
     },
-    onMouseEnter: (e: React.MouseEvent<HTMLTableRowElement>) => { e.currentTarget.style.background = "var(--fond-creux)"; },
-    onMouseLeave: (e: React.MouseEvent<HTMLTableRowElement>) => { e.currentTarget.style.background = "transparent"; },
-    style: { cursor: "pointer", transition: "background .12s" },
+    // Le survol passe par le dessin commun des tableaux (ds-zebre) : posé
+    // ici sur la ligne, il resterait caché sous le gris des lignes paires.
+    className: "ds-survol",
+    style: { cursor: "pointer" },
   };
 }
 
@@ -107,7 +108,7 @@ function TableauProjets({ rows, onOuvrir }: { rows: Projet[]; onOuvrir: (p: Proj
   return (
     <>
       <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table className="ds-zebre" style={{ width: "100%" }}>
           <thead>
             <tr>
               <th style={{ ...ENT_RAP, width: 34, textAlign: "left" }}>#</th>
@@ -156,7 +157,7 @@ function TableauSignaux({ rows, onOuvrir }: { rows: Signal[]; onOuvrir: (s: Sign
   return (
     <>
       <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table className="ds-zebre" style={{ width: "100%" }}>
           <thead>
             <tr>
               <th style={{ ...ENT_RAP, width: 34, textAlign: "left" }}>#</th>

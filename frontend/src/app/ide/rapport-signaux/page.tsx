@@ -134,7 +134,7 @@ function TableauGros({ lignes, unite }: { lignes: Gros[]; unite: string }) {
   return (
     <>
       <div style={{ overflowX: "auto" }}>
-        <table className="rap-tableau" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table className="rap-tableau ds-zebre" style={{ width: "100%" }}>
           <thead>
             <tr>
               <th style={{ ...ENT_RAP, width: 34, textAlign: "left" as const }}>#</th>
@@ -257,8 +257,7 @@ export default function RapportSignaux() {
         @media (max-width: 980px) { .rap-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .rap-duo { grid-template-columns: 1fr; } }
         @media (max-width: 560px) { .rap-kpis { grid-template-columns: 1fr; } }
         /* La rangée sous le curseur se teinte, comme dans les tableaux de la charte. */
-        .rap-tableau tbody tr { transition: background-color .15s; }
-        .rap-tableau tbody tr:hover { background: var(--fond-creux); }
+        table.rap-tableau.ds-zebre > tbody > tr:hover > td { background-color: var(--fond-creux); }
         @media print {
           .rap-sans-impression { display: none !important; }
           .rap-eviter-coupure { break-inside: avoid; }

@@ -426,7 +426,7 @@ function FicheEntreprise({ e, f, onClose }: { e: Entreprise; f: Fiche | null; on
           )}
           {f.destinations.length > 0 && (
             <FicheRubrique titre="Pays d'implantation" compte={f.destinations.length > 1 ? f.destinations.length : undefined} arrivee>
-              <table className="fiche-tableau">
+              <table className="fiche-tableau ds-zebre">
                 <thead><tr><th>Pays</th><th>Projets annoncés</th></tr></thead>
                 <tbody>
                   {f.destinations.map(d => (

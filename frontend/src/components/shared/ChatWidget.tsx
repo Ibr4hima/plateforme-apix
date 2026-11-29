@@ -83,7 +83,7 @@ function formater(texte: string): React.ReactNode {
       }
       blocs.push(
         <div key={`tb${k++}`} style={{ overflowX: "auto", margin: "6px 0" }}>
-          <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 12.5 }}>
+          <table className="ds-zebre" style={{ width: "100%", fontSize: 12.5 }}>
             <thead>
               <tr>
                 {entete.map((hc, ci) => (
@@ -97,7 +97,7 @@ function formater(texte: string): React.ReactNode {
               {rangs.map((r, ri) => (
                 <tr key={ri}>
                   {r.map((c, ci) => (
-                    <td key={ci} style={{ padding: "6px 9px", borderBottom: "1px solid rgb(var(--ombre-rgb) / 0.06)", color: "var(--encre)", verticalAlign: "top" }}>
+                    <td key={ci} style={{ padding: "6px 9px", color: "var(--encre)", verticalAlign: "top" }}>
                       {inline(c, `td${k}${ri}${ci}`)}
                     </td>
                   ))}

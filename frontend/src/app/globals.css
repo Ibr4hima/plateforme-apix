@@ -122,6 +122,14 @@
    renvoient à la palette générée ci-dessus, sans qu'aucun de leurs points
    d'appel ait à changer. */
 :root {
+  /* Le fond des lignes paires d'un tableau : un gris très clair et neutre —
+     l'encre à 1,8 %, soit rgb(251 251 251) sur une carte blanche —, LE MÊME
+     DANS TOUS LES TABLEAUX. Ils alternaient trois dessins : ce gris, un gris
+     bleuté (--carte-douce) et des lignes blanches à filets. Translucide, il
+     garde sa nuance sur n'importe quel fond ; --zebre-plein est sa version
+     opaque, pour une cellule collée qui doit masquer ce qui défile dessous. */
+  --zebre: rgb(var(--encre-rgb) / 0.018);
+  --zebre-plein: color-mix(in srgb, var(--encre) 1.8%, var(--carte));
   --apix-orange:        var(--orange);
   --apix-orange-light:  var(--orange);
   --apix-orange-dark:   var(--orange-fonce);
@@ -386,6 +394,24 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
    filet, jamais par du vide, mais elles respirent. La rangée sous le curseur
    se teinte franchement : ce qui garde l'œil sur la bonne ligne vaut mieux que
    ce qui la décore. */
+/* ── Tableaux : un seul dessin de lignes ──────────────────────────────────────
+   Les lignes alternent blanc et gris très clair (--zebre), sans filet entre
+   elles, et s'arrondissent : le dessin des classements de zone, repris par
+   tous les tableaux de la plateforme. Un tableau HTML le prend avec la classe
+   ds-zebre ; une liste en div colore elle-même ses lignes paires avec
+   var(--zebre). La séparation « separate » est ce qui permet d'arrondir les
+   cellules d'extrémité — en « collapse », les coins restent carrés. */
+table.ds-zebre { border-collapse: separate; border-spacing: 0; }
+table.ds-zebre > tbody > tr > td { transition: background-color .12s; }
+table.ds-zebre > tbody > tr:nth-child(even) > td { background-color: var(--zebre); }
+table.ds-zebre > tbody > tr > td:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+table.ds-zebre > tbody > tr > td:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+/* Une ligne mise en avant (épinglée) et la ligne survolée d'un tableau
+   cliquable passent devant l'alternance. Leur teinte vient du tableau
+   (--ds-avant, --ds-survol), qui la règle sur son accent. */
+table.ds-zebre > tbody > tr.ds-avant > td { background-color: var(--ds-avant, var(--bleu-voile)); }
+table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-survol, var(--fond-creux)); }
+
 .ds-tableau { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .ds-tableau thead th {
   position: sticky; top: 0; z-index: 1;
@@ -735,21 +761,22 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
   color: var(--encre); font-variant-numeric: tabular-nums;
 }
 .fiche-chiffre-detail { margin: 8px 0 0; font-size: 13.5px; font-weight: 500; color: var(--gris-fort); }
-/* Un tableau de valeurs : des filets, les nombres alignés à droite sur leurs
-   chiffres */
-.fiche-tableau { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+/* Un tableau de valeurs : les nombres alignés à droite sur leurs chiffres,
+   et le dessin commun des tableaux (classe ds-zebre, posée avec celle-ci) —
+   lignes alternées, sans filet. Les cellules prennent un retrait de côté
+   pour que le gris des lignes paires ne vienne pas buter contre le texte. */
+.fiche-tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .fiche-tableau th {
-  padding: 0 0 9px; border-bottom: 1px solid var(--bordure); text-align: right; white-space: nowrap;
+  padding: 0 12px 9px; text-align: right; white-space: nowrap;
   font-size: 12px; font-weight: 600; color: var(--gris-fort);
 }
 .fiche-tableau td {
-  padding: 11px 0; border-bottom: 1px solid var(--filet); text-align: right;
+  padding: 10px 12px; text-align: right;
   font-size: 14px; font-weight: 600; color: var(--encre);
 }
 .fiche-tableau th:first-child, .fiche-tableau td:first-child { text-align: left; }
 .fiche-tableau td:first-child { font-weight: 500; color: var(--gris-fort); }
 .fiche-tableau td.est-secondaire { font-weight: 500; color: var(--gris-fort); }
-.fiche-tableau tr:last-child td { border-bottom: none; padding-bottom: 0; }
 .fiche-tableau tr.est-courante td:first-child { font-weight: 650; color: var(--encre); }
 /* Des parts d'un tout : le libellé et la part, puis une barre fine qui
    s'étire à l'ouverture (une transformation : rien ne se recalcule autour) */
