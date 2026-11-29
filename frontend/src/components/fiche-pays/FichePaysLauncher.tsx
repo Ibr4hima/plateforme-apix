@@ -12,6 +12,7 @@ import { useContinentsOuverts } from "@/lib/useContinentsOuverts";
 import { createPortal } from "react-dom";
 import { ChevronDown, Search, X } from "lucide-react";
 import { voile } from "@/lib/couleurs";
+import { ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 import { API_BASE as API } from "@/lib/api";
 const PALETTE = ["var(--bleu)", "var(--orange)", "var(--vert)", "var(--violet)", "var(--cyan)", "var(--danger)", "var(--ambre)", "var(--indigo)"];
@@ -67,7 +68,7 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <h2 style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--encre)", margin: 0 }}>Fiche Pays</h2>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.12)", padding: "2px 8px", borderRadius: 999 }}>{sel.length}/{MAX}</span>
+              <ValeurEntete>{sel.length}/{MAX}</ValeurEntete>
             </div>
             <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: "50%", background: "var(--carte-douce)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
               onMouseEnter={e => { e.currentTarget.style.background = "var(--fond-creux2)"; }} onMouseLeave={e => { e.currentTarget.style.background = "var(--carte-douce)"; }}>

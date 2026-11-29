@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { creerMagasinFiche, useFicheOuverte, type MagasinFiche } from "@/lib/magasinFiche";
-import { carteCliquable, EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode } from "@/components/shared/PanneauFiltres";
+import { carteCliquable, EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode, ValeurEntete } from "@/components/shared/PanneauFiltres";
 import { COMP_PALETTE } from "@/lib/couleurs";
 import { X, ChevronDown, Search } from "lucide-react";
 import { calculerKpis, fmtKpi, KPI_DEFAUT, type KpiResult } from "@/lib/ideKpis";
@@ -264,9 +264,9 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
               <div style={{ height:1, background:"var(--filet)", marginBottom:18 }}/>
               {/* Pays */}
               <div style={{ marginBottom:18 }}>
-                <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:8 }}>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6, marginBottom:8 }}>
                   <span style={{ fontSize:11, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.1em" }}>Pays</span>
-                  <span style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.18)", padding:"1px 6px", borderRadius:999 }}>1</span>
+                  <ValeurEntete>1</ValeurEntete>
                 </div>
                 {/* Sénégal épinglé */}
                 {(()=>{

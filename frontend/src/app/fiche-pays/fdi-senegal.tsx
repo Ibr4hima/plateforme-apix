@@ -17,6 +17,7 @@ import { BoutonSuite, CEL, ENT_RAP, EnteteTri, FENETRE_RAPPORT, fmtNombre, fmtVa
 import { FicheProjet, type Projet } from "@/app/ide/onglet-fdi";
 import { FicheSignal, type Signal } from "@/app/ide/vue-signaux-publics";
 import { fmtUSD } from "@/lib/format";
+import { ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 const BLEU = "var(--bleu)";
 
@@ -186,10 +187,7 @@ function TableauSignaux({ rows, onOuvrir }: { rows: Signal[]; onOuvrir: (s: Sign
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                         {dest[0].libelle}
                         {dest.length > 1 && (
-                          <span style={{ fontSize: 10.5, fontWeight: 800, color: BLEU,
-                            background: "rgb(var(--bleu-rgb) / 0.10)", borderRadius: 999, padding: "1px 7px" }}>
-                            +{dest.length - 1}
-                          </span>
+                          <ValeurEntete couleur={BLEU}>+{dest.length - 1}</ValeurEntete>
                         )}
                       </span>
                     )}

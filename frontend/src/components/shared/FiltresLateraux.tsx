@@ -9,6 +9,7 @@
 import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import { useId, useState } from "react";
 import { voile } from "@/lib/couleurs";
+import { ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 type Item = string | { value: string; label: string };
 
@@ -47,8 +48,9 @@ function LigneOption({ sel, couleur, texte, onClick }: {
   );
 }
 
-const badgeCompte = (n: number, couleur: string, fond?: string) =>
-  n > 0 ? <span style={{fontSize:10,fontWeight:700,color:couleur,background:fond||voile(couleur, 9),padding:"1px 6px",borderRadius:999}}>{n}</span> : null;
+// Le compte d'une rubrique : en gras dans sa couleur, sans pastille (ValeurEntete).
+const badgeCompte = (n: number, couleur: string) =>
+  n > 0 ? <ValeurEntete couleur={couleur}>{n}</ValeurEntete> : null;
 
 export function SideFilter({ label, items, selected, onToggle, color, colorOf, searchable = false, format, listMaxHeight, marginBottom = 18 }: {
   label: string; items: Item[]; selected: string[]; onToggle: (v: string) => void; color: string;
@@ -111,7 +113,7 @@ function CascadeFilter({ titre, niveaux, marginBottom }: {
   return (
     <div style={{marginBottom}}>
       <EnteteRepliable label={titre} open={open} onToggle={()=>setOpen(o=>!o)} controlsId={idContenu}
-        badges={<>{niveaux.map((n,i)=><span key={i} style={{display:"contents"}}>{badgeCompte(n.sel.length, NIVEAUX[i].couleur, NIVEAUX[i].fond)}</span>)}</>}/>
+        badges={<>{niveaux.map((n,i)=><span key={i} style={{display:"contents"}}>{badgeCompte(n.sel.length, NIVEAUX[i].couleur)}</span>)}</>}/>
       {open&&<div id={idContenu} style={{display:"flex",flexDirection:"column" as const,gap:6}}>
         {niveaux.map((n, i) => {
           if (i > 0 && (niveaux[i-1].sel.length === 0 || n.items.length === 0)) return null;

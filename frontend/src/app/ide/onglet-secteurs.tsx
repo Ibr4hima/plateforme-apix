@@ -2,7 +2,7 @@
 import { useRef, useState, useMemo } from "react";
 import { COMP_PALETTE } from "@/lib/couleurs";
 import { ChevronDown } from "lucide-react";
-import { EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode } from "@/components/shared/PanneauFiltres";
+import { EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode, ValeurEntete } from "@/components/shared/PanneauFiltres";
 import { Skeleton, SkeletonChartGrid, SkeletonKPIs, SkeletonRows } from "@/components/shared/Skeleton";
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import { demarrerRedimension } from "@/lib/redimension";
@@ -218,9 +218,9 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
              des Investissements nationaux (BdefRow : secteurs en bleu,
              branches en orange, « Global des secteurs » surligné) */
           <div style={{ marginBottom:18 }}>
-            <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:8 }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6, marginBottom:8 }}>
               <span style={{ fontSize:11, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.1em" }}>Secteurs</span>
-              {selecIds[0]!==0&&<span style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", background:"rgb(var(--bleu-rgb) / 0.18)", padding:"1px 6px", borderRadius:999 }}>1</span>}
+              {selecIds[0]!==0&&<ValeurEntete>1</ValeurEntete>}
             </div>
 
             <BdefRow label="Global des secteurs" selected={selecIds[0]===0} onSelect={()=>setSelecIds([0])} />
@@ -265,7 +265,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
 
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
               <span style={{ fontSize:11, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.08em" }}>Sélection</span>
-              <span style={{ fontSize:11, fontWeight:600, color:selecIds.length>=4?"var(--bleu)":"var(--gris)", background:selecIds.length>=4?"rgb(var(--bleu-rgb) / 0.08)":"var(--carte-douce)", padding:"2px 8px", borderRadius:999 }}>{selecIds.length}/4</span>
+              <ValeurEntete>{selecIds.length}/4</ValeurEntete>
             </div>
 
             {(()=>{

@@ -12,6 +12,7 @@ import { IconeCached } from "@/components/shared/PickerKpi";
 import { CurseurAnneeNace } from "@/components/shared/CurseurNace";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import PastilleRang from "@/components/shared/PastilleRang";
+import { ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 
 import { API_BASE as API } from "@/lib/api";
@@ -1176,12 +1177,9 @@ export function Facette({ titre, options, choix, setChoix, filtrable }: {
     : visibles;
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 8 }}>
         <span style={TITRE_FACETTE}>{titre}</span>
-        {choix.length > 0 && (
-          <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)",
-            background: "rgb(var(--bleu-rgb) / 0.18)", padding: "1px 6px", borderRadius: 999 }}>{choix.length}</span>
-        )}
+        {choix.length > 0 && <ValeurEntete>{choix.length}</ValeurEntete>}
       </div>
       {/* EXACTEMENT LE CHAMP DE LA VUE SIGNAUX, où l'on cherche déjà un pays
           dans une longue liste de facette. Les deux vues sont voisines dans le
@@ -1293,13 +1291,10 @@ export function FacetteSecteurs({ secteurs, sousSecteurs, choixSec, choixSous, o
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 8 }}>
         <span style={TITRE_FACETTE}>{titre}</span>
         {(choixSec.length > 0 || choixSous.length > 0) && (
-          <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)",
-            background: "rgb(var(--bleu-rgb) / 0.18)", padding: "1px 6px", borderRadius: 999 }}>
-            {choixSous.length || choixSec.length}
-          </span>
+          <ValeurEntete>{choixSous.length || choixSec.length}</ValeurEntete>
         )}
       </div>
       <div style={{ maxHeight: 260, overflowY: "auto" as const, overscrollBehavior: "contain" as const,
