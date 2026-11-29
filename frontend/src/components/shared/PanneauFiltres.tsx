@@ -22,6 +22,12 @@ import { Skeleton } from "@/components/shared/Skeleton";
  * le bouton qui les retire tous. Partagé par PanneauFiltres et par les volets
  * propres aux pages d'analyse (IDE, Statistiques), qui avaient chacun sa copie.
  *
+ * LE BOUTON EST UN MOT, « EFFACER », en petites capitales grises comme le
+ * titre à sa gauche, bleu au survol (classe filtres-effacer). C'était une
+ * pastille rouge marquée d'une croix : le rouge disait une suppression, la
+ * croix la fermeture du volet, alors qu'il s'agit de revenir aux réglages
+ * par défaut.
+ *
  * Sa hauteur est fixée : le bouton de réinitialisation, qui n'apparaît qu'avec
  * un filtre actif, est plus haut que le titre, et l'en-tête aurait sauté
  * d'autant au premier filtre posé.
@@ -41,14 +47,8 @@ export function EnteteFiltres({ nbFiltres = 0, aDesFiltres, onReinit }: {
           style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.12)",
             borderRadius: 999, padding: "1px 6px" }}>{nbFiltres}</span>}
       </span>
-      {aDesFiltres && <button onClick={onReinit} title="Tout réinitialiser" aria-label="Tout réinitialiser"
-        style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", cursor: "pointer",
-          borderRadius: 999, padding: 5, display: "flex", alignItems: "center", transition: "background 0.15s" }}
-        onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.15)"; }}
-        onMouseLeave={e => { e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.08)"; }}>
-        <span className="material-symbols-outlined" style={{ fontSize: 15, color: "var(--danger)",
-          fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24", lineHeight: 1 }}>close</span>
-      </button>}
+      {aDesFiltres && <button onClick={onReinit} className="filtres-effacer"
+        title="Réinitialiser tous les filtres" aria-label="Réinitialiser tous les filtres">Effacer</button>}
     </div>
   );
 }
