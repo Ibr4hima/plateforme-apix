@@ -766,7 +766,7 @@ function OngletNational() {
                 </BadgePeriode>}
               </div>
               {compSelec.length>0&&!loadingComp&&<button onClick={()=>setShowTable(true)} className="ds-bouton ds-bouton--secondaire" style={{ gap:7, padding:"0 16px" }}>
-                <Table size={14}/> Tableau de données
+                <Table size={14} style={{ color:"var(--bleu)" }}/> Tableau de données
               </button>}
             </div>
             {compSelec.length>0&&(
@@ -838,7 +838,7 @@ function OngletNational() {
             </BadgePeriode>}
           </div>
           {indicateurs.length>0&&<button onClick={()=>setShowTable(true)} className="ds-bouton ds-bouton--secondaire" style={{ gap:7, padding:"0 16px" }}>
-            <Table size={14}/> Tableau de données
+            <Table size={14} style={{ color:"var(--bleu)" }}/> Tableau de données
           </button>}
         </div>
 
