@@ -188,10 +188,10 @@ function NavFleches({ libelle, onPrec, onSuiv, titre, fort }: {
 //
 // La comparaison se dit « vs » quand elle voisine la valeur, faute de place, et
 // « par rapport à » quand elle a sa ligne.
-function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, prefixeAnnee, valeur, chargement,
+function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, valeur, chargement,
   delta, rang, portee, onPortee, portees }: {
   label: string; annee: number | null; onAnnee: (a: number) => void; anneeMin?: number; anneeMax?: number;
-  prefixeAnnee?: string; valeur: string; chargement?: boolean; delta?: number | null;
+  valeur: string; chargement?: boolean; delta?: number | null;
   rang?: number | null; portee?: { abrege: string; nomComplet: string }; onPortee?: (pas: -1 | 1) => void;
   portees?: { avant: boolean; apres: boolean };
 }) {
@@ -209,7 +209,7 @@ function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, prefixeAnnee, v
         <p style={{ flex: 1, minWidth: 0, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.04em", color: BLEU,
           textTransform: "uppercase", margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</p>
         {annee != null && (
-          <NavFleches libelle={prefixeAnnee ? `${prefixeAnnee} · ${annee}` : annee} titre="Changer d'année"
+          <NavFleches libelle={annee} titre="Changer d'année"
             onPrec={anneeMin != null && annee > anneeMin ? () => onAnnee(annee - 1) : undefined}
             onSuiv={anneeMax != null && annee < anneeMax ? () => onAnnee(annee + 1) : undefined} />
         )}
@@ -637,10 +637,6 @@ export default function TableauDeBordPage() {
                   <KpiBandeau key={sens} label={sens === "export" ? "Exportations" : "Importations"}
                     annee={an} onAnnee={(a) => setKpiComAnnee((q) => ({ ...q, [sens]: a }))}
                     anneeMin={comAnnees[0]} anneeMax={comAnnees[comAnnees.length - 1]}
-                    // FAB à l'export, CAF à l'import : la mention accompagne le
-                    // millésime comme dans la section 3, dont ces cartes sont
-                    // le résumé.
-                    prefixeAnnee={sens === "export" ? "FAB" : "CAF"}
                     valeur={fmtMFCFA(v)} chargement={qNaceProd.isPending}
                     delta={v != null && p != null && p !== 0 ? ((v - p) / Math.abs(p)) * 100 : null} />
                 );
@@ -799,7 +795,7 @@ export default function TableauDeBordPage() {
                 const tauxPrec = expP != null && impP ? (expP / impP) * 100 : null;
                 return (
                   <div className="tdb-kpis">
-                    <Kpi chargement={qNaceProd.isPending} label={exp ? "Exportations" : "Importations"} tag={tag ? `${exp ? "FAB" : "CAF"} · ${tag}` : undefined}
+                    <Kpi chargement={qNaceProd.isPending} label={exp ? "Exportations" : "Importations"} tag={tag}
                       valeur={fmtMFCFA(tot)} delta={varDe(tot, totPrec)} refAnnee={prec} />
                     <Kpi chargement={qNaceProd.isPending || qNacePartenaires.isPending} texte label={exp ? "1er client" : "1er fournisseur"} tag={tag}
                       valeur={top?.nom || "—"} sousLabel={top ? fmtMFCFA(top.valeur) : ""}
