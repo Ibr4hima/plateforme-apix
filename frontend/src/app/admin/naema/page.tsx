@@ -201,7 +201,7 @@ export default function AdminNaema() {
                 <div style={{ padding: "0 24px 20px" }}>
                   {bSec.length === 0 ? (
                     <div style={{ textAlign: "center", padding: "24px", color: "var(--gris)", fontSize: 13 }}>
-                      Aucune branche — cliquez sur "+ Branche" pour en ajouter.
+                      Aucune branche – cliquez sur "+ Branche" pour en ajouter.
                     </div>
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
@@ -272,7 +272,7 @@ export default function AdminNaema() {
                               <div style={{ borderTop: "1px solid var(--bordure)", padding: "8px 16px 12px" }}>
                                 {asBranch.length === 0 ? (
                                   <p style={{ fontSize: 12, color: "var(--gris)", padding: "8px 0" }}>
-                                    Aucune activité — cliquez sur "+ Activité".
+                                    Aucune activité – cliquez sur "+ Activité".
                                   </p>
                                 ) : (
                                   <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>

@@ -1,8 +1,8 @@
-// FUSION & ACQUISITION — la troisième section de l'onglet IDE, en VERT : la
+// FUSION & ACQUISITION – la troisième section de l'onglet IDE, en VERT : la
 // même grammaire vedette (curseur d'années, micro-étiquette, badge pays,
 // nombre en 38 pt qui compte, variation vs N-1 fléchée, silhouette Skia,
 // bornes), les RACHATS D'ENTREPRISES LOCALES en vedette et les ACQUISITIONS
-// À L'ÉTRANGER en repère — toucher le repère l'installe en vedette.
+// À L'ÉTRANGER en repère – toucher le repère l'installe en vedette.
 //
 // Sous la carte, le COMPTE D'OPÉRATIONS du sens en vedette, année par
 // année : rachats locaux si les rachats sont en vedette, acquisitions
@@ -36,18 +36,18 @@ const LABELS_NOMBRE: Record<Sens, string> = {
 };
 // En vue Secteurs, il n'y a ni « local » ni « étranger » : la CNUCED range
 // les opérations par secteur du vendeur (ventes nettes) et de l'acheteur
-// (achats nets) — les libellés du site
+// (achats nets) – les libellés du site
 const LABELS_SECTEUR: Record<Sens, string> = { entrant: "VENTES NETTES", sortant: "ACHATS NETS" };
 const LABELS_NOMBRE_SECTEUR: Record<Sens, string> = { entrant: "NOMBRE DE VENTES", sortant: "NOMBRE D'ACHATS" };
 
 type Point = { annee: number; valeur: number };
 
 // La règle commune des montants (lib/format) : trois chiffres significatifs,
-// et l'unité inférieure sous le million — 0,64 → « 640 k $ », pas « 1 M $ »
+// et l'unité inférieure sous le million – 0,64 → « 640 k $ », pas « 1 M $ »
 const fmtMusd = (v: number | null): string =>
-  v === null || v === undefined || isNaN(v) ? "—" : fmtMillionsUSD(v);
+  v === null || v === undefined || isNaN(v) ? "–" : fmtMillionsUSD(v);
 const fmtNombre = (v: number | null): string =>
-  v === null || v === undefined || isNaN(v) ? "—" : Math.round(v).toLocaleString("fr-FR");
+  v === null || v === undefined || isNaN(v) ? "–" : Math.round(v).toLocaleString("fr-FR");
 
 const INDICATEURS = ["ma_valeur", "ma_nombre"];
 
@@ -89,7 +89,7 @@ export default function IdeFusionPanel({ source, onOuvrirSource }: {
   }, [anneesSerie.join(",")]);
 
   if (!series.valeur.entrant.length) {
-    // Rien à montrer : la section dit pourquoi — l'attente ou la panne — et
+    // Rien à montrer : la section dit pourquoi – l'attente ou la panne – et
     // s'efface si elle est vide pour de bon. Hors ligne, elle s'efface aussi :
     // la section du haut le dit déjà, une fois pour la page
     if (reseauAbsent || (!chargement && !panne)) return null;
@@ -102,7 +102,7 @@ export default function IdeFusionPanel({ source, onOuvrirSource }: {
   }
 
   const jusqu = (sx: Point[]) => anneeSel == null ? sx : sx.filter(pt => pt.annee <= anneeSel);
-  // L'année que dit le curseur — aucune quand il s'efface, faute de deux
+  // L'année que dit le curseur – aucune quand il s'efface, faute de deux
   // années : la carte ne la répète pas, sauf si sa valeur date d'une autre
   const anneeCurseur = anneesSerie.length > 1 ? (anneeSel ?? anneesSerie[anneesSerie.length - 1]) : null;
   const serie = jusqu(series.valeur[actif]);
@@ -117,7 +117,7 @@ export default function IdeFusionPanel({ source, onOuvrirSource }: {
   const pRep = sxRep.length > 1 ? sxRep[sxRep.length - 2] : null;
   const dpcRep = dRep && pRep && pRep.valeur !== 0 ? ((dRep.valeur - pRep.valeur) / Math.abs(pRep.valeur)) * 100 : null;
 
-  // Le compte d'opérations du sens en vedette — le plus récent d'abord
+  // Le compte d'opérations du sens en vedette – le plus récent d'abord
   const operations = jusqu(series.nombre[actif]).slice().reverse();
   const visibles = listeDepliee ? operations : operations.slice(0, 6);
 
@@ -169,7 +169,7 @@ export default function IdeFusionPanel({ source, onOuvrirSource }: {
           <Tapable onPress={() => { setActif(repere); setListeDepliee(false); }}
             style={s.repere}>
             <TexteDefilant style={s.repereLabel}>{libelles[repere]}</TexteDefilant>
-            <Text style={s.repereValeur} numberOfLines={1}>{dRep ? fmtMusd(dRep.valeur) : "—"}</Text>
+            <Text style={s.repereValeur} numberOfLines={1}>{dRep ? fmtMusd(dRep.valeur) : "–"}</Text>
             <IconeTendance delta={dpcRep} />
           </Tapable>
         </View>

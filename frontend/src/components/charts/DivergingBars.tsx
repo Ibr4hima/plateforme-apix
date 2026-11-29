@@ -5,7 +5,7 @@ import { d3, useD3Pret } from "@/lib/d3lazy";
 import { fmtMillionsUSD } from "@/lib/format";
 import { PALETTE_COMPARAISON } from "@/lib/couleurs";
 
-// ── Barres divergentes — flux net (entrant − sortant) (vue Monde, page IDE) ──
+// ── Barres divergentes – flux net (entrant − sortant) (vue Monde, page IDE) ──
 // Le dessin commun des barres, de part et d'autre d'une ligne de zéro :
 //  - UNE échelle linéaire pour les deux côtés. Les deux échelles en racine
 //    carrée d'avant, indépendantes, donnaient la même longueur à un solde de
@@ -36,7 +36,7 @@ export function DivergingBars({ donnees, mini = false }: { donnees: any[]; mini?
   const [ind,   setInd]   = useState("flux");
 
   // d3 vit dans un chunk à part (lib/d3lazy) : le graphe l'attend lui-même,
-  // au lieu de compter sur une page qui pense à le faire — tracé sans lui, il
+  // au lieu de compter sur une page qui pense à le faire – tracé sans lui, il
   // faisait tomber l'écran entier.
   const d3Pret = useD3Pret();
   const draw = useCallback(() => {

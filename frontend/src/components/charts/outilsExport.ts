@@ -4,12 +4,12 @@
 // doit se suffire à elle-même, loin de la page. Elle est donc composée comme
 // un graphique de publication, au format 16:9 :
 //
-//   Titre                                       — ce que montre le graphe
-//   Sénégal · 1990–2025 · M$ USD                — sur quoi, quand, en quoi
-//   ▬ Sénégal   ▬ Côte d'Ivoire                 — la légende, dès deux séries
+//   Titre                                       – ce que montre le graphe
+//   Sénégal · 1990–2025 · M$ USD                – sur quoi, quand, en quoi
+//   ▬ Sénégal   ▬ Côte d'Ivoire                 – la légende, dès deux séries
 //   [le graphe, redessiné à la taille de l'image]
 //   ───────────────────────────────────────────
-//   Source : CNUCED                             — sans source, pas de pied
+//   Source : CNUCED                             – sans source, pas de pied
 //
 // LE GRAPHE EST REDESSINÉ, pas photographié. La carte de la page fait 1 300 px
 // de large pour 240 de haut : recopiée telle quelle, elle donnait une bande
@@ -54,7 +54,7 @@ function figerCouleurs(source: SVGSVGElement, clone: SVGSVGElement) {
 }
 
 /**
- * La valeur d'une couleur qui peut être un var(--…) — pour ce qui ne sait pas
+ * La valeur d'une couleur qui peut être un var(--…) – pour ce qui ne sait pas
  * les lire (un canevas, une image détachée).
  */
 export function couleurFigee(couleur: string): string {
@@ -79,7 +79,7 @@ const enDataUrl = (b: Blob) => new Promise<string>((ok, ko) => {
 
 /** La police de la page, prête à embarquer : son nom, et ses @font-face en
     données (le jeu latin suffit au français). Sans elle, l'image retombe sur
-    une police du système — lisible, mais étrangère à la plateforme. */
+    une police du système – lisible, mais étrangère à la plateforme. */
 async function policeDeLaPage(): Promise<{ famille: string; css: string }> {
   const famille = (getComputedStyle(document.body).fontFamily.split(",")[0] || "").trim().replace(/^["']|["']$/g, "");
   if (!famille) return { famille: "Arial", css: "" };

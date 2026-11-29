@@ -1,9 +1,9 @@
-// Entreprises installées — un annuaire.
+// Entreprises installées – un annuaire.
 //
 // Sections alphabétiques que l'œil descend (l'idiome Contacts), cartes au
 // gabarit de la plateforme (titre, forme juridique, rangée Création | Région,
-// contour fin). La Vue régionale montre la FORME de chaque région — la
-// silhouette extraite du fond de carte du site — avec effectif, part et
+// contour fin). La Vue régionale montre la FORME de chaque région – la
+// silhouette extraite du fond de carte du site – avec effectif, part et
 // accordéon d'entreprises.
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -32,13 +32,13 @@ function monogramme(nom: string): string {
   return (nom || "?").slice(0, 2).toUpperCase();
 }
 
-// Lettre de classement, accents repliés — hors alphabet : «#»
+// Lettre de classement, accents repliés – hors alphabet : «#»
 function lettreDe(nom: string): string {
   const l = (nom || "").trim().charAt(0).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
   return /[A-Z]/.test(l) ? l : "#";
 }
 
-// ── La carte d'entreprise — le gabarit des accords ───────────────────────────
+// ── La carte d'entreprise – le gabarit des accords ───────────────────────────
 function CarteEntreprise({ e, onPress }: { e: any; onPress: () => void }) {
   return (
     <Tapable onPress={onPress} style={s.carte}>
@@ -48,13 +48,13 @@ function CarteEntreprise({ e, onPress }: { e: any; onPress: () => void }) {
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.dateLabel}>DATE DE CRÉATION</Text>
           <Text style={[s.dateVal, !e.date_creation && { color: T.grisClair }]} numberOfLines={1}>
-            {e.date_creation ? fmtDate(e.date_creation) : "—"}
+            {e.date_creation ? fmtDate(e.date_creation) : "–"}
           </Text>
         </View>
         <View style={s.dateSep} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.dateLabel}>RÉGION</Text>
-          <TexteDefilant style={[s.dateVal, !e.region_nom && { color: T.grisClair }]}>{e.region_nom || "—"}</TexteDefilant>
+          <TexteDefilant style={[s.dateVal, !e.region_nom && { color: T.grisClair }]}>{e.region_nom || "–"}</TexteDefilant>
         </View>
       </View>
     </Tapable>
@@ -101,7 +101,7 @@ export default function Entreprises() {
   }, [filtres]);
 
   // Par région : effectifs décroissants, part sur le total filtré.
-  // Chaque région porte SA couleur (lib/couleurs) — pas celle de son pôle :
+  // Chaque région porte SA couleur (lib/couleurs) – pas celle de son pôle :
   // deux régions voisines du même pôle se confondaient, et rien ne signalait
   // qu'on avait changé de territoire.
   const regions = useMemo(() => {
@@ -164,7 +164,7 @@ export default function Entreprises() {
         />
       ) : (
         // Une FlatList, pas la FlashList : ces lignes CHANGENT de hauteur en
-        // s'ouvrant, et le recyclage garde une taille estimée par cellule —
+        // s'ouvrant, et le recyclage garde une taille estimée par cellule –
         // la liste se décalait, l'en-tête disparaissait, un blanc s'installait
         // au-dessus. Il n'y a de toute façon que quatorze régions : le
         // recyclage n'apportait rien qu'un défaut.
@@ -179,7 +179,7 @@ export default function Entreprises() {
               <Apparition index={Math.min(index, 8)} style={[s.rangee, cap]}>
                 <Tapable onPress={() => setRegionOuverte(ouvert ? null : r.nom)}
                   style={[s.region, ouvert && { borderColor: bleuBord }]}>
-                  {/* La forme réelle du territoire — un chiffre abstrait
+                  {/* La forme réelle du territoire – un chiffre abstrait
                       n'identifie pas une région, sa silhouette si. La couleur
                       est celle de la région, la tuile la reprend très diluée :
                       les deux s'accordent, de jour comme de nuit. */}
@@ -208,7 +208,7 @@ export default function Entreprises() {
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <TexteDefilant style={s.regionEntNom}>{e.nom}</TexteDefilant>
                           <TexteDefilant style={s.regionEntSous}>
-                            {[formeCourte(e.forme_juridique), e.pole_territoire_nom].filter(Boolean).join(" · ") || "—"}
+                            {[formeCourte(e.forme_juridique), e.pole_territoire_nom].filter(Boolean).join(" · ") || "–"}
                           </TexteDefilant>
                         </View>
                       </Tapable>
@@ -234,7 +234,7 @@ export default function Entreprises() {
 
 const s = creerStyles(() => ({
   rangee: { paddingHorizontal: 16, marginBottom: 10 },
-  // Sections alphabétiques — le même langage que les groupes par mois
+  // Sections alphabétiques – le même langage que les groupes par mois
   lettre: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, marginTop: 16, marginBottom: 10 },
   lettreTexte: { ...TYPO.micro, color: T.bleu },
   lettreFilet: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: T.bordure },

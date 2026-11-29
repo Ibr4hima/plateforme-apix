@@ -215,10 +215,10 @@ export default function AdminIdePage() {
   const zones = decoupage === "secteur"
     ? (categorie === "fusion"
       ? [
-        { l: "Valeur — ventes", h: "Annex 09 · net sales by sector", f: fluxEntrant, s: setFluxEntrant },
-        { l: "Valeur — achats", h: "Annex 10 · net purchases by sector", f: fluxSortant, s: setFluxSortant },
-        { l: "Nombre — ventes", h: "Annex 11 · number by sector", f: stockEntrant, s: setStockEntrant },
-        { l: "Nombre — achats", h: "Annex 12 · number by sector", f: stockSortant, s: setStockSortant },
+        { l: "Valeur – ventes", h: "Annex 09 · net sales by sector", f: fluxEntrant, s: setFluxEntrant },
+        { l: "Valeur – achats", h: "Annex 10 · net purchases by sector", f: fluxSortant, s: setFluxSortant },
+        { l: "Nombre – ventes", h: "Annex 11 · number by sector", f: stockEntrant, s: setStockEntrant },
+        { l: "Nombre – achats", h: "Annex 12 · number by sector", f: stockSortant, s: setStockSortant },
       ] : [
         { l: "Valeur des projets annoncés", h: "Annex 15 · value by sector", f: fluxEntrant, s: setFluxEntrant },
         { l: "Nombre de projets annoncés", h: "Annex 18 · number by sector", f: stockEntrant, s: setStockEntrant },
@@ -232,15 +232,15 @@ export default function AdminIdePage() {
       ]
       : categorie === "greenfield"
         ? [
-          { l: "Valeur — destination (entrants)", h: "Annex 14 · value by destination", f: fluxEntrant, s: setFluxEntrant },
-          { l: "Valeur — source (sortants)", h: "Annex 13 · value by source", f: fluxSortant, s: setFluxSortant },
-          { l: "Nombre — destination (entrants)", h: "Annex 17 · number by destination", f: stockEntrant, s: setStockEntrant },
-          { l: "Nombre — source (sortants)", h: "Annex 16 · number by source", f: stockSortant, s: setStockSortant },
+          { l: "Valeur – destination (entrants)", h: "Annex 14 · value by destination", f: fluxEntrant, s: setFluxEntrant },
+          { l: "Valeur – source (sortants)", h: "Annex 13 · value by source", f: fluxSortant, s: setFluxSortant },
+          { l: "Nombre – destination (entrants)", h: "Annex 17 · number by destination", f: stockEntrant, s: setStockEntrant },
+          { l: "Nombre – source (sortants)", h: "Annex 16 · number by source", f: stockSortant, s: setStockSortant },
         ] : [
-          { l: "Valeur — ventes (entrants)", h: "Annex 05 · net sales by seller", f: fluxEntrant, s: setFluxEntrant },
-          { l: "Valeur — achats (sortants)", h: "Annex 06 · net purchases by purchaser", f: fluxSortant, s: setFluxSortant },
-          { l: "Nombre — ventes (entrants)", h: "Annex 07 · number by seller", f: stockEntrant, s: setStockEntrant },
-          { l: "Nombre — achats (sortants)", h: "Annex 08 · number by purchaser", f: stockSortant, s: setStockSortant },
+          { l: "Valeur – ventes (entrants)", h: "Annex 05 · net sales by seller", f: fluxEntrant, s: setFluxEntrant },
+          { l: "Valeur – achats (sortants)", h: "Annex 06 · net purchases by purchaser", f: fluxSortant, s: setFluxSortant },
+          { l: "Nombre – ventes (entrants)", h: "Annex 07 · number by seller", f: stockEntrant, s: setStockEntrant },
+          { l: "Nombre – achats (sortants)", h: "Annex 08 · number by purchaser", f: stockSortant, s: setStockSortant },
         ];
 
   const aide = decoupage === "secteur"
@@ -287,15 +287,15 @@ export default function AdminIdePage() {
             {importRes && (
               <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 8 }}>
                 {importRes.pays.length > 0 && (
-                  <Avis ton="ok">{importRes.pays.map(p => <div key={p.pays}>✓ <strong>{p.pays}</strong> — {p.insere} insérées, {p.mis_a_jour} mises à jour</div>)}</Avis>
+                  <Avis ton="ok">{importRes.pays.map(p => <div key={p.pays}>✓ <strong>{p.pays}</strong> – {p.insere} insérées, {p.mis_a_jour} mises à jour</div>)}</Avis>
                 )}
                 {importRes.erreurs.length > 0 && (
                   <Avis ton="erreur">{importRes.erreurs.map((e, i) => <div key={i}>⚠ {e}</div>)}</Avis>
                 )}
                 {importRes.prod && (importRes.prod.success ? (
-                  <Avis ton="info">☁ <strong>Production synchronisée</strong> — {importRes.prod.nb_lignes} lignes pour {importRes.prod.nb_pays} pays{(importRes.prod.non_resolus ?? 0) > 0 ? ` · ${importRes.prod.non_resolus} libellés non résolus côté prod` : ""}</Avis>
+                  <Avis ton="info">☁ <strong>Production synchronisée</strong> – {importRes.prod.nb_lignes} lignes pour {importRes.prod.nb_pays} pays{(importRes.prod.non_resolus ?? 0) > 0 ? ` · ${importRes.prod.non_resolus} libellés non résolus côté prod` : ""}</Avis>
                 ) : (
-                  <Avis ton="erreur">⚠ Relais vers la production échoué : {importRes.prod.detail} — l&apos;import local a réussi, réessayez ou importez via l&apos;admin en ligne.</Avis>
+                  <Avis ton="erreur">⚠ Relais vers la production échoué : {importRes.prod.detail} – l&apos;import local a réussi, réessayez ou importez via l&apos;admin en ligne.</Avis>
                 ))}
               </div>
             )}
@@ -318,7 +318,7 @@ export default function AdminIdePage() {
         {/* ── Pays non reconnus ── */}
         {nonResolus.length > 0 && (
           <Carte accent="var(--orange)"
-            titre={`${nonResolus.length} pays non reconnus — association manuelle`}
+            titre={`${nonResolus.length} pays non reconnus – association manuelle`}
             aide="Associez-les une fois : ils seront reconnus automatiquement lors des prochains imports."
             extra={<Compteur n={Object.values(associations).filter(v => v.id).length} mot="associé" couleur="var(--orange)" />}>
             <div className="ro-w" style={{ display: "flex", flexDirection: "column", gap: 9 }}>
@@ -362,7 +362,7 @@ export default function AdminIdePage() {
             <div className="ro-w" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.18)" }}>
               <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--bleu)" }}>
                 {nbSelec} pays sélectionné{nbSelec > 1 ? "s" : ""}
-                {enSuppression && <span style={{ color: "var(--gris)", fontWeight: 500 }}> — suppression {suppression!.faits}/{suppression!.total}…</span>}
+                {enSuppression && <span style={{ color: "var(--gris)", fontWeight: 500 }}> – suppression {suppression!.faits}/{suppression!.total}…</span>}
               </span>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button onClick={() => setSelection(new Set())} disabled={enSuppression} style={btnSecondaire}>Tout désélectionner</button>

@@ -1,4 +1,4 @@
-// La pile de l'onglet Économie. La barre du système, en titre en ligne —
+// La pile de l'onglet Économie. La barre du système, en titre en ligne –
 // celle d'UIKit sur iOS, celle de Material sur Android.
 import { Stack } from "expo-router";
 import { ecran, useOptionsPile } from "@/lib/navigation";

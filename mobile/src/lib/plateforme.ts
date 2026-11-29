@@ -1,7 +1,7 @@
 // La plateforme, pour le DESIGN : chaque système reçoit ce qui lui va le mieux.
 //
-// iOS se lit avec les composants d'iOS — barre d'onglets et barres de
-// navigation du système, SF Symbols, segments au dessin d'iOS — et Android
+// iOS se lit avec les composants d'iOS – barre d'onglets et barres de
+// navigation du système, SF Symbols, segments au dessin d'iOS – et Android
 // avec ceux de Material 3. La police, elle, est la même partout : Google
 // Sans. Toutes les bifurcations de design passent par ces
 // constantes plutôt que par Platform.OS épars : un seul endroit décide, et

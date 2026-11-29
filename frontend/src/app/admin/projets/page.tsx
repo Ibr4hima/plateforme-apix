@@ -34,7 +34,7 @@ function ZoneInvSelect({ value, onChange }: { value:string; onChange:(v:string)=
       <div>
         <label style={{...LS, fontSize:11, color:"var(--gris)"}}>Type de zone</label>
         <select value={type} onChange={e=>{ setType(e.target.value); onChange(""); }} style={IS}>
-          <option value="">— Choisir un type —</option>
+          <option value="">– Choisir un type –</option>
           {Object.entries(LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}
         </select>
       </div>
@@ -43,7 +43,7 @@ function ZoneInvSelect({ value, onChange }: { value:string; onChange:(v:string)=
           <label style={{...LS, fontSize:11, color:"var(--gris)"}}>Zone spécifique</label>
           {loading ? <p style={{fontSize:12,color:"var(--gris)"}}>Chargement…</p>
             : <select value={value||""} onChange={e=>onChange(e.target.value)} style={IS}>
-                <option value="">— Sélectionner —</option>
+                <option value="">– Sélectionner –</option>
                 {zones.map((z:any)=><option key={z.id} value={z.id}>{z.nom_zone}</option>)}
               </select>}
         </div>
@@ -126,7 +126,7 @@ function PointFocalRow({ pf, idx, onChange, onRemove }: {
         <div>
           <label style={LS}>Civilité</label>
           <select value={pf.civilite||""} onChange={e=>upd("civilite",e.target.value)} style={IS}>
-            <option value="">—</option>
+            <option value="">–</option>
             <option>Monsieur</option>
             <option>Madame</option>
           </select>
@@ -330,16 +330,16 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
     // Validation porteurs
     for (let i=0; i<form.porteurs.length; i++) {
       const p = form.porteurs[i];
-      for (const m of (p.mails||[])) { if (m && !validMail(m)) { setError(`Porteur ${i+1} — ${ERR_MAIL}`); return; } }
+      for (const m of (p.mails||[])) { if (m && !validMail(m)) { setError(`Porteur ${i+1} – ${ERR_MAIL}`); return; } }
     }
     // Validation points focaux
     for (let i=0; i<form.points_focaux.length; i++) {
       const pf = form.points_focaux[i];
       for (const tel of (pf.telephones||[])) {
-        if (tel && !validTel(tel)) { setError(`Point focal ${i+1} — ${ERR_TEL}`); return; }
+        if (tel && !validTel(tel)) { setError(`Point focal ${i+1} – ${ERR_TEL}`); return; }
       }
       for (const mail of (pf.mails||[])) {
-        if (mail && !validMail(mail)) { setError(`Point focal ${i+1} — ${ERR_MAIL}`); return; }
+        if (mail && !validMail(mail)) { setError(`Point focal ${i+1} – ${ERR_MAIL}`); return; }
       }
     }
 
@@ -446,7 +446,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
                 <div>
                   <label style={LS}>Devise</label>
                   <select value={form.devise_id||""} onChange={e=>upd("devise_id",e.target.value?parseInt(e.target.value):"")} style={IS}>
-                    <option value="">—</option>
+                    <option value="">–</option>
                     {devises.map((d:any)=><option key={d.id} value={d.id}>{devSymbole(d.code,d.symbole)}</option>)}
                   </select>
                 </div>
@@ -464,7 +464,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
                 <div>
                   <label style={LS}>Devise</label>
                   <select value={form.devise_id||""} onChange={e=>upd("devise_id",e.target.value?parseInt(e.target.value):"")} style={IS}>
-                    <option value="">—</option>
+                    <option value="">–</option>
                     {devises.map((d:any)=><option key={d.id} value={d.id}>{devSymbole(d.code,d.symbole)}</option>)}
                   </select>
                 </div>
@@ -491,7 +491,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: {
               <div>
                 <label style={LS}>Pôle territoire</label>
                 <select value={form.pole_id||""} onChange={e=>upd("pole_id",e.target.value?parseInt(e.target.value):"")} style={IS}>
-                  <option value="">— Sélectionner —</option>
+                  <option value="">– Sélectionner –</option>
                   {poles.map((p:any)=><option key={p.id} value={p.id}>{p.pole_territoire}</option>)}
                 </select>
               </div>
@@ -628,7 +628,7 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
     if (!p.investissement_min) return null;
     const min = Number(p.investissement_min).toLocaleString("fr-FR");
     const max = p.investissement_max ? Number(p.investissement_max).toLocaleString("fr-FR") : "…";
-    return `${min} — ${max} ${sym}`;
+    return `${min} – ${max} ${sym}`;
   };
   const invest = fmtInvest();
   const LBL = ({children}:{children:React.ReactNode}) => (
@@ -909,7 +909,7 @@ export default function ProjetsPage() {
                 </button>
                 <button onClick={()=>handleTogglePublie(p)} disabled={togglingId===p.id}
                   style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:4, background:p.est_publie?"rgb(var(--vert-rgb) / 0.07)":"rgb(var(--gris-rgb) / 0.08)", border:"none", cursor:"pointer", borderRadius:7, padding:"6px 0", fontSize:11, color:p.est_publie?"var(--vert-fonce)":"var(--gris-fort)", fontWeight:600 }}
-                  title={p.est_publie?"Visible dans la page Suivi — cliquer pour masquer":"Masqué — cliquer pour publier"}>
+                  title={p.est_publie?"Visible dans la page Suivi – cliquer pour masquer":"Masqué – cliquer pour publier"}>
                   {togglingId===p.id?<Loader2 size={12} style={{animation:"spin 1s linear infinite"}}/>:p.est_publie?<><EyeOff size={12}/> Publié</>:<><Eye size={12}/> Publier</>}
                 </button>
                 <button onClick={()=>handleDelete(p.id)} disabled={deleting===p.id}

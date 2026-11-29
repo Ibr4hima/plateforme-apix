@@ -1,4 +1,4 @@
-// Métadonnées des types de zones — port de components/shared/zoneTypes du
+// Métadonnées des types de zones – port de components/shared/zoneTypes du
 // site : source unique de vérité pour les couleurs ZES / ZAI / ZFI.
 
 export type ZoneTypeMeta = { label: string; color: string };

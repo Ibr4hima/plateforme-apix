@@ -1,10 +1,10 @@
 "use client";
 
-// En-tête de page de l'espace d'administration — le gabarit commun.
+// En-tête de page de l'espace d'administration – le gabarit commun.
 //
 // POURQUOI IL A REMPLACÉ L'APLAT PLEINE LARGEUR. Le bandeau dégradé venait des
 // pages PUBLIQUES, où il ouvre un document : on arrive, il annonce le sujet, on
-// descend. Une page d'administration ne se lit pas, elle se TRAVAILLE — on y
+// descend. Une page d'administration ne se lit pas, elle se TRAVAILLE – on y
 // revient vingt fois par jour, on y cherche une ligne, on la corrige. Un aplat
 // saturé sur toute la largeur y prenait le premier rang de l'attention à chaque
 // retour, pour redire un titre qu'on connaît déjà.
@@ -16,12 +16,12 @@
 //
 // ── LE BLEU, PAS L'ORANGE ────────────────────────────────────────────────────
 // L'orange a été essayé ici, et retiré. Il signe l'espace d'administration, et
-// la barre latérale le fait déjà — cartouche « Admin », liseré de la page
+// la barre latérale le fait déjà – cartouche « Admin », liseré de la page
 // courante, avatar. Le répéter sur la tuile, sur la pastille de compte et sur le
 // bouton d'action en faisait la couleur DOMINANTE d'un écran de travail, alors
 // qu'il n'a qu'un rôle de repère. Le bleu est la couleur de la plateforme : il
 // porte les actions ici comme partout ailleurs, et l'orange redevient ce qu'il
-// doit être — une signature, à un seul endroit.
+// doit être – une signature, à un seul endroit.
 //
 // TOUT TIENT SUR UNE LIGNE : le titre, son compte, la recherche, l'action. La
 // recherche y prend la hauteur et les coins du bouton qu'elle voisine. Une
@@ -33,7 +33,7 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { MODULES_ADMIN } from "@/components/admin/navAdmin";
 
-/** Le pictogramme du module courant — CELUI DE LA BARRE LATÉRALE, pris à la
+/** Le pictogramme du module courant – CELUI DE LA BARRE LATÉRALE, pris à la
  *  même source.
  *
  *  POURQUOI IL N'EST PAS PASSÉ EN PARAMÈTRE. Chaque page choisissait le sien
@@ -82,9 +82,9 @@ export default function EnteteAdmin({ titre, compteur, recherche, action, childr
         minHeight: 76, padding: children ? "14px 32px 12px" : "14px 32px" }}>
 
         {/* LE TITRE EST SEUL SUR SA LIGNE, sans ligne de contexte sous lui. Les
-            sous-titres essayés y redisaient ce que la grille montre déjà —
+            sous-titres essayés y redisaient ce que la grille montre déjà –
             « 7 événements », « Zones Économiques Spéciales · 2 entreprises
-            installées » — et faisaient du titre un bloc de deux étages là où une
+            installées » – et faisaient du titre un bloc de deux étages là où une
             page d'administration n'a qu'à se nommer. Le compte tient dans la
             pastille, le reste se lit sur les cartes. */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>

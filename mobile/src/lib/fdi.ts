@@ -1,4 +1,4 @@
-// Investissements projetés — les projets annoncés, les signaux d'investisseur
+// Investissements projetés – les projets annoncés, les signaux d'investisseur
 // et les investisseurs relevés par fDi Markets (Financial Times).
 //
 // CE QUE CE MODULE PORTE. Les types des réponses, la traduction des filtres en
@@ -13,7 +13,7 @@
 //
 // LES RÈGLES DU SITE, REPRISES TELLES QUELLES (app/ide/onglet-fdi.tsx et ses
 // deux voisines) :
-//   · un projet se lit depuis son pays de DESTINATION — ce qu'un pays reçoit ;
+//   · un projet se lit depuis son pays de DESTINATION – ce qu'un pays reçoit ;
 //   · secteur et sous-secteur forment UNE hiérarchie : les secteurs retenus en
 //     entier d'un côté, les sous-secteurs précisés de l'autre ;
 //   · les signaux se filtrent à choix unique, les projets et les entreprises à
@@ -29,7 +29,7 @@ import { fmtMillionsUSD, nfSig } from "@/lib/format";
     qu'on lui pose est celle du Sénégal. */
 export const PAYS_REFERENCE = "Sénégal";
 
-/** Le périmètre interrogé chez fDi pour les signaux et les investisseurs —
+/** Le périmètre interrogé chez fDi pour les signaux et les investisseurs –
     « Dest = Africa ». Il qualifie les écrans, il ne se déduit pas des lignes. */
 export const PERIMETRE_AFRIQUE = "Afrique";
 
@@ -39,10 +39,10 @@ export const PAR_PAGE = 30;
 /** Les derniers venus montrés sous chaque carte du tableau de bord. */
 export const DERNIERS = 3;
 
-/** Les trois vues de l'écran — les trois bases de fDi Markets. */
+/** Les trois vues de l'écran – les trois bases de fDi Markets. */
 export type Vue = "projets" | "signaux" | "entreprises";
 
-/** Le titre de la page d'une liste — celui de la section du tableau des
+/** Le titre de la page d'une liste – celui de la section du tableau des
     Investissements projetés qui l'ouvre (« Voir les 238 projets »…). */
 export const TITRES_LISTES: Record<Vue, string> = {
   projets: "Investissements annoncés",
@@ -100,7 +100,7 @@ export type ReponseProjets = {
 /** Une valeur rattachée à un signal : destination, secteur, activité ou stade. */
 export type ValeurSignal = {
   id: number; libelle: string | null;
-  /** L'étiquette courte des stades — celle qui nomme la définition dans la fiche. */
+  /** L'étiquette courte des stades – celle qui nomme la définition dans la fiche. */
   court?: string | null;
   /** La définition publiée par fDi, pour les stades seulement. */
   definition?: string | null;
@@ -218,7 +218,7 @@ export const FILTRES_ENTREPRISES_VIDES: FiltresEntreprises = {
 
 /** Ce que la hiérarchie sectorielle transmet : les secteurs retenus EN ENTIER
     d'un côté, les sous-secteurs précisés de l'autre. Un secteur où l'on est
-    descendu sort de la première liste — sinon le OU de la requête le
+    descendu sort de la première liste – sinon le OU de la requête le
     ramènerait tout entier, et la précision serait sans effet. */
 function poserSecteurs(p: URLSearchParams, secteurs: string[], sous: ChoixSous[]) {
   const precises = new Set(sous.map(s => s.secteur));
@@ -288,7 +288,7 @@ export function nbFiltresProjets(f: FiltresProjets, bornes: [number | null, numb
 }
 
 // LA DESTINATION N'EST PAS UN FILTRE, comme le pays des projets : c'est le
-// SUJET de la liste — celle des signaux ou des investisseurs d'un pays —, que
+// SUJET de la liste – celle des signaux ou des investisseurs d'un pays –, que
 // la page affiche sous sa recherche. La compter allumait la pastille des
 // filtres dès l'ouverture, sans que rien n'ait été filtré.
 
@@ -314,27 +314,27 @@ export function moisEnClair(periode: string): string {
   return nom ? `${nom[0].toUpperCase()}${nom.slice(1)} ${m[1]}` : periode;
 }
 
-/** « 2003 — 2026 », ou l'année seule quand la période n'en compte qu'une. */
+/** « 2003 – 2026 », ou l'année seule quand la période n'en compte qu'une. */
 export function periodeEnClair(a: [number | null, number | null] | undefined | null): string | null {
   if (!a || a[0] == null) return null;
-  return a[0] === a[1] || a[1] == null ? `${a[0]}` : `${a[0]} — ${a[1]}`;
+  return a[0] === a[1] || a[1] == null ? `${a[0]}` : `${a[0]} – ${a[1]}`;
 }
 
 /** Un montant en millions de dollars, l'écriture des rapports du site
     (« 1,4 Md $ », « 612 M $ ») ; un tiret quand la source ne le dit pas. */
 export const fmtMontant = (v: number | null | undefined): string =>
-  v == null || !isFinite(v) ? "—" : fmtMillionsUSD(v);
+  v == null || !isFinite(v) ? "–" : fmtMillionsUSD(v);
 
 /** Le montant d'une carte : le nombre de millions tel quel, comme sur les
     cartes du site (« 1 410 »), l'unité étant posée à côté. */
 export const fmtMillions = (v: number): string => nfSig(v);
 
 export const fmtEntier = (v: number | null | undefined): string =>
-  v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("fr-FR");
+  v == null || !isFinite(v) ? "–" : Math.round(v).toLocaleString("fr-FR");
 
 /** Une part, écrite comme on la lit à voix haute. */
 export const fmtPart = (n: number, total: number): string =>
-  total > 0 ? `${(n / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—";
+  total > 0 ? `${(n / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–";
 
 // Le pluriel et le texte replié de la recherche sont ceux de toute l'app
 export { accorder, plier } from "@/lib/format";
@@ -342,7 +342,7 @@ export { accorder, plier } from "@/lib/format";
 // ── Requêtes ─────────────────────────────────────────────────────────────────
 // CHAQUE REQUÊTE NE GARDE QUE CE QUE SON ÉCRAN AFFICHE. Une page de la liste
 // des projets ou des signaux rapporte aussi les séries et les classements du
-// filtre — l'API sert le site, qui en fait ses rapports. L'app n'en a pas
+// filtre – l'API sert le site, qui en fait ses rapports. L'app n'en a pas
 // l'usage : chaque page n'en garde que ses lignes et ses compteurs, et le
 // cache persisté sur l'appareil ne gonfle pas de 25 Ko à chaque page tournée.
 
@@ -353,7 +353,7 @@ type PageSignaux = Pick<ReponseSignaux, "page" | "pages" | "kpis" | "signaux">;
 
 export function usePerimetreProjets(f: FiltresProjets, actif = true) {
   // Le périmètre est compté SOUS LA CIBLE et sous les facettes, comme sur le
-  // site — mais pas sous la recherche : il remplit la feuille de filtres.
+  // site – mais pas sous la recherche : il remplit la feuille de filtres.
   const p = paramsProjets(f, false);
   return useQuery({
     queryKey: ["fdi", "perimetre", p.toString()],
@@ -423,7 +423,7 @@ export function useEntreprisesInfinies(f: FiltresEntreprises, actif = true) {
 }
 
 /** La fiche d'un investisseur : elle se DEMANDE, la carte n'en porte que deux
-    nombres. Elle n'est pas filtrée — elle dit l'investisseur entier. */
+    nombres. Elle n'est pas filtrée – elle dit l'investisseur entier. */
 export function useFicheInvestisseur(nom: string, origine: string | null) {
   const p = new URLSearchParams({ nom });
   if (origine) p.set("origine", origine);
@@ -458,7 +458,7 @@ export const CLE_INVESTISSEURS_AFRIQUE = ["fdi", "tableau", "investisseurs-afriq
 
 const enc = encodeURIComponent;
 
-/** Les chiffres du pays, sa série annuelle et ses trois derniers projets —
+/** Les chiffres du pays, sa série annuelle et ses trois derniers projets –
     la liste publique est rangée du plus récent au plus ancien. */
 export const chargerTableauProjets = async (pays: string): Promise<TableauProjets> => {
   const r = await getJson<ReponseProjets>(`/fdi/public/projets?pays=${enc(pays)}&par_page=${DERNIERS}`);
@@ -468,7 +468,7 @@ export const chargerTableauSignaux = async (pays: string): Promise<TableauSignau
   const r = await getJson<ReponseSignaux>(`/fdi/public/signaux?destination=${enc(pays)}&par_page=${DERNIERS}`);
   return { kpis: r.kpis, par_annee: r.par_annee, signaux: r.signaux };
 };
-/** Le classement des destinations africaines — le Sénégal y est toujours,
+/** Le classement des destinations africaines – le Sénégal y est toujours,
     épinglé par le serveur. De l'Afrique entière, la carte ne prend que lui. */
 export const chargerRangsAfrique = async (): Promise<RangSignaux[]> => {
   const r = await getJson<ReponseSignaux>(`/fdi/public/signaux?par_page=1`);

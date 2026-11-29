@@ -49,7 +49,7 @@ type PageAgenda = PageServeur<any> & {
 };
 
 // ── Frise chronologique des événements ────────────────────────────────────────
-// `complet` : tout l'agenda filtré est arrivé — les rendez-vous sans date
+// `complet` : tout l'agenda filtré est arrivé – les rendez-vous sans date
 // fixée, derniers de la frise, peuvent alors la fermer
 function FriseChronologique({ evenements, onOpen, onSurvol, prochainId, complet }: { evenements:any[]; onOpen:(e:any)=>void; onSurvol:(id:number)=>void; prochainId:number|null; complet:boolean }) {
   const ST: any = {
@@ -136,14 +136,14 @@ function FriseChronologique({ evenements, onOpen, onSurvol, prochainId, complet 
             <div style={{flex:1,minWidth:0}}>
               <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Date</p>
               <p data-marquee style={{fontSize:12,fontWeight:700,color:dateStr?txtC:"var(--gris)",fontVariantNumeric:"tabular-nums",overflow:"hidden",whiteSpace:"nowrap" as const}}>
-                <span style={{display:"inline-block"}}>{dateStr||"—"}</span>
+                <span style={{display:"inline-block"}}>{dateStr||"–"}</span>
               </p>
             </div>
             <div style={{width:1,alignSelf:"stretch",background:"var(--carte-douce)",margin:"0 14px"}}/>
             <div style={{flex:1,minWidth:0}}>
               <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Lieu</p>
               <p data-marquee style={{fontSize:12,fontWeight:700,color:lieu?txtC:"var(--gris)",overflow:"hidden",whiteSpace:"nowrap" as const}}>
-                <span style={{display:"inline-block"}}>{lieu||"—"}</span>
+                <span style={{display:"inline-block"}}>{lieu||"–"}</span>
               </p>
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function EvenementsPage() {
   const evenements = liste.elements;
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = liste;
   // Le prochain événement, deux portées, deux rôles : celui du filtre, la
-  // carte mise en avant dans la vue ; celui de l'agence, le badge du bandeau —
+  // carte mise en avant dans la vue ; celui de l'agence, le badge du bandeau –
   // filtrer sur un secteur ne doit pas faire proclamer au bandeau un « prochain
   // événement » qui n'est pas le vrai
   const premiere = liste.data?.pages[0] as PageAgenda | undefined;
@@ -282,7 +282,7 @@ export default function EvenementsPage() {
   const prechargerFiche = (id: number) => { queryClient.prefetchQuery(requeteDonnees(urlFiche(id))); };
   const [selId, setSelId] = useState<number | null>(null);
   const qFiche = useDonnees<Record<string, unknown>>(selId != null ? urlFiche(selId) : null);
-  // Elle s'ouvre complète — déjà là le plus souvent, demandée au survol — ou,
+  // Elle s'ouvre complète – déjà là le plus souvent, demandée au survol – ou,
   // passé 0,4 s, sur les champs de sa carte, le reste arrivant à sa place
   // (lib/ouvertureFiche)
   const ficheComplete = !!qFiche.data;
@@ -310,7 +310,7 @@ export default function EvenementsPage() {
   const toggleActivite = (v:string) => setActivitesSel(p=>p.includes(v)?p.filter(x=>x!==v):[...p,v]);
 
   // Les cartes de la liste, mémorisées : ouvrir ou fermer une fiche ne les
-  // redessine pas — l'entrée de la fiche n'attend pas soixante cartes
+  // redessine pas – l'entrée de la fiche n'attend pas soixante cartes
   const grilleCartes = useMemo(() => evenements.map(e=>{
                     const dateStr = e.date_debut
                       ? (e.date_debut===e.date_fin||!e.date_fin ? fmtDate(e.date_debut) : `${fmtDate(e.date_debut)} → ${fmtDate(e.date_fin)}`)
@@ -378,14 +378,14 @@ export default function EvenementsPage() {
                             <div style={{flex:1,minWidth:0}}>
                               <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Date</p>
                               <p data-marquee style={{fontSize:12.5,fontWeight:700,color:dateStr?txtC:"var(--gris)",fontVariantNumeric:"tabular-nums",overflow:"hidden",whiteSpace:"nowrap" as const}}>
-                                <span style={{display:"inline-block"}}>{dateStr||"—"}</span>
+                                <span style={{display:"inline-block"}}>{dateStr||"–"}</span>
                               </p>
                             </div>
                             <div style={{width:1,alignSelf:"stretch",background:"var(--carte-douce)",margin:"0 18px"}}/>
                             <div style={{flex:1,minWidth:0}}>
                               <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Lieu</p>
                               <p data-marquee style={{fontSize:12.5,fontWeight:700,color:lieu?txtC:"var(--gris)",overflow:"hidden",whiteSpace:"nowrap" as const}}>
-                                <span style={{display:"inline-block"}}>{lieu||"—"}</span>
+                                <span style={{display:"inline-block"}}>{lieu||"–"}</span>
                               </p>
                             </div>
                           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-// Lexique de l'investissement — page pleine page dans le style du Code des
+// Lexique de l'investissement – page pleine page dans le style du Code des
 // investissements (en-tête sur le fond, recherche + index A-Z). Les
 // termes sont stockés en base, édités depuis /admin/lexique et servis par
 // l'API GET /lexique.
@@ -49,7 +49,7 @@ export default function LexiquePage() {
     <div style={{ fontFamily: "var(--font-google-sans)", background: "var(--ds-fond, var(--champ))", minHeight: "100vh" }}>
       {/* Bandeau */}
       <BandeauDocument titre={<>Lexique de l&apos;investissement</>}
-        sousTitre={loading ? "Chargement…" : erreur ? "—" : `${termes.length} terme${termes.length > 1 ? "s" : ""} technique${termes.length > 1 ? "s" : ""} expliqué${termes.length > 1 ? "s" : ""}`}
+        sousTitre={loading ? "Chargement…" : erreur ? "–" : `${termes.length} terme${termes.length > 1 ? "s" : ""} technique${termes.length > 1 ? "s" : ""} expliqué${termes.length > 1 ? "s" : ""}`}
         outils={<>
           <RechercheBandeau q={q} setQ={setQ} ariaLabel="Rechercher un terme" />
           <div style={{ display: "flex", flexWrap: "nowrap", gap: 4, flex: 1, minWidth: 0, justifyContent: "space-between" }}>
@@ -74,9 +74,9 @@ export default function LexiquePage() {
           </div>
         </>} />
 
-      {/* Corps — pleine largeur */}
+      {/* Corps – pleine largeur */}
       {/* content-box : la marge s'ajoute à la largeur maximale au lieu d'y
-          être prise — le corps a ainsi, au pixel, la largeur du bandeau. */}
+          être prise – le corps a ainsi, au pixel, la largeur du bandeau. */}
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 40px 80px", boxSizing: "content-box" }}>
         <section className="ds-carte" style={{ marginTop: 0, padding: "36px 44px 48px", minHeight: 420 }}>
           {loading ? (

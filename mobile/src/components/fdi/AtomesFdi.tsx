@@ -1,13 +1,13 @@
-// Les briques visuelles des Investissements projetés — drapeaux, montants, et
+// Les briques visuelles des Investissements projetés – drapeaux, montants, et
 // les trois cartes de liste (projet, signal, investisseur).
 //
 // LES CARTES PARLENT LA LANGUE DE L'APP. Elles reprennent le gabarit de
 // Prospects, des Accords & Traités, des Zones et des Opportunités : contour
 // fin sans ombre, le nom en titre, un sous-titre gris qui le date, puis, sous
-// un filet, la rangée de faits — étiquette en petites capitales, valeur
+// un filet, la rangée de faits – étiquette en petites capitales, valeur
 // dessous. Qui passe des Prospects aux projets annoncés lit la même carte.
 //
-// NI PASTILLE DE CATÉGORIE NI SECTEUR — ni le stade d'un signal
+// NI PASTILLE DE CATÉGORIE NI SECTEUR – ni le stade d'un signal
 // (« Financement levé »), ni le type d'un projet (« Extension »), ni le
 // secteur d'activité : la carte dit qui, quand, d'où, combien ; le reste se
 // lit en clair dans la fiche, et se filtre.
@@ -41,10 +41,10 @@ export function PaysDrapeau({ iso, nom, style, taille = 14, lignes = 1 }: {
     <View style={s.pays}>
       <Drapeau iso={iso} taille={taille} />
       {/* Sur une ligne, le nom défile s'il ne tient pas ; sur plusieurs, il
-          se replie sans plafond — jamais coupé */}
+          se replie sans plafond – jamais coupé */}
       {lignes === 1
-        ? <TexteDefilant style={[s.paysNom, style]}>{nom || "—"}</TexteDefilant>
-        : <Text style={[s.paysNom, style]}>{nom || "—"}</Text>}
+        ? <TexteDefilant style={[s.paysNom, style]}>{nom || "–"}</TexteDefilant>
+        : <Text style={[s.paysNom, style]}>{nom || "–"}</Text>}
     </View>
   );
 }
@@ -62,9 +62,9 @@ function separerMontant(texte: string): [string, string] {
 export function Montant({ v, estime, unite, taille = 13.5, couleur }: {
   v: number | null; estime: boolean | null; unite: string; taille?: number; couleur?: string;
 }) {
-  if (v == null) return <Text style={[s.montant, { fontSize: taille, color: T.grisClair }]}>—</Text>;
+  if (v == null) return <Text style={[s.montant, { fontSize: taille, color: T.grisClair }]}>–</Text>;
   // Un montant en millions de dollars suit la règle commune (lib/format) :
-  // trois chiffres significatifs, et l'unité inférieure sous le million —
+  // trois chiffres significatifs, et l'unité inférieure sous le million –
   // 0,64 M$ se lit « 640 k$ », pas « 0,6 M$ »
   const [nombre, uniteLue] = unite === "M$" ? separerMontant(fmtMillionsUSD(v)) : [fmtMillions(v), unite];
   return (
@@ -83,24 +83,24 @@ export function Montant({ v, estime, unite, taille = 13.5, couleur }: {
 /** Un montant de carte, en millions de dollars, à la règle commune (trois
     chiffres significatifs) : « 56,6 M $ », « 1,42 Md $ », « 640 k $ ». */
 function montantCourt(v: number | null, estime: boolean | null): string {
-  if (v == null) return "—";
+  if (v == null) return "–";
   return `${estime ? "≈ " : ""}${fmtMillionsUSD(v)}`;
 }
 
 /** Des emplois de carte : « 415 », « ≈ 38 ». */
 function emploisCourts(v: number | null, estime: boolean | null): string {
-  if (v == null) return "—";
+  if (v == null) return "–";
   return `${estime ? "≈ " : ""}${fmtEntier(v)}`;
 }
 
 /** Un fait de la rangée basse. Un pays y porte son drapeau ; `poids` règle la
-    part de largeur — un nom de pays en demande plus qu'un montant. */
+    part de largeur – un nom de pays en demande plus qu'un montant. */
 type Fait = { label: string; valeur: string; iso?: string | null; vide?: boolean; poids?: number };
 
 const faitPays = (label: string, nom: string | null, iso: string | null, poids = 1.4): Fait =>
-  ({ label, valeur: nom ?? "—", iso, vide: !nom, poids });
+  ({ label, valeur: nom ?? "–", iso, vide: !nom, poids });
 
-/** Le gabarit des cartes de la plateforme — celui de Prospects et des
+/** Le gabarit des cartes de la plateforme – celui de Prospects et des
     Accords & Traités : le titre mène, le sous-titre situe ; sous le filet,
     les faits côte à côte, séparés d'un trait fin. */
 function Gabarit({ onPress, titre, sousTitre, faits, libelle }: {
@@ -138,8 +138,8 @@ function Gabarit({ onPress, titre, sousTitre, faits, libelle }: {
 /** Un projet annoncé. Le sous-titre le date ; les faits disent d'où il
     vient, combien, et combien d'emplois. Lu depuis
     la source, le pays d'en face devient la destination ; lu à l'échelle
-    d'une région, les deux pays s'affichent — une liste « Afrique » mêle
-    cinquante destinations — et les emplois restent dans la fiche. */
+    d'une région, les deux pays s'affichent – une liste « Afrique » mêle
+    cinquante destinations – et les emplois restent dans la fiche. */
 export function CarteProjetFdi({ p, onPress, avecDestination, sensSource }: {
   p: ProjetFdi; onPress: () => void; avecDestination?: boolean; sensSource?: boolean;
 }) {
@@ -153,7 +153,7 @@ export function CarteProjetFdi({ p, onPress, avecDestination, sensSource }: {
        montant,
        { label: "EMPLOIS", valeur: emploisCourts(p.emplois, p.emplois_estime), vide: p.emplois == null, poids: 0.8 }];
   return (
-    <Gabarit onPress={onPress} titre={p.entreprise ?? "—"}
+    <Gabarit onPress={onPress} titre={p.entreprise ?? "–"}
       sousTitre={moisEnClair(p.periode)}
       faits={faits}
       libelle={`${p.entreprise ?? "Projet"}, ${origine.nom ?? ""} vers ${destination.nom ?? ""}, ${moisEnClair(p.periode)}`} />
@@ -163,24 +163,24 @@ export function CarteProjetFdi({ p, onPress, avecDestination, sensSource }: {
 /** Un signal : les faits disent d'où part l'intention et où elle va. Les
     autres destinations ne disparaissent pas : leur nombre est dit. Pas de
     colonne montant : sept signaux sur dix n'en publient aucun. Le stade se
-    lit dans la fiche — et la lecture vocale le dit dès la carte. */
+    lit dans la fiche – et la lecture vocale le dit dès la carte. */
 export function CarteSignal({ s: sg, onPress }: { s: Signal; onPress: () => void }) {
   const stade = sg.natures[0];
   const court = stade?.court ?? stade?.libelle ?? null;
   const premiere = sg.destinations[0]?.libelle ?? null;
   const autres = sg.destinations.length > 1 ? ` +${sg.destinations.length - 1}` : "";
   return (
-    <Gabarit onPress={onPress} titre={sg.entreprise ?? "—"}
+    <Gabarit onPress={onPress} titre={sg.entreprise ?? "–"}
       sousTitre={moisEnClair(sg.periode)}
       faits={[
         faitPays("ORIGINE", sg.origine, sg.origine_iso, 1),
-        { label: "DESTINATION", valeur: premiere ? `${premiere}${autres}` : "—", vide: !premiere },
+        { label: "DESTINATION", valeur: premiere ? `${premiere}${autres}` : "–", vide: !premiere },
       ]}
       libelle={`${sg.entreprise ?? "Signal"}, ${court ?? ""}, ${sg.origine ?? ""} vers ${premiere ?? ""}, ${moisEnClair(sg.periode)}`} />
   );
 }
 
-/** Un investisseur — le groupe, non la filiale qui signe. Le sous-titre
+/** Un investisseur – le groupe, non la filiale qui signe. Le sous-titre
     donne ses années d'annonce, de la première à la dernière : un groupe dont
     la dernière annonce date de 2011 ne se prospecte pas comme celui qui a
     annoncé cette année. Deux faits : son pays d'origine et le nombre de

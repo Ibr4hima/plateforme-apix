@@ -1,14 +1,14 @@
-// ── Formatage des nombres — style unique de la plateforme ────────────────────
+// ── Formatage des nombres – style unique de la plateforme ────────────────────
 // Règles : locale fr-FR (virgule décimale, espaces de milliers), suffixes
 // « Md $ / M $ / k $ » avec espaces. Toute nouvelle vue doit passer par ces
 // helpers plutôt que redéfinir son propre formatteur.
 //
 // LA PRÉCISION D'UN MONTANT : TROIS CHIFFRES SIGNIFICATIFS. Un arrondi ne doit
-// jamais tromper. Des flux d'IDE de 0,64 M $ (640 000 $ — l'ordre
+// jamais tromper. Des flux d'IDE de 0,64 M $ (640 000 $ – l'ordre
 // des sortants du Sénégal en 2025) s'affichaient « 1 M $ », plus de la moitié en trop ;
 // 18,6 M $ devenait « 19 M $ », et 1 049 M $ « 1 Md $ ». La règle est celle
-// des tableaux financiers — aucune décimale à partir de 100, une entre 10 et
-// 100, deux en dessous de 10 —, et un montant qui ne vaut pas 1 dans son
+// des tableaux financiers – aucune décimale à partir de 100, une entre 10 et
+// 100, deux en dessous de 10 –, et un montant qui ne vaut pas 1 dans son
 // unité passe à l'unité inférieure au lieu de s'arrondir à 0 ou à 1 :
 // 0,64 M $ s'écrit « 640 k $ ». L'écart d'affichage ne dépasse jamais 0,5 %.
 // La même règle vaut dans l'app mobile (mobile/src/lib/format.ts). Les taux,
@@ -17,17 +17,17 @@
 
 const nf1 = (v: number) => v.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 
-// Nombre nu en fr-FR, « — » si absent. C'est LE formateur de base : tout ce
+// Nombre nu en fr-FR, « – » si absent. C'est LE formateur de base : tout ce
 // qui affiche un nombre sans suffixe doit passer par lui.
 export const nf = (v: number | null | undefined, d = 0) =>
-  v != null && isFinite(v) ? v.toLocaleString("fr-FR", { maximumFractionDigits: d }) : "—";
+  v != null && isFinite(v) ? v.toLocaleString("fr-FR", { maximumFractionDigits: d }) : "–";
 
 /** Le nombre de décimales qui garde trois chiffres significatifs. */
 export const decimalesSignificatives = (a: number): number => (a >= 100 ? 0 : a >= 10 ? 1 : 2);
 
 /** Un nombre à trois chiffres significatifs (au plus deux décimales), sans
     zéro final : 2,90 s'écrit « 2,9 ». Un négatif que l'arrondi efface
-    (−0,004) s'écrit « 0 » — `toLocaleString` rendait « -0 ». */
+    (−0,004) s'écrit « 0 » – `toLocaleString` rendait « -0 ». */
 export const nfSig = (v: number): string => {
   const s = v.toLocaleString("fr-FR", { maximumFractionDigits: decimalesSignificatives(Math.abs(v)) });
   return s === "-0" ? "0" : s;
@@ -41,8 +41,8 @@ type Paliers = readonly (readonly [string, number])[];
 const PALIERS_USD: Paliers = [["Md $", 1e9], ["M $", 1e6], ["k $", 1e3]];
 const PALIERS_FCFA: Paliers = [["Md FCFA", 1e9], ["M FCFA", 1e6], ["k FCFA", 1e3]];
 
-/** Un montant à l'échelle de ses paliers — ["Md", 1e9], ["M", 1e6]… : la
-    plus grande unité où il vaut au moins 1 —, en deux morceaux, le nombre et
+/** Un montant à l'échelle de ses paliers – ["Md", 1e9], ["M", 1e6]… : la
+    plus grande unité où il vaut au moins 1 –, en deux morceaux, le nombre et
     son unité. */
 function echelonneParts(v: number, paliers: Paliers, base: string): { nombre: string; unite: string } {
   const a = Math.abs(v);
@@ -57,44 +57,44 @@ function echelonne(v: number, paliers: Paliers, base: string): string {
   return unite ? `${nombre} ${unite}` : nombre;
 }
 
-// Montant en USD (valeur brute en dollars) — « 2,94 Md $ », « 640 k $ »
+// Montant en USD (valeur brute en dollars) – « 2,94 Md $ », « 640 k $ »
 export function fmtUSD(v?: number | null): string {
-  if (v == null || !isFinite(v)) return "—";
+  if (v == null || !isFinite(v)) return "–";
   return echelonne(v, PALIERS_USD, "$");
 }
 
 // Montant dont la valeur d'entrée est déjà en MILLIONS d'USD (séries CNUCED,
-// fDi) — 0,64 → « 640 k $ », 18,55 → « 18,6 M $ », 2 940 → « 2,94 Md $ »
+// fDi) – 0,64 → « 640 k $ », 18,55 → « 18,6 M $ », 2 940 → « 2,94 Md $ »
 export function fmtMillionsUSD(v?: number | null): string {
-  if (v == null || !isFinite(v)) return "—";
+  if (v == null || !isFinite(v)) return "–";
   return fmtUSD(v * 1e6);
 }
 
 /** Le même montant en deux morceaux, pour les fiches qui posent l'unité en
     petit à côté du chiffre : 2 940 → { nombre: "2,94", unite: "Md $" }. */
 export function fmtMillionsUSDParts(v?: number | null): { nombre: string; unite: string } {
-  if (v == null || !isFinite(v)) return { nombre: "—", unite: "" };
+  if (v == null || !isFinite(v)) return { nombre: "–", unite: "" };
   return echelonneParts(v * 1e6, PALIERS_USD, "$");
 }
 
 // ── FCFA ─────────────────────────────────────────────────────────────────────
 // Deux unités d'entrée coexistent selon la source, d'où deux noms explicites :
 // se tromper de formateur décale les montants d'un facteur mille sans que rien
-// ne le signale — c'est arrivé, le nom porte donc l'unité attendue.
+// ne le signale – c'est arrivé, le nom porte donc l'unité attendue.
 
-// Entrée en MILLIONS de FCFA (familles NACE) — 52,1 → « 52,1 M FCFA »,
+// Entrée en MILLIONS de FCFA (familles NACE) – 52,1 → « 52,1 M FCFA »,
 // 0,42 → « 420 k FCFA », 6 973,9 → « 6,97 Md FCFA »
 export function fmtMFCFA(v: number | null | undefined): string {
-  if (v == null || !isFinite(v)) return "—";
+  if (v == null || !isFinite(v)) return "–";
   return fmtFCFA(v * 1e6);
 }
 
-// Entrée en FCFA bruts (séries des graphes du tableau de bord, BDEF) — les
+// Entrée en FCFA bruts (séries des graphes du tableau de bord, BDEF) – les
 // mêmes paliers que les dollars : « 6 974 Md FCFA », « 52,1 M FCFA »,
 // « 420 k FCFA ». Il écrivait tout en milliards : 420 000 FCFA s'y lisaient
 // « 0 Md FCFA ».
 export function fmtFCFA(v: number | null | undefined): string {
-  if (v == null || !isFinite(v)) return "—";
+  if (v == null || !isFinite(v)) return "–";
   return echelonne(v, PALIERS_FCFA, "FCFA");
 }
 
@@ -124,22 +124,22 @@ export function nfEchelle(v: number, facteur: number): string {
   return nfSig(x);
 }
 
-// Poids en tonnes (NACE) : Mt / kt / t, à la précision des montants — l'écriture
+// Poids en tonnes (NACE) : Mt / kt / t, à la précision des montants – l'écriture
 // à l'entier faisait de 1 499 t « 1 kt »
 export function fmtTonnes(v: number | null | undefined): string {
-  if (v == null || !isFinite(v)) return "—";
+  if (v == null || !isFinite(v)) return "–";
   return echelonne(v, [["Mt", 1e6], ["kt", 1e3]], "t");
 }
 
 // Grandeur sans devise (étiquettes et tooltips multi-unités : population, USD,
-// %…) — même précision que les montants : « 2,94 Md », « 640 k »
+// %…) – même précision que les montants : « 2,94 Md », « 640 k »
 export function fmtCompact(v?: number | null): string {
-  if (v == null || !isFinite(v)) return "—";
+  if (v == null || !isFinite(v)) return "–";
   return echelonne(v, [["Md", 1e9], ["M", 1e6], ["k", 1e3]], "");
 }
 
 // Graduations d'axe (compact, sans espace, pour ne pas déborder des marges).
-// Elles restent à une décimale : ce sont des valeurs rondes — 250k, 1,5Md —,
+// Elles restent à une décimale : ce sont des valeurs rondes – 250k, 1,5Md –,
 // que trois chiffres significatifs n'éclaireraient pas davantage.
 export function fmtAxe(v: number): string {
   const a = Math.abs(v);
@@ -149,7 +149,7 @@ export function fmtAxe(v: number): string {
   return `${Math.round(v)}`;
 }
 
-// Les grandeurs « par habitant » s'écrivent en entier — 2 873,6 $ et non
+// Les grandeurs « par habitant » s'écrivent en entier – 2 873,6 $ et non
 // 2,87 k $. L'abréviation n'y gagne qu'un caractère et perd le détail : entre
 // deux pays proches, l'écart de PIB par habitant se lit au dollar près. Le
 // partage se fait par CODE d'indicateur et non par unité, car « USD » sert
@@ -161,11 +161,11 @@ const PAR_HABITANT = new Set(["pib_hab"]);
 // `code` est facultatif : il ne sert qu'aux indicateurs dont le rendu ne se
 // déduit pas de la seule unité.
 export function fmtUnite(valeur: number | null | undefined, unite: string, code?: string): string {
-  if (valeur === null || valeur === undefined || isNaN(valeur)) return "—";
+  if (valeur === null || valeur === undefined || isNaN(valeur)) return "–";
   const v = valeur;
   // LA VIRGULE DÉCIMALE, et non le point : « +4,3 % ». `toFixed` écrit à
   // l'anglaise, et le défaut se voyait sur chaque taux de croissance de la
-  // plateforme — fiche pays, statistiques, flux bilatéraux.
+  // plateforme – fiche pays, statistiques, flux bilatéraux.
   if (unite === "%") return `${v > 0 ? "+" : ""}${v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
   if (unite === "USD") {
     if (code && PAR_HABITANT.has(code)) return `${v.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} $`;
@@ -183,8 +183,8 @@ export function fmtUnite(valeur: number | null | undefined, unite: string, code?
 
 // ── Dates fr-FR (format court par défaut : « 5 août 2016 » → « 5 août 2016 ») ─
 // Deux conventions officielles seulement : courte (listes, cards) et longue
-// (fiches détaillées). Renvoie "" si la date est absente — les vues gèrent
-// leur propre marqueur de vide (« — », « Non définie »…).
+// (fiches détaillées). Renvoie "" si la date est absente – les vues gèrent
+// leur propre marqueur de vide (« – », « Non définie »…).
 export function fmtDate(d?: string | null): string {
   if (!d) return "";
   const [y, m, j] = d.split("-").map(Number);
@@ -192,7 +192,7 @@ export function fmtDate(d?: string | null): string {
 }
 
 /** « 1er mars », et non « 1 mars » : le premier jour du mois s'écrit en
-    ordinal, en français — le système ne le fait pas. Même règle que
+    ordinal, en français – le système ne le fait pas. Même règle que
     l'application mobile. */
 export const premierDuMois = (texte: string): string =>
   texte.replace(/(^|[\s(])1(?= (?:janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc))/g, "$11er");
@@ -221,7 +221,7 @@ export function fmtPlageDates(debut?: string | null, fin?: string | null): strin
   return `${fmtDate(debut)} → ${fmtDate(fin)}`;
 }
 
-/** La même plage, mois en toutes lettres — pour un en-tête, où la place ne
+/** La même plage, mois en toutes lettres – pour un en-tête, où la place ne
     manque pas : « 6 → 10 juin 2026 », « 28 février → 3 mars 2026 ». */
 export function fmtPlageDatesLongue(debut?: string | null, fin?: string | null): string {
   if (!debut) return fin ? fmtDateLong(fin) : "";
@@ -252,14 +252,14 @@ export function dureeDepuis(d: string): string {
   return ans >= 1 ? `${ans} an${ans > 1 ? "s" : ""}` : `${mois} mois`;
 }
 
-/** La date est-elle passée (ou est-ce aujourd'hui) ? Une date à venir — une
-    saisie erronée — n'a pas d'ancienneté à afficher. */
+/** La date est-elle passée (ou est-ce aujourd'hui) ? Une date à venir – une
+    saisie erronée – n'a pas d'ancienneté à afficher. */
 export function estPassee(d: string): boolean {
   const [a, m, j] = d.split("-").map(Number);
   return new Date(a, m - 1, j) <= new Date();
 }
 
-/** Période réellement couverte par des séries de graphe — « 2004–2023 » —, pour
+/** Période réellement couverte par des séries de graphe – « 2004–2023 » –, pour
     la pastille des cartes statiques. Seuls les points renseignés comptent : une
     borne de filtre sans donnée annoncerait une profondeur qui n'existe pas. */
 export function plageAnnees<S extends { data?: readonly { annee: number; valeur: number | null }[] | null }>(

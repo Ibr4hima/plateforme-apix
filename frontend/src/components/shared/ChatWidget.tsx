@@ -1,6 +1,6 @@
 "use client";
 
-// Assistant IA de la plateforme — lanceur (logo Claude) + panneau de chat,
+// Assistant IA de la plateforme – lanceur (logo Claude) + panneau de chat,
 // fait pour être monté globalement (dans Providers.tsx), donc présent sur
 // toutes les pages. Il est RETIRÉ du site pour le moment : plus rien ne le
 // monte, mais il reste prêt à revenir.

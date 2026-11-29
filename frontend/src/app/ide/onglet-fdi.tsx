@@ -1,13 +1,13 @@
 "use client";
 
-// Investissements projetés — les projets annoncés relevés par fDi Markets
+// Investissements projetés – les projets annoncés relevés par fDi Markets
 // (Financial Times).
 //
 // Ce que cette page dit et que « Investissements réalisés » ne dit pas : la
 // CNUCED mesure ce qui est ENTRÉ, une fois l'argent versé et compté dans la
 // balance des paiements ; fDi relève ce qui a été ANNONCÉ, projet par projet,
 // avec son entreprise, son secteur et son pays. Les deux ne se contredisent
-// pas — ils regardent deux moments différents de la même décision.
+// pas – ils regardent deux moments différents de la même décision.
 //
 // UNE SEULE QUESTION. Un projet a deux pays, celui d'où part l'investissement
 // et celui où il arrive ; cette page ne pose que la seconde question : qu'un
@@ -45,7 +45,7 @@ type SousCompte = Compte & { secteur: string };
 /** Un pays du périmètre, avec son rattachement géographique. Le groupement
     vient de ref_pays et de nulle part ailleurs : c'est le seul du produit, et
     un pays ne doit pas changer de région d'un écran à l'autre. L'un comme
-    l'autre peuvent manquer — l'écran range alors le pays sous « Autre ». */
+    l'autre peuvent manquer – l'écran range alors le pays sous « Autre ». */
 type ComptePays = Compte & { continent: string | null; region_geo: string | null };
 type Perimetre = {
   sens: string; annees: [number | null, number | null]; total_projets: number;
@@ -75,7 +75,7 @@ type Reponse = {
   projets: Projet[];
 };
 
-/** LA VUE « ENTREPRISES » EST RETIRÉE POUR LE MOMENT, à la demande — pas
+/** LA VUE « ENTREPRISES » EST RETIRÉE POUR LE MOMENT, à la demande – pas
     supprimée. Son code reste en place : la vue (vue-entreprises-publiques.tsx),
     ses filtres, sa fiche, son rapport (ide/rapport-entreprises) et les routes
     du service. La remettre tient à ce drapeau.
@@ -104,12 +104,12 @@ const TITRE_SS = { fontSize: 11, fontWeight: 700, color: "var(--gris)",
     chercher s'il y descend. */
 const PAYS_REFERENCE = "Sénégal";
 
-/** L'état que l'adresse porte à l'ouverture de l'onglet — vue, pays, période,
+/** L'état que l'adresse porte à l'ouverture de l'onglet – vue, pays, période,
     facettes, filtres des signaux et des entreprises.
 
     IL EST LU AVANT LE PREMIER RENDU, d'un bloc. Un effet le reprenait après
     l'affichage : revenir du rapport montrait d'abord les projets du Sénégal,
-    sans filtre, puis basculait sur la vue et les filtres qu'on avait laissés —
+    sans filtre, puis basculait sur la vue et les filtres qu'on avait laissés –
     et chaque état intermédiaire lançait ses propres requêtes. */
 function etatDepuisAdresse(p: URLSearchParams) {
   const liste = (cle: string) => (p.get(cle) ?? "").split("|").filter(Boolean);
@@ -117,7 +117,7 @@ function etatDepuisAdresse(p: URLSearchParams) {
     .filter(([a, b]) => a && b).map(([secteur, nom]) => ({ secteur, nom }));
   const nombre = (cle: string) => (p.get(cle) ? Number(p.get(cle)) : null);
   // « volet » nomme la vue ouverte ; « vue » la portait avant, et les liens
-  // déjà partagés la portent encore — on les lit toujours.
+  // déjà partagés la portent encore – on les lit toujours.
   const v = p.get("volet") ?? p.get("vue");
   return {
     vue: (v === "signaux" || (v === "entreprises" && VUE_ENTREPRISES) ? v : "projets") as "projets" | "signaux" | "entreprises",
@@ -159,7 +159,7 @@ const rangContinent = (c: string) => {
 
 /** L'en-tête repliable d'une région.
 
-    Mêmes mesures que la colonne de filtres des Investissements réalisés —
+    Mêmes mesures que la colonne de filtres des Investissements réalisés –
     même hauteur de barre, même chevron, même pastille de sélection. Les deux
     onglets se lisent côte à côte, et deux échelles pour la même liste donnent
     l'impression de deux produits. */
@@ -180,7 +180,7 @@ const BarreRepli = ({ titre, ouvert, onBasculer }: {
 );
 
 export default function OngletFdi({ onVue }: {
-  /** La page a besoin de savoir quelle vue est ouverte — le bouton « Rapport »
+  /** La page a besoin de savoir quelle vue est ouverte – le bouton « Rapport »
       ne vaut que pour les projets. Elle ne peut pas le lire dans l'URL : la vue
       s'y écrit par « history.replaceState », qui ne déclenche aucun rendu chez
       le parent. On le lui dit donc explicitement. */
@@ -207,14 +207,14 @@ export default function OngletFdi({ onVue }: {
   const [sens, setSens] = useState<"destination" | "source">(depart.sens);
   // LE SÉNÉGAL EST POSÉ D'EMBLÉE, sans attendre le périmètre. Le pays restait
   // vide jusqu'à l'arrivée de la liste des pays : l'écran demandait donc
-  // d'abord TOUT le relevé — seize mille projets, les chiffres de l'Afrique
-  // entière —, les affichait, puis redemandait ceux du Sénégal. Deux allers et
+  // d'abord TOUT le relevé – seize mille projets, les chiffres de l'Afrique
+  // entière –, les affichait, puis redemandait ceux du Sénégal. Deux allers et
   // retours, et des chiffres faux à l'écran entre les deux. `paysSuppose` dit
   // que ce pays n'a pas encore été confronté au périmètre (voir plus bas).
   const [pays, setPays] = useState<string | null>(depart.pays ?? (depart.region ? null : PAYS_REFERENCE));
   const [paysSuppose, setPaysSuppose] = useState(!depart.pays && !depart.region);
-  // LA DESTINATION SE LIT À DEUX ÉCHELLES. Un pays — « que reçoit le Sénégal » —
-  // ou une région entière — « que reçoit l'Afrique de l'Ouest ». C'est la même
+  // LA DESTINATION SE LIT À DEUX ÉCHELLES. Un pays – « que reçoit le Sénégal » –
+  // ou une région entière – « que reçoit l'Afrique de l'Ouest ». C'est la même
   // question posée plus haut, et non un filtre de plus : les deux échelles
   // s'excluent, une seule part dans l'adresse, et l'écran n'affiche jamais les
   // deux listes à la fois.
@@ -232,13 +232,13 @@ export default function OngletFdi({ onVue }: {
   // LA PÉRIODE CHOISIE, OU RIEN. `null` veut dire « toute la période » : les
   // bornes affichées viennent alors du périmètre, pendant le rendu. Elles
   // étaient recopiées dans cet état par un effet, ce qui relançait périmètre
-  // et projets une troisième fois — pour les mêmes données, bornes explicites.
+  // et projets une troisième fois – pour les mêmes données, bornes explicites.
   const [anneeMin, setAnneeMin] = useState<number | null>(depart.anneeMin);
   const [anneeMax, setAnneeMax] = useState<number | null>(depart.anneeMax);
   // Le projet dont la fiche est ouverte. Il vit dans un petit magasin
   // (lib/magasinFiche) : seul l'hôte de la fiche s'y abonne, et l'ouvrir ou la
-  // fermer ne réaffiche plus l'onglet — sa colonne de filtres et ses trente
-  // cartes —, ce qui se faisait pendant l'entrée même de la fiche.
+  // fermer ne réaffiche plus l'onglet – sa colonne de filtres et ses trente
+  // cartes –, ce qui se faisait pendant l'entrée même de la fiche.
   const [ficheProjet] = useState(() => creerMagasinFiche<Projet>());
   // La page de la liste. Les compteurs, eux, portent sur TOUT le filtre : on
   // pagine ce qu'on lit, pas ce qu'on compte.
@@ -257,7 +257,7 @@ export default function OngletFdi({ onVue }: {
   // qui n'y a aucun projet.
   // Ce que la hiérarchie sectorielle transmet : les secteurs retenus EN ENTIER
   // d'un côté, les sous-secteurs retenus de l'autre. Un secteur où l'on est
-  // descendu sort de la première liste — sinon le OU de la requête le
+  // descendu sort de la première liste – sinon le OU de la requête le
   // ramènerait tout entier, et la précision serait sans effet.
   const selectionSectorielle = useMemo(() => {
     const precises = new Set(sousSecteurs.map(s => s.secteur));
@@ -297,12 +297,12 @@ export default function OngletFdi({ onVue }: {
   // Ouvrir sur l'Afrique du Sud parce qu'elle compte le plus de projets
   // obligeait à changer de pays avant de commencer à lire.
   //
-  // À défaut — un sens de lecture où le Sénégal n'est pas relevé — le mieux
+  // À défaut – un sens de lecture où le Sénégal n'est pas relevé – le mieux
   // fourni reprend la place, plutôt que de laisser l'écran vide.
   //
   // Une seule fois, à la première réponse du périmètre : depuis que les
   // facettes cascadent, un pays peut sortir de la liste parce qu'un autre
-  // filtre l'a vidé — basculer alors sur un voisin déplacerait le lecteur sans
+  // filtre l'a vidé – basculer alors sur un voisin déplacerait le lecteur sans
   // qu'il l'ait demandé.
   //
   // PENDANT LE RENDU, et non dans un effet : l'ajustement se fait avant
@@ -317,7 +317,7 @@ export default function OngletFdi({ onVue }: {
     } else if (!pays) setPays(mieux);
     // À L'ÉCHELLE DES RÉGIONS, LA MÊME RÈGLE : celle du Sénégal d'abord. Le cas
     // n'arrive qu'à la reprise d'une adresse qui dit l'échelle sans dire la
-    // région — le clic sur « Régions », lui, la choisit lui-même.
+    // région – le clic sur « Régions », lui, la choisit lui-même.
     if (echelle === "regions" && !region) {
       const ref = per.pays.find(p => p.nom === PAYS_REFERENCE) ?? per.pays[0];
       const r = ref.continent ?? ref.region_geo ?? null;
@@ -326,8 +326,8 @@ export default function OngletFdi({ onVue }: {
   }
 
   // Changer de sens change de périmètre : le pays retenu n'y existe pas
-  // forcément. On repart du Sénégal, supposé — la réponse du périmètre le
-  // confirmera ou donnera le mieux fourni — plutôt que de vider le pays, ce
+  // forcément. On repart du Sénégal, supposé – la réponse du périmètre le
+  // confirmera ou donnera le mieux fourni – plutôt que de vider le pays, ce
   // qui redemandait d'abord tout le relevé.
   const changerSens = (v: "destination" | "source") => {
     if (v === sens) return;
@@ -366,7 +366,7 @@ export default function OngletFdi({ onVue }: {
     + (rechercheD.trim() ? 1 : 0)
     + (periodeChoisie ? 1 : 0);
   const nbFiltres = nbFiltresProjets;
-  // L'état de la page s'écrit dans l'URL — vue, pays, période, facettes,
+  // L'état de la page s'écrit dans l'URL – vue, pays, période, facettes,
   // recherche. Trois raisons : le lien devient partageable, F5 ne perd rien,
   // et le rapport peut ramener EXACTEMENT ici, filtres compris.
   useEffect(() => {
@@ -378,7 +378,7 @@ export default function OngletFdi({ onVue }: {
     };
     // LA VUE S'ÉCRIT SOUS « volet », PAS SOUS « vue ». Cette clef-là est celle
     // de la page (vue Pays / Secteurs des investissements réalisés) : en la
-    // réécrivant ici, on effaçait le choix de la page — passer par « projetés »
+    // réécrivant ici, on effaçait le choix de la page – passer par « projetés »
     // puis revenir ramenait sur la vue Pays, alors qu'on avait quitté
     // Secteurs. Une ancienne adresse « vue=signaux » est reprise à l'ouverture
     // (etatDepuisAdresse) puis retirée, pour qu'elle ne revienne pas démentir
@@ -395,12 +395,12 @@ export default function OngletFdi({ onVue }: {
     poser("act", activites.join("|"));
     // PLUS DE FILTRE SUR LE TYPE DE PROJET (nouvelle implantation,
     // extension…), retiré de la colonne à la demande. Une adresse d'avant le
-    // porte encore : la clef est effacée, et n'est plus lue — un filtre
+    // porte encore : la clef est effacée, et n'est plus lue – un filtre
     // appliqué sans être affiché fausserait la liste à l'insu du lecteur.
     poser("typ", null);
     poser("q", rechercheD.trim());
     // LES FILTRES DES SIGNAUX Y VONT AUSSI, préfixés pour ne pas se confondre
-    // avec ceux des projets — « sec » et « act » sont déjà pris, et deux vues
+    // avec ceux des projets – « sec » et « act » sont déjà pris, et deux vues
     // qui écriraient la même clef se marcheraient dessus au rechargement.
     //
     // Deux raisons, et la seconde a décidé : le lien devient partageable et F5
@@ -417,7 +417,7 @@ export default function OngletFdi({ onVue }: {
     // ET CEUX DES ENTREPRISES, préfixés de la même façon. Ils n'y étaient pas :
     // la vue n'avait pas de rapport quand ces clefs ont été écrites, et son
     // état mourait donc au rechargement. Maintenant qu'elle en a un, l'oubli se
-    // voyait — le rapport des investisseurs lisait une adresse où rien n'était
+    // voyait – le rapport des investisseurs lisait une adresse où rien n'était
     // écrit, et sortait invariablement sur tout le relevé.
     poser("e_ori", filtresEntreprises.origines.join("|"));
     poser("e_dest", filtresEntreprises.destinations.join("|"));
@@ -446,7 +446,7 @@ export default function OngletFdi({ onVue }: {
   // rouge remettait à zéro une colonne qu'on n'avait pas sous les yeux.
   //
   // Le pays d'observation des projets n'est PAS compté : il n'est pas un
-  // filtre qu'on ajoute mais le sujet de la page — il y en a toujours un, et
+  // filtre qu'on ajoute mais le sujet de la page – il y en a toujours un, et
   // « réinitialiser » ne doit pas laisser l'écran sans pays.
   const filtresDeLaVue = {
     projets: {
@@ -473,7 +473,7 @@ export default function OngletFdi({ onVue }: {
   }[vue];
 
   // Le pays de référence est épinglé au-dessus ; il n'est pas retiré des
-  // groupes pour autant — il garde sa place dans sa région, où l'œil ira le
+  // groupes pour autant – il garde sa place dans sa région, où l'œil ira le
   // chercher s'il y descend, mais s'y montre inerte pour ne pas laisser croire
   // à deux entrées différentes.
   const paysFiltres = (per?.pays ?? []).filter(p =>
@@ -482,14 +482,14 @@ export default function OngletFdi({ onVue }: {
   const paysGroupes = groupByContinent(paysFiltres);
   // Une recherche ouvre les continents : chercher « Kenya » pour tomber sur des
   // en-têtes repliés serait une réponse sans réponse. Hors recherche, seul le
-  // continent du pays retenu s'ouvre — celui qu'on est en train de lire.
+  // continent du pays retenu s'ouvre – celui qu'on est en train de lire.
   // Continents et régions se replient de la même façon et partagent donc un
   // seul état. La clef d'une région porte son continent : deux continents
   // pourraient nommer une région pareil sans qu'elles se confondent.
   // LES RÉGIONS DIRECTEMENT, SANS LE CONTINENT AU-DESSUS. Le relevé ne couvre
   // qu'un continent : « Afrique » ne distinguait rien et coûtait un clic avant
-  // d'atteindre quoi que ce soit. Les régions restent rangées par continent —
-  // celles d'un même continent se suivent — mais se lisent d'emblée.
+  // d'atteindre quoi que ce soit. Les régions restent rangées par continent –
+  // celles d'un même continent se suivent – mais se lisent d'emblée.
   //
   // La clef garde le continent : deux continents peuvent nommer une région
   // pareil, et un jour où le relevé en couvrira deux, rien ne se confondra.
@@ -499,7 +499,7 @@ export default function OngletFdi({ onVue }: {
       // Le compte d'une région est la SOMME de ses pays, et il peut l'être :
       // un projet n'a qu'un pays de destination, donc aucun n'est compté deux
       // fois. C'est aussi ce que le service renvoie quand on retient la
-      // région — vérifié zone par zone —, et la colonne ne peut donc pas
+      // région – vérifié zone par zone –, et la colonne ne peut donc pas
       // annoncer un total que la liste dépliée démentirait.
       nb: (dedans as ComptePays[]).reduce((t, p) => t + p.nb, 0),
     })))
@@ -511,7 +511,7 @@ export default function OngletFdi({ onVue }: {
   // passant de « Pays » à « Régions » en ferait disparaître quatre sur cinq.
   const zones = aplatirZones(per?.pays ?? []);
   // LE CONTINENT COIFFE SES RÉGIONS, et se retient comme elles. Son total est
-  // la somme des leurs — un projet n'a qu'une destination, donc aucun n'est
+  // la somme des leurs – un projet n'a qu'une destination, donc aucun n'est
   // compté deux fois, et c'est bien ce que le service rend quand on le retient.
   //
   // Il vient du RÉFÉRENTIEL, jamais d'une constante : le jour où le relevé
@@ -535,7 +535,7 @@ export default function OngletFdi({ onVue }: {
   const [ouverts, setOuverts] = useState<Set<string>>(new Set());
   // Les continents REPLIÉS, et non les ouverts : à cette échelle la liste
   // s'ouvre déployée, et l'ensemble vide est donc le bon état de départ. Deux
-  // états plutôt qu'un seul retourné selon l'échelle — une même structure qui
+  // états plutôt qu'un seul retourné selon l'échelle – une même structure qui
   // voudrait dire « ouvert » ici et « fermé » là se relit très mal.
   const [replies, setReplies] = useState<Set<string>>(new Set());
   const replier = (cle: string) => setReplies(prev => {
@@ -559,7 +559,7 @@ export default function OngletFdi({ onVue }: {
   //
   // « DESTINATION », ET NON PLUS « PAYS DESTINATAIRE » : le filtre se lit
   // maintenant à deux échelles, et le titre ne pouvait plus nommer l'une des
-  // deux. Il dit le RÔLE — où va l'investissement —, le sélecteur juste en
+  // deux. Il dit le RÔLE – où va l'investissement –, le sélecteur juste en
   // dessous dit à quelle maille on le regarde.
   const dansCeSens = sens === "destination"
     ? { filtre: "Destination", partenaire: "Pays d'origine" }
@@ -567,7 +567,7 @@ export default function OngletFdi({ onVue }: {
   const libellePartenaire = dansCeSens.partenaire;
 
   const tag = d?.kpis?.annees?.[0] != null
-    ? (d.kpis.annees[0] === d.kpis.annees[1] ? `${d.kpis.annees[0]}` : `${d.kpis.annees[0]} — ${d.kpis.annees[1]}`)
+    ? (d.kpis.annees[0] === d.kpis.annees[1] ? `${d.kpis.annees[0]}` : `${d.kpis.annees[0]} – ${d.kpis.annees[1]}`)
     : undefined;
 
   return (
@@ -646,7 +646,7 @@ export default function OngletFdi({ onVue }: {
 
               {/* LA PÉRIODE OUVRE LA COLONNE, avant le pays : c'est le cadre
                   dans lequel tout le reste se lit. « Ce que le Sénégal
-                  reçoit » ne veut rien dire sans dire de quand — un projet
+                  reçoit » ne veut rien dire sans dire de quand – un projet
                   annoncé en 2005 et un de 2026 ne se lisent pas de la même
                   façon.
 
@@ -675,17 +675,17 @@ export default function OngletFdi({ onVue }: {
                 <span style={{ ...TITRE_SS, display: "block", marginBottom: 8 }}>{dansCeSens.filtre}</span>
                 {/* À QUELLE MAILLE ON REGARDE. « Pays » est la lecture
                     historique, inchangée ; « Régions » pose la même question
-                    un cran au-dessus — ce que reçoit toute l'Afrique de
+                    un cran au-dessus – ce que reçoit toute l'Afrique de
                     l'Ouest, et non ce que reçoit le Sénégal.
 
                     DEUX BOUTONS PLUTÔT QU'UN NIVEAU DE PLUS DANS LA LISTE.
                     Rendre les en-têtes de région cliquables aurait mêlé deux
-                    gestes sur un même objet — déplier, et retenir — et l'on
+                    gestes sur un même objet – déplier, et retenir – et l'on
                     n'aurait plus su ce qu'un clic allait faire.
 
                     Changer d'échelle EMPORTE LA SÉLECTION D'EN FACE : les
                     deux ne peuvent pas valoir ensemble, et l'écran ne montre
-                    jamais les deux listes. Mais elle n'est pas oubliée —
+                    jamais les deux listes. Mais elle n'est pas oubliée –
                     revenir à « Pays » rend le pays qu'on lisait. */}
                 <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
                   {([{ v: "pays", l: "Pays" }, { v: "regions", l: "Régions" }] as const).map(o => (
@@ -698,7 +698,7 @@ export default function OngletFdi({ onVue }: {
                         // QU'ON LISAIT. Monter d'un cran depuis le Sénégal
                         // donnait l'Afrique de l'Ouest ; c'était déjà
                         // restreindre. « Régions » ouvre donc sur le plus
-                        // large — tout le relevé — et l'on descend ensuite.
+                        // large – tout le relevé – et l'on descend ensuite.
                         if (o.v === "regions" && !region) {
                           const p = (per?.pays ?? []).find(x => x.nom === (pays ?? PAYS_REFERENCE));
                           setRegion(p?.continent ?? continents[0]?.nom ?? null);
@@ -712,13 +712,13 @@ export default function OngletFdi({ onVue }: {
                      l'Afrique » est la première question ; « que reçoit
                      l'Afrique de l'Ouest » la seconde. La liste ne portait
                      que la seconde, et l'on ne pouvait donc pas lire le
-                     relevé entier à cette échelle — il fallait repasser en
+                     relevé entier à cette échelle – il fallait repasser en
                      « Pays » et n'en choisir aucun, ce que rien n'indiquait.
 
                      LE CONTINENT EST RETENU PAR DÉFAUT : c'est le plus large,
                      et l'on restreint depuis le large. Il n'est pas un
                      en-tête décoratif mais une ligne cliquable comme les
-                     autres, avec son propre total — la somme de ses régions.
+                     autres, avec son propre total – la somme de ses régions.
 
                      LA PASTILLE NE CHANGE PAS DE COULEUR D'UN NIVEAU À
                      L'AUTRE. C'est le retrait et le rail qui disent la
@@ -882,14 +882,14 @@ export default function OngletFdi({ onVue }: {
            ? <VueEntreprisesPubliques filtres={filtresEntreprises}
                onChange={setFiltresEntreprises} /> : (
             <>
-              {/* En-tête : le pays et la période couverte — et la recherche
+              {/* En-tête : le pays et la période couverte – et la recherche
                   sur la même ligne, alignée à droite. Sans étiquette de
                   qualification (« Projets reçus ») : la vue le dit déjà, et le
                   titre n'a pas à le répéter. */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const, marginBottom: 20 }}>
                 <span style={{ width: 9, height: 9, borderRadius: "50%", background: "var(--bleu-action)", flexShrink: 0 }} />
                 <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.1 }}>
-                  {(echelle === "regions" ? region : pays) ?? "—"}
+                  {(echelle === "regions" ? region : pays) ?? "–"}
                 </h2>
                 {tag && <BadgePeriode>{tag}</BadgePeriode>}
                 <div style={{ marginLeft: "auto", position: "relative" as const, minWidth: 200, flex: "0 1 300px" }}>
@@ -947,12 +947,12 @@ export default function OngletFdi({ onVue }: {
     son unité petite à côté. Une valeur estimée par fDi ne se distingue plus
     d'une valeur déclarée (ni « ≈ », ni infobulle), à la demande.
     Les millions de dollars suivent la règle commune (lib/format) : 0,64 M$
-    s'écrit « 640 k $ », 2 940 M$ « 2,94 Md $ » — à une décimale, le premier
+    s'écrit « 640 k $ », 2 940 M$ « 2,94 Md $ » – à une décimale, le premier
     devenait « 0,6 M$ ». Un effectif (« postes ») garde son écriture. */
 function Montant({ v, unite, taille = 16 }: {
   v: number | null; unite: string; taille?: number;
 }) {
-  if (v == null) return <span style={{ fontSize: taille, fontWeight: 700, color: "var(--gris)" }}>—</span>;
+  if (v == null) return <span style={{ fontSize: taille, fontWeight: 700, color: "var(--gris)" }}>–</span>;
   const { nombre, unite: suffixe } = unite === "M$"
     ? fmtMillionsUSDParts(v)
     : { nombre: v.toLocaleString("fr-FR", { maximumFractionDigits: 1 }), unite };
@@ -970,8 +970,8 @@ function Montant({ v, unite, taille = 16 }: {
 /** Un projet, en tuile.
 
     Elle répond à quatre questions et s'arrête là : QUI investit, D'OÙ il
-    vient, DANS QUOI, COMBIEN. Le reste — sous-secteur, type et nature de
-    l'implantation, description — appartient à la fiche : une tuile qui dit
+    vient, DANS QUOI, COMBIEN. Le reste – sous-secteur, type et nature de
+    l'implantation, description – appartient à la fiche : une tuile qui dit
     tout ne se parcourt plus, elle se lit, et il y en a deux cent trente-cinq.
     Le type (« Nouvelle implantation », « Extension »…) a quitté la tuile pour
     la même raison : une pastille sur chacune, et la grille devenait une
@@ -991,9 +991,9 @@ function CarteProjet({ p, onOuvrir, libellePartenaire }: {
       </span>
 
       <h3 style={{ fontSize: 15.5, fontWeight: 700, color: "var(--encre)", lineHeight: 1.25,
-        letterSpacing: "-0.01em" }}>{p.entreprise ?? "—"}</h3>
+        letterSpacing: "-0.01em" }}>{p.entreprise ?? "–"}</h3>
 
-      {/* Le pied, en deux colonnes séparées par un filet vertical — la forme
+      {/* Le pied, en deux colonnes séparées par un filet vertical – la forme
           des cartes d'entreprise de la plateforme. D'OÙ vient l'investissement
           d'abord, COMBIEN ensuite : le pays situe, le montant qualifie. */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14,
@@ -1002,13 +1002,13 @@ function CarteProjet({ p, onOuvrir, libellePartenaire }: {
           <span style={{ ...ETIQ, display: "block", marginBottom: 4 }}>{libellePartenaire}</span>
           {/* Le drapeau, comme sur les cartes de signaux : dans une grille de
               trente pays, il se repère avant le nom. Un pays non rattaché n'en
-              a pas — la place n'est pas réservée pour autant, sans quoi les
+              a pas – la place n'est pas réservée pour autant, sans quoi les
               noms ne s'aligneraient plus. */}
           <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13.5,
             fontWeight: 700, color: "var(--encre)", overflow: "hidden" }}>
             <DrapeauPays iso={p.partenaire_iso} nom={p.partenaire ?? ""} taille={14} sansIso="rien" />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis",
-              whiteSpace: "nowrap" as const }}>{p.partenaire ?? "—"}</span>
+              whiteSpace: "nowrap" as const }}>{p.partenaire ?? "–"}</span>
           </span>
         </div>
         <div style={{ minWidth: 0, paddingLeft: 14, borderLeft: "1px solid var(--bordure)" }}>
@@ -1027,13 +1027,13 @@ function HoteFicheProjet({ magasin, sens }: { magasin: MagasinFiche<Projet>; sen
   return p ? <FicheProjet p={p} sens={sens} onClose={magasin.fermer} /> : null;
 }
 
-/** La fiche d'un projet annoncé — le dessin commun des fiches (FicheModal).
+/** La fiche d'un projet annoncé – le dessin commun des fiches (FicheModal).
 
     En tête, ce qu'est la fiche ; le nom de l'entreprise ; le mois de l'annonce
-    et la source. Puis les faits : l'investissement et les emplois annoncés —
-    tels quels, déclarés ou estimés par fDi —, le pays d'origine et
-    celui de destination. Le détail en liste — secteur, sous-secteur, activité
-    prévue —, la description pour finir. Le type du projet (« Nouvelle
+    et la source. Puis les faits : l'investissement et les emplois annoncés –
+    tels quels, déclarés ou estimés par fDi –, le pays d'origine et
+    celui de destination. Le détail en liste – secteur, sous-secteur, activité
+    prévue –, la description pour finir. Le type du projet (« Nouvelle
     implantation », « Extension »…) n'y figure plus, et la liste ne le filtre
     plus.
 

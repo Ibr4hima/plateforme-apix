@@ -1,9 +1,9 @@
 "use client";
 
-// Design system APIX v1 — les briques partagées de la plateforme.
+// Design system APIX v1 – les briques partagées de la plateforme.
 // Chaque composant consomme les jetons de globals.css (couleurs
 // sémantiques, espacement, rayons, ombres, motion) et gère ses états
-// hover / focus / active / disabled en CSS — plus de onMouseEnter.
+// hover / focus / active / disabled en CSS – plus de onMouseEnter.
 import { ReactNode, ButtonHTMLAttributes, CSSProperties } from "react";
 import Link from "next/link";
 import { fondVoile, badge as badgeStyle, badgeSurvol, type Teinte } from "@/lib/couleurs";
@@ -157,7 +157,7 @@ export function EtatVide({ titre, sous, action }: {
 }
 
 // ── Fond voilé (carte au dégradé teinté) ─────────────────────────────────────
-// <Voile couleur="vert" style={{ padding: 20 }}>…</Voile> — teinte parmi
+// <Voile couleur="vert" style={{ padding: 20 }}>…</Voile> – teinte parmi
 // bleu · orange · vert · violet ; s'appuie sur la carte du design system.
 export function Voile({ couleur = "bleu", style, className = "", children, ...props }: {
   couleur?: Teinte; children?: ReactNode; className?: string;

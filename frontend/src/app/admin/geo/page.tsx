@@ -150,7 +150,7 @@ export default function AdminGeo() {
     let lastArr = "";
 
     for (const line of lines) {
-      // NE PAS filtrer les colonnes vides — elles indiquent des cellules fusionnées
+      // NE PAS filtrer les colonnes vides – elles indiquent des cellules fusionnées
       const cols = line.split("\t").map(c => c.trim());
       const ncols = cols.length;
 
@@ -306,7 +306,7 @@ export default function AdminGeo() {
                 <div style={{ padding: "0 20px 16px" }}>
                   {deps.length === 0 ? (
                     <div style={{ textAlign: "center", padding: "20px", color: "var(--gris)", fontSize: 13 }}>
-                      Aucun département — cliquez sur "+ Dép." pour en ajouter.
+                      Aucun département – cliquez sur "+ Dép." pour en ajouter.
                     </div>
                   ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
@@ -455,10 +455,10 @@ export default function AdminGeo() {
               {importTab === "excel" && (
                 <div>
                   <div style={{ background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 8, padding: "14px 16px", marginBottom: 18 }}>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: "var(--bleu)", marginBottom: 6 }}>Mode rapide — tout en une seule fois</p>
+                    <p style={{ fontSize: 13, fontWeight: 600, color: "var(--bleu)", marginBottom: 6 }}>Mode rapide – tout en une seule fois</p>
                     <ol style={{ fontSize: 12, color: "var(--texte)", lineHeight: 2, paddingLeft: 18, margin: 0 }}>
-                      <li>Sélectionnez vos colonnes dans Excel — <strong>Région · Département · Arrondissement · Commune</strong> ou moins</li>
-                      <li>Copiez (<strong>Ctrl+C</strong>) — les cellules fusionnées sont gérées automatiquement</li>
+                      <li>Sélectionnez vos colonnes dans Excel – <strong>Région · Département · Arrondissement · Commune</strong> ou moins</li>
+                      <li>Copiez (<strong>Ctrl+C</strong>) – les cellules fusionnées sont gérées automatiquement</li>
                       <li>Collez ci-dessous (<strong>Ctrl+V</strong>), puis cliquez <strong>Analyser</strong> pour voir l'aperçu avant import</li>
                     </ol>
                   </div>
@@ -480,7 +480,7 @@ export default function AdminGeo() {
                   {excelPreview.length > 0 && (
                     <div style={{ marginBottom: 16 }}>
                       <p style={{ fontSize: 12, fontWeight: 700, color: "var(--texte)", marginBottom: 10 }}>
-                        Aperçu — {excelPayload.reduce((s,p)=>s+p.noms.length,0)} arrondissements dans {excelPreview.length} département{excelPreview.length>1?"s":""}
+                        Aperçu – {excelPayload.reduce((s,p)=>s+p.noms.length,0)} arrondissements dans {excelPreview.length} département{excelPreview.length>1?"s":""}
                       </p>
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
                         {excelPreview.map((row, i) => (
@@ -506,7 +506,7 @@ export default function AdminGeo() {
                     <label style={LS}>Région</label>
                     <select value={importRegionId} onChange={e => { setImportRegionId(e.target.value ? Number(e.target.value) : ""); setImportInputs({}); setImportResult(null); }}
                       style={IS}>
-                      <option value="">— Sélectionner une région —</option>
+                      <option value="">– Sélectionner une région –</option>
                       {regions.map(r => <option key={r.id} value={r.id}>{r.nom}</option>)}
                     </select>
                   </div>

@@ -79,7 +79,7 @@ const PAIRES = [
 
   // Les régions et les pôles ne figurent PAS ici. Ce sont des aplats de carte,
   // cernés d'un trait : ce qui doit se distinguer, c'est une région de sa
-  // voisine — pas du fond de la page. Les mesurer contre la carte reviendrait à
+  // voisine – pas du fond de la page. Les mesurer contre la carte reviendrait à
   // exiger d'un pastel qu'il se comporte comme une encre.
 ];
 
@@ -91,7 +91,7 @@ for (const [nom, v] of Object.entries(JETONS)) {
 // ── Faiblesses HÉRITÉES ──────────────────────────────────────────────────────
 // Ce sont les couleurs historiques du site, dont certaines n'ont jamais atteint
 // le seuil AA. Les corriger changerait l'aspect de la plateforme, ce qui n'est
-// pas l'objet de cet outil — mais les taire serait pire.
+// pas l'objet de cet outil – mais les taire serait pire.
 const HERITES = new Set([
   "gris/carte", "gris/fond", "gris/fond-creux",
   "orange/carte", "cyan/carte", "sur-bleu/orange-action",
@@ -105,13 +105,13 @@ for (const [a, b, seuil, quoi] of PAIRES) {
   const r = rapport(va, vb);
   if (r >= seuil) continue;
   if (HERITES.has(`${a}/${b}`)) {
-    console.log(`  · ${r.toFixed(2)}:1 (min ${seuil}) — ${quoi}  [hérité]`);
+    console.log(`  · ${r.toFixed(2)}:1 (min ${seuil}) – ${quoi}  [hérité]`);
     herites++;
   } else {
-    console.log(`  ✗ ${r.toFixed(2)}:1 (min ${seuil}) — ${quoi}  [${a} sur ${b}]`);
+    console.log(`  ✗ ${r.toFixed(2)}:1 (min ${seuil}) – ${quoi}  [${a} sur ${b}]`);
     echecs++;
   }
 }
 
-console.log(`\n${testes} paires vérifiées — ${echecs} en échec, ${herites} faiblesses héritées.`);
+console.log(`\n${testes} paires vérifiées – ${echecs} en échec, ${herites} faiblesses héritées.`);
 process.exit(echecs ? 1 : 0);

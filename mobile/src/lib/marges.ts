@@ -3,7 +3,7 @@
 // Elle ne vaut pas la même chose selon l'écran : sous la barre d'onglets, il
 // faut dégager la barre ENTIÈRE ; sur un écran empilé, seule la zone système
 // compte (indicateur d'accueil, barre gestuelle). Les écrans posaient jusqu'ici
-// une valeur figée — 40 ou 44 — qui laissait les dernières lignes sous la
+// une valeur figée – 40 ou 44 – qui laissait les dernières lignes sous la
 // barre d'onglets sur tous les appareils.
 //
 // Le drapeau est explicite plutôt que déduit d'un contexte de navigation :
@@ -28,7 +28,7 @@ export function useMargeBas({ sousOnglets = false, respiration = 24 }: {
 } = {}): number {
   const insets = useSafeAreaInsets();
   // iOS : sous la barre d'onglets DU SYSTÈME, la liste règle ses marges
-  // d'elle-même (contentInsetAdjustmentBehavior="automatic") — barre et
+  // d'elle-même (contentInsetAdjustmentBehavior="automatic") – barre et
   // indicateur d'accueil y sont déjà comptés : il ne reste que la respiration
   if (IOS && sousOnglets) return respiration;
   return insets.bottom + (sousOnglets ? HAUTEUR_ONGLETS : 0) + respiration;
@@ -45,7 +45,7 @@ export const DEFILEMENT = IOS ? { contentInsetAdjustmentBehavior: "automatic" as
  *
  * Une colonne de texte ou une carte de 1 000 pt de large ne se lit pas : la
  * ligne devient trop longue pour l'œil et les courbes s'aplatissent. Au-delà
- * de 700 pt, le contenu se plafonne à 680 et se centre — la valeur employée
+ * de 700 pt, le contenu se plafonne à 680 et se centre – la valeur employée
  * par tous les écrans de l'app.
  */
 export function useCap() {

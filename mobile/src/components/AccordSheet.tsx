@@ -1,9 +1,9 @@
-// Fiche accord — la vie du traité, pas un formulaire.
+// Fiche accord – la vie du traité, pas un formulaire.
 //
 // Un TBI se raconte en trois dates : signé, entré en vigueur, expiré. La
-// fiche en fait sa pièce maîtresse — une frise à trois étapes dont l'étape
+// fiche en fait sa pièce maîtresse – une frise à trois étapes dont l'étape
 // courante porte la couleur du statut, avec l'échéance en pied (« Expire
-// dans 3 ans » / « Expiré depuis 4 ans »). Au-dessus : l'identité — le
+// dans 3 ans » / « Expiré depuis 4 ans »). Au-dessus : l'identité – le
 // partenaire d'abord (« Sénégal × France »), l'intitulé officiel en dessous,
 // une ligne de méta (statut coloré · ancienneté · référence). En dessous :
 // signataires en chips à drapeau, thématiques en hiérarchie monochrome
@@ -29,7 +29,7 @@ export const ST_PASTEL: Record<string, { label: string; p: string }> = {
   signe:      { label: "Signé non en vigueur", p: "#9DC3E6" },
   expire:     { label: "Expiré",               p: "#E6C79D" },
 };
-// Couleur franche du statut (méta, frise, points) — le pastel reste aux badges
+// Couleur franche du statut (méta, frise, points) – le pastel reste aux badges
 export const ST_COULEUR: Record<string, string> = {
   en_vigueur: "#188038", signe: "#004f91", expire: "#b45309",
 };
@@ -44,7 +44,7 @@ export function dureeDepuis(dstr: string): string {
   const ans = Math.floor(mois / 12);
   return `${ans} an${ans > 1 ? "s" : ""}`;
 }
-// Même grandeur, tournée vers l'avenir — null si la date est passée
+// Même grandeur, tournée vers l'avenir – null si la date est passée
 export function dureeJusqua(dstr: string): string | null {
   const d = new Date(dstr.slice(0, 10) + "T00:00:00");
   const jours = Math.ceil((d.getTime() - Date.now()) / 86400000);
@@ -94,7 +94,7 @@ function Etape({ label, date, couleur, atteinte, premiere }: {
       {!premiere && <View style={[s.connecteur, atteinte && { backgroundColor: couleur }]} />}
       <View style={[s.point, atteinte ? { backgroundColor: couleur, borderColor: couleur } : { borderColor: grisPoint }]} />
       <Text style={s.etapeLabel}>{label.toUpperCase()}</Text>
-      <Text style={[s.etapeDate, !date && { color: T.grisClair }]}>{date ? fmtDate(date) : "—"}</Text>
+      <Text style={[s.etapeDate, !date && { color: T.grisClair }]}>{date ? fmtDate(date) : "–"}</Text>
     </View>
   );
 }
@@ -136,12 +136,12 @@ export default function AccordSheet({ accord: a, onClose }: { accord: any; onClo
   const partenaires = pays.filter((x: any) => x.nom !== "Sénégal");
 
   // Identité : « Sénégal × France » quand le partenaire est un pays unique,
-  // sans organisation à ses côtés ; l'intitulé officiel sinon — l'autre forme
+  // sans organisation à ses côtés ; l'intitulé officiel sinon – l'autre forme
   // passe en légende
   const unPartenaire = partenaires.length === 1 && organisations.length === 0;
   const identite = unPartenaire ? `Sénégal × ${partenaires[0].nom}` : a.titre;
-  // Sous le titre, l'intitulé de l'accord — sauf s'il ne fait que répéter
-  // les deux pays (« Sénégal — Canada ») : le titre les dit déjà
+  // Sous le titre, l'intitulé de l'accord – sauf s'il ne fait que répéter
+  // les deux pays (« Sénégal – Canada ») : le titre les dit déjà
   const repete = unPartenaire && plier(a.titre).includes("senegal") && plier(a.titre).includes(plier(partenaires[0].nom));
   const legende = unPartenaire && a.titre !== identite && !repete ? a.titre : null;
 
@@ -242,7 +242,7 @@ export default function AccordSheet({ accord: a, onClose }: { accord: any; onClo
           <TexteRiche html={a.commentaires} couleur={T.texte as any} fontSize={13.5} lineHeight={21} />
         </Section>
       ) : null}
-      {/* ── Documents — ceux de la fiche du site ── */}
+      {/* ── Documents – ceux de la fiche du site ── */}
       <DocumentsFiche fichiers={fichiers} urlDe={f => `${API}/accords/${a.id}/fichiers/${f.id}/download`} ouvrir={ouvrirDoc} />
       {visionneuse}
     </Feuille>

@@ -16,7 +16,7 @@
  *   chargé à la première ouverture seulement ; ses ressources sont servies
  *   depuis /pdfjs (outils/copier-pdfjs.mjs).
  * - Le document se lit par morceaux : l'API sert les plages demandées
- *   (FichierPartiel), pdf.js ne demande que ce qu'il affiche — la première
+ *   (FichierPartiel), pdf.js ne demande que ce qu'il affiche – la première
  *   page d'un document de 50 Mo paraît sans attendre les 50 Mo.
  * - La place de chaque page est réservée dès l'ouverture : rien ne saute.
  * - Une page se dessine quand elle approche de l'écran (un seul observateur
@@ -31,7 +31,7 @@
  * - La page courante se calcule une fois par image, par dichotomie ; les pages
  *   ne se redessinent pas quand elle change.
  * Pas de couche de texte : le document se lit ; pour le reste, il se
- * télécharge — avec les octets déjà reçus, sans les redemander.
+ * télécharge – avec les octets déjà reçus, sans les redemander.
  */
 
 import { X } from "lucide-react";
@@ -230,7 +230,7 @@ function Visionneuse({ doc, onClose }: { doc: DocumentAOuvrir; onClose: () => vo
     setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100)));
   };
 
-  // La page courante : celle qui occupe le tiers haut de la zone — une fois
+  // La page courante : celle qui occupe le tiers haut de la zone – une fois
   // par image au plus, par dichotomie sur les pages
   const image = useRef(0);
   const surDefilement = () => {
@@ -257,7 +257,7 @@ function Visionneuse({ doc, onClose }: { doc: DocumentAOuvrir; onClose: () => vo
     if (z && cible) z.scrollTo({ top: cible.offsetTop - MARGE, behavior: "smooth" });
   };
 
-  // Échap ferme la visionneuse — elle seule, même ouverte sur une fiche
+  // Échap ferme la visionneuse – elle seule, même ouverte sur une fiche
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => { if (e.key === "Escape" && estAuSommet(dial.ref.current)) onClose(); };
     window.addEventListener("keydown", surTouche);
@@ -309,7 +309,7 @@ function Visionneuse({ doc, onClose }: { doc: DocumentAOuvrir; onClose: () => vo
             <button type="button" className="visionneuse-commande" aria-label="Page précédente"
               disabled={!pret || pageCourante <= 1} onClick={() => allerA(pageCourante - 1)}>‹</button>
             <span className="visionneuse-valeur" aria-live="polite">
-              {nbPages ? <>Page {pageCourante} <span className="visionneuse-sur">sur {nbPages}</span></> : "—"}
+              {nbPages ? <>Page {pageCourante} <span className="visionneuse-sur">sur {nbPages}</span></> : "–"}
             </span>
             <button type="button" className="visionneuse-commande" aria-label="Page suivante"
               disabled={!pret || pageCourante >= nbPages} onClick={() => allerA(pageCourante + 1)}>›</button>
@@ -318,7 +318,7 @@ function Visionneuse({ doc, onClose }: { doc: DocumentAOuvrir; onClose: () => vo
             <div className="visionneuse-groupe" role="group" aria-label="Zoom">
               <button type="button" className="visionneuse-commande" aria-label="Réduire"
                 disabled={!pret || zoom <= ZOOM_MIN} onClick={() => changerZoom(zoom - PAS)}>−</button>
-              <span className="visionneuse-valeur">{pret ? `${pourcent} %` : "—"}</span>
+              <span className="visionneuse-valeur">{pret ? `${pourcent} %` : "–"}</span>
               <button type="button" className="visionneuse-commande" aria-label="Agrandir"
                 disabled={!pret || zoom >= ZOOM_MAX} onClick={() => changerZoom(zoom + PAS)}>+</button>
             </div>

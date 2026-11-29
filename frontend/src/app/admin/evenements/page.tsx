@@ -312,7 +312,7 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
           <div>
             <FLabel>Rôle de l&apos;APIX</FLabel>
             <FSelect value={form.role_apix} onChange={e=>update("role_apix",e.target.value)}>
-              <option value="">— Sélectionner —</option>
+              <option value="">– Sélectionner –</option>
               {ROLES_APIX.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}
             </FSelect>
           </div>
@@ -354,7 +354,7 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
                   onChange={e=>{ update("prochain_jour",e.target.value); if(e.target.value && form.prochain_mois && form.prochain_annee){ update("date_debut",""); update("date_fin",""); } }}
                   placeholder="Jour" style={{ textAlign:"center" as const }} />
                 <FSelect value={form.prochain_mois} onChange={e=>{ update("prochain_mois",e.target.value); if(form.prochain_jour && e.target.value && form.prochain_annee){ update("date_debut",""); update("date_fin",""); } }}>
-                  <option value="">— Mois —</option>
+                  <option value="">– Mois –</option>
                   {MOIS_FORM.map((m,i)=><option key={i+1} value={i+1}>{m}</option>)}
                 </FSelect>
                 <FInput type="number" min={2024} max={2099} value={form.prochain_annee}
@@ -368,7 +368,7 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
                 <span style={{ display:"block", marginTop:0 }}>
                   Tous les <strong>{form.frequence_valeur} {form.frequence_type==="mois"?"mois":`an${parseInt(form.frequence_valeur)>1?"s":""}`}</strong>
                   {form.prochain_mois && form.prochain_annee && (
-                    <span> — Prochain : <strong>
+                    <span> – Prochain : <strong>
                       {form.prochain_jour && `${form.prochain_jour} `}
                       {MOIS_FORM[parseInt(form.prochain_mois)-1]} {form.prochain_annee}
                     </strong></span>
@@ -513,14 +513,14 @@ function EvenementModal({ open, onClose, editItem, onSaved }: {
 
 
 // ═══════════════════════════════════════════════════════════════════════════
-// LA LISTE — dessin seulement. Mêmes appels, même tri, mêmes actions.
+// LA LISTE – dessin seulement. Mêmes appels, même tri, mêmes actions.
 // La carte, ses données, ses actions et l'état vide viennent du gabarit partagé
 // des grilles d'administration : c'est là que se décide la forme, ici que se
-// décide le CONTENU — quel statut, quelles dates, quel contexte.
+// décide le CONTENU – quel statut, quelles dates, quel contexte.
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Badges de rôle APIX : organisation vert, participant orange, partenaire bleu,
-// invité violet, sponsor ambre — identiques à la page publique. Le rôle tient le
+// invité violet, sponsor ambre – identiques à la page publique. Le rôle tient le
 // coin haut-droit : c'est la propriété que TOUTES les cartes portent, donc la
 // seule qui gagne à être toujours au même endroit.
 const ROLE_BADGE: Record<string, React.CSSProperties> = {
@@ -576,7 +576,7 @@ function CarteEvenement({ e, estProchain, onVoir, onEditer, onPublier, onSupprim
   const edition = e.edition != null ? ordinalEdition(e.edition) : null;
   const echeance = statut === "a_venir" ? dansCombien(e) : null;
   // QUAND LA PASTILLE DE STATUT EST LÀ, LE CONTEXTE SE RÉDUIT. À trois éléments
-  // — pastille, échéance, édition — la ligne débordait et se coupait au milieu
+  // – pastille, échéance, édition – la ligne débordait et se coupait au milieu
   // d'un mot (« Dans 1 mois · 7ème édit… »). On garde alors l'échéance, qui dit
   // quand agir ; l'édition se lit sur la fiche.
   const contexte = marque ? (echeance || edition) : [echeance, edition].filter(Boolean).join(" · ");
@@ -670,7 +670,7 @@ export default function EvenementsAdminPage() {
   };
 
   // Le prochain événement à venir (date la plus proche dans le futur), parmi
-  // tous, et l'ordre de travail de la liste — en cours d'abord, puis les
+  // tous, et l'ordre de travail de la liste – en cours d'abord, puis les
   // prochains par échéance (les récurrents sans date ferme comptent comme « à
   // venir », c'est ce que dit leur carte), les sans-date, et enfin les passés
   // du plus récent au plus ancien ; à date égale, par nom : le serveur les

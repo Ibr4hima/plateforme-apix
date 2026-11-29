@@ -1,22 +1,22 @@
 "use client";
 
-// Un nom d'entreprise — société mère ou entreprise — qui se corrige SUR PLACE.
+// Un nom d'entreprise – société mère ou entreprise – qui se corrige SUR PLACE.
 //
 // LE GESTE, le même dans Project database et dans Investor signals : le nom se
-// souligne au survol ; un clic le change en champ, TEXTE ENTIER SÉLECTIONNÉ —
+// souligne au survol ; un clic le change en champ, TEXTE ENTIER SÉLECTIONNÉ –
 // on tape le nouveau nom par-dessus, ou → pour compléter ce qui est là ;
 // Entrée enregistre, Échap renonce. Sur des milliers de lignes à vérifier
 // contre fDi, c'est ce qui sépare un outil d'une corvée.
 //
 // CE QUE LE CHAMP PROPOSE au départ :
 //   · un nom coupé encore à trancher : la partie visible chez fDi, sans ses
-//     points de suspension — ou le nom complet que la base propose déjà pour
+//     points de suspension – ou le nom complet que la base propose déjà pour
 //     ce texte, qu'Entrée suffit alors à confirmer. Entrée sur la partie
 //     visible la garde comme nom : on juge parfois qu'elle suffit ;
 //   · un nom déjà tranché : sa valeur actuelle, puisqu'on vient la corriger.
 //
-// Ce que le nom atteint — cette ligne, ou toutes celles qui attendent le même
-// texte coupé — se décide côté serveur (app/services/fdi_noms.py) : l'écran
+// Ce que le nom atteint – cette ligne, ou toutes celles qui attendent le même
+// texte coupé – se décide côté serveur (app/services/fdi_noms.py) : l'écran
 // n'a sous les yeux qu'une page.
 
 import { useEffect, useRef, useState } from "react";
@@ -33,7 +33,7 @@ export type ReponseNom = {
   suivie?: "parent" | "entreprise" | null;
 };
 
-/** Ce qu'un nom enregistré a changé, dit en une phrase — la même dans les deux
+/** Ce qu'un nom enregistré a changé, dit en une phrase – la même dans les deux
     tableaux. Un nom qui a valu au delà de la ligne le DIT, avec le compte : on
     doit savoir qu'on vient de corriger d'autres lignes que celle cliquée. */
 export function messageNom(d: ReponseNom): string {
@@ -63,7 +63,7 @@ export default function NomModifiable({ nom, brut, aTrancher, occupe, onValider,
   const [edition, setEdition] = useState(false);
   const [survol, setSurvol] = useState(false);
   const affiche = nom ?? brut;
-  if (!affiche) return <span style={{ color: "var(--gris)" }}>—</span>;
+  if (!affiche) return <span style={{ color: "var(--gris)" }}>–</span>;
 
   if (edition) {
     const depart = aTrancher
@@ -74,7 +74,7 @@ export default function NomModifiable({ nom, brut, aTrancher, occupe, onValider,
         onValider={v => {
           setEdition(false);
           // Un nom tranché qu'on n'a pas changé : rien à écrire. Un nom coupé
-          // validé tel quel, si — c'est une décision, la partie visible gardée.
+          // validé tel quel, si – c'est une décision, la partie visible gardée.
           if (aTrancher || v !== affiche) onValider(v);
         }}
         onFermer={() => setEdition(false)} />
@@ -111,7 +111,7 @@ function Champ({ depart, occupe, onValider, onFermer }: {
   const [valeur, setValeur] = useState(depart);
   const champ = useRef<HTMLInputElement>(null);
   // TOUT LE TEXTE SÉLECTIONNÉ dès l'ouverture : taper remplace, → complète.
-  // Le champ naît APRÈS le clic qui l'ouvre — aucun relâchement de souris ne
+  // Le champ naît APRÈS le clic qui l'ouvre – aucun relâchement de souris ne
   // viendra donc défaire la sélection.
   useEffect(() => { champ.current?.focus(); champ.current?.select(); }, []);
   return (

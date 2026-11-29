@@ -27,7 +27,7 @@ import { creerMagasinFiche, useFicheOuverte, type MagasinFiche } from "@/lib/mag
  * La valeur BDEF découpée en NOMBRE et UNITÉ, pour que la carte KPI puisse
  * poser l'unité en suffixe discret. « 21 927 Md FCFA » d'un seul tenant et
  * en gras vole la vedette au chiffre ; le nombre porte l'information, l'unité
- * la qualifie — deux rôles, deux traitements typographiques.
+ * la qualifie – deux rôles, deux traitements typographiques.
  */
 function fmtBdefParts(v: number|null, unite: string): { nombre: string; unite: string } {
   const s = fmtBdef(v, unite);
@@ -47,7 +47,7 @@ function fmtBdef(v: number|null, unite: string, short = false): string {
   if (unite === "jours") return `${Math.round(v)} j`;
   // Montants en FCFA réels (le fichier source était en millions de FCFA) : la
   // règle commune des montants (lib/format), trois chiffres significatifs.
-  // La forme courte — l'aperçu du sélecteur de KPI — laisse tomber « FCFA »
+  // La forme courte – l'aperçu du sélecteur de KPI – laisse tomber « FCFA »
   // et garde l'échelle (Md, M, k), qui fait partie du nombre.
   const s = fmtFCFA(v);
   return short ? s.replace(/ (Md|M|k) FCFA$/, " $1") : s;
@@ -89,7 +89,7 @@ const BDEF_DEFINITIONS: Record<string,string> = {
   _raw_caf:         "Capacité d'autofinancement : l'argent que le secteur dégage réellement par son activité et qu'il peut consacrer à investir ou à rembourser ses dettes.",
 };
 const defBdef = (code:string, libelle:string) =>
-  BDEF_DEFINITIONS[code] || `${libelle} — indicateur issu de la Banque de Données Économiques et Financières (BDEF).`;
+  BDEF_DEFINITIONS[code] || `${libelle} – indicateur issu de la Banque de Données Économiques et Financières (BDEF).`;
 
 // KPIs de l'onglet national : trois sur la ligne, chacun remplaçable par
 // l'icône révélée au survol de sa carte
@@ -101,7 +101,7 @@ const BDEF_GRAPHES_DEFAUT = [
   "liq_fdr", "sf_pression_fisc", "sf_autonomie", "rent_ebe",
 ];
 // Couleurs distinctes pour la comparaison macro-secteurs sur la vue globale
-// La palette des séries de la plateforme : huit couleurs dans un ordre fixe —
+// La palette des séries de la plateforme : huit couleurs dans un ordre fixe –
 // le 5e macro-secteur ne reprend plus le bleu du 1er
 const BDEF_MACRO_COULEURS = PALETTE_COMPARAISON;
 
@@ -119,7 +119,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
   };
   const multi = blocs.length > 1;
   const nbInds = blocs.reduce((n,b)=>n+b.indicateurs.length,0);
-  // Unité affichée à côté du libellé (échelle commune par indicateur) — valeurs nues dans les cellules.
+  // Unité affichée à côté du libellé (échelle commune par indicateur) – valeurs nues dans les cellules.
   // L'échelle et les nombres suivent la règle des montants (lib/format) : une
   // cellule de 0,04 dans une ligne en Md FCFA ne s'écrit plus « 0 ».
   const uniteEtEchelle = (ind: BdefIndic): { unite:string; scale:number } => {
@@ -164,7 +164,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
               <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
                 <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", margin:0, lineHeight:1.35, flexShrink:0 }}>Tableau de données</h2>
                 {annees.length>0&&<span style={{ display:"inline-flex", alignItems:"center", padding:"3px 10px", borderRadius:999, background:"var(--fond-creux2)", border:"1px solid var(--bordure-forte)", fontSize:10.5, fontWeight:700, color:"var(--encre)", letterSpacing:"0.02em", flexShrink:0 }}>
-                  {annees.length===1 ? `${annees[0]}` : `${annees[0]} — ${annees[annees.length-1]}`}
+                  {annees.length===1 ? `${annees[0]}` : `${annees[0]} – ${annees[annees.length-1]}`}
                 </span>}
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:8, minWidth:0 }}>
@@ -237,7 +237,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
                           </td>
                           {annees.map(a=>{
                             const v = ind.valeurs[a];
-                            const display = v!==null&&v!==undefined ? fmtNu(ind, v, scale) : "—";
+                            const display = v!==null&&v!==undefined ? fmtNu(ind, v, scale) : "–";
                             const color = v===null||v===undefined ? "var(--gris)" : v<0 ? "var(--danger)" : "var(--texte)";
                             return (
                               <td key={a} style={{ padding:"9px 12px", textAlign:"right" as const, fontSize:12, color, fontWeight:v!==null&&v!==undefined?600:400, fontVariantNumeric:"tabular-nums" as const, whiteSpace:"nowrap" as const }}>{display}</td>
@@ -285,7 +285,7 @@ function ModalBdefTable({ open, onClose, blocs, annees }: {
 //  - un écart en points de pourcentage pour un taux (%) ;
 //  - un écart en jours pour une durée ;
 //  - un taux de variation annuel, (Xt − Xt−1) / Xt−1, en %, pour un montant
-//    ou un ratio — seulement sur une base positive, où il a un sens.
+//    ou un ratio – seulement sur une base positive, où il a un sens.
 type EcartBdef = "points" | "jours" | "taux";
 const natureEcartBdef = (unite: string): EcartBdef => (unite === "%" ? "points" : unite === "jours" ? "jours" : "taux");
 const LIBELLE_ECART_BDEF: Record<EcartBdef, string> = {
@@ -345,7 +345,7 @@ function MiniModalBdefKpi({ ind, annees, libelle, onClose }: {
                 <tr key={l.annee} className={l.annee === lastA ? "est-courante" : undefined}>
                   <td>{l.annee}</td>
                   <td>{fmtBdef(l.v, ind.unite)}</td>
-                  <td className="est-secondaire">{l.ecart ?? "—"}</td>
+                  <td className="est-secondaire">{l.ecart ?? "–"}</td>
                 </tr>
               ))}
             </tbody>
@@ -361,7 +361,7 @@ function MiniModalBdefKpi({ ind, annees, libelle, onClose }: {
 }
 
 // La fiche, dans son propre hôte (lib/magasinFiche) : l'onglet l'ouvre, seul
-// l'hôte se réaffiche — l'onglet et ses graphes ne bougent pas
+// l'hôte se réaffiche – l'onglet et ses graphes ne bougent pas
 function HoteFicheBdef({ magasin, annees, libelle }: { magasin: MagasinFiche<BdefIndic>; annees: number[]; libelle: string }) {
   const ind = useFicheOuverte(magasin);
   return <MiniModalBdefKpi ind={ind} annees={annees} libelle={libelle} onClose={magasin.fermer} />;
@@ -374,7 +374,7 @@ function OngletNational() {
   const [sousVue, setSousVue]         = useState<"sectorielle"|"comparative">("sectorielle");
   // Analyse comparative
   const [compType, setCompType]       = useState<"macro_secteur"|"groupe"|"secteur">("macro_secteur");
-  // La sélection comparée : null tant qu'on n'y a pas touché — elle vaut alors
+  // La sélection comparée : null tant qu'on n'y a pas touché – elle vaut alors
   // les quatre macro-secteurs, déduits du référentiel pendant le rendu.
   const [compSelecChoisie, setCompSelec] = useState<number[] | null>(null);
   const [compSearch, setCompSearch]   = useState("");
@@ -406,7 +406,7 @@ function OngletNational() {
 
   // ── Toutes les données BDEF viennent du cache React Query ────────────────
   // Chaque ressource /bdef/valeurs a sa clé-URL : la vue globale, l'éventail
-  // macro-secteurs et l'analyse comparative PARTAGENT leurs téléchargements —
+  // macro-secteurs et l'analyse comparative PARTAGENT leurs téléchargements –
   // comparer les macro-secteurs après la vue globale ne recharge rien.
   const urlValeurs = (niveau: string, cible: number | null) =>
     `${API}/bdef/valeurs?` + (niveau === "global" ? "niveau=global" : `niveau=${niveau}&cible_id=${cible}`);
@@ -417,8 +417,8 @@ function OngletNational() {
   const compSelec = compSelecChoisie ?? compDefaut;
 
   // LES BORNES DE LA PÉRIODE sont celles de la vue globale, lues dans le cache
-  // des données — et la période, celle qu'on a réglée, sinon ces bornes. Elles
-  // partaient de valeurs inventées (2019 — 2024) qu'un effet corrigeait après
+  // des données – et la période, celle qu'on a réglée, sinon ces bornes. Elles
+  // partaient de valeurs inventées (2019 – 2024) qu'un effet corrigeait après
   // l'affichage : les données une fois là, les graphes se traçaient d'abord
   // sur ces six années, puis sur la période entière.
   const qGlobal = useDonnees<{ indicateurs: BdefIndic[]; annees: number[] }>(urlValeurs("global", null));
@@ -762,7 +762,7 @@ function OngletNational() {
               <div style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" as const }}>
                 <h2 style={{ fontWeight:800, fontSize:"1.3rem", color:"var(--encre)", margin:0 }}>Analyse comparative {typeLabel}</h2>
                 {anneesComp.length>0&&<BadgePeriode>
-                  {anneesComp.length===1 ? `${anneesComp[0]}` : `${anneesComp[0]} — ${anneesComp[anneesComp.length-1]}`}
+                  {anneesComp.length===1 ? `${anneesComp[0]}` : `${anneesComp[0]} – ${anneesComp[anneesComp.length-1]}`}
                 </BadgePeriode>}
               </div>
               {compSelec.length>0&&!loadingComp&&<button onClick={()=>setShowTable(true)} className="ds-bouton ds-bouton--secondaire" style={{ gap:7, padding:"0 16px" }}>
@@ -792,7 +792,7 @@ function OngletNational() {
             ) : (
               <>
                 {/* Comparaison d'entites : un graphe par ligne aussi, mais sans
-                    chiffres a droite — plusieurs entites sont tracees, il n'y a
+                    chiffres a droite – plusieurs entites sont tracees, il n'y a
                     pas un niveau unique a afficher. */}
                 <div className="charge-in" style={{ display:"grid", gridTemplateColumns:"1fr", gap:14 }}>
                   {BDEF_GRAPHES_DEFAUT.map(code=>{
@@ -834,7 +834,7 @@ function OngletNational() {
                 lisent côte à côte dans la navigation, deux dessins pour la
                 même information se voyaient. */}
             {anneesAffichees.length>0&&<BadgePeriode>
-              {anneesAffichees[0]} — {anneesAffichees[anneesAffichees.length-1]}
+              {anneesAffichees[0]} – {anneesAffichees[anneesAffichees.length-1]}
             </BadgePeriode>}
           </div>
           {indicateurs.length>0&&<button onClick={()=>setShowTable(true)} className="ds-bouton ds-bouton--secondaire" style={{ gap:7, padding:"0 16px" }}>
@@ -842,7 +842,7 @@ function OngletNational() {
           </button>}
         </div>
 
-        {/* KPI cards — remplaçables via l'icône révélée au survol. Pendant le
+        {/* KPI cards – remplaçables via l'icône révélée au survol. Pendant le
             chargement, leurs places sont tenues : les cartes s'affichaient
             avec le CODE de l'indicateur et un tiret, puis leur vrai libellé. */}
         {kpisEpingles.length>0&&loading&&<div style={{ marginBottom:20 }}><SkeletonKPIs n={NB_KPI} height={86}/></div>}
@@ -853,7 +853,7 @@ function OngletNational() {
               const ind = indicateurs.find(i=>i.code===code);
               const lastA = anneesAffichees.length ? anneesAffichees[anneesAffichees.length-1] : null;
               const v = ind&&lastA!==null ? (ind.valeurs[lastA]??null) : null;
-              // Variation contre le dernier millésime VALORISÉ qui précède —
+              // Variation contre le dernier millésime VALORISÉ qui précède –
               // pas contre l'année civile précédente : une année sans donnée
               // ne doit pas effacer la comparaison, elle doit la reporter.
               const precA = ind && lastA!==null
@@ -861,23 +861,23 @@ function OngletNational() {
                 : null;
               const vPrec = ind && precA!==null ? (ind.valeurs[precA]??null) : null;
               const delta = v!==null && vPrec!==null && vPrec!==0 ? ((v-vPrec)/Math.abs(vPrec))*100 : null;
-              const parts = ind ? fmtBdefParts(v, ind.unite) : { nombre:"—", unite:"" };
+              const parts = ind ? fmtBdefParts(v, ind.unite) : { nombre:"–", unite:"" };
               const pickerOuvert = pickerSlot === slot;
               // Le soulèvement au survol passe par `top`, pas par `transform` :
               // une transition de transform fait composer la carte à part, et
-              // le navigateur découpe alors tout ce qui est peint après elle —
-              // les graphes et leurs trames — en calques reconstruits sur le
+              // le navigateur découpe alors tout ce qui est peint après elle –
+              // les graphes et leurs trames – en calques reconstruits sur le
               // fil principal (≈ 75 ms par image, mesuré). Cela saccadait le
               // survol, et l'ouverture de la fiche : le voile, en passant sous
               // le pointeur, fait quitter le survol pendant l'entrée de la fiche.
               return (
-                <div key={code} className="kpi-card" {...carteCliquable(()=>{ if (ind) ficheKpi.ouvrir(ind); }, ind ? `${ind.libelle} — voir la fiche` : undefined)}
+                <div key={code} className="kpi-card" {...carteCliquable(()=>{ if (ind) ficheKpi.ouvrir(ind); }, ind ? `${ind.libelle} – voir la fiche` : undefined)}
                   style={{ position:"relative", top:0, background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:`1px solid ${pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"}`, cursor:"pointer", transition:"box-shadow 0.18s, top 0.18s, border-color 0.18s", boxShadow:"none", minWidth:0, zIndex:pickerOuvert?5:undefined }}
                   onMouseEnter={e=>{e.currentTarget.style.boxShadow="var(--ombre-survol)";e.currentTarget.style.top="-2px";e.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.35)";}}
                   onMouseLeave={e=>{e.currentTarget.style.boxShadow="none";e.currentTarget.style.top="0";e.currentTarget.style.borderColor=pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)";}}>
-                  {/* Remplacer ce KPI — icône révélée au survol de la card */}
+                  {/* Remplacer ce KPI – icône révélée au survol de la card */}
                   <BtnSwapKpi ouvert={pickerOuvert} onClick={()=>setPickerSlot(pickerOuvert?-1:slot)}/>
-                  {/* Le millésime en pastille sur la ligne du libellé — même
+                  {/* Le millésime en pastille sur la ligne du libellé – même
                       disposition que les cartes IDE, et une ligne « en YYYY »
                       de moins sous la valeur. */}
                   <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:7, flexWrap:"wrap" as const, paddingRight:26 }}>
@@ -886,7 +886,7 @@ function OngletNational() {
                   </div>
                   {/* Le nombre reste d'un bloc ; l'unité passe à la ligne quand
                       la carte se resserre, plutôt que d'être tronquée en
-                      « FC… » — une unité coupée ne veut plus rien dire. */}
+                      « FC… » – une unité coupée ne veut plus rien dire. */}
                   <p style={{ fontSize:"1.05rem", fontWeight:800, color:"var(--encre)", lineHeight:1.15, display:"flex", flexWrap:"wrap" as const, alignItems:"baseline", columnGap:4, minWidth:0 }}>
                     <span style={{ whiteSpace:"nowrap" as const }}>{parts.nombre}</span>
                     {parts.unite && <span style={{ fontSize:"0.72em", fontWeight:700, color:"var(--gris-fort)", whiteSpace:"nowrap" as const }}>{parts.unite}</span>}
@@ -921,7 +921,7 @@ function OngletNational() {
           </div>
         )}
 
-        {/* Graphes — floutés tant qu'un picker de remplacement de KPI est ouvert */}
+        {/* Graphes – floutés tant qu'un picker de remplacement de KPI est ouvert */}
         <div style={{ filter: pickerSlot!==-1 ? "blur(4px)" : "none", opacity: pickerSlot!==-1 ? 0.6 : 1, pointerEvents: pickerSlot!==-1 ? "none" : "auto", transition: "filter 0.2s, opacity 0.2s" }}>
         {loading ? (
           <SkeletonChartGrid n={8} cols={1} height={228}/>

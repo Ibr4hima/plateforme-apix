@@ -1,21 +1,21 @@
-// Investissements projetés — le tableau de bord de l'onglet Investissements.
+// Investissements projetés – le tableau de bord de l'onglet Investissements.
 //
 // TROIS QUESTIONS, TROIS CARTES, celles qu'on pose depuis Dakar :
-//   1. Que reçoit le pays ?   — le montant annoncé, sa tendance, ses derniers
+//   1. Que reçoit le pays ?   – le montant annoncé, sa tendance, ses derniers
 //                               projets ;
-//   2. Qui pense à lui ?      — les intentions qui le visent, son rang parmi
+//   2. Qui pense à lui ?      – les intentions qui le visent, son rang parmi
 //                               les destinations africaines, les dernières ;
-//   3. Qui y est déjà venu ?  — les groupes qui y ont annoncé un projet, les
+//   3. Qui y est déjà venu ?  – les groupes qui y ont annoncé un projet, les
 //                               derniers venus.
 //
 // LA GRAMMAIRE DES CARTES DE L'IDE, sans rien de plus : le grand nombre, une
-// ligne qui le situe, la mini-tendance (MiniTendance — la courbe seule et ses
+// ligne qui le situe, la mini-tendance (MiniTendance – la courbe seule et ses
 // deux années aux bornes : ni pic, ni curseur, ni graduations), puis les
-// trois derniers venus — drapeau d'origine, nom, mois — et le lien vers la
+// trois derniers venus – drapeau d'origine, nom, mois – et le lien vers la
 // liste entière. Toucher une ligne ouvre sa fiche, comme dans la liste.
 //
 // PAS DE RAPPORT : ils vivent sur le site. Le pays se choisit une seule fois,
-// en tête — les trois questions portent sur le même.
+// en tête – les trois questions portent sur le même.
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -40,10 +40,10 @@ import TexteDefilant from "@/components/TexteDefilant";
 
 const MINUTE = 60 * 1000;
 
-/** « 1ʳᵉ », « 23ᵉ » — le rang d'une destination, écrit comme on le lit. */
+/** « 1ʳᵉ », « 23ᵉ » – le rang d'une destination, écrit comme on le lit. */
 const rangEnClair = (n: number) => (n === 1 ? "1ʳᵉ" : `${n}ᵉ`);
 
-/** La série annuelle, sans trou : une année sans annonce compte pour zéro —
+/** La série annuelle, sans trou : une année sans annonce compte pour zéro –
     sinon la courbe relierait 2012 à 2016 comme deux années voisines. */
 function serieAnnuelle<L extends { annee: number }>(lignes: L[], valeur: (l: L) => number | null) {
   if (!lignes.length) return [];
@@ -122,7 +122,7 @@ function CarteProjets({ q, onOuvrir, onListe }: {
           </Text>
           <Tendance points={serieAnnuelle(d.par_annee, a => a.capex_musd)} couleur={T.bleu as string} />
           <Derniers lignes={d.projets.map(p => ({
-            cle: String(p.id), iso: p.partenaire_iso, nom: p.entreprise ?? "—",
+            cle: String(p.id), iso: p.partenaire_iso, nom: p.entreprise ?? "–",
             date: moisEnClair(p.periode), onPress: () => onOuvrir(p),
           }))} />
           <Lien couleur={T.bleu as string} onPress={onListe}
@@ -142,7 +142,7 @@ function CarteSignaux({ q, rangs, pays, onOuvrir, onListe }: {
   const d = q.data;
   // Le rang parmi les destinations africaines : le Sénégal y est toujours,
   // épinglé par le serveur ; un autre pays n'y figure que dans les dix
-  // premiers — sinon on se tait plutôt que d'inventer un rang
+  // premiers – sinon on se tait plutôt que d'inventer un rang
   const place = rangs?.find(x => x.nom === pays);
   return (
     <Carte etiquette="Signaux d'investissement">
@@ -162,7 +162,7 @@ function CarteSignaux({ q, rangs, pays, onOuvrir, onListe }: {
           </Text>
           <Tendance points={serieAnnuelle(d.par_annee, a => a.nb)} couleur={T.orange as string} />
           <Derniers lignes={d.signaux.map(sg => ({
-            cle: String(sg.id), iso: sg.origine_iso, nom: sg.entreprise ?? "—",
+            cle: String(sg.id), iso: sg.origine_iso, nom: sg.entreprise ?? "–",
             date: moisEnClair(sg.periode), onPress: () => onOuvrir(sg),
           }))} />
           <Lien couleur={T.orange as string} onPress={onListe}
@@ -222,7 +222,7 @@ function Carte({ etiquette, children }: { etiquette: string; children: React.Rea
 }
 
 /** La mini-tendance des cartes de l'IDE : la courbe seule, et ses deux années
-    aux bornes. La hauteur est réservée avant la mesure — la carte ne saute
+    aux bornes. La hauteur est réservée avant la mesure – la carte ne saute
     pas quand la courbe arrive. */
 function Tendance({ points, couleur }: { points: { annee: number; valeur: number }[]; couleur: string }) {
   const [largeur, setLargeur] = useState(0);
@@ -241,7 +241,7 @@ function Tendance({ points, couleur }: { points: { annee: number; valeur: number
 }
 
 /** Les trois derniers venus : drapeau d'origine, nom, mois. La place du
-    drapeau est gardée même sans drapeau — les noms restent alignés. */
+    drapeau est gardée même sans drapeau – les noms restent alignés. */
 function Derniers({ lignes }: {
   lignes: { cle: string; iso: string | null; nom: string; date: string | null; onPress: () => void }[];
 }) {
@@ -306,7 +306,7 @@ const s = creerStyles(() => ({
   situation: { fontSize: 13, lineHeight: 19, ...FONTE.normal, color: T.gris, marginTop: 2 },
   vide: { fontSize: 13, ...FONTE.normal, color: T.gris, paddingVertical: 14 },
 
-  // La mini-tendance et ses bornes — les mesures des cartes de l'IDE
+  // La mini-tendance et ses bornes – les mesures des cartes de l'IDE
   tendance: { marginTop: 10, height: 56 },
   bornes: { flexDirection: "row", justifyContent: "space-between", marginTop: 2 },
   borne: { fontSize: 10, ...FONTE.demi, color: T.gris, fontVariant: ["tabular-nums"] },

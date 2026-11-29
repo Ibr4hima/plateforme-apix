@@ -1,4 +1,4 @@
-// Statuts calculés à partir des dates — source unique partagée entre les
+// Statuts calculés à partir des dates – source unique partagée entre les
 // pages publiques et l'admin (mêmes règles affichées des deux côtés).
 
 // Accord : expiration passée → expiré ; entrée en vigueur atteinte →

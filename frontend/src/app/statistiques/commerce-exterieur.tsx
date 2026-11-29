@@ -17,7 +17,7 @@ import PastilleRang from "@/components/shared/PastilleRang";
 
 // ── Panneau Commerce extérieur (Sénégal uniquement) ──────────────────────────
 // Refonte en cours : ce module sera alimenté par les Notes d'Analyse du
-// Commerce Extérieur (NACE) de l'ANSD — rapports annuels (2019 à 2025).
+// Commerce Extérieur (NACE) de l'ANSD – rapports annuels (2019 à 2025).
 // L'ancienne version (Bulletin mensuel / API /bmce) a été retirée.
 
 // État d'attente : affiché tant qu'aucune donnée NACE n'a été importée.
@@ -67,7 +67,7 @@ function CelluleStat({ v, an, fmt, large, attenue }: {
   return (
     <span className="ds-donnee" style={{ width: large, textAlign: "right", flexShrink: 0, whiteSpace: "nowrap",
       fontVariantNumeric: "tabular-nums", fontSize: 10.5, fontWeight: 700, color: attenue ? "var(--gris)" : "var(--texte)" }}>
-      {v == null ? "—" : fmt(v)}
+      {v == null ? "–" : fmt(v)}
       {v != null && an != null && <span style={{ color: "var(--gris)", fontWeight: 650 }}> · {an}</span>}
     </span>
   );
@@ -76,7 +76,7 @@ function CelluleStat({ v, an, fmt, large, attenue }: {
 // une icône, et parce que des dizaines de lignes alignées se lisent mieux avec
 // un signe de largeur fixe. Les cartes KPI, elles, utilisent <Variation>.
 function VariationNace({ v }: { v: number | null }) {
-  if (v == null || !isFinite(v)) return <span style={{ fontSize: 10.5, color: "var(--gris)" }}>—</span>;
+  if (v == null || !isFinite(v)) return <span style={{ fontSize: 10.5, color: "var(--gris)" }}>–</span>;
   const pos = v > 0, neg = v < 0;
   return (
     <span style={{ fontSize: 11, fontWeight: 800, color: pos ? "var(--vert)" : neg ? "var(--danger)" : "var(--gris)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
@@ -129,7 +129,7 @@ const anneeSeule = (a: number): Periode => ({ debut: a, fin: a, intervalle: fals
 
 // Résumé d'une série annuelle sur l'intervalle. Les quatre statistiques sont
 // calculées d'un coup et affichées ensemble : le classement se lit sur la
-// somme, et les trois autres colonnes disent comment cette somme s'est faite —
+// somme, et les trois autres colonnes disent comment cette somme s'est faite –
 // un total tiré par une seule année exceptionnelle ne se lit pas comme un
 // courant régulier.
 //
@@ -175,8 +175,8 @@ function statistiquesPeriode(serie: Map<number, number | null>, per: Periode, an
 // `v`/`p` portent la valeur qui classe : celle de l'année en lecture annuelle,
 // la somme de l'intervalle sinon. `sv`/`sp` ne sont renseignés qu'en
 // intervalle, où ils alimentent les colonnes Moyenne, Min et Max.
-// `serie` porte le détail annuel. L'affichage ne s'en sert pas — il ne montre
-// que le résumé — mais l'export Excel en fait une colonne par année, ce qui est
+// `serie` porte le détail annuel. L'affichage ne s'en sert pas – il ne montre
+// que le résumé – mais l'export Excel en fait une colonne par année, ce qui est
 // la matière première d'une analyse plus poussée.
 type AgrNace = { v: number | null; p: number | null; sv: Stats | null; sp: Stats | null;
                  serie: { v: Map<number, number | null>; p: Map<number, number | null> } };
@@ -229,14 +229,14 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
   totalLibelle: string;              // libellé de la ligne de somme
   onOuvrir?: (l: LigneClassement) => void;
   montrerParent?: boolean; libelleParent?: (p: string) => string;
-  // Bascules portées par le tableau lui-même — granularité (nomenclature ou
-  // niveau géographique) et unité de mesure — plutôt que par l'en-tête de
+  // Bascules portées par le tableau lui-même – granularité (nomenclature ou
+  // niveau géographique) et unité de mesure – plutôt que par l'en-tête de
   // section : ce sont des réglages de lecture du tableau, pas de la section,
   // qui ne garde que le sens des échanges et l'année.
   granularite?: React.ReactNode; uniteBascule?: React.ReactNode; actions?: React.ReactNode;
   periode: Periode;
   // Statistiques de la portée entière : la moyenne, le minimum et le maximum
-  // du total ne se déduisent pas des lignes — la somme des minima n'est le
+  // du total ne se déduisent pas des lignes – la somme des minima n'est le
   // minimum de rien, les modalités n'atteignant pas leur creux la même année.
   // L'appelant les calcule donc comme les lignes, mais sur la portée entière.
   totalPeriode?: AgrNace;
@@ -248,7 +248,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
   // et la saisie ne fait que resserrer.
   const [focus, setFocus] = useState(false);
   // Changer de portée (famille, sens, mesure) efface la recherche et replie
-  // la liste — pendant le rendu : dans un effet, le nouveau classement
+  // la liste – pendant le rendu : dans un effet, le nouveau classement
   // s'affichait une image avec la recherche de l'ancien.
   const clePortee = `${nomPortee}|${colonne}|${sens}|${mesure}|${lignes.length}`;
   const [porteeVue, setPorteeVue] = useState(clePortee);
@@ -342,7 +342,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
           <CelluleStat v={statDe(l)?.max ?? null} an={statDe(l)?.anMax ?? null} fmt={fmtV} large={L_EXT} attenue={epingle} />
         </> : <>
           <span style={{ width: 38, fontSize: 10, fontWeight: 700, color: epingle ? "var(--gris)" : "var(--texte)", textAlign: "right", flexShrink: 0 }}>
-            {total > 0 ? `${(Math.max(0, mv(l)) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—"}
+            {total > 0 ? `${(Math.max(0, mv(l)) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–"}
           </span>
           <span style={{ width: 40, fontSize: 10, fontWeight: 650, color: "var(--gris)", textAlign: "right", flexShrink: 0 }}>
             {rang != null && total > 0 ? `${((cumulDe.get(l.cle) ?? 0) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : ""}
@@ -390,7 +390,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
         <span style={{ ...EN_TETE, width: 24, flexShrink: 0 }}>#</span>
         {drapeaux && <span style={{ width: 20, flexShrink: 0 }} />}
         <span style={{ ...EN_TETE, flex: 1 }}>{colonne}</span>
-        <span title={intervalle ? `Somme des ${sens === "export" ? "exportations" : "importations"} de ${periode.debut} à ${periode.fin} — c'est elle qui classe` : undefined}
+        <span title={intervalle ? `Somme des ${sens === "export" ? "exportations" : "importations"} de ${periode.debut} à ${periode.fin} – c'est elle qui classe` : undefined}
           style={{ ...EN_TETE, width: intervalle ? L_SOMME : 88, textAlign: "right", flexShrink: 0 }}>
           {intervalle ? "Somme" : sens === "export" ? "Export" : "Import"}
         </span>
@@ -485,13 +485,13 @@ type NaceDataPays = { disponible: boolean; annees: number[]; editions: number[];
 
 /** Le poids par pays est-il incomplet sur la période lue, pour l'un des sens ?
     Une seule année trouée suffit : un classement en volume la sous-estimerait
-    en silence — le pays sans poids publié tomberait à zéro. */
+    en silence – le pays sans poids publié tomberait à zéro. */
 function poidsPaysIncomplet(pys: NaceDataPays | null, per: Periode, sens: ZoneSens[]): boolean {
   return raisonPoidsPays(pys, per, sens) !== undefined;
 }
 
 /** L'infobulle de la bascule grisée : QUELS poids manquent, et pour quelles
-    années de la période — et non un message générique. Une vue qui montre
+    années de la période – et non un message générique. Une vue qui montre
     clients et fournisseurs côte à côte (une seule bascule pour les deux) se
     grise dès qu'un des deux sens est troué ; l'infobulle dit lequel. */
 function raisonPoidsPays(pys: NaceDataPays | null, per: Periode, sens: ZoneSens[]): string | undefined {
@@ -504,7 +504,7 @@ function raisonPoidsPays(pys: NaceDataPays | null, per: Periode, sens: ZoneSens[
   const annees = [...new Set(troues.flatMap(x => x.annees))].sort().join(", ");
   const quoi = troues.length === 2 ? "Poids par pays"
     : troues[0].s === "export" ? "Poids par pays des exportations" : "Poids par pays des importations";
-  return `${quoi} non publié par l'ANSD pour ${annees} — seule la valeur est disponible`;
+  return `${quoi} non publié par l'ANSD pour ${annees} – seule la valeur est disponible`;
 }
 
 /** La bascule Valeur / Volume d'une vue par pays : « Volume » y est visible
@@ -528,7 +528,7 @@ function CurseurPeriodeNace({ min, max, periode, onChange, largeur = 150 }: {
   }
   // Un intervalle d'une seule année n'en est pas un : les poignées se bornent
   // l'une l'autre à une année d'écart au moins, faute de quoi la lecture
-  // « intervalle » afficherait les statistiques d'un millésime unique — une
+  // « intervalle » afficherait les statistiques d'un millésime unique – une
   // moyenne égale à la somme, un minimum égal au maximum.
   const debut = Math.max(min, Math.min(periode.debut, periode.fin - 1));
   const fin = Math.min(max, Math.max(debut + 1, periode.fin));
@@ -572,8 +572,8 @@ function SegmentNace<T extends string>({ options, valeur, onChange, accent, desa
 
 // En-tête de section reprenant celui du tableau de bord : numéro, titre, les
 // commandes de la section sur la même ligne, puis un filet qui court jusqu'au
-// bord. Chaque section porte ses propres commandes — dont son curseur d'année
-// — pour qu'on puisse comparer deux millésimes d'une section à l'autre.
+// bord. Chaque section porte ses propres commandes – dont son curseur d'année
+// – pour qu'on puisse comparer deux millésimes d'une section à l'autre.
 function EnTeteSectionNace({ n, titre, commandes }: {
   n: number; titre: string; commandes?: React.ReactNode;
 }) {
@@ -641,7 +641,7 @@ function indexerZone<T extends { annee: number; valeur: number | null; poids: nu
   return m;
 }
 
-// La portée courante — niveau et zooms — vit chez le parent, parce que la
+// La portée courante – niveau et zooms – vit chez le parent, parce que la
 // bascule de niveau est remontée dans l'en-tête de section, et que descendre
 // au clic dans une ligne doit changer le niveau : les deux commandes agissent
 // sur le même état.
@@ -661,7 +661,7 @@ function ZoneGeographique({ periode, cont, reg, pys, portee, setPortee, sens, me
   const autre: ZoneSens = sens === "export" ? "import" : "export";
   // LA BALANCE EN VOLUME SOUSTRAIT LE POIDS DE L'AUTRE SENS. Au niveau pays,
   // quand celui-ci manque sur la période (exportations 2025), la colonne
-  // présentait tout le volume importé comme un déficit — « −1,93 Mt » pour
+  // présentait tout le volume importé comme un déficit – « −1,93 Mt » pour
   // la Chine. Elle s'efface donc, comme en lecture d'intervalle ; continents
   // et régions, aux poids complets, la gardent.
   const poidsUnSensTroue = poidsPaysIncomplet(pys, periode, ["export", "import"]);
@@ -763,18 +763,18 @@ function ZoneGeographique({ periode, cont, reg, pys, portee, setPortee, sens, me
       `NACE_Zones-geographiques_${sens === "export" ? "exportations" : "importations"}_${suffixeFichier(mesure, periode)}.xlsx`,
       [...contexteNace(mesure, periode),
         // Note exacte : QUEL poids manque (raisonPoidsPays), « cases vides »
-        // seulement si c'est celui du sens exporté — sinon seule la balance,
+        // seulement si c'est celui du sens exporté – sinon seule la balance,
         // qui lit l'autre sens, est en cause.
         ...(mesure === "poids" && poidsUnSensTroue
           ? [`Feuille Pays partenaires : ${raisonPoidsPays(pys, periode, ["export", "import"])!
-              .replace(" — seule la valeur est disponible", "")}${poidsTroue ? " — cases vides" : ""} ; colonne Balance omise`] : [])],
+              .replace(" – seule la valeur est disponible", "")}${poidsTroue ? " – cases vides" : ""} ; colonne Balance omise`] : [])],
       feuilles);
   };
 
   const nomPortee = zoomReg ?? zoomCont ?? "Monde";
   // Fil d'Ariane. « Océanie » et « Divers » nomment à la fois un continent et
-  // une région : descendre dans la région produirait deux crans identiques —
-  // « Monde › Divers › Divers » — donc un affichage redondant et des clés React
+  // une région : descendre dans la région produirait deux crans identiques –
+  // « Monde › Divers › Divers » – donc un affichage redondant et des clés React
   // en double. Les crans consécutifs de même libellé sont fondus ; le niveau
   // intermédiaire est de toute façon dégénéré, ce continent n'ayant qu'une
   // seule région, et la bascule de granularité reste disponible pour y revenir.
@@ -811,7 +811,7 @@ function ZoneGeographique({ periode, cont, reg, pys, portee, setPortee, sens, me
           desactives={bloque ? { poids: raisonPoidsPays(pys, periode, [sens])! } : undefined} />
       }
       actions={<BoutonExcel construire={exporter}
-        titre={`Télécharger continents, régions et pays — ${sens === "export" ? "exportations" : "importations"}, ${mesure === "valeur" ? "valeur" : "volume"}, ${libellePeriode(periode)}`} />}
+        titre={`Télécharger continents, régions et pays – ${sens === "export" ? "exportations" : "importations"}, ${mesure === "valeur" ? "valeur" : "volume"}, ${libellePeriode(periode)}`} />}
       onOuvrir={l => niveau === "continent"
         ? setPortee({ niveau: "region", cont: l.nom, reg: null })
         : setPortee({ niveau: "pays", cont: l.parent ?? zoomCont, reg: l.nom })}
@@ -841,7 +841,7 @@ function ZoneGeographique({ periode, cont, reg, pys, portee, setPortee, sens, me
 }
 
 // ── Export Excel ─────────────────────────────────────────────────────────────
-// Le classeur reprend EXACTEMENT la sélection en cours — sens, unité, période —
+// Le classeur reprend EXACTEMENT la sélection en cours – sens, unité, période –
 // mais toutes les lignes, pas seulement celles que le tableau montre, et toutes
 // les nomenclatures de la section, pas seulement celle affichée : à l'écran on
 // compare, dans un tableur on dépouille.
@@ -923,7 +923,7 @@ async function ecrireClasseurNace(fichier: string, entete: string[], feuilles: F
     const derniere = lgEntete + f.lignes.length + (f.total ? 1 : 0);
     // Pas de filtre automatique : SheetJS l'accompagne d'un nom défini
     // `_xlnm._FilterDatabase` dont il n'échappe pas l'apostrophe du nom de
-    // feuille — « 'Groupes d'utilisation'!A8:O18 » n'est pas une formule
+    // feuille – « 'Groupes d'utilisation'!A8:O18 » n'est pas une formule
     // valide. Excel ouvrait alors le classeur en mode réparation et retirait
     // le nom défini. Un fichier qui s'ouvre sans avertissement vaut mieux que
     // des menus de filtre, que l'utilisateur pose d'un clic (Données ▸ Filtrer).
@@ -950,7 +950,7 @@ function anneesDe(lignes: { annee: number }[], per: Periode): number[] {
 }
 
 // Construit une feuille à partir d'une famille brute. Le classement, le total
-// et les parts sont recalculés ici avec les mêmes fonctions que l'affichage —
+// et les parts sont recalculés ici avec les mêmes fonctions que l'affichage –
 // c'est la même vérité, pas une seconde implémentation.
 function feuilleFamille<T extends NaceLigneCle>(
   nom: string, colonneLibelle: string, source: { export: T[]; import: T[] },
@@ -965,7 +965,7 @@ function feuilleFamille<T extends NaceLigneCle>(
   const prec = per.intervalle ? null : indexerNace(source[sens], cle, anneeSeule(per.fin - 1));
   const mv = (a: AgrNace | undefined) => (a ? (mesure === "valeur" ? a.v : a.p) : null) ?? 0;
 
-  // Le fourre-tout — « Autres produits », « Autres pays » — sort du classement
+  // Le fourre-tout – « Autres produits », « Autres pays » – sort du classement
   // et passe en dernier, exactement comme à l'écran : ce n'est pas une modalité
   // et lui donner le rang 1 ferait dire au fichier autre chose que le tableau.
   // Il reste dans la feuille, et dans le total.
@@ -998,7 +998,7 @@ function feuilleFamille<T extends NaceLigneCle>(
   const prV = prTotal ? (mesure === "valeur" ? prTotal.v : prTotal.p) : null;
 
   return {
-    nom, titre: `${nom} — ${sens === "export" ? "Exportations" : "Importations"} · ${opts.unite === "tonnes" ? "poids net" : "valeur"} · ${libellePeriode(per)}`,
+    nom, titre: `${nom} – ${sens === "export" ? "Exportations" : "Importations"} · ${opts.unite === "tonnes" ? "poids net" : "valeur"} · ${libellePeriode(per)}`,
     colonnes: [
       { titre: "Rang", largeur: 6 },
       { titre: colonneLibelle, largeur: 44 },
@@ -1016,8 +1016,8 @@ function feuilleFamille<T extends NaceLigneCle>(
 }
 
 // Sections 03 et 04 : deux feuilles par portée. Les fondre en une seule
-// obligerait à choisir un classement — celui des clients ou celui des
-// fournisseurs — et à laisser des trous pour les pays absents d'un des sens.
+// obligerait à choisir un classement – celui des clients ou celui des
+// fournisseurs – et à laisser des trous pour les pays absents d'un des sens.
 function feuillesPortees(pys: NaceDataPays, portees: { nom: string; garde: (r: NacePaysLigne) => boolean }[],
                          mesure: NaceMesure, per: Periode, montrerRegion: boolean): FeuilleXL[] {
   const unite = mesure === "valeur" ? "M FCFA" : "tonnes";
@@ -1026,7 +1026,7 @@ function feuillesPortees(pys: NaceDataPays, portees: { nom: string; garde: (r: N
     if (!src.export.length && !src.import.length) return [];
     return (["export", "import"] as ZoneSens[]).map(sens => ({
       ...feuilleFamille(
-        `${z.nom} — ${sens === "export" ? "Clients" : "Fournisseurs"}`, "Partenaire", src,
+        `${z.nom} – ${sens === "export" ? "Clients" : "Fournisseurs"}`, "Partenaire", src,
         r => `${r.region}·${r.pays}`, sens, mesure, per,
         { unite, balance: true, agregeSous: AUTRES_PAYS, libelle: k => k.split("·")[1] ?? k,
           ...(montrerRegion ? { parent: (k: string) => k.split("·")[0], titreParent: "Région" } : {}) }),
@@ -1038,7 +1038,7 @@ function feuillesPortees(pys: NaceDataPays, portees: { nom: string; garde: (r: N
 // retrouvé plus tard ne dit ni sa source, ni son unité, ni sa période.
 function contexteNace(mesure: NaceMesure, per: Periode): string[] {
   return [
-    "Source : Notes d'analyse du commerce extérieur (NACE), ANSD — Sénégal",
+    "Source : Notes d'analyse du commerce extérieur (NACE), ANSD – Sénégal",
     `Unité : ${mesure === "valeur" ? "millions de FCFA" : "tonnes (poids net)"}`,
     `Période : ${libellePeriode(per)}`,
     `Extrait le ${new Date().toLocaleDateString("fr-FR")}`,
@@ -1063,7 +1063,7 @@ function BoutonExcel({ construire, titre }: { construire: () => Promise<void>; t
         setEnCours(true); setEchec(false);
         try { await construire(); } catch { setEchec(true); } finally { setEnCours(false); }
       }}
-      title={echec ? "L'export a échoué — réessayer" : titre}
+      title={echec ? "L'export a échoué – réessayer" : titre}
       className="ds-bouton ds-bouton--secondaire ds-bouton--petit"
       style={{ gap: 6, color: echec ? "var(--danger)" : undefined, cursor: enCours ? "progress" : undefined }}>
       {enCours ? <Loader2 size={12} color="var(--vert)" style={{ animation: "spin 1s linear infinite" }} /> : <FileSpreadsheet size={12} color={echec ? undefined : "var(--vert)"} />}
@@ -1080,7 +1080,7 @@ function BoutonExcel({ construire, titre }: { construire: () => Promise<void>; t
 type Partenaire = { nom: string; iso2: string | null; region: string; valeur: number;
                     part: number | null; stats: Stats | null };
 
-// `garder` restreint la portée — un continent, un groupement économique, ou
+// `garder` restreint la portée – un continent, un groupement économique, ou
 // rien pour le monde entier. La part se rapporte alors à cette portée et non
 // au total mondial : c'est la lecture utile quand on regarde une zone.
 function classerPartenaires(pys: NaceDataPays | null, sens: ZoneSens, per: Periode, top: number,
@@ -1094,7 +1094,7 @@ function classerPartenaires(pys: NaceDataPays | null, sens: ZoneSens, per: Perio
   const series = new Map<string, { meta: NacePaysLigne; an: Map<number, number | null> }>();
   // Le dénominateur inclut « Autres pays », que le classement exclut : la part
   // est celle du total de la portée, comme dans le tableau ci-dessus. La
-  // rapporter aux seuls partenaires nommés la gonflerait — le Mali passerait
+  // rapporter aux seuls partenaires nommés la gonflerait – le Mali passerait
   // de 20,5 à 21,9 % des exportations, et les deux blocs se contrediraient.
   const serieTotal = new Map<number, number | null>();
   const annees = new Set<number>();
@@ -1138,7 +1138,7 @@ function TopPartenaires({ titre, lignes, total, couleur, montrerRegion, interval
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, margin: "0 8px 2px" }}>
         <span style={{ fontSize: 9, fontWeight: 800, color: "var(--gris)", letterSpacing: "0.09em", textTransform: "uppercase" }}>{titre}</span>
         {/* Total de la portée : c'est le dénominateur des parts affichées. En
-            intervalle il est résumé sur la portée entière, année par année — la
+            intervalle il est résumé sur la portée entière, année par année – la
             somme des minima des lignes ne serait le minimum de rien. */}
         <span className="ds-donnee" style={{ fontSize: 11, fontWeight: 800, color: couleur, whiteSpace: "nowrap",
           fontVariantNumeric: "tabular-nums" }}>{fmt(total)}</span>
@@ -1180,7 +1180,7 @@ function TopPartenaires({ titre, lignes, total, couleur, montrerRegion, interval
               <CelluleStat v={l.stats?.max ?? null} an={l.stats?.anMax ?? null} fmt={fmt} large={L_EXT} />
             </> : (
               <span style={{ width: 40, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right", flexShrink: 0 }}>
-                {l.part != null ? `${l.part.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—"}
+                {l.part != null ? `${l.part.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–"}
               </span>
             )}
           </div>
@@ -1190,7 +1190,7 @@ function TopPartenaires({ titre, lignes, total, couleur, montrerRegion, interval
 }
 
 // Ordre fixe des continents pour la bascule : les classer par volume les
-// ferait sauter d'une année à l'autre. « Divers » n'en est pas un — provisions
+// ferait sauter d'une année à l'autre. « Divers » n'en est pas un – provisions
 // de bord, or monétaire et origines non déterminées n'ont pas de partenaires.
 const CONTINENTS_ORDRE = ["Afrique", "Europe", "Asie", "Amérique", "Océanie"];
 // Les cinq sont féminins et commencent par une voyelle : « avec l'Afrique ».
@@ -1213,7 +1213,7 @@ type Groupement = { code: string; nom_fr: string; membres: string[] };
 // ── Nomenclatures de produits (tableaux 8–19 et 38–41) ───────────────────────
 // Quatre lectures du même commerce, de la plus synthétique à la plus fine.
 // Elles ne s'emboîtent PAS : ce sont quatre nomenclatures indépendantes de
-// l'ANSD, pas les niveaux d'une hiérarchie — d'où une bascule sans fil
+// l'ANSD, pas les niveaux d'une hiérarchie – d'où une bascule sans fil
 // d'Ariane, là où les zones géographiques se descendent.
 type NaceFamille = "principaux" | "groupes" | "regroupes" | "chapitres";
 // Libellés abrégés : le titre de section porte déjà « Produits », et la barre
@@ -1270,7 +1270,7 @@ function ProduitsNace({ periode, famille, setFamille, sens, mesure, setMesure,
 
   const nom = FAMILLES_PRODUITS.find(f => f.v === famille)?.l ?? "Produits";
 
-  // Le classeur reprend la sélection — sens, unité, période — mais couvre les
+  // Le classeur reprend la sélection – sens, unité, période – mais couvre les
   // QUATRE nomenclatures et toutes leurs lignes : la bascule sert à comparer à
   // l'écran, elle n'a pas à amputer un fichier destiné au dépouillement.
   const exporter = async () => {
@@ -1311,7 +1311,7 @@ function ProduitsNace({ periode, famille, setFamille, sens, mesure, setMesure,
           valeur={mesure} onChange={setMesure} accent={couleur} />
       }
       actions={<BoutonExcel construire={exporter}
-        titre={`Télécharger les quatre nomenclatures — ${sens === "export" ? "exportations" : "importations"}, ${mesure === "valeur" ? "valeur" : "volume"}, ${libellePeriode(periode)}`} />}
+        titre={`Télécharger les quatre nomenclatures – ${sens === "export" ? "exportations" : "importations"}, ${mesure === "valeur" ? "valeur" : "volume"}, ${libellePeriode(periode)}`} />}
     />
   );
 }
@@ -1399,7 +1399,7 @@ function CommerceExterieurPanel() {
     if (!exp && !imp) return [];
     const expP = somme(data?.donnees.export.filter(r => r.annee === an - 1) ?? []);
     const impP = somme(data?.donnees.import.filter(r => r.annee === an - 1) ?? []);
-    const pct = (v: number | null) => v == null ? "—" : `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
+    const pct = (v: number | null) => v == null ? "–" : `${v.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
     const m: string[] = [];
     if (expP && impP) {
       const dE = (exp - expP) / Math.abs(expP) * 100, dI = (imp - impP) / Math.abs(impP) * 100;
@@ -1443,7 +1443,7 @@ function CommerceExterieurPanel() {
   // Période d'une section : par défaut la dernière année seule, comme avant.
   const per = (p: Periode | null): Periode => p ?? anneeSeule(dernier);
   // Commandes de période d'une section : le mode, puis le curseur. Passer en
-  // intervalle l'ouvre sur toute la période couverte — point de départ naturel
+  // intervalle l'ouvre sur toute la période couverte – point de départ naturel
   // d'une analyse pluriannuelle, que le curseur resserre ensuite. Revenir à
   // « Année » retient la dernière année de l'intervalle.
   const commandePeriode = (p: Periode | null, poser: (q: Periode) => void) => {
@@ -1468,7 +1468,7 @@ function CommerceExterieurPanel() {
     { label: "Importations", valeur: fmtMFCFA(impTot), variation: varDe(impTot, impPrec), rouge: false },
     { label: "Balance commerciale", valeur: fmtMFCFA(balance), variation: null, rouge: (balance ?? 0) < 0,
       sous: balancePrec != null ? `${fmtMFCFA(balancePrec)} en ${an - 1}` : null },
-    { label: "Taux de couverture", valeur: taux != null ? `${taux.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—", variation: null, rouge: false,
+    { label: "Taux de couverture", valeur: taux != null ? `${taux.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–", variation: null, rouge: false,
       sous: tauxPrec != null ? `${tauxPrec.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % en ${an - 1}` : null },
   ];
 
@@ -1518,7 +1518,7 @@ function CommerceExterieurPanel() {
       {/* Évolution des échanges sur toute la période couverte */}
       <div className="ds-carte" style={{ padding: "18px 20px", marginBottom: 18 }}>
         <p style={{ fontSize: 10.5, fontWeight: 800, color: "var(--bleu)", letterSpacing: "0.12em", textTransform: "uppercase", margin: "0 0 12px" }}>
-          Évolution des échanges — {annees[0]} à {annees[annees.length - 1]}
+          Évolution des échanges – {annees[0]} à {annees[annees.length - 1]}
         </p>
         <LegendeGraphe style={{ marginBottom: 10 }} series={[
           { nom: "Exportations", couleur: PALETTE_COMPARAISON[0] },
@@ -1533,8 +1533,8 @@ function CommerceExterieurPanel() {
       </div>
 
       {/* Produits : quatre nomenclatures du même commerce, de la plus
-          synthétique à la plus fine. Elles ne s'emboîtent pas — ce sont
-          quatre lectures indépendantes de l'ANSD — d'où une simple bascule,
+          synthétique à la plus fine. Elles ne s'emboîtent pas – ce sont
+          quatre lectures indépendantes de l'ANSD – d'où une simple bascule,
           là où les zones géographiques se descendent au clic. */}
       {(() => {
         const p = per(perProd);
@@ -1580,7 +1580,7 @@ function CommerceExterieurPanel() {
 
 
       {/* 03 · Partenaires par continent : un continent à la fois, sur toute la
-          largeur — les cinq côte à côte tronquaient les noms et n'aidaient à
+          largeur – les cinq côte à côte tronquaient les noms et n'aidaient à
           comparer personne, chaque continent ayant ses propres partenaires. */}
       {pysEnCours && !pys && (
         <>
@@ -1631,11 +1631,11 @@ function CommerceExterieurPanel() {
                   valeur={contMes} onChange={setContMesure}
                   desactives={contBloque ? { poids: raisonPoidsPays(pys, p, ["export", "import"])! } : undefined} />
                 <BoutonExcel construire={exporterCont}
-                  titre={`Télécharger les ${presents.length} continents, clients et fournisseurs — ${contMes === "valeur" ? "valeur" : "volume"}, ${libellePeriode(p)}`} />
+                  titre={`Télécharger les ${presents.length} continents, clients et fournisseurs – ${contMes === "valeur" ? "valeur" : "volume"}, ${libellePeriode(p)}`} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: inter ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", gap: 22 }}>
                 {/* Le rattachement régional est montré ici : dans un continent
-                    donné il distingue les sous-ensembles — en Europe, la Suisse
+                    donné il distingue les sous-ensembles – en Europe, la Suisse
                     et le Royaume-Uni relèvent des « autres pays », l'Espagne et
                     l'Italie de l'Union européenne. */}
                 <TopPartenaires titre="Clients" lignes={clients.lignes} total={clients.total}
@@ -1675,7 +1675,7 @@ function CommerceExterieurPanel() {
         const exporterGrp = () => ecrireClasseurNace(
           `NACE_Partenaires-par-groupement_${suffixeFichier(grpMes, p)}.xlsx`,
           [...contexteNace(grpMes, p),
-           `Composition des groupements : référentiel APIX — ${groupements.map(x => `${x.code} (${x.membres.length} membres)`).join(", ")}`],
+           `Composition des groupements : référentiel APIX – ${groupements.map(x => `${x.code} (${x.membres.length} membres)`).join(", ")}`],
           feuillesPortees(pys, groupements.map(x => {
             const m = new Set(x.membres);
             return { nom: x.code, garde: (r: NacePaysLigne) => r.code_iso2 != null && m.has(r.code_iso2) };
@@ -1701,7 +1701,7 @@ function CommerceExterieurPanel() {
                   valeur={grpMes} onChange={setGrpMesure}
                   desactives={grpBloque ? { poids: raisonPoidsPays(pys, p, ["export", "import"])! } : undefined} />
                 <BoutonExcel construire={exporterGrp}
-                  titre={`Télécharger les ${groupements.length} groupements, clients et fournisseurs — ${grpMes === "valeur" ? "valeur" : "volume"}, ${libellePeriode(p)}`} />
+                  titre={`Télécharger les ${groupements.length} groupements, clients et fournisseurs – ${grpMes === "valeur" ? "valeur" : "volume"}, ${libellePeriode(p)}`} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: inter ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", gap: 22 }}>
                 {/* Pas de rattachement régional ici : tous les membres de la

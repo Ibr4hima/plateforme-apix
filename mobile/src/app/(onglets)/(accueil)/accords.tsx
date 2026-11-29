@@ -1,14 +1,14 @@
-// Accords & Traités — le partenaire d'abord.
+// Accords & Traités – le partenaire d'abord.
 //
 // Chaque carte répétait « TBI Sénégal – … » : l'identité réelle d'un traité
-// bilatéral, c'est le pays partenaire. La ligne le met en tête — drapeau en
+// bilatéral, c'est le pays partenaire. La ligne le met en tête – drapeau en
 // bloc de gauche (l'ancre visuelle, comme le bloc date des événements), nom
 // du partenaire en titre, ancienneté en sous-titre, statut en point coloré à
 // droite (le mot vit déjà dans le sous-titre, et les segments filtrent).
 //
 // Tri : les actifs d'abord par échéance d'expiration croissante (ceux qui
 // tombent bientôt en tête), sans-expiration ensuite, puis les expirés du plus
-// récent au plus ancien — l'ordre d'un portefeuille, pas d'une archive.
+// récent au plus ancien – l'ordre d'un portefeuille, pas d'une archive.
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -28,21 +28,21 @@ import TexteDefilant from "@/components/TexteDefilant";
 
 
 // Le statut d'un accord, segment compris : sans date de signature passée
-// (aucune date, ou une signature encore à venir), il n'en a pas — il vit dans
+// (aucune date, ou une signature encore à venir), il n'en a pas – il vit dans
 // son propre segment au lieu de n'apparaître nulle part
 const statutDe = (a: any) => computeStatutAccord(a) ?? "sans_statut";
 
 // ── La carte d'accord ────────────────────────────────────────────────────────
 // Le gabarit carte de la plateforme : contour fin (T.carteBord), sans ombre.
-// Le titre mène (le partenaire quand il est connu), l'ancienneté suit — elle
-// porte le mot du statut — et la rangée basse ne garde que les deux dates qui
+// Le titre mène (le partenaire quand il est connu), l'ancienneté suit – elle
+// porte le mot du statut – et la rangée basse ne garde que les deux dates qui
 // comptent : signature et expiration. Toutes les cartes ont la même hauteur.
 function CarteAccord({ a, partenaires, onPress }: {
   a: any; partenaires: { nom: string; code_iso2?: string }[]; onPress: () => void;
 }) {
   const statut = computeStatutAccord(a);
   const expire = statut === "expire";
-  // Le partenaire donne le titre quand il est connu — sinon l'intitulé officiel
+  // Le partenaire donne le titre quand il est connu – sinon l'intitulé officiel
   const titre = partenaires.length === 1 ? partenaires[0].nom
     : partenaires.length > 1 ? partenaires.map(p => p.nom).join(", ")
     : a.titre;
@@ -61,7 +61,7 @@ function CarteAccord({ a, partenaires, onPress }: {
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.dateLabel}>SIGNATURE</Text>
             <Text style={[s.dateVal, !a.date_signature && { color: T.grisClair }]} numberOfLines={1}>
-              {a.date_signature ? fmtDate(a.date_signature) : "—"}
+              {a.date_signature ? fmtDate(a.date_signature) : "–"}
             </Text>
           </View>
           <View style={s.dateSep} />
@@ -89,7 +89,7 @@ export default function Accords() {
   });
   const { data, isError, refetch } = requete;
   const { tire, rafraichir } = useRafraichir(refetch);
-  // Le référentiel des parties porte les ISO2 (drapeaux) — même cache que la fiche
+  // Le référentiel des parties porte les ISO2 (drapeaux) – même cache que la fiche
   const parties = useQuery({
     queryKey: ["accords-parties"], queryFn: () => getJson<any>("/accords/parties-distinctes"),
     staleTime: Infinity, gcTime: 24 * 3600 * 1000,
@@ -120,7 +120,7 @@ export default function Accords() {
     return n;
   }, [communs]);
 
-  // Le segment n'existe que s'il a des accords — sur toute la liste, pas
+  // Le segment n'existe que s'il a des accords – sur toute la liste, pas
   // seulement sur la recherche : les segments ne bougent pas à la frappe.
   // « Non datés » s'il n'y a que des accords sans date, « Autres » si l'un
   // d'eux a une signature prévue
@@ -151,7 +151,7 @@ export default function Accords() {
 
   const pret = data !== undefined;
   // Pas de « Tous » : mêler en vigueur, signés et expirés ne répond à aucune
-  // question — on ouvre sur les traités actifs
+  // question – on ouvre sur les traités actifs
   const segments = [
     { cle: "en_vigueur", label: "En vigueur", compte: pret ? parStatut.en_vigueur : undefined },
     { cle: "signe",      label: "Signés",     compte: pret ? parStatut.signe : undefined },
@@ -162,7 +162,7 @@ export default function Accords() {
   ];
 
   // La recherche ne trouve rien dans ce segment mais trouve dans un autre :
-  // l'état vide le dit et y mène — les segments ne portent pas de compteurs
+  // l'état vide le dit et y mène – les segments ne portent pas de compteurs
   const ailleurs = q.trim() ? segments.find(sg => sg.cle !== statut && (sg.compte ?? 0) > 0) : undefined;
   const VIDE: Record<string, string> = {
     en_vigueur: "Aucun accord en vigueur ne correspond.",
@@ -171,7 +171,7 @@ export default function Accords() {
     sans_statut: "Aucun accord ne correspond.",
   };
 
-  // L'en-tête est ANCRÉ hors du défilement — retour, recherche et segments
+  // L'en-tête est ANCRÉ hors du défilement – retour, recherche et segments
   // restent sous le pouce ; les chips, elles, suivent le contenu
   const entete = (
     <EnTetePage titre="Accords & Traités"

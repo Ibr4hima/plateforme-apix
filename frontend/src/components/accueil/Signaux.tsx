@@ -1,6 +1,6 @@
 "use client";
 
-// Les signaux d'investissement vers l'Afrique occidentale — à droite de la
+// Les signaux d'investissement vers l'Afrique occidentale – à droite de la
 // vedette, sur toute sa hauteur : les intentions les plus récentes relevées
 // par fDi Markets (une entreprise qui étudie un site, lève des fonds, nomme un
 // responsable régional). La même requête que la vue Signaux, restreinte à la
@@ -9,18 +9,18 @@
 //
 // AUTANT DE LIGNES QUE LA HAUTEUR EN TIENT. La carte occupe la colonne
 // entière, à la hauteur de la vedette : elle montre donc ce qui y entre,
-// mesuré sur place — ni vide en bas, ni vedette étirée pour lui faire de la
+// mesuré sur place – ni vide en bas, ni vedette étirée pour lui faire de la
 // place. Cinq au moins, douze au plus ; empilée sous la vedette (écran
 // étroit), elle garde ses cinq.
 //
 // UNE LIGNE PAR SIGNAL : le mois, l'entreprise précédée du drapeau de son
-// pays d'origine (le nom au survol), puis la destination — le pays visé en
-// premier dans la zone, le Sénégal quand il en est —, suivie du nombre des
+// pays d'origine (le nom au survol), puis la destination – le pays visé en
+// premier dans la zone, le Sénégal quand il en est –, suivie du nombre des
 // autres : « Octobre 2026 · 🇨🇦 Bell · Nigeria +3 ».
 //
 // UN CLIC OUVRE LA FICHE, SUR PLACE. Chaque ligne menait à la page des
 // signaux, où il fallait retrouver celui qu'on venait de lire. Elle ouvre
-// désormais sa fiche par-dessus l'accueil — la même que dans la vue Signaux
+// désormais sa fiche par-dessus l'accueil – la même que dans la vue Signaux
 // et la fiche pays : la liste porte déjà toutes ses valeurs, rien n'est
 // retéléchargé. « Tous », lui, mène toujours à la page. La fiche est montée
 // dans le <body> : sous un bloc animé de l'accueil, une position fixe se
@@ -38,7 +38,7 @@ import { FicheSignal, type Signal } from "@/app/ide/vue-signaux-publics";
 
 type Reponse = { signaux?: Signal[] };
 
-/** Le nombre de lignes : au moins, et au plus — la requête prend le plus. */
+/** Le nombre de lignes : au moins, et au plus – la requête prend le plus. */
 const AU_MOINS = 5, AU_PLUS = 12;
 
 const URL_SIGNAUX_OUEST = `${API}/fdi/public/signaux?${new URLSearchParams({ zone: "AFRIQUE_DE_L_OUEST", page: "1", par_page: String(AU_PLUS) })}`;
@@ -103,7 +103,7 @@ export default function DerniersSignaux() {
             {q.isError ? "Les signaux n'ont pas pu être chargés." : "Aucun signal relevé pour le moment."}
           </p>
         ) : signaux.slice(0, lignes).map((s, i) => {
-          // Les destinations arrivent rangées par proximité — le Sénégal, puis
+          // Les destinations arrivent rangées par proximité – le Sénégal, puis
           // l'Afrique de l'Ouest, puis le reste de l'Afrique : la première est
           // donc celle de la zone qui intéresse le lecteur.
           const dest = s.destinations?.[0];
@@ -117,14 +117,14 @@ export default function DerniersSignaux() {
                 background: "none", textAlign: "left", font: "inherit",
                 cursor: "pointer", color: "inherit" }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: "var(--gris)", fontVariantNumeric: "tabular-nums" }}>{moisEnClair(s.periode)}</span>
-              {/* L'entreprise, précédée du drapeau de son pays d'origine — une
+              {/* L'entreprise, précédée du drapeau de son pays d'origine – une
                   place réservée, que les noms restent alignés même sans drapeau. */}
               <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                 <span style={{ width: 18, flexShrink: 0, display: "inline-flex", justifyContent: "center" }}>
                   <DrapeauPays iso={s.origine_iso} nom={s.origine ? `Origine : ${s.origine}` : ""} taille={14} sansIso="rien" />
                 </span>
                 <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {s.entreprise ?? "—"}
+                  {s.entreprise ?? "–"}
                 </span>
               </span>
               {/* La destination, sans drapeau, et le nombre des autres ; toutes
@@ -136,7 +136,7 @@ export default function DerniersSignaux() {
                     <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{dest.libelle}</span>
                     {autres > 0 && <span style={{ flexShrink: 0, fontSize: 11.5, fontWeight: 600, color: "var(--gris)" }}>+{autres}</span>}
                   </>
-                ) : <span>—</span>}
+                ) : <span>–</span>}
               </span>
             </button>
           );

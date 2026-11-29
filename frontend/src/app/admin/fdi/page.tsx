@@ -3,7 +3,7 @@
 // Consultation et tenue de la classification sectorielle fDi Markets.
 //
 // Deux opérations, pas trois : créer et corriger. Pas de suppression, et ce
-// n'est pas un oubli — un poste supprimé emporterait le rattachement de tous
+// n'est pas un oubli – un poste supprimé emporterait le rattachement de tous
 // les projets qui le référencent, y compris ceux d'il y a quinze ans. Un poste
 // que fDi ne publie plus reste donc en base, où il décrit encore le passé.
 //
@@ -90,7 +90,7 @@ function BoutonIcone({ onClick, titre, children }: {
   );
 }
 
-/** Une liste plate — activités, types de projet : deux libellés, un bouton.
+/** Une liste plate – activités, types de projet : deux libellés, un bouton.
     Le même dessin deux fois se serait décalé au premier ajustement. */
 function ListePlate({ items, vide, onCorriger }: {
   items: Activite[]; vide: string; onCorriger: (a: Activite) => void;
@@ -125,7 +125,7 @@ export default function AdminFdiClassification() {
   const [recherche, setRecherche]   = useState("");
   const [ouverts, setOuverts]       = useState<Set<number>>(new Set());
 
-  // Formulaire d'édition — un seul à la fois, en modale.
+  // Formulaire d'édition – un seul à la fois, en modale.
   const [edition, setEdition]   = useState<Edition | null>(null);
   const [champFr, setChampFr]   = useState("");
   const [champEn, setChampEn]   = useState("");
@@ -195,7 +195,7 @@ export default function AdminFdiClassification() {
         const d = await r.json().catch(() => ({}));
         throw new Error(d.detail || `Enregistrement refusé (HTTP ${r.status}).`);
       }
-      setSucces(edition.mode === "creer" ? "Poste ajouté." : "Libellés corrigés — les projets rattachés suivent.");
+      setSucces(edition.mode === "creer" ? "Poste ajouté." : "Libellés corrigés – les projets rattachés suivent.");
       setEdition(null);
       await charger();
       setTimeout(() => setSucces(null), 4000);
@@ -303,7 +303,7 @@ export default function AdminFdiClassification() {
         <Avis ton="info">
           <strong>Renommer se propage.</strong>{" "}Un projet porte l&apos;identifiant du poste, jamais
           son libellé : corriger un nom ici met à jour tous les projets rattachés, même les plus
-          anciens. La suppression n&apos;existe pas — un poste retiré emporterait le rattachement
+          anciens. La suppression n&apos;existe pas – un poste retiré emporterait le rattachement
           de ces projets. Un poste que fDi ne publie plus reste donc en place et continue de
           décrire le passé.
         </Avis>
@@ -354,7 +354,7 @@ export default function AdminFdiClassification() {
           aide={
             <>
               Deux niveaux : secteur, puis sous-secteur. Un libellé marqué{" "}
-              <Pastille>partagé</Pastille> sert à plusieurs secteurs — «&nbsp;Other&nbsp;» en sert
+              <Pastille>partagé</Pastille> sert à plusieurs secteurs – «&nbsp;Other&nbsp;» en sert
               24 sur 37. Un tel libellé n&apos;identifie donc rien à lui seul : le rattachement
               d&apos;un projet exigera toujours son secteur.
             </>
@@ -451,7 +451,7 @@ export default function AdminFdiClassification() {
           aide={
             <>
               La nomenclature la plus prospective de fDi : elle ne décrit pas un projet annoncé
-              mais une entreprise qui <em>pourrait</em>{" "}en annoncer un — un projet à l&apos;étude,
+              mais une entreprise qui <em>pourrait</em>{" "}en annoncer un – un projet à l&apos;étude,
               une levée de fonds, une nomination régionale. C&apos;est la matière première du
               démarchage. L&apos;ordre est celui de la source, du signal le plus concret au plus
               faible ; il n&apos;est pas alphabétique, et c&apos;est voulu.
@@ -499,8 +499,8 @@ export default function AdminFdiClassification() {
           aide={
             <>
               Elles ne prolongent pas l&apos;arbre sectoriel : elles disent ce que
-              l&apos;entreprise vient <em>faire</em>{" "}dans le pays — usine, siège, centre de
-              R&amp;D, logistique — et non ce qu&apos;elle produit. Un projet portera donc un
+              l&apos;entreprise vient <em>faire</em>{" "}dans le pays – usine, siège, centre de
+              R&amp;D, logistique – et non ce qu&apos;elle produit. Un projet portera donc un
               sous-secteur <strong>et</strong>{" "}une activité. C&apos;est cette colonne qui
               distingue une implantation industrielle d&apos;un bureau de vente, donc la valeur
               ajoutée réellement captée.
@@ -517,8 +517,8 @@ export default function AdminFdiClassification() {
           aide={
             <>
               Ce que le projet fait à l&apos;existant. La distinction est décisive pour lire les
-              chiffres : une <strong>extension</strong>{" "}prolonge un investisseur déjà présent —
-              c&apos;est du suivi — quand une <strong>implantation nouvelle</strong>{" "}est une
+              chiffres : une <strong>extension</strong>{" "}prolonge un investisseur déjà présent –
+              c&apos;est du suivi – quand une <strong>implantation nouvelle</strong>{" "}est une
               conquête. Les additionner sans les distinguer masquerait précisément ce que
               l&apos;agence cherche à mesurer.
             </>

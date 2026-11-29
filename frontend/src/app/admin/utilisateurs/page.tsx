@@ -190,7 +190,7 @@ export default function UtilisateursAdminPage() {
                   <tr key={u.id} style={{ borderBottom: "1px solid var(--filet)", opacity: u.is_active ? 1 : 0.6, transition: "background 0.12s" }}
                     onMouseEnter={e => (e.currentTarget.style.background = "var(--fond-creux)")}
                     onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-                    {/* Prénom / Nom — sauvegardés à la sortie du champ */}
+                    {/* Prénom / Nom – sauvegardés à la sortie du champ */}
                     <td style={TD}>
                       <input value={u.prenom || ""} placeholder="Prénom(s)" disabled={estDev && false}
                         onChange={e => majChamp(u, "prenom", e.target.value)}
@@ -236,7 +236,7 @@ export default function UtilisateursAdminPage() {
                       {estDev ? (
                         <span style={{ display: "inline-flex", alignItems: "center", fontSize: 10.5, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.08)", padding: "4px 12px", borderRadius: 999, whiteSpace: "nowrap" }}>Tout</span>
                       ) : u.role !== "admin_plus" ? (
-                        <span style={{ fontSize: 11.5, color: "var(--gris)" }}>—</span>
+                        <span style={{ fontSize: 11.5, color: "var(--gris)" }}>–</span>
                       ) : (
                         <div ref={accesOpen === u.id ? popRef : undefined} style={{ position: "relative", display: "inline-block" }}>
                           <button onClick={() => setAccesOpen(o => o === u.id ? null : u.id)}
@@ -272,7 +272,7 @@ export default function UtilisateursAdminPage() {
                         <span style={{ fontSize: 12, fontWeight: 700, color: "var(--vert)", whiteSpace: "nowrap" }}>Actif</span>
                       ) : (
                         <button onClick={() => patcher(u, { is_active: !u.is_active })}
-                          title={u.is_active ? "Cliquer pour désactiver" : "Compte en attente — cliquer pour activer"}
+                          title={u.is_active ? "Cliquer pour désactiver" : "Compte en attente – cliquer pour activer"}
                           style={{ padding: 0, border: "none", background: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, color: u.is_active ? "var(--vert)" : "var(--orange)", fontFamily: "var(--font-google-sans)", whiteSpace: "nowrap" }}>
                           {u.is_active ? "Actif" : "En attente"}
                         </button>

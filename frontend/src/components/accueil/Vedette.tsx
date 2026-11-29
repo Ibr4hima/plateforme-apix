@@ -1,6 +1,6 @@
 "use client";
 
-// La vedette de l'accueil — la situation du Sénégal en un chiffre, comme sur
+// La vedette de l'accueil – la situation du Sénégal en un chiffre, comme sur
 // l'app (mobile/src/components/VedetteIde.tsx) : un grand nombre, sa
 // variation, sa courbe, et quatre repères en pied de carte. Cliquer un repère
 // l'installe en vedette ; la série d'avant redescend parmi les repères.
@@ -55,7 +55,7 @@ export function useFluxIde() {
 }
 
 /** Le commerce extérieur (NACE) d'une année : la somme des groupes
-    d'utilisation, tolérante aux trous — un groupe absent ne compte pas zéro,
+    d'utilisation, tolérante aux trous – un groupe absent ne compte pas zéro,
     il ne compte pas. */
 function useCommerceExterieur() {
   const q = useDonnees<Nace>(`${API}/nace/groupes-utilisation`);
@@ -73,7 +73,7 @@ function useCommerceExterieur() {
   return { ...series, chargement: q.isPending, erreur: q.isError };
 }
 
-/** La courbe : les vingt dernières années, sans axe ni graduation — elle dit
+/** La courbe : les vingt dernières années, sans axe ni graduation – elle dit
     la tendance, le chiffre dit la valeur, et le survol donne le reste. Elle
     PREND LA HAUTEUR QU'ON LUI LAISSE : la vedette s'aligne sur la colonne
     voisine, et la place gagnée revient au dessin plutôt qu'à un vide sous le
@@ -178,7 +178,7 @@ export default function Vedette() {
 
         {/* Le nombre et sa variation ; la clé relance l'apparition à chaque
             changement de vedette */}
-        {/* 78 px : le nombre (46) et la ligne de sa variation (8 + 24) — la
+        {/* 78 px : le nombre (46) et la ligne de sa variation (8 + 24) – la
             hauteur du bloc rempli, pour que la courbe ne descende pas de
             quatre pixels à l'arrivée du chiffre. */}
         <div key={actif} className="acc-apparition" style={{ marginTop: 10, minHeight: 78 }}>
@@ -189,7 +189,7 @@ export default function Vedette() {
             </>
           ) : enPanne ? (
             <button onClick={() => qEnt.refetch()} className="ds-bouton ds-bouton--secondaire ds-bouton--petit" style={{ gap: 6, marginTop: 8 }}>
-              <RotateCw size={13} /> Chiffres indisponibles — réessayer
+              <RotateCw size={13} /> Chiffres indisponibles – réessayer
             </button>
           ) : dernier ? (
             <>
@@ -218,7 +218,7 @@ export default function Vedette() {
               {chargement[cle]
                 // La boîte de la valeur, à sa hauteur de ligne (24 px).
                 ? <span aria-hidden style={{ height: 24, display: "flex", alignItems: "center" }}><Skeleton w={90} h={16} r={4} /></span>
-                : <span className="acc-repere-valeur">{d ? fmt(cle)(d.valeur) : "—"}</span>}
+                : <span className="acc-repere-valeur">{d ? fmt(cle)(d.valeur) : "–"}</span>}
             </button>
           );
         })}

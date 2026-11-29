@@ -1,7 +1,7 @@
-// La SOURCE d'une lecture IDE — ce que le sélecteur de l'en-tête choisit :
+// La SOURCE d'une lecture IDE – ce que le sélecteur de l'en-tête choisit :
 // un pays, une zone du monde (le total mondial, un continent, une région, un
 // groupement économique) ou un secteur d'activité. Les trois sections de
-// l'onglet — Flux & Stocks, Greenfield, Fusion & Acquisition — lisent la même
+// l'onglet – Flux & Stocks, Greenfield, Fusion & Acquisition – lisent la même
 // forme de données quelle que soit la source, ce fichier s'occupant de
 // traduire chaque source dans l'endpoint qui lui correspond.
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -94,7 +94,7 @@ export function useSeriesIde(source: SourceIde, indicateurs: string[], bornes: [
   }, [source, qPays.data, qSecteurs.data, qMonde.map(q => q.dataUpdatedAt).join(","), indicateurs.join(","), bornes[0], bornes[1]]);
 
   // L'état des requêtes de la source : rien encore (attente, hors ligne), en
-  // panne — les sections le disent, au lieu de rester muettes ou de
+  // panne – les sections le disent, au lieu de rester muettes ou de
   // surgir après coup
   const actives = source.type === "pays" ? [qPays] : source.type === "monde" ? qMonde : [qSecteurs];
   const chargement = actives.some(q => enAttente(q));

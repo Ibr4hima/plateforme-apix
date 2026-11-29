@@ -1,16 +1,16 @@
 "use client";
 
-// Investor signals — consultation du relevé et COMPLÉTION.
+// Investor signals – consultation du relevé et COMPLÉTION.
 //
 // CE QUE CET ÉCRAN FAIT ET QUE CELUI DES PROJETS NE FAIT PAS. Le tableau de fDi
 // n'affiche qu'une destination, un secteur, une activité et une nature par
-// signal, et cache les autres derrière un bouton — sans signaler de façon
+// signal, et cache les autres derrière un bouton – sans signaler de façon
 // fiable qu'il en cache. Le relevé porte donc ce qui était visible, et c'est
 // ici qu'on ajoute le reste.
 //
 // D'où le geste central de l'écran : sur chaque case multiple, un « + » qui
-// ouvre la liste du référentiel. Ce geste sera répété des milliers de fois — la
-// page 1 annonce dix lignes sur quinze à compléter — il doit donc tenir en deux
+// ouvre la liste du référentiel. Ce geste sera répété des milliers de fois – la
+// page 1 annonce dix lignes sur quinze à compléter – il doit donc tenir en deux
 // clics, sans quitter la ligne ni ouvrir de fiche.
 //
 // CE QUE L'ÉCRAN NE LAISSE PAS FAIRE : retirer une valeur du relevé. Elle dit
@@ -37,7 +37,7 @@ type Signal = {
   id: number; periode: string; lot: string;
   entreprise: string | null; entreprise_brut: string | null; parent: string | null;
   // La société mère se nomme sur place comme l'entreprise : le texte de fDi,
-  // et ce qui reste à trancher — un nom coupé que rien n'a encore complété.
+  // et ce qui reste à trancher – un nom coupé que rien n'a encore complété.
   parent_brut: string | null; parent_a_trancher: boolean;
   statut_entreprise: string;
   source: string | null; source_resolue: boolean;
@@ -47,8 +47,8 @@ type Signal = {
   vise_afrique: boolean;
   description_en: string | null; description_fr: string | null;
 };
-/** Un poste du référentiel. « libelle » est le français — celui qu'on lira
-    partout ensuite — et « libelle_en » l'anglais, celui qu'on cherche pendant
+/** Un poste du référentiel. « libelle » est le français – celui qu'on lira
+    partout ensuite – et « libelle_en » l'anglais, celui qu'on cherche pendant
     la complétion parce que c'est l'écran de fDi qu'on a sous les yeux. */
 type Poste = { id: number; libelle: string; libelle_en?: string; alias?: string[];
                nature?: "pays" | "region" };
@@ -71,7 +71,7 @@ const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 /** Un montant, avec la marque d'estimation. « ≈ » dit sans bruit qu'il vient de
     l'algorithme du Financial Times et non d'une déclaration. */
 const Montant = ({ v, estime }: { v: number | null; estime: boolean | null }) =>
-  v == null ? <span style={{ color: "var(--gris)" }}>—</span> : (
+  v == null ? <span style={{ color: "var(--gris)" }}>–</span> : (
     <span title={estime ? "Valeur estimée par l'algorithme du Financial Times" : "Valeur déclarée"}
       style={{ fontVariantNumeric: "tabular-nums" }}>
       {estime ? "≈ " : ""}{nf.format(v)} <span style={{ fontSize: 10, color: "var(--gris)" }}>M$</span>
@@ -93,7 +93,7 @@ function Puce({ v, onRetirer }: { v: Valeur; onRetirer?: () => void }) {
         color: v.resolu ? "var(--encre)" : "var(--orange)",
         background: saisie ? "rgb(var(--bleu-rgb) / 0.08)" : "var(--carte-douce)",
         border: `1px solid ${saisie ? "rgb(var(--bleu-rgb) / 0.30)" : "var(--filet)"}` }}>
-      {v.libelle ?? v.brut ?? "—"}
+      {v.libelle ?? v.brut ?? "–"}
       {v.nature === "region" && (
         <span style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: "0.06em",
           textTransform: "uppercase", color: "var(--gris)" }}>région</span>
@@ -117,7 +117,7 @@ function Puce({ v, onRetirer }: { v: Valeur; onRetirer?: () => void }) {
     · ON PROPOSE EN ANGLAIS. C'est l'écran de fDi qu'on a sous les yeux en
       complétant ; chercher « Middle East » dans une liste française obligerait
       à traduire de tête à chaque ligne. Une fois choisie, la valeur se lit en
-      français partout ailleurs — la correspondance est en base.
+      français partout ailleurs – la correspondance est en base.
 
     · ON EN COCHE PLUSIEURS D'UN COUP. Compléter un signal, c'est presque
       toujours ajouter quatre destinations ou deux secteurs. Rouvrir la liste
@@ -228,7 +228,7 @@ type DestinationLue = {
 };
 const cleLue = (d: DestinationLue) => `${d.nature}-${d.pays_id ?? d.region_id}`;
 
-/** Les deux descriptions d'un signal — et la fiche fDi d'où elles viennent.
+/** Les deux descriptions d'un signal – et la fiche fDi d'où elles viennent.
 
     POURQUOI DEUX LANGUES. L'anglais est celui de la source, le français celui
     de la restitution : garder les deux permet de retrouver la phrase d'origine
@@ -239,7 +239,7 @@ const cleLue = (d: DestinationLue) => `${d.nature}-${d.pays_id ?? d.region_id}`;
     haut du panneau : la description anglaise se recopie, sa traduction se
     propose, et les destinations que la fiche nomme s'affichent, cochées quand
     le signal ne les porte pas encore. Rien n'est enregistré sans « Enregistrer »
-    — un pays seulement cité (un siège, un investisseur) se décoche.
+    – un pays seulement cité (un siège, un investisseur) se décoche.
 
     L'éditeur s'ouvre SOUS la ligne, sur toute la largeur : une description est
     une phrase, pas une case de tableau, et l'écrire dans une colonne étroite
@@ -305,7 +305,7 @@ function EditeurDescription({ signal, occupe, suivant, onEnregistrer, onFermer }
             void lire(image ? { image } : { texte });
           }}
           placeholder={lecture ? "Lecture de la fiche…"
-            : "Coller ici la fiche du signal copiée dans fDi — le texte (Ctrl+A, Ctrl+C) ou une capture d'écran"}
+            : "Coller ici la fiche du signal copiée dans fDi – le texte (Ctrl+A, Ctrl+C) ou une capture d'écran"}
           style={{ ...IS, marginTop: 5, resize: "none", lineHeight: 1.5,
             borderStyle: "dashed", background: lecture ? "var(--carte-douce)" : "var(--carte)" }} />
       </label>
@@ -353,7 +353,7 @@ function EditeurDescription({ signal, occupe, suivant, onEnregistrer, onFermer }
           </div>
           {lue.non_reconnues.length > 0 && (
             <p style={{ fontSize: 11.5, color: "var(--orange-fonce)", margin: "6px 0 0" }}>
-              Non reconnue{lue.non_reconnues.length > 1 ? "s" : ""} : {lue.non_reconnues.join(", ")} —
+              Non reconnue{lue.non_reconnues.length > 1 ? "s" : ""} : {lue.non_reconnues.join(", ")} –
               à ajouter si besoin avec le « + » de la case Destinations.
             </p>
           )}
@@ -399,7 +399,7 @@ function EditeurDescription({ signal, occupe, suivant, onEnregistrer, onFermer }
 
     C'est ce qui a fait refaire ce formulaire. Recopier « New Funding/Resour… »
     à la main, c'était inviter la faute de frappe sur la valeur qui sert
-    justement à rattacher la ligne. Seuls les deux noms d'entreprise se tapent —
+    justement à rattacher la ligne. Seuls les deux noms d'entreprise se tapent –
     ils n'appartiennent à aucun référentiel. */
 type Saisie = {
   annee: number; mois: number;
@@ -423,12 +423,12 @@ const ETIQ_CHAMP: React.CSSProperties = {
   textTransform: "uppercase", color: "var(--gris)", marginBottom: 5,
 };
 
-/** Un choix dans un référentiel — un seul poste, ou plusieurs.
+/** Un choix dans un référentiel – un seul poste, ou plusieurs.
 
     ON CHERCHE EN ANGLAIS, ON RELIT EN FRANÇAIS. C'est l'écran de fDi qu'on a
     sous les yeux en saisissant : chercher « Middle East » dans une liste
     française obligerait à traduire de tête. Une fois choisie, la valeur
-    s'affiche en français — c'est ainsi qu'on la lira partout ensuite.
+    s'affiche en français – c'est ainsi qu'on la lira partout ensuite.
 
     La liste ne s'ouvre qu'à la frappe. Deux cent six destinations déroulées
     sous chaque case feraient une fiche illisible. */
@@ -511,7 +511,7 @@ function Choix({ options, valeurs, onChange, unique, placeholder, occupe }: {
 
     La distinction n'est pas décorative. fDi marque d'une astérisque les
     montants produits par son algorithme plutôt que déclarés par l'entreprise,
-    et toute la plateforme la porte ensuite — un total qui mêlerait les deux
+    et toute la plateforme la porte ensuite – un total qui mêlerait les deux
     sans le dire ne pourrait pas se défendre en réunion. */
 function Montant2({ valeur, estime, onValeur, onEstime, occupe, etiquette }: {
   valeur: string; estime: boolean; onValeur: (v: string) => void;
@@ -523,7 +523,7 @@ function Montant2({ valeur, estime, onValeur, onEstime, occupe, etiquette }: {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <input value={valeur} disabled={occupe} inputMode="decimal"
           onChange={e => onValeur(e.target.value.replace(",", "."))}
-          placeholder="—" style={{ ...IS, padding: "8px 11px", fontSize: 12.5, width: 110 }} />
+          placeholder="–" style={{ ...IS, padding: "8px 11px", fontSize: 12.5, width: 110 }} />
         <span style={{ fontSize: 11.5, color: "var(--gris)" }}>M$</span>
         <label style={{ display: "inline-flex", alignItems: "center", gap: 6,
           fontSize: 11.5, color: valeur ? "var(--texte)" : "var(--gris)",
@@ -542,13 +542,13 @@ function Montant2({ valeur, estime, onValeur, onEstime, occupe, etiquette }: {
     POURQUOI UNE FICHE ET NON UN BANDEAU DE CHAMPS. Un signal n'est pas une
     ligne de tableur : il a une période, une entreprise, un trajet, des
     natures, des montants qualifiés. Les aligner à plat obligeait à tout relire
-    pour savoir où l'on en était. La fiche les groupe par question — quand et
-    qui, ce que le signal vise, ce qu'il chiffre — et chaque groupe se lit seul.
+    pour savoir où l'on en était. La fiche les groupe par question – quand et
+    qui, ce que le signal vise, ce qu'il chiffre – et chaque groupe se lit seul.
 
     RIEN NE SE TAPE, TOUT SE CHOISIT, sauf les deux noms d'entreprise : ils
     n'appartiennent à aucun référentiel, et c'est justement pour eux que
     l'écran garde un arbitrage. Le reste vient des nomenclatures, donc se
-    rattache d'emblée — une saisie ne crée plus de travail de correction.
+    rattache d'emblée – une saisie ne crée plus de travail de correction.
 
     LES QUATRE COLONNES MULTIPLES LE SONT AUSSI ICI. La source n'en montre
     qu'une par case et cache les autres ; pouvoir les poser dès la saisie évite
@@ -567,7 +567,7 @@ function FicheSaisie({ ref, occupe, onEnregistrer, onFermer }: {
   const maj = <K extends keyof Saisie>(k: K, v: Saisie[K]) => setS(x => ({ ...x, [k]: v }));
   const pret = s.entreprise.trim() !== "";
   // Les pays seuls, pour l'origine : un investissement part d'un PAYS, jamais
-  // d'une région du monde — celles-ci ne servent qu'aux destinations.
+  // d'une région du monde – celles-ci ne servent qu'aux destinations.
   const pays = (ref?.destinations ?? []).filter(d => d.nature === "pays");
   const origine = pays.find(p => p.id === s.pays_source_id);
   const annees = Array.from({ length: 12 }, (_, i) => maintenant.getFullYear() + 1 - i);
@@ -590,7 +590,7 @@ function FicheSaisie({ ref, occupe, onEnregistrer, onFermer }: {
               Nouveau signal d&apos;investissement
             </h2>
             <p style={{ fontSize: 11.5, color: "var(--gris)", marginTop: 3 }}>
-              Tout se choisit dans les référentiels — seul le nom de l&apos;entreprise se saisit.
+              Tout se choisit dans les référentiels – seul le nom de l&apos;entreprise se saisit.
             </p>
           </div>
           <button onClick={onFermer} aria-label="Fermer"
@@ -721,14 +721,14 @@ export default function VueSignaux() {
   // deux éditeurs ouverts inviteraient à en abandonner un sans l'enregistrer.
   const [decrit, setDecrit] = useState<number | null>(null);
   // Le panneau de saisie d'un signal nouveau, et ce que la dernière saisie a
-  // laissé sans rattachement — à dire, sinon la ligne entre avec des cases
+  // laissé sans rattachement – à dire, sinon la ligne entre avec des cases
   // vides que personne ne saura devoir reprendre.
   const [ajout, setAjout] = useState(false);
   const [apresSaisie, setApresSaisie] = useState<boolean>(false);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
-  // Ce qu'un nom enregistré vient de changer — combien de lignes, et la
-  // graphie remplacée d'une entreprise déjà connue —, le temps de le dire.
+  // Ce qu'un nom enregistré vient de changer – combien de lignes, et la
+  // graphie remplacée d'une entreprise déjà connue –, le temps de le dire.
   const [fait, setFait] = useState<string | null>(null);
   // La dernière ligne supprimée, le temps de pouvoir la rétablir ; la ligne
   // survolée, qui seule montre son bouton « Supprimer ».
@@ -822,7 +822,7 @@ export default function VueSignaux() {
       });
       if (!r2.ok) return r2;
     }
-    setFait(`« ${s.entreprise ?? s.entreprise_brut ?? "—"} » : description enregistrée`
+    setFait(`« ${s.entreprise ?? s.entreprise_brut ?? "–"} » : description enregistrée`
       + (destinations.length
         ? `, ${destinations.length} destination${destinations.length > 1 ? "s" : ""} ajoutée${destinations.length > 1 ? "s" : ""}`
         : "") + ".");
@@ -887,7 +887,7 @@ export default function VueSignaux() {
     setOccupe(true); setErreur(null); setFait(null); setSuppression(null);
     try {
       const trace = await supprimerLigne("signaux", s.id);
-      setSuppression({ trace, quoi: `« ${s.entreprise ?? s.entreprise_brut ?? "—"} », ${s.periode}` });
+      setSuppression({ trace, quoi: `« ${s.entreprise ?? s.entreprise_brut ?? "–"} », ${s.periode}` });
       // La page est rappelée : la ligne en sort, les compteurs bougent.
       await charger();
     } catch (e: unknown) {
@@ -920,7 +920,7 @@ export default function VueSignaux() {
         <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
           <Compteur n={retenues} mot="signal" couleur="var(--bleu)" />
           {/* fDi publie quelques signaux par semaine. Les faire entrer par un
-              réimport — réexporter, découper, redéployer — pour trois lignes
+              réimport – réexporter, découper, redéployer – pour trois lignes
               n'avait pas de sens ; on les saisit ici. */}
           <button onClick={() => { setAjout(v => !v); setApresSaisie(false); }}
             style={{ ...btnSecondaire, display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -974,7 +974,7 @@ export default function VueSignaux() {
         overflow: "hidden", marginTop: 12 }}>
         {/* Conteneur de requête : le panneau « Décrire », sous une ligne, se
             mesure sur la largeur VISIBLE du tableau (100cqw) et non sur la
-            table entière, plus large que l'écran — sans quoi la description
+            table entière, plus large que l'écran – sans quoi la description
             française tombait hors de vue, à droite. */}
         <div style={{ overflowX: "auto", containerType: "inline-size" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -1015,7 +1015,7 @@ export default function VueSignaux() {
                   {/* TOUJOURS MODIFIABLES, y compris une fois tranchés : on se
                       trompe, et une décision qu'on ne peut plus reprendre est une
                       décision qu'on hésite à prendre. Un nom coupé s'annonce en
-                      orange — il reste à faire ; un nom tranché se lit
+                      orange – il reste à faire ; un nom tranché se lit
                       normalement et ne se souligne qu'au survol. */}
                   <td style={TD}>
                     <NomModifiable nom={s.parent} brut={s.parent_brut}
@@ -1028,7 +1028,7 @@ export default function VueSignaux() {
                       onValider={nom => nommer(s, "entreprise", nom)} />
                   </td>
                   <td style={{ ...TD, whiteSpace: "nowrap",
-                    color: s.source_resolue ? undefined : "var(--orange)" }}>{s.source ?? "—"}</td>
+                    color: s.source_resolue ? undefined : "var(--orange)" }}>{s.source ?? "–"}</td>
                   {FAMILLES.map(f => (
                     <td key={f.cle} style={{ ...TD, minWidth: 170 }}>
                       <Case valeurs={s[f.champ]} options={ref?.[f.ref] ?? []} occupe={occupe}

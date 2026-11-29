@@ -1,16 +1,16 @@
 "use client";
 
-// Supprimer une ligne fDi — projet ou signal — depuis les tableaux, et la
+// Supprimer une ligne fDi – projet ou signal – depuis les tableaux, et la
 // rétablir.
 //
 // DEUX GESTES, PAS UN : « Supprimer », puis la confirmation sur place, dans la
-// ligne même — une suppression se décide la ligne sous les yeux, pas dans une
+// ligne même – une suppression se décide la ligne sous les yeux, pas dans une
 // fenêtre qui la cache. Et juste après, « Rétablir » : la ligne revient telle
 // qu'elle était, valeurs rattachées et travail humain compris.
 //
 // LA SUPPRESSION TIENT. Une ligne du relevé ou d'une capture laisse une trace
 // côté serveur (app/services/fdi_suppressions.py) : le réimport la saute, et
-// la capture suivante de sa page la montre « Supprimée » — décochée ; cochée,
+// la capture suivante de sa page la montre « Supprimée » – décochée ; cochée,
 // elle est rétablie, c'est le moyen d'y revenir passé le « Rétablir » immédiat.
 
 import { useState } from "react";
@@ -39,7 +39,7 @@ export async function supprimerLigne(base: Base, id: number): Promise<number> {
   return d.trace as number;
 }
 
-/** Le bouton d'une ligne. Discret tant que la ligne n'est pas survolée — un
+/** Le bouton d'une ligne. Discret tant que la ligne n'est pas survolée – un
     bouton rouge sur chacune des quinze lignes ferait un tableau d'alarme. */
 export function SupprimerLigne({ visible, occupe, onConfirmer }: {
   visible: boolean; occupe: boolean; onConfirmer: () => void;

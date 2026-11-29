@@ -1,4 +1,4 @@
-// Événements — un agenda, pas une frise.
+// Événements – un agenda, pas une frise.
 //
 // L'écran répond d'abord à « qu'est-ce qui arrive ? » : la lentille À venir
 // trie du plus proche au plus lointain (l'ordre d'un calendrier), les Passés
@@ -7,7 +7,7 @@
 // en tête d'À venir, en vert, « En ce moment ».
 //
 // La ligne est construite pour le balayage vertical : bloc date à gauche
-// (l'œil descend les dates comme dans Calendrier — le prochain en bleu plein,
+// (l'œil descend les dates comme dans Calendrier – le prochain en bleu plein,
 // même signature que l'accueil), titre et lieu au centre, échéance à droite.
 // Groupes par mois, l'unité de planification sur téléphone. Sur tablette, la
 // liste se plafonne à 680 pt et se centre.
@@ -32,7 +32,7 @@ import { creerStyles } from "@/lib/apparence";
 import TexteDefilant from "@/components/TexteDefilant";
 
 
-// Intitulé du groupe : mois + année — ou l'année seule, pour une édition
+// Intitulé du groupe : mois + année – ou l'année seule, pour une édition
 // annoncée sans mois
 const groupeDe = (de: DateEvenement): string => de.precision === "annee"
   ? String(de.date.getFullYear())
@@ -80,7 +80,7 @@ function LigneEvenement({ e, prochain, onPress }: { e: any; prochain: boolean; o
           )}
         </View>
         {/* Seconde ligne : le lieu, ou à défaut l'édition. Le rôle APIX vit
-            dans la fiche — la liste reste un agenda, pas un tableau. */}
+            dans la fiche – la liste reste un agenda, pas un tableau. */}
         {(lieu || e.edition != null) && (
           <TexteDefilant style={s.lieuTexte}>{lieu || ordinal(e.edition)}</TexteDefilant>
         )}
@@ -140,7 +140,7 @@ export default function Evenements() {
     return Array.from(groupes.entries()).map(([titre, donnees]) => ({ title: titre, data: donnees }));
   }, [liste]);
 
-  // Tablette : la liste se centre et se plafonne — les lignes pleine largeur
+  // Tablette : la liste se centre et se plafonne – les lignes pleine largeur
   // sur 1 000 pt deviennent illisibles
   const cap = useCap();
 

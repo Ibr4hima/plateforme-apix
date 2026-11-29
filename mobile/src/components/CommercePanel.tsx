@@ -1,13 +1,13 @@
-// Flux bilatéraux — la grammaire EXACTE de la carte vedette de l'accueil.
+// Flux bilatéraux – la grammaire EXACTE de la carte vedette de l'accueil.
 //
 // UNE BASCULE, EN TÊTE : Exportations · Importations. Elle met TOUTE la page
 // dans un sens :
 //   · la carte vedette montre le flux de ce sens (micro-étiquette, badge pays
 //     bleu ouvrant le sélecteur, nombre en 38 pt qui compte, variation vs N-1
-//     fléchée, silhouette Skia sans axes), puis deux repères : l'autre flux —
-//     le toucher bascule la page — et la balance commerciale, AFFICHÉE
+//     fléchée, silhouette Skia sans axes), puis deux repères : l'autre flux –
+//     le toucher bascule la page – et la balance commerciale, AFFICHÉE
 //     seulement : elle n'est pas un sens, elle ne s'installe pas en vedette ;
-//   · la seconde carte montre les ressources de ce sens — une en vedette,
+//   · la seconde carte montre les ressources de ce sens – une en vedette,
 //     Combustibles fossiles par défaut, les autres en repères. Le sens étant
 //     dit par la bascule, elle ne le répète plus en badge.
 // Le curseur d'années, sous la bascule, pilote les deux cartes.
@@ -37,10 +37,10 @@ const LABELS: Record<CleSerie, string> = {
 
 type Sens = "exportateur" | "importateur";
 
-/** Les deux sens de la bascule, chacun dans sa couleur — celle de Flux
+/** Les deux sens de la bascule, chacun dans sa couleur – celle de Flux
     bilatéraux et de Commerce extérieur, qui nomment leurs sens chacune à sa
     manière. Une FONCTION, pas une constante de module : sur Android un jeton
-    se lit au rendu — figé à l'import, il resterait au schéma du lancement. */
+    se lit au rendu – figé à l'import, il resterait au schéma du lancement. */
 export const optionsSens = <C extends string>(exportations: C, importations: C):
   { cle: C; label: string; teinte: ColorValue; voile: ColorValue }[] => [
   { cle: exportations, label: "Exportations", teinte: T.bleu, voile: T.selection },
@@ -52,7 +52,7 @@ type Point = { annee: number; valeur: number };
 export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
   pays: any[]; paysId: number | null; onOuvrirPays: () => void;
 }) {
-  // Le sens de la page — la bascule du haut
+  // Le sens de la page – la bascule du haut
   const [sens, setSens] = useState<Sens>("exportateur");
   const actif: CleSerie = sens === "exportateur" ? "exports" : "imports";
   const direction = sens;
@@ -71,7 +71,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
   // La série complète pour la vedette (toutes les années disponibles). La
   // balance porte les DEUX sens dans la même réponse : la bascule ne la
   // redemande pas. Pendant qu'une autre arrive (autre pays), la précédente
-  // reste affichée — rien ne se vide sous le doigt.
+  // reste affichée – rien ne se vide sous le doigt.
   const paramsSerie = useMemo(() => {
     if (paysId == null || !annees.length) return null;
     return new URLSearchParams({
@@ -98,7 +98,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anneesSerie.join(","), qBalance.isSuccess, qBalance.isPlaceholderData]);
   const anneeRef = anneeSel ?? anneesSerie[anneesSerie.length - 1] ?? null;
-  // L'année que dit le curseur — aucune quand il s'efface, faute de deux
+  // L'année que dit le curseur – aucune quand il s'efface, faute de deux
   // années : les cartes ne la répètent pas, sauf si leur valeur date d'une autre
   const anneeCurseur = anneesSerie.length > 1 ? anneeRef : null;
 
@@ -123,7 +123,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
   const resDefaut = ressources.find(r => /combustible/i.test(r.nom))?.nom ?? ressources[0]?.nom ?? null;
   const resActive = resChoisi && ressources.some(r => r.nom === resChoisi) ? resChoisi : resDefaut;
 
-  // La série de la ressource vedette — le filtre balance parle en codes nom_en
+  // La série de la ressource vedette – le filtre balance parle en codes nom_en
   const codeRes = ((refs?.ressources || []) as any[])
     .find(r => (r.libelle || r.nom_en) === resActive)?.nom_en ?? null;
   const paramsRes = useMemo(() => {
@@ -140,7 +140,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
   });
   const balRes: any[] = qBalRes.data || [];
 
-  // Les tops de l'année précédente servie — les variations des repères ressources
+  // Les tops de l'année précédente servie – les variations des repères ressources
   const anneePrec = anneeRef != null ? anneesSerie[anneesSerie.indexOf(anneeRef) - 1] ?? null : null;
   const paramsPrec = useMemo(() => {
     if (paysId == null || anneePrec == null) return null;
@@ -159,10 +159,10 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
   const selPays = pays.find((p: any) => p.id === paysId);
 
   // L'erreur ne prend le dessus que s'il n'y a RIEN d'autre : quand une
-  // réponse est déjà en cache, on la garde et on la montre — c'est ce qui
+  // réponse est déjà en cache, on la garde et on la montre – c'est ce qui
   // rend l'écran lisible hors ligne.
   if (enPanne({ isError, data: refs })) return <EtatErreur onRetry={() => refetch()} />;
-  // Tant qu'aucune réponse n'est arrivée, on attend — y compris hors ligne,
+  // Tant qu'aucune réponse n'est arrivée, on attend – y compris hors ligne,
   // où la requête est en pause : l'absence de réponse n'est pas une absence
   // de données
   if (refs === undefined) return <SqueletteDonnees />;
@@ -208,7 +208,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
         <View style={s.bascule}>
           <SegmentsCapsule options={optionsSens("exportateur", "importateur")} valeur={sens} onChange={c => basculer(c as Sens)} />
         </View>
-        {/* Bleu par défaut — le curseur ne reçoit que l'orange des importations */}
+        {/* Bleu par défaut – le curseur ne reçoit que l'orange des importations */}
         <CurseurAnnees annees={anneesSerie}
           valeur={anneeRef ?? 0}
           couleur={expDir ? undefined : (T.orange as string)}
@@ -218,11 +218,11 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
             <TexteDefilant style={s.etiquette}>
               {LABELS[actif]}{dernier && dernier.annee !== anneeCurseur ? ` · ${dernier.annee}` : ""}
             </TexteDefilant>
-            {/* Le pays en badge, sans point, à la couleur du sens — le tap
+            {/* Le pays en badge, sans point, à la couleur du sens – le tap
                 ouvre le sélecteur */}
             <Ondulable onPress={() => onOuvrirPays()} style={[s.badgePays, !expDir && s.badgePaysImport]} hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
               accessibilityLabel={`Pays : ${selPays?.nom || "aucun"}. Changer`}>
-              <TexteDefilant style={[s.badgePaysTexte, { color: couleurSens }]}>{selPays?.nom || "—"}</TexteDefilant>
+              <TexteDefilant style={[s.badgePaysTexte, { color: couleurSens }]}>{selPays?.nom || "–"}</TexteDefilant>
             </Ondulable>
           </View>
 
@@ -254,8 +254,8 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
           </View>
           </View>
 
-          {/* Les repères, un par ligne : l'autre flux — le toucher bascule la
-              page —, et la balance, qui se lit sans se toucher */}
+          {/* Les repères, un par ligne : l'autre flux – le toucher bascule la
+              page –, et la balance, qui se lit sans se toucher */}
           <View style={s.pied}>
             {reperes.map((cle, i) => {
               const sx = jusqu(serieDe(cle));
@@ -265,7 +265,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
               const contenu = (
                 <>
                   <TexteDefilant style={s.repereLabel}>{LABELS[cle]}</TexteDefilant>
-                  <Text style={s.repereValeur} numberOfLines={1}>{d ? fmtUSD(d.valeur) : "—"}</Text>
+                  <Text style={s.repereValeur} numberOfLines={1}>{d ? fmtUSD(d.valeur) : "–"}</Text>
                   <IconeTendance delta={dpc} />
                 </>
               );
@@ -285,7 +285,7 @@ export default function CommercePanel({ pays, paysId, onOuvrirPays }: {
         </View>
       </View>
 
-      {/* ── La ressource en vedette — la même grammaire, à la couleur du sens ── */}
+      {/* ── La ressource en vedette – la même grammaire, à la couleur du sens ── */}
       {resActive != null && (
         <View style={s.rangee}>
           <View style={[s.vedette, enAttenteRessources && s.enAttente]}>
@@ -346,7 +346,7 @@ const s = creerStyles(() => ({
   rangee: { paddingHorizontal: 16, marginTop: 14 },
   bascule: { marginBottom: 14 },
 
-  // La carte vedette — les styles exacts de l'accueil
+  // La carte vedette – les styles exacts de l'accueil
   vedette: {
     backgroundColor: T.carte, borderRadius: coin(18), borderCurve: "continuous",
     paddingHorizontal: 18, paddingVertical: 16, overflow: "hidden",

@@ -116,7 +116,7 @@ function MultiDropdown({ items, selected, onToggle, placeholder, color, disabled
   );
 }
 
-// ── NaemaCascadeMulti — état interne complet, onChange sur bouton Appliquer ───
+// ── NaemaCascadeMulti – état interne complet, onChange sur bouton Appliquer ───
 export function NaemaCascadeMulti({
   onChange,
 }: {
@@ -126,7 +126,7 @@ export function NaemaCascadeMulti({
   const [allBranches,  setAllBranches]  = useState<NaemaItem[]>([]);
   const [allActivites, setAllActivites] = useState<NaemaItem[]>([]);
 
-  // États internes — JAMAIS réinitialisés par le parent
+  // États internes – JAMAIS réinitialisés par le parent
   const [selSecIds, setSelSecIds] = useState<number[]>([]);
   const [selBraIds, setSelBraIds] = useState<number[]>([]);
   const [selActIds, setSelActIds] = useState<number[]>([]);
@@ -288,7 +288,7 @@ export function NaemaCascadeMulti({
   );
 }
 
-// ── NaemaCascade — sélection unique pour formulaires admin ────────────────────
+// ── NaemaCascade – sélection unique pour formulaires admin ────────────────────
 export function NaemaCascade({
   secteurVal, brancheVal, activiteVal,
   onSecteurChange, onBrancheChange, onActiviteChange,
@@ -345,21 +345,21 @@ export function NaemaCascade({
       <div style={fieldStyle || dF}>
         <label style={labelStyle || dL}>Secteur d'activité</label>
         <select value={secteurVal} onChange={e => { const sel = secteurs.find(x => x.nom === e.target.value); setSecteurId(sel?.id||null); setBrancheId(null); onSecteurChange(e.target.value, sel?.id); onBrancheChange(""); onActiviteChange(""); }} className="fui-input" style={s}>
-          <option value="">— Sélectionner —</option>
+          <option value="">– Sélectionner –</option>
           {secteurs.map(x => <option key={x.id} value={x.nom}>{x.nom}</option>)}
         </select>
       </div>
       <div style={fieldStyle || dF}>
         <label style={labelStyle || dL}>Branche d'activité</label>
         <select value={brancheVal} onChange={e => { const sel = branches.find(x => x.nom === e.target.value); setBrancheId(sel?.id||null); onBrancheChange(e.target.value, sel?.id); onActiviteChange(""); }} disabled={!branches.length} className="fui-input" style={{ ...s, opacity: branches.length ? 1 : 0.5, cursor: branches.length ? "pointer" : "not-allowed" }}>
-          <option value="">— Sélectionner —</option>
+          <option value="">– Sélectionner –</option>
           {branches.map(x => <option key={x.id} value={x.nom}>{x.nom}</option>)}
         </select>
       </div>
       <div style={fieldStyle || dF}>
         <label style={labelStyle || dL}>Activité</label>
         <select value={activiteVal} onChange={e => { const sel = activites.find(x => x.nom === e.target.value); onActiviteChange(e.target.value, sel?.id); }} disabled={!activites.length} className="fui-input" style={{ ...s, opacity: activites.length ? 1 : 0.5, cursor: activites.length ? "pointer" : "not-allowed" }}>
-          <option value="">— Sélectionner —</option>
+          <option value="">– Sélectionner –</option>
           {activites.map(x => <option key={x.id} value={x.nom}>{x.nom}</option>)}
         </select>
       </div>

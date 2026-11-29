@@ -1,4 +1,4 @@
-// Navigation de l'espace d'administration — source unique de la barre latérale.
+// Navigation de l'espace d'administration – source unique de la barre latérale.
 
 export type NavItemAdmin =
   | { type: "link"; label: string; href: string; icon: string; disabled?: boolean }

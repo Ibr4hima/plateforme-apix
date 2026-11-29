@@ -47,7 +47,7 @@ export { POLE_COULEURS, normPole };
 type Compteurs = { primaire: number; secondaire: number; tertiaire: number };
 
 // Les trois secteurs, dans leurs couleurs (primaire bleu, secondaire orange,
-// tertiaire vert) — en barres dans les fiches et les infobulles
+// tertiaire vert) – en barres dans les fiches et les infobulles
 const lignesSecteurs = (c: Compteurs, court?: boolean) => [
   { libelle: court ? "Primaire"   : "Secteur primaire",   valeur: c.primaire,   couleur: "var(--bleu)" },
   { libelle: court ? "Secondaire" : "Secteur secondaire", valeur: c.secondaire, couleur: "var(--orange)" },
@@ -67,7 +67,7 @@ const pluriel = (n: number, mot: string) => `${mot}${n > 1 ? "s" : ""}`;
 const Rang = ({ n }: { n: number }) => <>{n}<sup style={{ fontSize: "0.62em", lineHeight: 0, marginLeft: 1 }}>{n === 1 ? "re" : "e"}</sup></>;
 
 // Position du tooltip : au-dessus du curseur dans la moitié basse de la carte,
-// sinon en dessous — évite qu'il soit coupé sur les pôles/régions du sud.
+// sinon en dessous – évite qu'il soit coupé sur les pôles/régions du sud.
 const posTooltip = (x: number, y: number, ch: number): React.CSSProperties =>
   y > ch * 0.55
     ? { left: Math.min(x + 14, 320), bottom: Math.max(6, ch - y + 14) }
@@ -76,9 +76,9 @@ const posTooltip = (x: number, y: number, ch: number): React.CSSProperties =>
 // `zones` : les cartes des zones (GET /zones-types/cartes), chacune avec ses
 // entreprises installées comptées (nb_installees) ; `installeesParPole` : les
 // entreprises installées de chaque pôle, comptées une fois chacune par le
-// serveur — la page ne reçoit plus la liste des entreprises de chaque zone.
+// serveur – la page ne reçoit plus la liste des entreprises de chaque zone.
 //
-// `zonesPretes` : la carte ne dépend pas des zones — elle se dessine sans les
+// `zonesPretes` : la carte ne dépend pas des zones – elle se dessine sans les
 // attendre. Seule la fiche d'un pôle les montre : elle ne s'ouvre qu'une fois
 // les zones arrivées, plutôt que sur un « 0 zone » qui serait faux.
 export default function VueTerritorialeSenegal({ zones, zonesPretes = true, installeesParPole = {}, mode = "pole", onPoleClick, onRegionClick }: { zones: any[]; zonesPretes?: boolean; installeesParPole?: Record<string, number>; mode?: "pole" | "region"; onPoleClick?: (pole: any) => void; onRegionClick?: (regionNom: string) => void }) {
@@ -88,7 +88,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
   const onRegionClickRef = useRef(onRegionClick);
   useEffect(() => { onRegionClickRef.current = onRegionClick; }, [onRegionClick]);
   // Les pôles, d'une référence stable tant qu'ils n'ont pas changé : la carte
-  // se redessine quand ils changent — un [] neuf à chaque rendu la redessinait
+  // se redessine quand ils changent – un [] neuf à chaque rendu la redessinait
   // à chaque mouvement de souris tant qu'ils n'étaient pas arrivés
   const { data: polesData } = useRefPolesTerritoires();
   const poles: any[] = (polesData as any[]) ?? (VIDE as any[]);
@@ -96,7 +96,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
   const [activeRegion, setActiveRegion] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<{ nom: string; x: number; y: number; pole?: any; region?: string } | null>(null);
 
-  // Les entreprises de chaque région, par secteur — en cache partagé : revenir
+  // Les entreprises de chaque région, par secteur – en cache partagé : revenir
   // sur l'onglet ne les redemande pas
   const qStats = useDonnees<(Compteurs & { region: string; total: number })[]>(`${API_BASE}/dashboard/viz/region-stats`);
   const regionStats = useMemo(() => {
@@ -119,14 +119,14 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
 
   // Fond de carte AUTO-HÉBERGÉ (public/cartes, extrait du paquet npm
   // datamaps) et topojson-client importé comme toute dépendance : la carte
-  // du territoire national ne doit dépendre d'aucun CDN étranger — ni pour
+  // du territoire national ne doit dépendre d'aucun CDN étranger – ni pour
   // sa disponibilité, ni surtout pour l'exécution d'un script tiers dans
   // une application authentifiée.
   //
   // IL VIENT DU CACHE DES DONNÉES, et la carte se dessine AVANT l'affichage
   // (useLayoutEffect). Le fond était redemandé à chaque tracé, dans un effet :
   // la carte était d'abord effacée, puis redessinée une fois le fichier relu
-  // — elle disparaissait donc un instant à chaque ouverture de l'onglet, et
+  // – elle disparaissait donc un instant à chaque ouverture de l'onglet, et
   // encore à l'arrivée des pôles puis des zones (trois tracés pour un). Le
   // tracé et son effacement tiennent maintenant dans la même image.
   const qTopo = useDonnees<any>("/cartes/sen.topo.json");
@@ -152,7 +152,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
         // ENTIÈRE DANS LA FENÊTRE, en haut de page : les deux pages qui la
         // montrent la posent à 101 px du haut (barre de titre 65, marge 36).
         // Quand la fenêtre est trop basse pour sa largeur, la carte rapetisse
-        // — le dessin se centre dans sa colonne — et garde 29 px sous elle,
+        // – le dessin se centre dans sa colonne – et garde 29 px sous elle,
         // au lieu de perdre le sud du pays sous le bord de l'écran.
         .style("max-height", "max(320px, calc(100dvh - 130px))");
 
@@ -290,7 +290,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
 
     <div style={{ display:"flex", gap:24, alignItems:"flex-start", maxWidth:1020, margin:"0 auto" }}>
 
-      {/* Carte — posée à même le fond de la page, sans bloc blanc autour :
+      {/* Carte – posée à même le fond de la page, sans bloc blanc autour :
           le territoire se lit comme une figure, pas comme un encadré. */}
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ position:"relative" }}>
@@ -326,7 +326,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
           {tooltip && tooltip.pole && (() => {
             const pole = tooltip.pole;
             const regions = splitLocalisation(pole.localisation);
-            // Entreprises installées (uniques) sur les zones du pôle — même nombre que la fiche
+            // Entreprises installées (uniques) sur les zones du pôle – même nombre que la fiche
             const nb = installeesParPole[pole.id] ?? 0;
             const counts = sommeRegions(regions, regionStats);
             const ch = containerRef.current?.clientHeight ?? 420;
@@ -383,7 +383,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
 
     </div>
 
-      {/* Fiche pôle — le dessin des fiches : ses régions sous le titre, ses
+      {/* Fiche pôle – le dessin des fiches : ses régions sous le titre, ses
           chiffres dans l'aplat, puis ses zones, ses secteurs, ses documents */}
       {!onPoleClick && activePole && polePret && (() => {
         const regions = splitLocalisation(activePole.localisation);
@@ -431,7 +431,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
         );
       })()}
 
-      {/* Fiche région — le dessin des fiches : son pôle sous le titre, ses
+      {/* Fiche région – le dessin des fiches : son pôle sous le titre, ses
           entreprises et son rang dans l'aplat, puis ses secteurs */}
       {!onRegionClick && mode === "region" && activeRegion && regionPrete && (() => {
         const stats = regionStats[activeRegion];
@@ -451,7 +451,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
               </FicheFait>
               <FicheFait libelle="Rang national" attente={!statsPretes} vide={rang == null}
                 note={rang != null ? `sur ${regionsConnues.length} régions` : undefined}>
-                {rang != null ? <Rang n={rang} /> : "—"}
+                {rang != null ? <Rang n={rang} /> : "–"}
               </FicheFait>
             </FicheFaits>
 

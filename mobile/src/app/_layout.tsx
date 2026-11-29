@@ -24,7 +24,7 @@ SplashScreen.preventAutoHideAsync();
 // LE LANCEMENT, C'EST LE SPLASH D'iOS, ET LUI SEUL : le logo net et fixe du
 // système, qui reste jusqu'à ce que l'app ait posé son premier écran, puis
 // s'efface en fondu. Une seconde page de lancement dessinée en JavaScript
-// prenait le relais — logo agrandi au-delà de sa définition, tracé de gauche
+// prenait le relais – logo agrandi au-delà de sa définition, tracé de gauche
 // à droite au rythme d'un fil JS encore occupé au démarrage, liseré
 // lumineux, zoom en sortie : une image floue et instable, « une télé mal
 // branchée ».
@@ -65,7 +65,7 @@ export default function RacineLayout() {
   // le fait grossir et le modifie vingt-cinq fois d'affilée : à 2 s d'écart,
   // cela ferait autant de sérialisations d'un objet de plus en plus lourd,
   // en plein défilement. Cinq secondes espacent ces écritures sans rien
-  // risquer — le cache n'a pas à être à la seconde près.
+  // risquer – le cache n'a pas à être à la seconde près.
   //
   // Le cache est rangé en tranches (lib/stockage) : d'un seul tenant, il
   // dépassait la fenêtre de lecture d'AsyncStorage sous Android.
@@ -102,7 +102,7 @@ export default function RacineLayout() {
   }, [mesuree, restaure, themePret]);
 
   // Android : les feuilles de style lisent leur variante AU RENDU (creerStyles)
-  // — encore faut-il que tout l'arbre re-rende quand l'apparence change. iOS
+  // – encore faut-il que tout l'arbre re-rende quand l'apparence change. iOS
   // n'en a pas besoin, le natif rebascule seul ; on garde donc une clé stable
   // pour ne rien y remonter.
   const sombre = useSombre();
@@ -122,12 +122,12 @@ export default function RacineLayout() {
       onSuccess={() => { finRestauration(); setRestaure(true); }}
       onError={() => { finRestauration(); setRestaure(true); }}>
       {/* La barre d'état suit l'apparence, sur les barres claires du système
-          — sur iOS comme sur Android */}
+          – sur iOS comme sur Android */}
       <StatusBar style="auto" />
       <GestureHandlerRootView style={{ flex: 1 }}>
       <View key={cleApparence} style={{ flex: 1 }} onLayout={surPremiereMesure}>
       {/* Tout vit sous les onglets : chaque onglet a sa pile, et ses écrans
-          s'y empilent (voir lib/navigation et les _layout des onglets) — sauf
+          s'y empilent (voir lib/navigation et les _layout des onglets) – sauf
           la LECTURE d'un chapitre des lois, empilée au-dessus d'eux : la
           barre du bas s'efface le temps de lire, et revient au retour */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: T.fond as unknown as string } }}>

@@ -1,10 +1,10 @@
 "use client";
 
-// La carte des grilles d'administration, et ses pièces — le gabarit commun.
+// La carte des grilles d'administration, et ses pièces – le gabarit commun.
 //
 // POURQUOI UN SEUL COMPOSANT POUR TOUS LES MODULES. Événements, accords,
 // opportunités, pôles : ce sont quatre listes du même genre. Un objet y porte un
-// NOM, un STATUT, une ou deux DATES, et trois gestes — modifier, publier,
+// NOM, un STATUT, une ou deux DATES, et trois gestes – modifier, publier,
 // supprimer. Chaque page s'était pourtant écrit sa propre carte, et les écarts
 // s'étaient installés : un rembourrage de 18 ici et de 20 là, un filet gris
 // clair d'un côté et un filet ivoire de l'autre, une barre d'actions à colonnes
@@ -17,7 +17,7 @@
 // produit se voient.
 //
 // CE QUI EST VOLONTAIREMENT ABSENT : la couleur. Une carte de liste ne porte pas
-// d'accent de teinte — ni liseré, ni fond, ni bande. Les seules couleurs sont
+// d'accent de teinte – ni liseré, ni fond, ni bande. Les seules couleurs sont
 // celles des pastilles, qui DISENT quelque chose, et celle qui revient sous le
 // curseur au survol d'une action. Une grille où chaque carte a sa couleur est
 // une grille où plus rien ne ressort.
@@ -30,11 +30,11 @@ import { Loader2 } from "lucide-react";
     douze fermetures qui réécrivent un style en ligne se sentent au défilement. */
 export const STYLE_GRILLE = `
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-/* align-items: start — CHAQUE CARTE GARDE SA HAUTEUR PROPRE. Par défaut une
+/* align-items: start – CHAQUE CARTE GARDE SA HAUTEUR PROPRE. Par défaut une
    grille étire toutes les cartes d'une rangée à la hauteur de la plus haute :
    inoffensif tant qu'elles se ressemblent, désastreux dès que l'une s'ouvre.
    Le dépliant de conclusion d'une prospection fait passer sa carte de 183 à
-   520 px, et sa voisine, vide, s'étirait avec elle — une colonne de blanc avec
+   520 px, et sa voisine, vide, s'étirait avec elle – une colonne de blanc avec
    une barre d'actions échouée tout en bas. Les cartes ayant partout la même
    structure, leur hauteur naturelle est la même : rien ne change ailleurs. */
 .adm-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -57,7 +57,7 @@ export const STYLE_GRILLE = `
  *  leur place : ils tenaient moins de place mais demandaient de reconnaître un
  *  calendrier ou une épingle avant de lire. Sur une grille qu'on parcourt en
  *  diagonale, un mot se lit plus vite qu'un symbole à interpréter. */
-export function Donnee({ label, valeur, absent = "—" }: {
+export function Donnee({ label, valeur, absent = "–" }: {
   label: string; valeur: string | null; absent?: string;
 }) {
   return (
@@ -77,11 +77,11 @@ export function Donnee({ label, valeur, absent = "—" }: {
  *
  *  ELLES NE SONT QUE DU GRIS TANT QU'ON NE LES VISE PAS. Coloriées en
  *  permanence, trois par carte et six cartes par écran, elles faisaient dix-huit
- *  taches de couleur pour des gestes qu'on fait rarement — et la donnée passait
+ *  taches de couleur pour des gestes qu'on fait rarement – et la donnée passait
  *  après. Le survol rend la couleur au moment où elle sert. */
 export function ActionCarte({ onClick, titre, teinte, enCours, desactive, icone, children }: {
   onClick: () => void; titre: string; teinte: string; enCours?: boolean;
-  /** Le geste existe mais n'est pas encore possible — conclure une prospection
+  /** Le geste existe mais n'est pas encore possible – conclure une prospection
    *  sans y avoir consigné le moindre échange, par exemple. Il reste À SA
    *  PLACE, en gris pâle, et son `title` dit ce qui manque : le retirer ferait
    *  changer la barre d'actions d'une carte à l'autre pour une raison qu'on ne
@@ -114,7 +114,7 @@ export function ActionCarte({ onClick, titre, teinte, enCours, desactive, icone,
  *  la seule qui gagne à être toujours au même endroit ; le contexte, variable,
  *  vient à gauche.
  *
- *  `attenue` baisse l'opacité du corps — un objet clos reste lisible mais cesse
+ *  `attenue` baisse l'opacité du corps – un objet clos reste lisible mais cesse
  *  d'appeler ; `pointille` passe la bordure en tirets, ce qui se repère de loin
  *  sur une grille et vaut mieux qu'un troisième badge. */
 export function CarteAdmin({ onVoir, aria, attenue, pointille, contexte, badge, titre,
@@ -149,7 +149,7 @@ export function CarteAdmin({ onVoir, aria, attenue, pointille, contexte, badge, 
 
         {/* 27 px, LA HAUTEUR D'UNE PASTILLE. La ligne de service était réservée
             à 24 px : une carte qui porte un badge mesurait 183 px, une carte qui
-            n'en porte pas, 180. Trois pixels ne se voient pas seuls — ils se
+            n'en porte pas, 180. Trois pixels ne se voient pas seuls – ils se
             voient quand deux cartes se touchent dans une grille, et ils
             suffisaient à ce que deux onglets d'un même module ne s'alignent pas.
             La réserve vaut désormais la hauteur du badge : toutes les cartes de
@@ -226,7 +226,7 @@ export const EtiquetteNonPublie = () => (
 /** Un état vide d'administration : un pictogramme dans sa tuile, une phrase qui
     dit ce que le module contient, et la sortie.
  *
- *  LES ANCIENS EXPLIQUAIENT L'INTERFACE — « Cliquez sur "Ajouter…" » — en
+ *  LES ANCIENS EXPLIQUAIENT L'INTERFACE – « Cliquez sur "Ajouter…" » – en
  *  désignant un bouton situé ailleurs sur l'écran. Le bouton est maintenant DANS
  *  le vide, là où le regard est déjà, et la phrase sert à dire ce à quoi le
  *  module sert. */

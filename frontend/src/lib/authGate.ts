@@ -8,7 +8,7 @@ import { useCallback } from "react";
 export const AUTH_ENFORCED = process.env.NEXT_PUBLIC_AUTH_ENFORCED === "true";
 
 // Garde d'action : sur les pages publiques, l'ouverture d'une fiche détaillée
-// exige une session — sinon redirection vers la connexion (retour prévu).
+// exige une session – sinon redirection vers la connexion (retour prévu).
 export function useAuthGate() {
   const { data: session } = useSession();
   const router = useRouter();
@@ -47,7 +47,7 @@ export const ROLE_LABELS: Record<string, string> = {
   dev: "Développeur", admin: "Admin", admin_plus: "Admin+", agent: "Agent",
 };
 
-// Pages admin ouvertes au rôle Admin (lecture seule) — pas d'Utilisateurs &
+// Pages admin ouvertes au rôle Admin (lecture seule) – pas d'Utilisateurs &
 // accès, pas de référentiels.
 export const ADMIN_PAGES_LECTURE = ["evenements", "accords", "entreprises", "gestion-zones", "opportunites", "intentions", "prospects"];
 

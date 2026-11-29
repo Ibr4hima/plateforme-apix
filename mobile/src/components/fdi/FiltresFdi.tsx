@@ -1,17 +1,17 @@
-// Les filtres des Investissements projetés — une feuille par vue, appliquée
+// Les filtres des Investissements projetés – une feuille par vue, appliquée
 // en direct comme toutes les feuilles de filtres de l'app (Réinitialiser ·
 // OK), dans les listes du système (ListeIOS), avec les règles de la colonne
 // de filtres du site :
 //
 //   · AUCUNE FACETTE N'EN EXCLUT UNE AUTRE. Les valeurs restent toutes
-//     affichées ; ce que la sélection change, c'est le COMPTE en regard —
+//     affichées ; ce que la sélection change, c'est le COMPTE en regard –
 //     zéro quand la combinaison est vide. On voit ce qu'on écarte au lieu de
 //     le voir disparaître, et l'on peut toujours en changer.
 //   · Une valeur cochée reste affichée même si les autres filtres la font
 //     tomber à zéro : la retirer ôterait le moyen de la décocher.
 //   · Secteur et sous-secteur sont EMBOÎTÉS : cocher un secteur ouvre ses
 //     sous-secteurs, et en cocher un précise la sélection À L'INTÉRIEUR.
-//   · Les signaux se filtrent à choix UNIQUE — recliquer retire le choix —,
+//   · Les signaux se filtrent à choix UNIQUE – recliquer retire le choix –,
 //     les projets et les investisseurs à choix multiple.
 //   · La période ouvre la feuille : c'est le cadre dans lequel tout le reste
 //     se lit. Toute la période vaut « pas de filtre ».
@@ -36,9 +36,9 @@ import { LARGEUR_FICHE } from "./FichesFdi";
 // ── Briques ──────────────────────────────────────────────────────────────────
 
 /** Une ligne de choix : le libellé, et le nombre que le choix rendrait. À
-    zéro, la ligne s'estompe sans disparaître — elle dit ce qui n'existe pas
+    zéro, la ligne s'estompe sans disparaître – elle dit ce qui n'existe pas
     dans la sélection. La coche d'iOS (orange pour un sous-secteur, comme le
-    point de la plateforme) ; sur Android, la case à cocher — ou le bouton
+    point de la plateforme) ; sur Android, la case à cocher – ou le bouton
     radio d'un choix unique (`unique`). */
 function LigneChoix({ label, nb, sel, onPress, retrait = 0, orange, filetPlein, unique }: {
   label: string; nb?: number; sel: boolean; onPress: () => void; retrait?: number; orange?: boolean;
@@ -93,7 +93,7 @@ function FacetteMulti({ titre, options, choix, onChange, chercher }: {
 }
 
 /** Une facette à choix UNIQUE : rien n'est coché au départ, et rien ne vaut
-    « tout » — une facette vide montre déjà tout. Recliquer retire le choix.
+    « tout » – une facette vide montre déjà tout. Recliquer retire le choix.
     `groupe` sépare deux familles d'un filet (les régions, puis les pays) ;
     `cherchable: false` tient une valeur hors de portée de la recherche. */
 type OptionUnique = Compte & { groupe?: string; cherchable?: boolean };
@@ -126,8 +126,8 @@ function FacetteUnique({ titre, options, valeur, onChange, chercher }: {
 }
 
 /** Le secteur et ses sous-secteurs, EMBOÎTÉS. Décocher un secteur emporte les
-    sous-secteurs qu'on y avait précisés — les laisser filtrer depuis une
-    section refermée serait invisible —, et la facette n'émet qu'UN appel
+    sous-secteurs qu'on y avait précisés – les laisser filtrer depuis une
+    section refermée serait invisible –, et la facette n'émet qu'UN appel
     portant les deux listes : deux écritures successives calculées sur la
     même valeur d'avant ressusciteraient le secteur qu'on vient de décocher. */
 function FacetteSecteurs({ secteurs, sousSecteurs, choixSec, choixSous, onChange }: {
@@ -212,8 +212,8 @@ function Attente() {
 // ── Les trois feuilles ───────────────────────────────────────────────────────
 
 /** La feuille des filtres, appliqués en direct : « Réinitialiser » et « OK »
-    dans sa barre — celle d'une feuille d'UIKit sur iOS, des boutons texte de
-    Material 3 sur Android —, les listes du système sur le fond des groupes. */
+    dans sa barre – celle d'une feuille d'UIKit sur iOS, des boutons texte de
+    Material 3 sur Android –, les listes du système sur le fond des groupes. */
 function FeuilleFiltres({ onClose, onReinitialiser, children }: {
   onClose: () => void; onReinitialiser: () => void; children: React.ReactNode;
 }) {
@@ -269,7 +269,7 @@ export function FiltresSignauxSheet({ filtres, onChange, onReinitialiser, onClos
 }) {
   const per = usePerimetreSignaux(filtres).data;
   // Les régions d'abord, les pays ensuite, séparés d'un filet ; la recherche
-  // ne porte que sur les pays — les régions, en tête, se prennent du regard
+  // ne porte que sur les pays – les régions, en tête, se prennent du regard
   const destinations = useMemo(() => (per?.destinations ?? []).map(d => ({
     ...d, groupe: d.nature, cherchable: d.nature === "pays",
   })), [per]);
@@ -305,9 +305,9 @@ export function FiltresEntreprisesSheet({ filtres, onChange, onReinitialiser, on
     <FeuilleFiltres onClose={onClose} onReinitialiser={onReinitialiser}>
       {!per ? <Attente /> : (
         <>
-          {/* LE PAYS D'ORIGINE OUVRE LA FEUILLE : il dit QUI l'on regarde —
+          {/* LE PAYS D'ORIGINE OUVRE LA FEUILLE : il dit QUI l'on regarde –
               cocher « France » retient les investisseurs FRANÇAIS, avec tous
-              leurs projets —, quand les suivantes disent ce qu'ils font. Les
+              leurs projets –, quand les suivantes disent ce qu'ils font. Les
               comptes sont des nombres d'INVESTISSEURS. */}
           <FacetteMulti titre="Pays d'origine" options={per.origines} choix={filtres.origines}
             onChange={origines => onChange({ ...filtres, origines })} chercher="Rechercher un pays…" />

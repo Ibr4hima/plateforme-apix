@@ -22,7 +22,7 @@ import { voile } from "@/lib/couleurs";
 import { API_BASE as API } from "@/lib/api";
 
 
-// Secteurs économiques des avantages & incitations — les couleurs des
+// Secteurs économiques des avantages & incitations – les couleurs des
 // secteurs partout ailleurs (vue territoriale, application) : primaire bleu,
 // secondaire orange, tertiaire vert
 const SECTEURS_AVGS = [
@@ -55,8 +55,8 @@ const potTitle = (p:any) => (p.titre||"")
 
 // Une fiche de potentialité dans la liste d'un niveau : son titre (qui glisse
 // au survol s'il est trop long) et son nombre d'activités. Un composant à part
-// entière : défini dans la page, il était recréé — et toutes les tuiles
-// remontées — à chaque rendu, ouverture d'une fiche comprise.
+// entière : défini dans la page, il était recréé – et toutes les tuiles
+// remontées – à chaque rendu, ouverture d'une fiche comprise.
 function TuilePotentialite({ p, couleur, onOuvrir, onSurvol }: { p:any; couleur:string; onOuvrir:()=>void; onSurvol:()=>void }) {
   const nbActs = (p.activite_ids||[]).length;
   return (
@@ -90,7 +90,7 @@ export default function OpportunitesPage() {
   const queryClient = useQueryClient();
   const precharger = useCallback((url: string) => { queryClient.prefetchQuery(requeteDonnees(url)); }, [queryClient]);
 
-  // Référentiels servis par le cache partagé — LUS TELS QUELS. Ils étaient
+  // Référentiels servis par le cache partagé – LUS TELS QUELS. Ils étaient
   // recopiés dans des états par quatre effets : à chaque ouverture de la page,
   // même référentiels en mémoire, les filtres s'affichaient d'abord vides,
   // puis remplis à l'image suivante.
@@ -136,7 +136,7 @@ export default function OpportunitesPage() {
   const [avgSel,        setAvgSel]        = useState<any>(null);
   const [selectedSecAvg, setSelectedSecAvg] = useState<string|null>(null);
 
-  // Changer d'onglet referme le niveau et le secteur ouverts — pendant le
+  // Changer d'onglet referme le niveau et le secteur ouverts – pendant le
   // rendu : dans un effet, l'onglet rouvert montrait une image son ancien
   // détail avant de le replier.
   const [ongletVu, setOngletVu] = useState(onglet);
@@ -181,7 +181,7 @@ export default function OpportunitesPage() {
   const temoin = useTemoinDeFin(() => { if (!isFetchingNextPage) fetchNextPage(); }, onglet==="projets" && !!hasNextPage, panneau);
 
   // La fiche projet : demandée dès le survol de la carte, elle s'ouvre
-  // complète — attendue 0,4 s au plus, sans quoi elle s'ouvre sur les champs
+  // complète – attendue 0,4 s au plus, sans quoi elle s'ouvre sur les champs
   // de la carte et ce qui manque arrive à sa place (lib/ouvertureFiche)
   const [projSelId, setProjSelId] = useState<number | null>(null);
   const qProjet = useDonnees<any>(projSelId != null ? urlProjet(projSelId) : null);
@@ -220,12 +220,12 @@ export default function OpportunitesPage() {
         <div style={{display:"flex",alignItems:"center",borderTop:"1px solid var(--bordure)",paddingTop:13,marginTop:"auto"}}>
           <div style={{flex:1,minWidth:0}}>
             <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Région</p>
-            <p style={{fontSize:12.5,fontWeight:700,color:p.region_nom?"var(--encre)":"var(--gris)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{p.region_nom||"—"}</p>
+            <p style={{fontSize:12.5,fontWeight:700,color:p.region_nom?"var(--encre)":"var(--gris)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{p.region_nom||"–"}</p>
           </div>
           <div style={{width:1,alignSelf:"stretch",background:"var(--carte-douce)",margin:"0 18px"}}/>
           <div style={{flex:1,minWidth:0}}>
             <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Département</p>
-            <p style={{fontSize:12.5,fontWeight:700,color:p.departement_nom?"var(--encre)":"var(--gris)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{p.departement_nom||"—"}</p>
+            <p style={{fontSize:12.5,fontWeight:700,color:p.departement_nom?"var(--encre)":"var(--gris)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{p.departement_nom||"–"}</p>
           </div>
         </div>
       </div>
@@ -451,7 +451,7 @@ export default function OpportunitesPage() {
                   <ErreurChargement onRetry={()=>chargerPots()}/>
                 ) : (
                   <>
-                  {/* ── Picker 4 cards — niveau de découpage territorial ── */}
+                  {/* ── Picker 4 cards – niveau de découpage territorial ── */}
                   <div className="charge-in" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14}}>
                     {NIVEAUX_POTS.map(n=>{
                       const count=compteurs?.[n.key] ?? 0;
@@ -474,7 +474,7 @@ export default function OpportunitesPage() {
 
                           {/* Compteur principal */}
                           <div style={{display:"flex",alignItems:"baseline",gap:8}}>
-                            <span style={{fontSize:"2rem",fontWeight:800,color:total>0?"var(--encre)":"var(--gris)",lineHeight:1,letterSpacing:"-0.02em",fontVariantNumeric:"tabular-nums"}}>{total||"—"}</span>
+                            <span style={{fontSize:"2rem",fontWeight:800,color:total>0?"var(--encre)":"var(--gris)",lineHeight:1,letterSpacing:"-0.02em",fontVariantNumeric:"tabular-nums"}}>{total||"–"}</span>
                             <span style={{fontSize:12,fontWeight:600,color:"var(--gris)"}}>{n.unit}{total>1?"s":""}</span>
                           </div>
 
@@ -543,7 +543,7 @@ export default function OpportunitesPage() {
 
                           {/* Compteur principal */}
                           <div style={{display:"flex",alignItems:"baseline",gap:8}}>
-                            <span style={{fontSize:"2rem",fontWeight:800,color:actCount>0?"var(--encre)":"var(--gris)",lineHeight:1,letterSpacing:"-0.02em",fontVariantNumeric:"tabular-nums"}}>{actCount||"—"}</span>
+                            <span style={{fontSize:"2rem",fontWeight:800,color:actCount>0?"var(--encre)":"var(--gris)",lineHeight:1,letterSpacing:"-0.02em",fontVariantNumeric:"tabular-nums"}}>{actCount||"–"}</span>
                             <span style={{fontSize:12,fontWeight:600,color:"var(--gris)"}}>activité{actCount>1?"s":""}</span>
                           </div>
 

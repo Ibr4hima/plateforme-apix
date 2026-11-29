@@ -4,7 +4,7 @@
  *
  * Le commerce extérieur a fixé la forme : bornes discrètes en gris de part et
  * d'autre, piste fine teintée, poignée ronde à liseré blanc, pastille de
- * valeur. Les autres onglets — flux bilatéraux, IDE — s'y rangent, pour qu'un
+ * valeur. Les autres onglets – flux bilatéraux, IDE – s'y rangent, pour qu'un
  * même geste se lise de la même façon d'une page à l'autre.
  *
  * Deux formes seulement :
@@ -73,8 +73,8 @@ const BORNE: React.CSSProperties = {
 };
 
 /**
- * Une poignée. `pastille` permet d'afficher autre chose que la valeur brute —
- * « Cumul » quand le curseur est poussé au-delà de la dernière année — et
+ * Une poignée. `pastille` permet d'afficher autre chose que la valeur brute –
+ * « Cumul » quand le curseur est poussé au-delà de la dernière année – et
  * `borne` le libellé de gauche, qui n'est pas toujours `min` pour la même
  * raison.
  */

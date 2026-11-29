@@ -1,4 +1,4 @@
-// Squelettes de chargement — des formes qui épousent le vrai contenu
+// Squelettes de chargement – des formes qui épousent le vrai contenu
 // (cards de liste, grille de KPIs, cartes de graphes) balayées par un
 // reflet brillant, à la place des ActivityIndicator centrés.
 import { LinearGradient } from "expo-linear-gradient";

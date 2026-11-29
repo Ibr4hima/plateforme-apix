@@ -1,6 +1,6 @@
 "use client";
 
-// Rapport sur les projets annoncés — la page qu'on imprime et qu'on pose sur
+// Rapport sur les projets annoncés – la page qu'on imprime et qu'on pose sur
 // une table.
 //
 // Elle reprend, sans rien y ajouter, ce que montre l'onglet « Investissements
@@ -34,7 +34,7 @@ const PAYS = "Sénégal";
 
 /** Les trois colonnes chiffrées des classements, et ce qu'on lit dans chacune.
     L'ordre de la liste EST l'ordre des colonnes : le montant d'abord, parce que
-    c'est par lui que le tableau s'ouvre — un décideur demande d'abord où va
+    c'est par lui que le tableau s'ouvre – un décideur demande d'abord où va
     l'argent, le nombre de projets vient qualifier ensuite. */
 const COLS_CLASSEMENT = [
   { cle: "capex_musd", libelle: "Montant investi" },
@@ -55,7 +55,7 @@ type CleProjet = (typeof COLS_PROJET)[number]["cle"];
 
 
 // `iso` n'est renseigné que pour le classement des PAYS : c'est lui qui porte
-// le drapeau. Il reste nul quand le pays n'a pas été rapproché du référentiel —
+// le drapeau. Il reste nul quand le pays n'a pas été rapproché du référentiel –
 // le drapeau disparaît alors, le nom reste.
 type Rang = { nom: string; nb: number; capex_musd: number | null; emplois: number | null;
               iso?: string | null };
@@ -66,7 +66,7 @@ type Projet = {
   capex_musd: number | null; capex_estime: boolean | null;
   emplois: number | null; emplois_estime: boolean | null;
 };
-/** Une ligne du classement des investissements — allégée : le tableau ne lit
+/** Une ligne du classement des investissements – allégée : le tableau ne lit
     ni description ni sous-secteur, et une région en rend des milliers. */
 type Investissement = {
   id: number; periode: string; entreprise: string | null;
@@ -106,13 +106,13 @@ type CleZone = (typeof COLS_ZONE)[number]["cle"];
 
 /** UN CLASSEMENT EN TABLEAU, trié par le lecteur.
 
-    TROIS CARTES DU RAPPORT L'EMPLOIENT — pays d'origine, secteurs, activités —
+    TROIS CARTES DU RAPPORT L'EMPLOIENT – pays d'origine, secteurs, activités –
     et c'est bien pour cela qu'il existe : trois copies d'un même tableau
     auraient fini par diverger d'un détail, et le lecteur l'aurait senti sans
     savoir le nommer.
 
     IL S'OUVRE SUR LE MONTANT, décroissant. C'est la première question d'un
-    comité — où va l'argent —, et le nombre de projets, qui menait ces
+    comité – où va l'argent –, et le nombre de projets, qui menait ces
     classements jusqu'ici, ne la posait pas : la France annonce 56 projets au
     Sénégal sans être celle qui y engage le plus.
 
@@ -179,7 +179,7 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
                   <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }} title={r.nom}>
                     {/* LE DRAPEAU, pour les pays seulement : un pays se
                         reconnaît à son drapeau avant d'être lu. Il reste nul
-                        quand la ligne n'a pas été rapprochée du référentiel —
+                        quand la ligne n'a pas été rapprochée du référentiel –
                         le drapeau disparaît alors, le nom reste. */}
                     {drapeaux ? (
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -204,13 +204,13 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
             </tbody>
           </table>
         </div>
-        {/* AU-DELÀ DES DIX. Le service rend ces trois classements ENTIERS — le
+        {/* AU-DELÀ DES DIX. Le service rend ces trois classements ENTIERS – le
             tableau se retrie, et trier dix lignes choisies sur un autre critère
             aurait fait disparaître la onzième sans que rien ne le dise. Il
             s'ouvre tout de même sur les dix premières : c'est un classement, et
             sa queue n'intéresse qu'après coup.
 
-            LE BOUTON DES SÉRIES ANNUELLES, AU PIXEL PRÈS — d'autres cartes de
+            LE BOUTON DES SÉRIES ANNUELLES, AU PIXEL PRÈS – d'autres cartes de
             cette même page en portent un, même dessin, même « Réduire » au
             retour. Il dit combien de lignes il reste, pour qu'on sache ce qu'on
             déplie, et ne s'imprime pas : sur papier, plus rien ne se clique. */}
@@ -220,12 +220,12 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
   );
 }
 
-/** LE CLASSEMENT DES INVESTISSEMENTS ANNONCÉS — le même tableau que les
+/** LE CLASSEMENT DES INVESTISSEMENTS ANNONCÉS – le même tableau que les
     classements, mais ses lignes sont des PROJETS et non des agrégats.
 
     IL EST COMPLET. La carte s'appelait « Les plus gros investissements » et
     le service n'en rendait que vingt : dix affichés, puis « Afficher la suite
-    (10) » — alors que le filtre en comptait des centaines. Le bouton
+    (10) » – alors que le filtre en comptait des centaines. Le bouton
     promettait la suite et n'en donnait qu'un morceau. Tous les projets du
     filtre sont désormais rendus, et « Afficher la suite » les déplie TOUS ;
     le tri, par montant, emplois ou période, porte donc sur le relevé entier.
@@ -234,7 +234,7 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
 
     LA PÉRIODE FERME LA LIGNE. Elle était au milieu, entre le secteur et le
     montant, et coupait les deux colonnes qui se lisent ensemble ; elle se trie
-    comme les deux autres — « AAAA-MM » se compare comme un nombre. */
+    comme les deux autres – « AAAA-MM » se compare comme un nombre. */
 function TableauInvestissements({ rows, tag }: { rows: Investissement[]; tag?: string }) {
   const [triCol, setTriCol] = useState<CleProjet>("capex_musd");
   const [triSens, setTriSens] = useState<"asc" | "desc">("desc");
@@ -254,8 +254,8 @@ function TableauInvestissements({ rows, tag }: { rows: Investissement[]; tag?: s
       if (x == null && y == null) return 0;
       if (x == null) return 1;
       if (y == null) return -1;
-      // La période se compare comme un texte — « 2024-12 » et « 2008-01 » se
-      // rangent d'eux-mêmes —, les deux autres comme des nombres.
+      // La période se compare comme un texte – « 2024-12 » et « 2008-01 » se
+      // rangent d'eux-mêmes –, les deux autres comme des nombres.
       const d = typeof x === "string" || typeof y === "string"
         ? String(x).localeCompare(String(y))
         : (x as number) - (y as number);
@@ -293,14 +293,14 @@ function TableauInvestissements({ rows, tag }: { rows: Investissement[]; tag?: s
                 return (
                   <tr key={p.id}>
                     <td style={{ ...CEL, padding: "8px 12px" }}><PastilleRang n={i + 1} /></td>
-                    <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }}>{p.entreprise ?? "—"}</td>
+                    <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }}>{p.entreprise ?? "–"}</td>
                     <td style={CEL}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                         <DrapeauPays iso={p.partenaire_iso} nom={p.partenaire ?? ""} taille={15} sansIso="rien" />
-                        {p.partenaire ?? "—"}
+                        {p.partenaire ?? "–"}
                       </span>
                     </td>
-                    <td style={CEL}>{p.secteur ?? "—"}</td>
+                    <td style={CEL}>{p.secteur ?? "–"}</td>
                     <td style={chiffre("capex_musd")}>{fmtVal(p.capex_musd)}</td>
                     <td style={chiffre("emplois")}>{fmtNombre(p.emplois)}</td>
                     <td style={chiffre("periode")}>{p.periode}</td>
@@ -316,22 +316,22 @@ function TableauInvestissements({ rows, tag }: { rows: Investissement[]; tag?: s
   );
 }
 
-/** LE CLASSEMENT OUEST-AFRICAIN — où se situe le pays lu parmi les siens.
+/** LE CLASSEMENT OUEST-AFRICAIN – où se situe le pays lu parmi les siens.
 
     IL N'APPARAÎT PAS TOUJOURS, et c'est voulu : la question n'a de sens que
     pour un pays qui a des « siens » ici. Le service ne rend de zones que pour
     un membre d'au moins une des trois, et seulement celles dont il est membre
-    — le Ghana n'a pas d'onglet UEMOA. Un rapport sur l'Afrique du Sud, ou sur
+    – le Ghana n'a pas d'onglet UEMOA. Un rapport sur l'Afrique du Sud, ou sur
     une région entière, n'a pas cette section du tout.
 
-    LA ZONE EST RENDUE EN ENTIER — seize pays au plus. Le tableau se retrie
+    LA ZONE EST RENDUE EN ENTIER – seize pays au plus. Le tableau se retrie
     comme les autres du rapport, et une liste coupée aux dix premiers par
     montant puis retriée par emplois aurait numéroté « premier » une ligne
     première de dix sur seize. Tout montrer supprime la question, et le pays lu
     est de toute façon à l'écran, quel que soit son rang.
 
     LE PAYS LU EST MIS EN ÉVIDENCE COMME AU BILAN DES SIGNAUX : fond voilé,
-    filet tout autour, coins arrondis, ombre portée — la ligne se DÉTACHE au
+    filet tout autour, coins arrondis, ombre portée – la ligne se DÉTACHE au
     lieu d'être seulement teintée. Le bleu remplace l'orange de là-bas, mais le
     dessin est le même : les deux rapports posent la même question, « où se
     situe le Sénégal », et doivent y répondre de la même façon.
@@ -371,8 +371,8 @@ function ClassementOuest({ zones, pays, tag }: {
   return (
     <section style={{ marginTop: 44 }} className="rap-eviter-coupure">
       {/* LE TITRE ET LA BASCULE SUR UNE MÊME LIGNE, comme au bilan des
-          signaux : la bascule appartient visiblement au titre — donc à la
-          section — au lieu de flotter au-dessus du tableau. */}
+          signaux : la bascule appartient visiblement au titre – donc à la
+          section – au lieu de flotter au-dessus du tableau. */}
       <div style={{ display: "flex", alignItems: "center", gap: 16,
         flexWrap: "wrap" as const, marginBottom: 16 }}>
         <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--encre)",
@@ -395,7 +395,7 @@ function ClassementOuest({ zones, pays, tag }: {
       <Carte titre={z.nom} tag={tag}>
         <div style={{ overflowX: "auto" as const }}>
           {/* BORDURES SÉPARÉES, ESPACEMENT NUL. Un tableau à bordures
-              fusionnées ne peut pas encadrer une seule ligne — les filets
+              fusionnées ne peut pas encadrer une seule ligne – les filets
               voisins mangent le cadre et les coins ne s'arrondissent pas. La
               séparation n'écarte rien tant que `border-spacing` reste à zéro :
               le tableau se dessine exactement comme avant, à ceci près que la
@@ -468,17 +468,17 @@ export default function RapportIde() {
   const d3Pret = useD3Pret();
 
   // Le rapport porte sur le pays que le lecteur regardait, et le lien de
-  // retour le ramène EXACTEMENT à son écran — vue, pays, période, facettes.
+  // retour le ramène EXACTEMENT à son écran – vue, pays, période, facettes.
   // C'est l'onglet qui écrit cet état dans son URL ; on ne fait que le
   // transporter.
   // LUS AU PREMIER RENDU, dans l'adresse d'ouverture. Un effet les posait après
   // l'affichage : le rapport sortait d'abord sur le Sénégal, puis se refaisait
-  // sur le pays ou la région qu'on lisait — un document faux à l'écran, le
+  // sur le pays ou la région qu'on lisait – un document faux à l'écran, le
   // temps d'une seconde requête.
   //
   // CE QUE LE RAPPORT PORTE EN TÊTE ET INTERROGE : un pays, ou une RÉGION
   // entière depuis que l'écran se lit aux deux échelles. Les deux s'écrivent
-  // pareil dans le titre — c'est le périmètre lu, et il se nomme — mais pas
+  // pareil dans le titre – c'est le périmètre lu, et il se nomme – mais pas
   // dans l'adresse du service, qui les distingue.
   const adresse = useAdresseInitiale();
   const [{ retour, cible }] = useState(() => {
@@ -507,7 +507,7 @@ export default function RapportIde() {
 
   const dateEdition = dateDuJour();
   const periodeFdi = fdi?.kpis?.annees?.[0] != null
-    ? `${fdi.kpis.annees[0]} — ${fdi.kpis.annees[1]}` : "";
+    ? `${fdi.kpis.annees[0]} – ${fdi.kpis.annees[1]}` : "";
 
   const serieCapex = [{
     nom: "Investissement annoncé", couleur: "var(--bleu)",
@@ -542,14 +542,14 @@ export default function RapportIde() {
            titre, commandes). Le retour aux données rejoint les commandes, à
            droite, et disparaît avec elles à l'impression ; le logo, lui,
            s'imprime en tête du rapport. ── */}
-      <BandeauDocument titre={<>Projets annoncés — {pays}</>}
-        sousTitre={`Source fDi Markets — Mise à jour le ${dateEdition}`}
+      <BandeauDocument titre={<>Projets annoncés – {pays}</>}
+        sousTitre={`Source fDi Markets – Mise à jour le ${dateEdition}`}
         actions={<Link href={`/ide${retour}`} className="ds-bouton ds-bouton--secondaire" style={{ gap: 6 }}>
           <ArrowLeft size={14} /> Retour aux données
         </Link>} />
 
       {/* content-box : la marge s'ajoute à la largeur maximale au lieu d'y
-          être prise — le corps a ainsi, au pixel, la largeur du bandeau. */}
+          être prise – le corps a ainsi, au pixel, la largeur du bandeau. */}
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 40px 90px", boxSizing: "content-box" }}>
 
         {fdi && (
@@ -571,13 +571,13 @@ export default function RapportIde() {
             <section style={{ marginTop: 44 }}>
               {/* ── LA COURBE D'ABORD ──────────────────────────────────────────
                   ELLE NE RÉPÈTE PAS LES TABLEAUX, ELLE EN DIT AUTRE CHOSE : la
-                  courbe donne la FORME — les creux, les paliers, le pic —, les
+                  courbe donne la FORME – les creux, les paliers, le pic –, les
                   tableaux donnent les VALEURS. Elle ouvre la section parce
                   qu'on regarde la forme avant de lire les nombres : le pic de
                   2019 se voit d'un coup d'œil, et les trois tableaux qui
                   suivent disent ensuite de combien.
 
-                  SON TITRE PORTE L'ÉVOLUTION, celui du tableau la mesure —
+                  SON TITRE PORTE L'ÉVOLUTION, celui du tableau la mesure –
                   « Investissements annoncés ». Deux cartes nommées à
                   l'identique dans une même page auraient fait croire à un
                   doublon. */}
@@ -593,7 +593,7 @@ export default function RapportIde() {
                   LE CHIFFRE APRÈS LA FORME. Les quatre compteurs du haut de
                   page donnent un total par mesure, la courbe en donne le
                   profil ; la question qui vient ensuite est « combien par
-                  année », et c'est un tableau qui y répond — avec, en plus, le
+                  année », et c'est un tableau qui y répond – avec, en plus, le
                   millésime précédent et l'écart, que nulle courbe ne donne à
                   lire sans qu'on la survole.
 
@@ -603,7 +603,7 @@ export default function RapportIde() {
                   l'autre du rapport.
 
                   L'INVESTISSEMENT S'ÉCRIT EN MONTANTS, non en nombres bruts.
-                  Le tableau reçoit `fmtVal` — celui des compteurs du haut — et
+                  Le tableau reçoit `fmtVal` – celui des compteurs du haut – et
                   ses colonnes chiffrées s'élargissent en conséquence : « 1,2 Md
                   $ » ne tient pas dans la place d'un nombre de projets. */}
               <div className="rap-trio" style={{ marginTop: 16 }}>
@@ -618,19 +618,19 @@ export default function RapportIde() {
 
               {/* Les classements de la page : d'où vient l'argent, dans quoi il
                   va, et ce que l'entreprise vient faire. d3 arrive dans un
-                  module séparé — rendre un graphe avant lui lève, et une page de
+                  module séparé – rendre un graphe avant lui lève, et une page de
                   rapport qui casse à l'ouverture ne se rattrape pas.
 
                   « ENTREPRISES LES PLUS ACTIVES » EST RETIRÉ. Ce classement
                   comptait des PROJETS par entreprise, et sur un pays il donnait
-                  des colonnes de sept, quatre, trois, trois, trois… — des écarts
+                  des colonnes de sept, quatre, trois, trois, trois… – des écarts
                   trop faibles pour qu'un graphe à barres dise quoi que ce soit,
                   et un palmarès qui se retourne au premier projet annoncé. Les
                   entreprises ont leur écran, avec leurs comptes sur tout le
                   relevé ; c'est là qu'on les classe.
 
                   « NATURE DES IMPLANTATIONS » EST DEVENU « CLASSEMENT DES
-                  ACTIVITÉS MENÉES ». Le classement lit la colonne des ACTIVITÉS — ce que
+                  ACTIVITÉS MENÉES ». Le classement lit la colonne des ACTIVITÉS – ce que
                   l'entreprise vient faire sur place : fabriquer, vendre,
                   distribuer. « Nature des implantations » nommait une autre
                   colonne du relevé, celle des TYPES de projet, qui n'est pas
@@ -641,7 +641,7 @@ export default function RapportIde() {
                   LE GRAPHE NE PORTAIT QU'UN NOMBRE. Origines, secteurs et
                   activités se rangeaient par nombre de projets, et c'est tout
                   ce qu'on en tirait. Or le relevé sait dire, pour chacun, ce
-                  qu'il pèse en ARGENT et en EMPLOIS — et les trois ne disent
+                  qu'il pèse en ARGENT et en EMPLOIS – et les trois ne disent
                   pas la même chose : un pays peut mener le classement des
                   projets et peser peu en capital, ou l'inverse. La France
                   annonce 56 projets au Sénégal ; ce n'est pas elle qui y

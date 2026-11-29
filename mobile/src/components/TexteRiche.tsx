@@ -22,7 +22,7 @@ const decoder = decoderEntites;
 //
 // HTML autorise à ne PAS refermer un <li> ni un <p> : les textes importés
 // dans la plateforme en profitent largement. Sans règle de fermeture
-// implicite, chaque item s'imbriquait dans le précédent — la liste entière
+// implicite, chaque item s'imbriquait dans le précédent – la liste entière
 // se réduisait à un seul point, et ses items repartaient en texte courant,
 // collés bout à bout (« … présent Code ;agrément d'extension : … »).
 // Un <li> ferme donc le <li> ouvert du MÊME niveau de liste, un <p> ferme
@@ -165,7 +165,7 @@ function Liste({ el, ctx, dernier, profondeur = 0 }: {
           );
         }
         num += 1;
-        const marqueur = nume ? `${num}.` : tirets ? "—" : "•";
+        const marqueur = nume ? `${num}.` : tirets ? "–" : "•";
         // Sous-listes imbriquées dans l'item (indentation de liste)
         const sousListes = li.enfants.filter(n => n.type === "el" && LISTES.has(n.tag));
         const contenu = li.enfants.filter(n => !(n.type === "el" && LISTES.has(n.tag)));

@@ -1,4 +1,4 @@
-// Drapeaux emoji — la liste validée pour l'app. Chaque drapeau régional
+// Drapeaux emoji – la liste validée pour l'app. Chaque drapeau régional
 // (paire d'indicateurs régionaux) est décodé en code ISO2 ; un pays de la
 // base dont le code figure ici reçoit son emoji, sinon on garde le
 // drapeau image actuel (les drapeaux hors base sont simplement ignorés).

@@ -4,7 +4,7 @@
  * L'état d'une fiche ouverte depuis une page lourde (graphes, tableaux), dans
  * un petit magasin : la page l'ouvre (`magasin.ouvrir(x)`), seul l'hôte de la
  * fiche s'y abonne (`useFicheOuverte`). Ouvrir ou fermer la fiche ne réaffiche
- * donc que l'hôte — la page, ses graphes, ses cartes ne bougent pas.
+ * donc que l'hôte – la page, ses graphes, ses cartes ne bougent pas.
  *
  * Portée par un `useState` de la page, la fiche réaffichait la page entière à
  * chaque ouverture et chaque fermeture ; chaque graphe, recalculé sur des
@@ -32,7 +32,7 @@ export function creerMagasinFiche<T>() {
 
 export type MagasinFiche<T> = ReturnType<typeof creerMagasinFiche<T>>;
 
-/** La fiche ouverte (ou null) — à n'appeler que dans l'hôte de la fiche */
+/** La fiche ouverte (ou null) – à n'appeler que dans l'hôte de la fiche */
 export function useFicheOuverte<T>(magasin: MagasinFiche<T>): T | null {
   return useSyncExternalStore(magasin.abonner, magasin.lire, () => null);
 }

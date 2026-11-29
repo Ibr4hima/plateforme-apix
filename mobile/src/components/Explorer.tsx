@@ -1,10 +1,10 @@
-// Explorer — l'index des modules, en UNE surface épurée.
+// Explorer – l'index des modules, en UNE surface épurée.
 //
 // Les noms complets de la plateforme (Investissements privés, Échanges
 // commerciaux, Zones d'investissement…) ne tiennent pas en demi-tuiles :
-// l'index devient une liste — carré bleu plein à glyphe blanc, nom complet,
+// l'index devient une liste – carré bleu plein à glyphe blanc, nom complet,
 // sous-titre, le chevron d'iOS (les listes d'Android n'en portent pas : la
-// ligne entière ondule et ouvre) — rangées à filets hairline dans une seule
+// ligne entière ondule et ouvre) – rangées à filets hairline dans une seule
 // carte à coins continus. Simple, dense, scannable d'un pouce.
 import { useRouter } from "expo-router";
 import { ouvrirModule } from "@/lib/navigation";
@@ -45,7 +45,7 @@ export default function Explorer() {
     <View style={s.bloc}>
       <Text style={s.titreSection} accessibilityRole="header" maxFontSizeMultiplier={ECHELLE.texte}>Explorer</Text>
       <Apparition index={2} cle="accueil-explorer">
-        {/* Les modules, puis — détachées — les deux entrées transverses
+        {/* Les modules, puis – détachées – les deux entrées transverses
             (Fiche Pays, Lois) : des documents, pas des espaces */}
         <Surface items={MODULES} ouvrir={ouvrir} />
         <View style={{ height: 12 }} />
@@ -57,7 +57,7 @@ export default function Explorer() {
 
 const s = creerStyles(() => ({
   bloc: { marginTop: ESPACE.l, paddingHorizontal: ESPACE.m },
-  // Titres de section affirmés — la hiérarchie se voit avant de se lire
+  // Titres de section affirmés – la hiérarchie se voit avant de se lire
   titreSection: { fontSize: 17, ...FONTE.gras, color: T.encre, letterSpacing: -0.3, marginBottom: ESPACE.s + 2 },
   surface: {
     backgroundColor: T.carte, borderRadius: coin(18), borderCurve: "continuous",
@@ -65,7 +65,7 @@ const s = creerStyles(() => ({
   },
   // 44 pt au minimum : la cible tactile d'Apple, même en gros texte
   ligne: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11, paddingHorizontal: 14, minHeight: 56 },
-  // Carré bleu plein, icône blanche — la couleur qui ancre chaque rangée
+  // Carré bleu plein, icône blanche – la couleur qui ancre chaque rangée
   pastille: {
     width: 34, height: 34, borderRadius: coin(10.5), borderCurve: "continuous",
     // Aplat bleu plein : le bleu APIX le jour, le bleu ardoise la nuit

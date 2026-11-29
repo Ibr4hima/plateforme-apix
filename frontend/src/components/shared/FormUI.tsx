@@ -1,10 +1,10 @@
 "use client";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Kit de formulaire APIX — design unique pour tous les modals de saisie du site.
+// Kit de formulaire APIX – design unique pour tous les modals de saisie du site.
 // Palette : #004f91 (principal) · #ca631f (accent) · #188038 (succès) · #6A1B9A.
 // Principe : le corps du modal est un fond doux, chaque FSection est une carte
-// blanche à filet fin — les groupes de champs sont bornés, pas d'espaces morts.
+// blanche à filet fin – les groupes de champs sont bornés, pas d'espaces morts.
 // Usage :
 //   <FModal open onClose title="…" subtitle="…" footer={<><FButtonGhost/><FButton/></>}>
 //     <FSection title="Identification">
@@ -173,7 +173,7 @@ export function FModal({ open, onClose, title, subtitle, children, footer, maxWi
 }) {
   // Fermeture à Échap. Le gel du défilement, lui, est passé dans useDialogue
   // (lib/dialogue) : il est commun à toutes les surfaces modales, et son
-  // compteur gère le cas des fiches superposées — deux verrous locaux
+  // compteur gère le cas des fiches superposées – deux verrous locaux
   // indépendants se seraient marchés dessus.
   React.useEffect(() => {
     if (!open) return;
@@ -219,7 +219,7 @@ export function FModal({ open, onClose, title, subtitle, children, footer, maxWi
           </button>
         </div>
 
-        {/* Corps — fond doux, les FSection sont des cartes blanches */}
+        {/* Corps – fond doux, les FSection sont des cartes blanches */}
         <div style={{ padding: "18px 22px 22px", overflowY: "auto" as const, flex: 1, display: "flex", flexDirection: "column" as const, gap: 12, background: "var(--carte-douce)" }}>
           {children}
         </div>

@@ -1,13 +1,13 @@
-// Fiche événement — une lecture, pas un formulaire.
+// Fiche événement – une lecture, pas un formulaire.
 //
 // L'ancienne fiche empilait des boîtes bordées à étiquette (DATE, LIEU,
 // ORGANISATEUR…) : la mise en page d'un back-office. Celle-ci se lit de haut
 // en bas comme une page :
-//   1. l'identité — le nom en grand, puis une seule ligne de méta (statut
+//   1. l'identité – le nom en grand, puis une seule ligne de méta (statut
 //      coloré · édition · rôle APIX) ;
-//   2. l'essentiel — une carte unique : bloc date (la signature de l'app),
+//   2. l'essentiel – une carte unique : bloc date (la signature de l'app),
 //      plage compacte, lieu, échéance orange ou « En ce moment » vert ;
-//   3. le reste en sections plates — rangées clé-valeur, description,
+//   3. le reste en sections plates – rangées clé-valeur, description,
 //      thématiques en hiérarchie monochrome, invités en chips.
 import { StyleSheet, Text, View } from "react-native";
 import { Bloc, EnTeteSection, Groupe, LigneValeur } from "@/components/ListeIOS";
@@ -107,7 +107,7 @@ export default function EvenementSheet({ ev: e, onClose }: { ev: any; onClose: (
     <Feuille onClose={onClose} ecart={22} fondGroupe
       titre={e.nom_event}
       sousEntete={(e.edition != null || roleP) ? (
-        // La ligne de méta — édition · rôle APIX —, repliée s'il le faut.
+        // La ligne de méta – édition · rôle APIX –, repliée s'il le faut.
         // Le statut (à venir, en cours, terminé) n'y est pas : la date et
         // l'échéance, juste dessous, le disent déjà
         <Text style={s.meta}>
@@ -117,7 +117,7 @@ export default function EvenementSheet({ ev: e, onClose }: { ev: any; onClose: (
         </Text>
       ) : undefined}>
 
-      {/* ── L'essentiel : date, lieu, échéance — une seule carte ── */}
+      {/* ── L'essentiel : date, lieu, échéance – une seule carte ── */}
       <View style={s.essentiel}>
         <View style={[s.bloc, enCours && { backgroundColor: T.vertAction }, statut === "termine" && { backgroundColor: T.filet }]}>
           {tuile ? (
@@ -153,7 +153,7 @@ export default function EvenementSheet({ ev: e, onClose }: { ev: any; onClose: (
         </Section>
       )}
 
-      {/* ── Description — saisie en texte riche sur le site (paragraphes,
+      {/* ── Description – saisie en texte riche sur le site (paragraphes,
           listes) : elle se lit mise en forme, comme sur la plateforme ── */}
       {e.description ? (
         <Section titre="Description">
@@ -168,7 +168,7 @@ export default function EvenementSheet({ ev: e, onClose }: { ev: any; onClose: (
         </Section>
       )}
 
-      {/* ── Invités — pays et entreprises dans les mêmes pastilles neutres :
+      {/* ── Invités – pays et entreprises dans les mêmes pastilles neutres :
           deux listes de la même nature, un seul dessin ── */}
       {paysInvites.length > 0 && (
         <Section titre="Pays invités">
@@ -184,7 +184,7 @@ export default function EvenementSheet({ ev: e, onClose }: { ev: any; onClose: (
           </View>
         </Section>
       )}
-      {/* ── Documents — ceux de la fiche du site ── */}
+      {/* ── Documents – ceux de la fiche du site ── */}
       <DocumentsFiche fichiers={Array.isArray(e.fichiers) ? e.fichiers : []} urlDe={f => `${API}/evenements/${e.id}/fichiers/${f.id}/download`} ouvrir={ouvrirDoc} />
       {visionneuse}
     </Feuille>

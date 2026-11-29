@@ -1,15 +1,15 @@
-// Choisir la DESTINATION lue — un pays, ou une région entière.
+// Choisir la DESTINATION lue – un pays, ou une région entière.
 //
 // La question de l'écran des projets est « que reçoit… ? ». Elle se pose à
 // deux échelles : un pays (« que reçoit le Sénégal ») ou une région (« que
 // reçoit l'Afrique de l'Ouest »). Les deux s'excluent : une seule part dans la
 // requête, et la feuille ne montre jamais les deux listes à la fois.
 //
-//   · Pays    — le Sénégal épinglé en tête dans son groupe (il est la
+//   · Pays    – le Sénégal épinglé en tête dans son groupe (il est la
 //               référence de la plateforme), puis les régions en UNE liste à
 //               déplier, leurs pays en retrait. La recherche court-circuite
 //               la hiérarchie.
-//   · Régions — le continent d'abord (le plus large : on restreint depuis le
+//   · Régions – le continent d'abord (le plus large : on restreint depuis le
 //               large), puis ses régions en retrait, dans son groupe.
 //
 // Ne sont proposés que les pays dont le relevé est COMPLET : les autres
@@ -100,7 +100,7 @@ export default function DestinationSheet({ pays, valeur, regionsPermises = true,
     return pays.filter(p => plier(p.nom).includes(t)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   }, [q, pays]);
 
-  // Le choix fait, la feuille descend — la même sortie animée que la croix
+  // Le choix fait, la feuille descend – la même sortie animée que la croix
   const { poignee, fermer } = usePoigneeFeuille();
   const choisir = (d: Destination) => { onChoisir(d); fermer(); };
   const basculerRegion = (cle: string) =>

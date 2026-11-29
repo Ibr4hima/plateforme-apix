@@ -28,7 +28,7 @@ const urlFiche = (id: string) => `${API_BASE}/zones-types/${encodeURIComponent(i
 function ZonesParType({ zones }: { zones: any[] }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   // La fiche complète (description, activités, entreprises, documents) se
-  // demande dès le survol de la carte, et s'ouvre complète — attendue 0,4 s
+  // demande dès le survol de la carte, et s'ouvre complète – attendue 0,4 s
   // au plus, sans quoi elle s'ouvre sur les champs de la carte et ce qui
   // manque arrive à sa place (lib/ouvertureFiche)
   const queryClient = useQueryClient();
@@ -39,7 +39,7 @@ function ZonesParType({ zones }: { zones: any[] }) {
   const fichePrete = useOuvertureFiche(selId, ficheComplete);
   const detailZone = selId == null || !fichePrete ? null : qFiche.data ?? zones.find(z => z.id === selId) ?? null;
 
-  // Les zones par type, dans l'ordre canonique des types — calculées une fois
+  // Les zones par type, dans l'ordre canonique des types – calculées une fois
   // par liste : ouvrir une fiche ne les recalcule pas
   const types = useMemo(() => {
     const byType: Record<string, any[]> = {};
@@ -208,7 +208,7 @@ function ZoneBigCard({ zone, onClick, onSurvol }: { zone:any; onClick:()=>void; 
         <div style={{ flex:1, minWidth:0 }}>
           <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.12em", color:"var(--gris)", textTransform:"uppercase" as const, marginBottom:4 }}>Localisation</p>
           <p data-marquee style={{ fontSize:12.5, fontWeight:700, color:(zone.departement_nom||zone.region_nom)?"var(--encre)":"var(--gris)", overflow:"hidden", whiteSpace:"nowrap" as const }}>
-            <span style={{ display:"inline-block" }}>{[zone.departement_nom, zone.region_nom].filter(Boolean).join(", ") || "—"}</span>
+            <span style={{ display:"inline-block" }}>{[zone.departement_nom, zone.region_nom].filter(Boolean).join(", ") || "–"}</span>
           </p>
         </div>
         <div style={{ width:1, alignSelf:"stretch", background:"var(--carte-douce)", margin:"0 18px" }}/>

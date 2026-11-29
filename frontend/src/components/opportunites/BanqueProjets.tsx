@@ -62,7 +62,7 @@ function PointFocalRow({ pf, idx, onChange, onRemove }: {
         <div>
           <label style={LS}>Civilité</label>
           <select value={pf.civilite||""} onChange={e=>upd("civilite",e.target.value)} className="fui-input" style={IS}>
-            <option value="">—</option><option>Monsieur</option><option>Madame</option>
+            <option value="">–</option><option>Monsieur</option><option>Madame</option>
           </select>
         </div>
         <div><label style={LS}>Nom</label><input value={pf.nom||""} onChange={e=>upd("nom",e.target.value)} placeholder="Nom" className="fui-input" style={IS}/></div>
@@ -300,11 +300,11 @@ function ProjetModal({ open, onClose, edit, onSaved }: { open:boolean; onClose:(
     }
     for (let i=0; i<form.porteurs.length; i++) {
       const p = form.porteurs[i];
-      for (const m of (p.mails||[])) { if (m && !validMail(m)) { setError(`Porteur ${i+1} — ${ERR_MAIL}`); return; } }
+      for (const m of (p.mails||[])) { if (m && !validMail(m)) { setError(`Porteur ${i+1} – ${ERR_MAIL}`); return; } }
     }
     for (let i=0; i<form.points_focaux.length; i++) {
       const pf = form.points_focaux[i];
-      for (const m of (pf.mails||[])) { if (m && !validMail(m)) { setError(`Point focal ${i+1} — ${ERR_MAIL}`); return; } }
+      for (const m of (pf.mails||[])) { if (m && !validMail(m)) { setError(`Point focal ${i+1} – ${ERR_MAIL}`); return; } }
     }
     setSaving(true); setError("");
     try {
@@ -387,7 +387,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: { open:boolean; onClose:(
             <div><FLabel>Montant</FLabel><MoneyInput value={form.investissement} onChange={v=>upd("investissement",v)} placeholder="Ex : 5 000 000"/></div>
             <div><FLabel>Devise</FLabel>
               <FSelect value={form.devise_id||""} onChange={e=>upd("devise_id",e.target.value?parseInt(e.target.value):"")}>
-                <option value="">—</option>
+                <option value="">–</option>
                 {devises.map((d:any)=><option key={d.id} value={d.id}>{devSymbole(d.code,d.symbole)}</option>)}
               </FSelect>
             </div>
@@ -398,7 +398,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: { open:boolean; onClose:(
             <div><FLabel>Montant maximum</FLabel><MoneyInput value={form.investissement_max} onChange={v=>upd("investissement_max",v)} placeholder="Ex : 5 000 000"/></div>
             <div><FLabel>Devise</FLabel>
               <FSelect value={form.devise_id||""} onChange={e=>upd("devise_id",e.target.value?parseInt(e.target.value):"")}>
-                <option value="">—</option>
+                <option value="">–</option>
                 {devises.map((d:any)=><option key={d.id} value={d.id}>{devSymbole(d.code,d.symbole)}</option>)}
               </FSelect>
             </div>
@@ -416,7 +416,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: { open:boolean; onClose:(
             if (pId) { const pole=poles.find((p:any)=>p.id===pId); setPoleRegionIds(pole?.region_ids||[]); }
             else setPoleRegionIds([]);
           }}>
-            <option value="">— Sélectionner —</option>
+            <option value="">– Sélectionner –</option>
             {poles.map((p:any)=><option key={p.id} value={p.id}>{p.pole_territoire}</option>)}
           </FSelect>
         </div>
@@ -521,7 +521,7 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
     if (!p.investissement_min) return null;
     const min = Number(p.investissement_min).toLocaleString("fr-FR");
     const max = p.investissement_max ? Number(p.investissement_max).toLocaleString("fr-FR") : "…";
-    return `${min} — ${max} ${sym}`;
+    return `${min} – ${max} ${sym}`;
   };
   const invest = fmtInvest();
   const SecTitle = ({children}:{children:string}) => (

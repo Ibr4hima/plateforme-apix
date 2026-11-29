@@ -1,12 +1,12 @@
 "use client";
 
-// Fiche accord — partagée entre la page Accords (publique et admin) et la
+// Fiche accord – partagée entre la page Accords (publique et admin) et la
 // Fiche Pays. Bâtie sur la fiche modale commune (FicheModal), dans son
 // nouveau dessin, celui de la fiche Événements :
-//   en-tête   — le statut en surtitre, avec la nature du traité ; le titre ;
+//   en-tête   – le statut en surtitre, avec la nature du traité ; le titre ;
 //               depuis quand il est en vigueur (ou signé), et sa référence ;
-//   faits     — signature, entrée en vigueur, expiration, dans un aplat ;
-//   rubriques — résumé, parties signataires (traités internationaux),
+//   faits     – signature, entrée en vigueur, expiration, dans un aplat ;
+//   rubriques – résumé, parties signataires (traités internationaux),
 //               thématiques, documents.
 
 import { useNaema, useRefPays } from "@/lib/referentiels";
@@ -34,7 +34,7 @@ const NATURE: Record<string, string> = {
 
 // ── Fiche accord ──────────────────────────────────────────────────────────────
 // `actions` : boutons du pied (ex. « Modifier » en admin).
-// `complet` : faux tant que la fiche n'a que les champs de sa carte — le
+// `complet` : faux tant que la fiche n'a que les champs de sa carte – le
 // résumé et les documents arrivent ensuite, à leur place.
 export default function AccordVueModal({ accord: a, onClose, zIndex = 400, actions, complet = true }: {
   accord: any; onClose: () => void; zIndex?: number; actions?: React.ReactNode; complet?: boolean;
@@ -43,8 +43,8 @@ export default function AccordVueModal({ accord: a, onClose, zIndex = 400, actio
   const { secteurs, branches, activites } = useNaema();
   const { data: paysData } = useRefPays();
   const allPays: { id: number; nom_fr: string }[] = Array.isArray(paysData) ? paysData : [];
-  // Les documents arrivent avec la fiche (GET /accords/{id}) ; à défaut — une
-  // carte seule, ouverte d'ailleurs —, ils se demandent à part
+  // Les documents arrivent avec la fiche (GET /accords/{id}) ; à défaut – une
+  // carte seule, ouverte d'ailleurs –, ils se demandent à part
   const qFichiers = useDonnees<FicheFichier[]>(complet && a.fichiers === undefined ? `${API_BASE}/accords/${a.id}/fichiers` : null);
   const fichiers: FicheFichier[] = a.fichiers ?? qFichiers.data ?? [];
 

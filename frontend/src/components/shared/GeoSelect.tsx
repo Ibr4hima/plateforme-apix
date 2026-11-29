@@ -11,7 +11,7 @@ const SELECT_STYLE = {
   cursor: "pointer", boxSizing: "border-box" as const,
 };
 
-// value = ID (number | "") — onChange retourne (id, nom)
+// value = ID (number | "") – onChange retourne (id, nom)
 // filterIds : si fourni, affiche seulement les régions dans cette liste
 // disabledIds : entrées affichées mais grisées et non sélectionnables (« déjà défini »)
 export function RegionSelect({ value, onChange, required, filterIds, disabledIds }: {
@@ -42,7 +42,7 @@ export function RegionSelect({ value, onChange, required, filterIds, disabledIds
       className="fui-input"
       style={{ ...SELECT_STYLE, borderColor: required && !value ? "var(--danger)" : "var(--bordure-forte)" }}
     >
-      <option value="">{filterIds && filterIds.length > 0 ? `— ${filterIds.length} région${filterIds.length>1?"s":""} disponible${filterIds.length>1?"s":""} —` : "— Sélectionner —"}</option>
+      <option value="">{filterIds && filterIds.length > 0 ? `– ${filterIds.length} région${filterIds.length>1?"s":""} disponible${filterIds.length>1?"s":""} –` : "– Sélectionner –"}</option>
       {displayed.map(r => {
         const off = (disabledIds || []).includes(r.id);
         return <option key={r.id} value={r.id} disabled={off}>{r.nom}{off ? " (déjà défini)" : ""}</option>;
@@ -77,7 +77,7 @@ export function DepartementSelect({ regionId, value, onChange, required, disable
       className="fui-input"
       style={{ ...SELECT_STYLE, opacity: departements.length ? 1 : 0.5, cursor: departements.length ? "pointer" : "not-allowed", borderColor: required && !value && regionId ? "var(--danger)" : "var(--bordure-forte)" }}
     >
-      <option value="">— Sélectionner —</option>
+      <option value="">– Sélectionner –</option>
       {departements.map(d => {
         const off = (disabledIds || []).includes(d.id);
         return <option key={d.id} value={d.id} disabled={off}>{d.nom}{off ? " (déjà défini)" : ""}</option>;
@@ -112,7 +112,7 @@ export function ArrondissementSelect({ departementId, value, onChange, required,
       className="fui-input"
       style={{ ...SELECT_STYLE, opacity: arrondissements.length ? 1 : 0.5, cursor: arrondissements.length ? "pointer" : "not-allowed" }}
     >
-      <option value="">— Sélectionner —</option>
+      <option value="">– Sélectionner –</option>
       {arrondissements.map(a => {
         const off = (disabledIds || []).includes(a.id);
         return <option key={a.id} value={a.id} disabled={off}>{a.nom}{off ? " (déjà défini)" : ""}</option>;

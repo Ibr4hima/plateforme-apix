@@ -1,13 +1,13 @@
 "use client";
 
-// Fiche prospect + aides du cycle de prospection — partagées entre la page
+// Fiche prospect + aides du cycle de prospection – partagées entre la page
 // Prospects, l'administration et la recherche globale. Bâtie sur la fiche
 // modale commune (FicheModal), dans le dessin des autres fiches :
-//   en-tête   — le statut en surtitre (sur l'aplat de sa couleur) avec
+//   en-tête   – le statut en surtitre (sur l'aplat de sa couleur) avec
 //               l'étape de la prospection ; le nom ; le pays du siège et
 //               depuis quand ;
-//   faits     — selon la vue, dans un aplat ;
-//   rubriques — la vue « investisseur » (onglet ciblés, ou « Infos
+//   faits     – selon la vue, dans un aplat ;
+//   rubriques – la vue « investisseur » (onglet ciblés, ou « Infos
 //               investisseur ») : coordonnées, activités, points focaux ;
 //               la vue « échanges » (onglet en contact) : échanges,
 //               contraintes, cycles précédents ; la vue « conclusion »
@@ -118,7 +118,7 @@ const TON_STATUT: Record<string, string> = {
 };
 
 const dateLongue = (iso?: string | null) => (iso ? fmtDateLong(iso.slice(0, 10)) : null);
-// « il y a 3 mois », « aujourd'hui » — pour suivre un verbe
+// « il y a 3 mois », « aujourd'hui » – pour suivre un verbe
 const depuis = (iso?: string | null) => {
   const r = ilYa(iso ?? null);
   return r ? r.charAt(0).toLowerCase() + r.slice(1) : null;
@@ -180,7 +180,7 @@ function CyclePasse({ num, issue, concluLe, commentaire, echanges, contraintes }
     <div className="fiche-cycle">
       <button type="button" className="fiche-cycle-tete" aria-expanded={ouvert} onClick={() => setOuvert(o => !o)}>
         <span className="fiche-cycle-titre">
-          Cycle {num} — {issue === "installe" ? "Installation au Sénégal" : "Possibilité écartée"}
+          Cycle {num} – {issue === "installe" ? "Installation au Sénégal" : "Possibilité écartée"}
           {concluLe && <span> · conclu le {dateLongue(concluLe)}</span>}
         </span>
         <span className="fiche-cycle-action">{ouvert ? "Masquer" : "Afficher"}</span>
@@ -206,9 +206,9 @@ function CyclePasse({ num, issue, concluLe, commentaire, echanges, contraintes }
   );
 }
 
-// `onglet` : la vue — « cibles » (l'investisseur), « historique » (les
+// `onglet` : la vue – « cibles » (l'investisseur), « historique » (les
 // échanges), « termines » (la conclusion).
-// `complet` : faux tant que la fiche n'a que les champs de sa carte — ce qui
+// `complet` : faux tant que la fiche n'a que les champs de sa carte – ce qui
 // manque arrive ensuite, à sa place. Non fourni, il se lit sur la fiche : la
 // fiche entière porte ses échanges, la carte non.
 export default function ProspectVueModal({ p, onglet, onClose, complet: completDonne }: {

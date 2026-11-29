@@ -1,11 +1,11 @@
-// Les noms de pays dans une phrase — « du Sénégal », « de la France »,
+// Les noms de pays dans une phrase – « du Sénégal », « de la France »,
 // « de l'Inde », « des États-Unis », « de Madagascar ».
 //
 // LA FICHE PAYS COMPOSE DES PHRASES avec les noms qu'elle compare : « soit
 // 8 % des importations du Sénégal », « en faveur de la France ». Sans
 // l'article, elle écrivait « des importations de Sénégal ». Le genre se lit
-// sur le PREMIER MOT du nom — « Corée du Sud » est féminin comme « Corée »,
-// « Burkina Faso » masculin comme « Burkina » —, un mot en « e » étant
+// sur le PREMIER MOT du nom – « Corée du Sud » est féminin comme « Corée »,
+// « Burkina Faso » masculin comme « Burkina » –, un mot en « e » étant
 // féminin, à la courte liste des exceptions de l'usage près. Les pluriels et
 // les pays sans article (des îles, des cités-États) sont nommés.
 
@@ -24,7 +24,7 @@ const PLURIEL = new Set([
   "Maldives", "Bahamas", "Fidji", "Palaos", "Îles Marshall", "Îles Salomon",
 ]);
 
-/** Les premiers mots en « e » qui sont masculins — et l'inverse. */
+/** Les premiers mots en « e » qui sont masculins – et l'inverse. */
 const MASCULIN_EN_E = new Set(["Mexique", "Cambodge", "Mozambique", "Zimbabwe", "Belize", "Suriname", "Royaume"]);
 const FEMININ = new Set(["Sierra"]);
 

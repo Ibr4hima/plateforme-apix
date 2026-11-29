@@ -5,18 +5,18 @@ import { getSession } from "next-auth/react";
  *
  * Le cookie de session NextAuth est httpOnly : impossible à lire via
  * document.cookie. On récupère donc le jeton d'API (`session.accessToken`,
- * un JWT signé HS256 avec AUTH_SECRET — voir le callback session() dans
+ * un JWT signé HS256 avec AUTH_SECRET – voir le callback session() dans
  * src/auth.ts) au travers de getSession(), directement vérifiable par le
  * backend FastAPI (app/core/auth.py).
  *
  * LE JETON EST GARDÉ UNE MINUTE. getSession() est une requête au serveur
  * (/api/auth/session), et elle partait avant CHAQUE appel à l'API : une page
  * d'administration qui lit huit ressources en demandait huit de suite avant
- * même de commencer, et chaque enregistrement attendait la sienne — le double
+ * même de commencer, et chaque enregistrement attendait la sienne – le double
  * du temps de chaque action. Le jeton vaut douze heures ; une minute de
  * mémoire supprime ces allers-retours sans rien changer à ce qu'il autorise.
  * Les appels simultanés partagent la même demande. L'absence de session n'est
- * retenue que deux secondes — le temps d'une rafale —, et `oublierJeton()`
+ * retenue que deux secondes – le temps d'une rafale –, et `oublierJeton()`
  * l'efface à la connexion : on ne reste pas « déconnecté » en mémoire.
  */
 const DUREE_JETON_MS = 60_000;

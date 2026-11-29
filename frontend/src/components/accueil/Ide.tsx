@@ -1,6 +1,6 @@
 "use client";
 
-// Les investissements directs étrangers du Sénégal — sous la vedette et les
+// Les investissements directs étrangers du Sénégal – sous la vedette et les
 // signaux, sur les deux mêmes colonnes, juste au-dessus des investissements
 // annoncés. À gauche, deux chiffres (le plus haut flux entrant jamais reçu et
 // son année, le flux net de la dernière année connue dans les deux sens),
@@ -74,7 +74,7 @@ export default function Ide() {
       {/* Les colonnes de la vedette et des signaux : à gauche les deux
           chiffres, à la taille de ceux du tableau de bord, puis l'Afrique
           occidentale (top 10) ; à droite la CEDEAO (top 5) puis l'UEMOA
-          (top 4), plus le Sénégal — ou le pays suivant s'il y est déjà. Ces
+          (top 4), plus le Sénégal – ou le pays suivant s'il y est déjà. Ces
           nombres font finir les deux colonnes presque à la même ligne ; le
           reste, quelques pixels, se répartit entre les lignes de la colonne
           la plus courte. */}

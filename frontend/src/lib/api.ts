@@ -1,9 +1,9 @@
 /**
- * L'adresse de l'API — LE point de vérité, exporté pour toute la plateforme.
+ * L'adresse de l'API – LE point de vérité, exporté pour toute la plateforme.
  *
  * Soixante fichiers redéclaraient ce fallback chacun pour soi. Le danger était
  * silencieux : NEXT_PUBLIC_API_URL est inliné au build, et s'il manque en
- * production, le fallback vise `localhost` — c'est-à-dire la machine DE
+ * production, le fallback vise `localhost` – c'est-à-dire la machine DE
  * L'UTILISATEUR. La plateforme démarrait alors normalement et échouait sans un
  * mot. Le défaut de configuration se signale désormais en clair dans la
  * console, dès le chargement.
@@ -73,7 +73,7 @@ async function getClientToken(): Promise<string | null> {
 }
 
 // Message lisible depuis un corps d'erreur FastAPI : `detail` est soit une
-// chaîne (erreur métier), soit la liste d'objets de la validation Pydantic —
+// chaîne (erreur métier), soit la liste d'objets de la validation Pydantic –
 // sans mise à plat, celle-ci s'affiche « [object Object] ».
 function messageErreur(err: any, statut: number): string {
   const d = err?.detail;
@@ -123,13 +123,13 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     const err = await res.json().catch(() => ({}));
     throw new Error(messageErreur(err, res.status));
   }
-  // 204 No Content — pas de corps JSON
+  // 204 No Content – pas de corps JSON
   if (res.status === 204) return undefined as T;
   return res.json();
 }
 
 /**
- * apiCall — variante client (utilise getSession de next-auth/react).
+ * apiCall – variante client (utilise getSession de next-auth/react).
  * Pour les composants client qui font des mutations (POST/PATCH/DELETE).
  */
 export async function apiCall<T>(path: string, options?: RequestInit): Promise<T> {

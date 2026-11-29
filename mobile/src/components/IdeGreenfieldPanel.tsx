@@ -1,8 +1,8 @@
-// GREENFIELD — la deuxième section de l'onglet IDE, en ORANGE : la même
+// GREENFIELD – la deuxième section de l'onglet IDE, en ORANGE : la même
 // grammaire vedette (curseur d'années, micro-étiquette, badge pays, nombre
 // en 38 pt qui compte, variation vs N-1 fléchée, silhouette Skia, bornes),
 // les investissements greenfield REÇUS en vedette et les greenfield ÉMIS
-// à l'étranger en repère — toucher le repère l'installe en vedette.
+// à l'étranger en repère – toucher le repère l'installe en vedette.
 //
 // Sous la carte, le COMPTE DE PROJETS du sens en vedette, année par année :
 // projets reçus si les reçus sont en vedette, projets émis sinon. Six
@@ -35,11 +35,11 @@ const LABELS_NOMBRE: Record<Sens, string> = {
 type Point = { annee: number; valeur: number };
 
 // La règle commune des montants (lib/format) : trois chiffres significatifs,
-// et l'unité inférieure sous le million — 0,64 → « 640 k $ », pas « 1 M $ »
+// et l'unité inférieure sous le million – 0,64 → « 640 k $ », pas « 1 M $ »
 const fmtMusd = (v: number | null): string =>
-  v === null || v === undefined || isNaN(v) ? "—" : fmtMillionsUSD(v);
+  v === null || v === undefined || isNaN(v) ? "–" : fmtMillionsUSD(v);
 const fmtNombre = (v: number | null): string =>
-  v === null || v === undefined || isNaN(v) ? "—" : Math.round(v).toLocaleString("fr-FR");
+  v === null || v === undefined || isNaN(v) ? "–" : Math.round(v).toLocaleString("fr-FR");
 
 const INDICATEURS = ["greenfield_valeur", "greenfield_nombre"];
 
@@ -83,7 +83,7 @@ export default function IdeGreenfieldPanel({ source, onOuvrirSource }: {
   }, [anneesSerie.join(",")]);
 
   if (!series.valeur.entrant.length) {
-    // Rien à montrer : la section dit pourquoi — l'attente ou la panne — et
+    // Rien à montrer : la section dit pourquoi – l'attente ou la panne – et
     // s'efface si elle est vide pour de bon. Hors ligne, elle s'efface aussi :
     // la section du haut le dit déjà, une fois pour la page
     if (reseauAbsent || (!chargement && !panne)) return null;
@@ -96,7 +96,7 @@ export default function IdeGreenfieldPanel({ source, onOuvrirSource }: {
   }
 
   const jusqu = (sx: Point[]) => anneeSel == null ? sx : sx.filter(pt => pt.annee <= anneeSel);
-  // L'année que dit le curseur — aucune quand il s'efface, faute de deux
+  // L'année que dit le curseur – aucune quand il s'efface, faute de deux
   // années : la carte ne la répète pas, sauf si sa valeur date d'une autre
   const anneeCurseur = anneesSerie.length > 1 ? (anneeSel ?? anneesSerie[anneesSerie.length - 1]) : null;
   const serie = jusqu(series.valeur[actif]);
@@ -111,7 +111,7 @@ export default function IdeGreenfieldPanel({ source, onOuvrirSource }: {
   const pRep = sxRep.length > 1 ? sxRep[sxRep.length - 2] : null;
   const dpcRep = dRep && pRep && pRep.valeur !== 0 ? ((dRep.valeur - pRep.valeur) / Math.abs(pRep.valeur)) * 100 : null;
 
-  // Le compte de projets du sens en vedette — le plus récent d'abord
+  // Le compte de projets du sens en vedette – le plus récent d'abord
   const projets = jusqu(series.nombre[actif]).slice().reverse();
   const visibles = listeDepliee ? projets : projets.slice(0, 6);
 
@@ -164,7 +164,7 @@ export default function IdeGreenfieldPanel({ source, onOuvrirSource }: {
             <Tapable onPress={() => { setActif(repere); setListeDepliee(false); }}
               style={s.repere}>
               <TexteDefilant style={s.repereLabel}>{LABELS[repere]}</TexteDefilant>
-              <Text style={s.repereValeur} numberOfLines={1}>{dRep ? fmtMusd(dRep.valeur) : "—"}</Text>
+              <Text style={s.repereValeur} numberOfLines={1}>{dRep ? fmtMusd(dRep.valeur) : "–"}</Text>
               <IconeTendance delta={dpcRep} />
             </Tapable>
           </View>

@@ -1,11 +1,11 @@
-// Échanges commerciaux — trois lentilles en pastilles : Indicateurs
+// Échanges commerciaux – trois lentilles en pastilles : Indicateurs
 // économiques, Flux bilatéraux, Commerce extérieur.
 //
 // Les Indicateurs économiques reprennent EXACTEMENT la grammaire de la carte
 // vedette de l'accueil : micro-étiquette, badge pays blanc dans le coin, le
 // nombre en 38 pt qui compte, la variation vs N-1 fléchée, la silhouette
 // Skia de toute la série (sans axes), et les repères en grille (2 par ligne)
-// — toucher un repère l'installe en vedette. Le PIB ouvre la danse ;
+// – toucher un repère l'installe en vedette. Le PIB ouvre la danse ;
 // Population, PIB par habitant, imports / exports de marchandises et de
 // services et les deux balances commerciales tournent dessous. Superficie et
 // croissances ne sont pas embarquées sur l'app.
@@ -36,7 +36,7 @@ const LENTILLES = [
   { cle: "exterieur",   label: "Commerce extérieur",      couleur: "bleu" },
 ] as const;
 
-// La rotation de la vedette — le PIB en tête, puis les huit repères.
+// La rotation de la vedette – le PIB en tête, puis les huit repères.
 // Les indicateurs sont retrouvés dans le référentiel par leur libellé
 // (les codes varient selon l'import) ; un repère absent est simplement omis.
 const VOULUS: { cle: string; court: string; test: (ind: any) => boolean }[] = [
@@ -87,7 +87,7 @@ export default function StatistiquesEcran() {
   const chipsPos = useRef<Record<string, { x: number; largeur: number }>>({});
 
   // Les deux référentiels gardent leur état : si l'un manque, l'écran le dit
-  // et se relance — au lieu d'un squelette sans fin
+  // et se relance – au lieu d'un squelette sans fin
   const qPays = useQuery({ queryKey: ["stat-pays"], queryFn: () => getJson<any[]>("/statistiques/pays") });
   const qIndicateurs = useQuery({ queryKey: ["stat-indicateurs"], queryFn: () => getJson<any[]>("/statistiques/indicateurs"), staleTime: Infinity });
   const pays = qPays.data;
@@ -132,7 +132,7 @@ export default function StatistiquesEcran() {
   // La série coupée à l'année du curseur : le dernier point devient l'année
   // choisie, la variation se lit vs l'année précédente
   const jusqu = (sx: Point[]) => anneeSel == null ? sx : sx.filter(pt => pt.annee <= anneeSel);
-  // L'année que dit le curseur — aucune quand il s'efface, faute de deux
+  // L'année que dit le curseur – aucune quand il s'efface, faute de deux
   // années : la carte ne la répète pas, sauf si sa valeur date d'une autre
   const anneeCurseur = anneesActives.length > 1 ? (anneeSel ?? anneesActives[anneesActives.length - 1]) : null;
 
@@ -170,7 +170,7 @@ export default function StatistiquesEcran() {
     const fmt = (v: number) => fmtUnite(v, repereActif.ind.unite, repereActif.ind.code);
     return (
       <View style={[s.rangee, cap]}>
-        {/* Le curseur d'années — le doigt remonte le temps */}
+        {/* Le curseur d'années – le doigt remonte le temps */}
         <CurseurAnnees annees={anneesActives}
           valeur={anneeSel ?? anneesActives[anneesActives.length - 1]}
           onChange={a => setAnneeSel(a === anneesActives[anneesActives.length - 1] ? null : a)} />
@@ -182,7 +182,7 @@ export default function StatistiquesEcran() {
             </TexteDefilant>
             <Ondulable onPress={() => setPaysOuvert(true)} style={s.badgePays} hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
               accessibilityLabel={`Pays : ${paysNom(paysId) || "aucun"}. Changer`}>
-              <TexteDefilant style={s.badgePaysTexte}>{paysNom(paysId) || "—"}</TexteDefilant>
+              <TexteDefilant style={s.badgePaysTexte}>{paysNom(paysId) || "–"}</TexteDefilant>
             </Ondulable>
           </View>
 
@@ -210,7 +210,7 @@ export default function StatistiquesEcran() {
             </View>
           )}
 
-          {/* Les repères en grille — toucher installe en vedette */}
+          {/* Les repères en grille – toucher installe en vedette */}
           <View style={s.pied}>
             {autres.map((r, i) => {
               const sx = jusqu(serieDe(r.ind.code));
@@ -223,7 +223,7 @@ export default function StatistiquesEcran() {
                   style={[s.repere, i > 0 && s.repereBord]}>
                   <TexteDefilant style={s.repereLabel}>{r.court}</TexteDefilant>
                   <Text style={s.repereValeur} numberOfLines={1}>
-                    {d ? fmtUnite(d.valeur, r.ind.unite, r.ind.code) : "—"}
+                    {d ? fmtUnite(d.valeur, r.ind.unite, r.ind.code) : "–"}
                   </Text>
                   <IconeTendance delta={dpc} />
                 </Tapable>
@@ -239,7 +239,7 @@ export default function StatistiquesEcran() {
     <>
       {/* L'en-tête est ancré hors du défilement. AUCUNE VUE AUTOUR DE LA
           LISTE : retoucher l'onglet remonte, sur iOS, la liste que le système
-          trouve en suivant le premier enfant de l'écran — elle doit être là,
+          trouve en suivant le premier enfant de l'écran – elle doit être là,
           comme sur l'Accueil. */}
         <EnTetePage titre="Échanges commerciaux" titreCourt="Économie" bouton={boutonHero} />
         <Animated.ScrollView ref={defilement} style={{ flex: 1, backgroundColor: T.fond }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: margeBas }}>
@@ -296,7 +296,7 @@ const s = creerStyles(() => ({
 
   rangee: { paddingHorizontal: 16, marginTop: 14 },
 
-  // La carte vedette — les styles exacts de l'accueil
+  // La carte vedette – les styles exacts de l'accueil
   vedette: {
     backgroundColor: T.carte, borderRadius: coin(18), borderCurve: "continuous",
     paddingHorizontal: 18, paddingVertical: 16, overflow: "hidden",
@@ -304,7 +304,7 @@ const s = creerStyles(() => ({
   },
   vedetteEnTete: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   etiquette: { ...TYPO.micro, color: T.gris, flexShrink: 1 },
-  // Badge blanc du pays, sans point — le tap ouvre les filtres pour en changer
+  // Badge blanc du pays, sans point – le tap ouvre les filtres pour en changer
   badgePays: {
     backgroundColor: T.carte, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3.5,
     borderWidth: 1, borderColor: T.lisereBleu, maxWidth: 150,
@@ -316,7 +316,7 @@ const s = creerStyles(() => ({
   bornes: { flexDirection: "row", justifyContent: "space-between", marginTop: 2 },
   borne: { fontSize: 10, ...FONTE.demi, color: T.gris, fontVariant: ["tabular-nums"] },
 
-  // Les repères, un par ligne — le label à gauche, la valeur et sa tendance à droite
+  // Les repères, un par ligne – le label à gauche, la valeur et sa tendance à droite
   pied: { marginTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.bordure },
   repere: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10.5 },
   repereBord: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.bordure },

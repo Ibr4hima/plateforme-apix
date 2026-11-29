@@ -31,7 +31,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
 }) {
   // Flux & Stocks n'existe pas par secteur : tout ce qui n'est pas « fusion »
   // se lit ici comme greenfield. C'est une LECTURE, pas une correction : un
-  // effet réécrivait la catégorie après l'affichage, pour rien — le sélecteur
+  // effet réécrivait la catégorie après l'affichage, pour rien – le sélecteur
   // de vue la règle déjà en entrant (SelecteurVueAnalyse).
   const st = sousType === "fusion" ? "fusion" : "greenfield";
 
@@ -60,7 +60,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
 
 
   // Changer de type d'analyse ajuste la sélection PENDANT le rendu : dans un
-  // effet, l'écran passait par une image fausse — la comparative ouverte sur
+  // effet, l'écran passait par une image fausse – la comparative ouverte sur
   // « Global des secteurs » seul, avant ses trois secteurs.
   const [typeVu, setTypeVu] = useState(typeAnalyse);
   if (typeAnalyse !== typeVu) {
@@ -93,13 +93,13 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
     borneMin = rowsCat[0].annee; borneMax = rowsCat[0].annee;
     rowsCat.forEach((d: any) => { if (d.annee < borneMin) borneMin = d.annee; if (d.annee > borneMax) borneMax = d.annee; });
   }
-  // La période réglée au curseur, sinon les bornes de la catégorie — elle
+  // La période réglée au curseur, sinon les bornes de la catégorie – elle
   // suit donc les données dès leur arrivée, sans effet de rattrapage.
   const periode = usePeriodeChoisie(borneMin, borneMax);
   const { anneeMin, anneeMax } = periode;
 
   const enPeriode = (a: number) => modeAnnees === "specifiques" && anneesSpec.length > 0 ? anneesSpec.includes(a) : a >= anneeMin && a <= anneeMax;
-  // Lignes d'un id sélectionné — le Global (id 0) agrège les 3 grands secteurs
+  // Lignes d'un id sélectionné – le Global (id 0) agrège les 3 grands secteurs
   const rowsPour = (id: number) => {
     if (id !== 0) return rowsCat.filter((d: any) => d.secteur_id === id && enPeriode(d.annee));
     const agg = new Map<string, any>();
@@ -133,7 +133,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
     })),
   }));
 
-  // KPIs (analyse par secteur) — part du total = poids dans la somme des 3
+  // KPIs (analyse par secteur) – part du total = poids dans la somme des 3
   // grands secteurs (Primaire + Manufacturier + Services) la même année
   const stCards = (() => {
     if (typeAnalyse !== "secteur" || !selecIds.length) return null;
@@ -214,7 +214,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
         <div style={{ padding:"16px", overflowY:"auto" as const, flex:1 }}>
           <SelecteurVueAnalyse vueP={vueP} setVueP={setVueP} typeAnalyse={typeAnalyse} setTypeAnalyse={setTypeAnalyse} allerAnalyse={v=>setSousOnglet(v)} setSousType={setSousType}/>
           {typeAnalyse==="secteur" ? (
-          /* Secteurs / branches — même présentation que l'analyse sectorielle
+          /* Secteurs / branches – même présentation que l'analyse sectorielle
              des Investissements nationaux (BdefRow : secteurs en bleu,
              branches en orange, « Global des secteurs » surligné) */
           <div style={{ marginBottom:18 }}>
@@ -248,7 +248,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
             </div>
           </div>
           ) : (
-          /* Comparative — choix du niveau comparé puis sélection (max 4),
+          /* Comparative – choix du niveau comparé puis sélection (max 4),
              même présentation que la comparative des Investissements nationaux */
           <div style={{ marginBottom:18 }}>
             <div style={{ marginBottom:14 }}>
@@ -360,8 +360,8 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
           const badgePeriode = loading ? null : (
             <BadgePeriode>
               {modeAnnees==="specifiques"&&anneesSpec.length>0
-                ? `${anneesSpec[0]} — ${anneesSpec[anneesSpec.length-1]}`
-                : `${perMin} — ${perMax}`}
+                ? `${anneesSpec[0]} – ${anneesSpec[anneesSpec.length-1]}`
+                : `${perMin} – ${perMax}`}
             </BadgePeriode>
           );
           return typeAnalyse === "secteur" ? (
@@ -391,7 +391,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
           );
         })()}
 
-        {/* KPI cards (analyse par secteur) — 4 colonnes. Pendant le chargement,
+        {/* KPI cards (analyse par secteur) – 4 colonnes. Pendant le chargement,
             leurs quatre places sont tenues : des cartes « N/A » auraient dit
             qu'il n'y a pas de donnée, alors qu'elle arrive. */}
         {stCards && loading && <div style={{ marginBottom:20 }}><SkeletonKPIs n={4} height={83}/></div>}
@@ -433,7 +433,7 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
               // Greenfield n'a qu'un seul comptage (« Nombre de projets ») : seul
               // dans une grille a deux colonnes, il laissait la moitie de la
               // ligne vide. M&A en a deux, ventes et achats, qui se lisent bien
-              // cote a cote — la regle suit donc le nombre de tableaux.
+              // cote a cote – la regle suit donc le nombre de tableaux.
               const seulTableau = GRAPHES.filter(x => x.unite === "nombre").length === 1;
               const surLaLigne = seulTableau ? { gridColumn: "1 / -1" } : undefined;
               // Analyse sectorielle (sélection unique) : les « nombres » en

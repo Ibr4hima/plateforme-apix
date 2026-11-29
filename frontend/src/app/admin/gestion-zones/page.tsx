@@ -26,7 +26,7 @@ const TYPE_ZONES = [
   { key: "ZFI", label: "Zones Franches Industrielles",          code: "ZFI", color: "var(--vert)", bg: "rgb(var(--vert-rgb) / 0.06)",  border: "rgb(var(--vert-rgb) / 0.2)" },
 ];
 
-// Couleurs des pôles : une seule source, lib/couleurs — la copie locale avait
+// Couleurs des pôles : une seule source, lib/couleurs – la copie locale avait
 // divergé de la page publique.
 const getPoleColor = (nom: string) => POLE_COULEURS[normPole(nom)] || "var(--bordure-forte)";
 // Texte lisible de la même teinte sur un fond voilé : color-mix assombrit sans
@@ -106,7 +106,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
       setDepId(null);
       setPoleRegionIds([]);
     }
-  }, [open, editZone]);   // NE PAS mettre `poles` en dépendance — ça bouclerait
+  }, [open, editZone]);   // NE PAS mettre `poles` en dépendance – ça bouclerait
 
   if (!open) return null;
 
@@ -226,10 +226,10 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
           <div>
             <FLabel>Pôle territorial *</FLabel>
             <FSelect value={form.pole_id || ""} onChange={e => handlePoleChange(e.target.value)}>
-              <option value="">— Sélectionner un pôle d'abord —</option>
+              <option value="">– Sélectionner un pôle d'abord –</option>
               {poles.map((p: any) => (
                 <option key={p.id} value={p.id}>
-                  {p.pole_territoire}{p.localisation ? ` — ${p.localisation}` : ""}
+                  {p.pole_territoire}{p.localisation ? ` – ${p.localisation}` : ""}
                 </option>
               ))}
             </FSelect>
@@ -237,7 +237,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
         </FGrid>
       </FSection>
 
-      {/* Localisation — grisée si pas de pôle, restreinte aux régions du pôle */}
+      {/* Localisation – grisée si pas de pôle, restreinte aux régions du pôle */}
       <div style={{ opacity: localisationBloquee ? 0.45 : 1, pointerEvents: localisationBloquee ? "none" : "auto", transition: "opacity 0.2s" }}>
         <FSection title="Localisation">
           <GeoCascadeSelect
@@ -419,7 +419,7 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
         <div style={{padding:"18px 28px 14px",borderBottom:"1px solid var(--bordure)",flexShrink:0}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,marginBottom:12}}>
             <div style={{minWidth:0}}>
-              <h2 style={{fontWeight:800,fontSize:"1.1rem",color:"var(--encre)",lineHeight:1.3}}>Entreprises — {zoneNom}</h2>
+              <h2 style={{fontWeight:800,fontSize:"1.1rem",color:"var(--encre)",lineHeight:1.3}}>Entreprises – {zoneNom}</h2>
               <div style={{display:"flex",gap:6,flexWrap:"wrap" as const,marginTop:8}}>
                 {nbI>0&&<span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.08)",padding:"3px 10px",borderRadius:999}}>{nbI} installée{nbI>1?"s":""}</span>}
                 <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:999}}>{nbE} éligible{nbE>1?"s":""}</span>
@@ -835,7 +835,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                       onMouseLeave={ev=>{ev.currentTarget.style.borderColor="var(--bordure)";ev.currentTarget.style.background="var(--carte-douce)";}}>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontWeight:700, fontSize:13, color:"var(--encre)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{ze.entreprise?.nom}</div>
-                        <div style={{ fontSize:11, color:"var(--gris)" }}>{ze.entreprise?.forme_juridique || "—"}</div>
+                        <div style={{ fontSize:11, color:"var(--gris)" }}>{ze.entreprise?.forme_juridique || "–"}</div>
                       </div>
                       <button title={`Passer en "${nextCfg.label}"`}
                         onClick={async (e) => {
@@ -904,21 +904,21 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
 
 // ── Page principale ───────────────────────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════════════════════
-// LA PAGE — dessin seulement. Mêmes appels, mêmes modales, mêmes actions.
+// LA PAGE – dessin seulement. Mêmes appels, mêmes modales, mêmes actions.
 //
 // CE QUI DISPARAÎT, ET POURQUOI C'EST LE PLUS GROS GAIN DE CETTE PAGE :
 //
 //   * LES TROIS GRANDES CARTES DE TYPE. Chacune portait un bandeau dégradé, un
 //     point qui pulse, un titre, deux encadrés de compteurs et une rangée
-//     d'action — soit une hauteur d'écran entière AVANT la première zone. Or
+//     d'action – soit une hauteur d'écran entière AVANT la première zone. Or
 //     elles ne servaient qu'à DEUX choses : choisir un type et en créer une.
 //     Choisir un type, c'est une bascule ; créer, c'est le bouton d'action de
 //     la page. Ni l'un ni l'autre ne demande une carte.
 //
 //   * L'ÉTAT « RIEN DE SÉLECTIONNÉ ». Tant qu'on n'avait pas cliqué un type, la
 //     page ne montrait aucune zone : on arrivait sur un écran de trois cartes
-//     décoratives. Un type est désormais toujours retenu — celui qui porte des
-//     zones, à défaut le premier — et la grille est là dès l'arrivée.
+//     décoratives. Un type est désormais toujours retenu – celui qui porte des
+//     zones, à défaut le premier – et la grille est là dès l'arrivée.
 //
 //   * LE BANDEAU DU TYPE SÉLECTIONNÉ, qui répétait sous les cartes ce que la
 //     carte cliquée venait de dire, avec son pastillage et son compte.
@@ -1030,7 +1030,7 @@ export default function GestionZonesPage() {
     TYPE_ZONES.map(t => [t.key, zones.filter(z => z.type_zone === t.key)])
   ) as Record<string, any[]>, [zones]);
 
-  // UN TYPE EST TOUJOURS RETENU — celui qui porte des zones, à défaut le
+  // UN TYPE EST TOUJOURS RETENU – celui qui porte des zones, à défaut le
   // premier. C'est ce qui supprime l'écran d'accueil vide : on arrive sur des
   // données, pas sur un choix à faire.
   const typeActif = typeChoisi
@@ -1089,7 +1089,7 @@ export default function GestionZonesPage() {
           <ErreurChargement onRetry={() => charger()} />
         ) : onglet === "poles" ? <OngletPoles /> : zonesDuType.length === 0 ? (
           <EtatVide icone={<IconeModule taille={26} />} titre={`Aucune zone ${t.code}`}
-            texte={t.label + " — aucune zone de ce type n'est enregistrée."}
+            texte={t.label + " – aucune zone de ce type n'est enregistrée."}
             action={<BoutonPrincipal onClick={() => openAjouterZone(typeActif)} icone={<Plus size={15} />}>
               Ajouter une {t.code}
             </BoutonPrincipal>} />

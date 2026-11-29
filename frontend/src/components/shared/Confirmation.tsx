@@ -2,7 +2,7 @@
 
 // Confirmation maison remplaçant les confirm() natifs (hors charte pour des
 // suppressions définitives). Usage : `if (!(await confirmer("Supprimer ?"))) return;`
-// — même contrat booléen que confirm(). L'hôte <ConfirmationHote/> est monté
+// – même contrat booléen que confirm(). L'hôte <ConfirmationHote/> est monté
 // une seule fois dans Providers ; s'il n'est pas monté (cas limite), on
 // retombe sur window.confirm pour ne jamais bloquer une action.
 

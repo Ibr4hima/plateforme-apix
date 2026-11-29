@@ -1,6 +1,6 @@
 "use client";
 
-// fDi Markets — les trois bases du fournisseur, sous leur nom d'origine.
+// fDi Markets – les trois bases du fournisseur, sous leur nom d'origine.
 //
 //   PROJECT DATABASE   les projets annoncés. Seule base chargée à ce jour.
 //   INVESTOR SIGNALS   les intentions déclarées, en amont du projet.
@@ -17,7 +17,7 @@
 //                 publique.
 //
 //   ENTREPRISES   l'arbitrage des noms tronqués par la source. La décision
-//                 porte sur TOUS les projets qui portent le même texte brut —
+//                 porte sur TOUS les projets qui portent le même texte brut –
 //                 « Banque de dévelo… » en couvre quatre, c'est une seule
 //                 décision, pas quatre. Chaque libellé arrive pré-rempli du
 //                 nom complet proposé par le serveur ; Entrée valide et passe
@@ -48,7 +48,7 @@ type Projet = {
   entreprise: string | null; entreprise_brut: string | null; entreprise_tronquee: boolean;
   parent: string | null; statut_entreprise: "resolu" | "propose" | "en_attente";
   // La société mère se nomme sur place comme l'entreprise : le texte de fDi,
-  // et ce qui reste à trancher — un nom coupé que rien n'a encore complété.
+  // et ce qui reste à trancher – un nom coupé que rien n'a encore complété.
   parent_brut: string | null; parent_a_trancher: boolean;
   source: string | null; destination: string | null;
   source_resolue: boolean; destination_resolue: boolean;
@@ -56,7 +56,7 @@ type Projet = {
   capex_musd: number | null; capex_estime: boolean | null;
   emplois: number | null; emplois_estime: boolean | null;
   // Savoir qu'une description existe suffit au tableau ; le texte, lui, ne
-  // monte plus dans la liste — cf. ProjetFiche.
+  // monte plus dans la liste – cf. ProjetFiche.
   a_description: boolean;
   origine: "import" | "saisie";
   // Le seul libellé brut que la liste transporte : la destination telle que
@@ -69,12 +69,12 @@ type Projet = {
  *
  *  Ces champs-là ne servent qu'au formulaire de correction, c'est-à-dire à UNE
  *  ligne à la fois. Les faire voyager dans la liste, c'était dix-huit
- *  méga-octets à chaque chargement — et plusieurs de plus une fois les seize
+ *  méga-octets à chaque chargement – et plusieurs de plus une fois les seize
  *  mille descriptions écrites. On va les chercher à l'ouverture de la fiche. */
 type ProjetFiche = Projet & {
   description_en: string | null; description_fr: string | null;
   champs_verrouilles: string[];
-  // Les cases telles que fDi les écrit — « Mar 2014 », « * $9.60m ». C'est
+  // Les cases telles que fDi les écrit – « Mar 2014 », « * $9.60m ». C'est
   // ce que le formulaire modifie, et ce que le serveur sait relire.
   brut: LigneBrute;
   // Les postes du référentiel auxquels la ligne est rattachée : le formulaire
@@ -115,7 +115,7 @@ const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 /** Un montant estimé ne se lit pas comme un montant déclaré. Le « ≈ » le dit
     sans bruit, l'infobulle l'explique. */
 function Valeur({ v, estime, unite }: { v: number | null; estime: boolean | null; unite?: string }) {
-  if (v == null) return <span style={{ color: "var(--gris)" }}>—</span>;
+  if (v == null) return <span style={{ color: "var(--gris)" }}>–</span>;
   return (
     <span title={estime ? "Valeur estimée par l'algorithme du Financial Times, non déclarée" : "Valeur déclarée"}
       style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums",
@@ -130,7 +130,7 @@ function Valeur({ v, estime, unite }: { v: number | null; estime: boolean | null
     n'a pas atteint garde le libellé anglais de la source, en gris et signalé :
     la lacune se voit, et personne ne prend « Turkey » pour un nom canonique. */
 function Pays({ nom, resolu }: { nom: string | null; resolu: boolean }) {
-  if (!nom) return <span style={{ color: "var(--gris)" }}>—</span>;
+  if (!nom) return <span style={{ color: "var(--gris)" }}>–</span>;
   if (resolu) return <>{nom}</>;
   return (
     <span title="Libellé de la source, non rapproché du référentiel pays."
@@ -152,15 +152,15 @@ function Pastille({ children, couleur, titre }: {
 
 // ── Le formulaire d'une ligne : le même pour corriger et pour ajouter ─────────
 // On ne retape plus les nomenclatures, on les CHOISIT. Les listes s'affichent
-// en ANGLAIS — la langue de fDi, celle qu'on a sous les yeux en recopiant une
-// capture — avec le français dessous, celui que la plateforme publiera. C'est
+// en ANGLAIS – la langue de fDi, celle qu'on a sous les yeux en recopiant une
+// capture – avec le français dessous, celui que la plateforme publiera. C'est
 // l'anglais qui repart au serveur, où le MÊME analyseur que l'import le
 // rapproche : un seul chemin d'interprétation de la donnée, quel que soit le
 // geste qui l'a produite.
 //
 // Quatre cases restent libres, faute de liste qui puisse les contenir : la
 // société mère, l'entreprise, le montant et l'effectif. Pour les deux nombres,
-// l'astérisque de fDi devient une case à cocher et la devise disparaît — on
+// l'astérisque de fDi devient une case à cocher et la devise disparaît – on
 // saisit une valeur, pas une notation. La notation, c'est l'affaire du code.
 
 type Poste = { id: number; en: string; fr: string; secteur_id?: number };
@@ -174,7 +174,7 @@ type ClefListe = "type" | "source" | "dest" | "secteur" | "sous_secteur" | "acti
  *
  *  Les secondes ne sont pas des cases : la source ne les donne pas dans son
  *  tableau, elles s'écrivent à la main. Elles voyagent avec la ligne pour qu'un
- *  seul enregistrement suffise — décrire un projet et corriger son montant sont
+ *  seul enregistrement suffise – décrire un projet et corriger son montant sont
  *  deux gestes sur le même objet. */
 type Saisie = LigneBrute & { description_en: string; description_fr: string };
 
@@ -196,7 +196,7 @@ const pliage = (v: string) =>
  *
  *  Tout ce qui n'est pas ASCII est retiré, accents compris : c'est ce qui range
  *  « São Tomé » avant « Senegal », comme la source le fait. Les points de
- *  suspension d'un libellé tronqué disparaissent du même geste — ils ne
+ *  suspension d'un libellé tronqué disparaissent du même geste – ils ne
  *  décrivent pas le pays, ils disent seulement que la colonne était trop
  *  étroite, et les laisser ferait dépendre l'ordre de la largeur d'affichage. */
 const ordreFdi = (v: string | null) =>
@@ -204,7 +204,7 @@ const ordreFdi = (v: string | null) =>
 
 // ── Une liste déroulante avec recherche ──────────────────────────────────────
 // 273 sous-secteurs ne se parcourent pas à la molette. On tape trois lettres du
-// libellé anglais — ou du français, la recherche porte sur les deux — et la
+// libellé anglais – ou du français, la recherche porte sur les deux – et la
 // liste se réduit. Le clavier suffit : flèches, Entrée, Échap.
 function ChampListe({ options, valeur, onChoisir, placeholder, vide, autoriseVide = true }: {
   options: Poste[];
@@ -483,7 +483,7 @@ function FormulaireLigne({ valeurs, ids, nomenclature, titre, verrous, notes,
   // Ce qui part au serveur. Une liste qu'on n'a pas touchée renvoie le libellé
   // BRUT d'origine : le relevé est verbatim, et remplacer « Central African R… »
   // par le nom entier au seul motif qu'on a ouvert la fiche effacerait ce que la
-  // source a réellement écrit — et poserait un verrou que personne n'a demandé.
+  // source a réellement écrit – et poserait un verrou que personne n'a demandé.
   const aEnvoyer = (): Saisie => {
     const liste = (k: ClefListe, brut: string | null) =>
       f[k] ? (f[k]!.id === depart[k]?.id ? (brut ?? "") : f[k]!.en) : (depart[k] ? "" : (brut ?? ""));
@@ -520,7 +520,7 @@ function FormulaireLigne({ valeurs, ids, nomenclature, titre, verrous, notes,
   // Le libellé que la source donnait, quand la nomenclature ne l'a pas reconnu :
   // la case est vide, mais on montre ce qu'il y avait, sinon la lacune disparaît.
   const orphelin = (k: ClefListe, brut: string | null) =>
-    !depart[k] && brut ? <span style={{ fontStyle: "italic" }}>{brut} — non reconnu</span> : undefined;
+    !depart[k] && brut ? <span style={{ fontStyle: "italic" }}>{brut} – non reconnu</span> : undefined;
 
   return (
     <div
@@ -551,7 +551,7 @@ function FormulaireLigne({ valeurs, ids, nomenclature, titre, verrous, notes,
         {alertes.length > 0 && (
           <div style={{ marginTop: 16 }}>
             <Avis ton="info">
-              Enregistré, mais ces cases n&apos;ont pas pu être rattachées au référentiel — leur
+              Enregistré, mais ces cases n&apos;ont pas pu être rattachées au référentiel – leur
               texte est conservé, elles ne compteront dans aucun filtre :
               <ul style={{ margin: "6px 0 0 18px" }}>
                 {alertes.map((a, i) => <li key={i}>{a}</li>)}
@@ -575,7 +575,7 @@ function FormulaireLigne({ valeurs, ids, nomenclature, titre, verrous, notes,
                 <div style={{ display: "flex", gap: 8 }}>
                   <select value={f.mois} onChange={e => maj("mois", e.target.value)}
                     aria-label="Mois" style={{ ...IS, flex: 1, minHeight: 44, cursor: "pointer" }}>
-                    <option value="">Mois —</option>
+                    <option value="">Mois –</option>
                     {MOIS_FR.map((m, i) => (
                       <option key={m} value={i + 1}>{MOIS_EN[i]} · {m}</option>
                     ))}
@@ -913,11 +913,11 @@ export default function AdminFdiProjets() {
             // L'état de la ligne AVANT, pour ne bouger les compteurs que de ce
             // qui a réellement changé. Corriger un montant sur une ligne déjà
             // décrite ne doit pas faire fondre « sans description » d'une
-            // unité — un compteur faux se remarque, et ruine la confiance dans
+            // unité – un compteur faux se remarque, et ruine la confiance dans
             // tout l'écran.
             const avant = nouveau ? null : projets.find(p => p.id === ligne.id) ?? null;
             // Remplacement sur place. Un ajout, lui, appartient à une autre
-            // page que celle qu'on regarde — le tri est en base — donc on
+            // page que celle qu'on regarde – le tri est en base – donc on
             // redemande la page plutôt que de l'insérer où il n'irait pas.
             if (nouveau) chargerProjets().catch(() => {});
             else setProjets(l => l.map(p => (p.id === ligne.id ? ligne : p)));
@@ -955,7 +955,7 @@ export default function AdminFdiProjets() {
 function ABientot({ base }: { base: "signaux" | "entreprises" }) {
   const t = base === "signaux"
     ? { titre: "Investor signals",
-        quoi: "Les intentions déclarées par les investisseurs — recrutement, recherche de site, levée de fonds — en amont de tout projet annoncé.",
+        quoi: "Les intentions déclarées par les investisseurs – recrutement, recherche de site, levée de fonds – en amont de tout projet annoncé.",
         ou: "La nomenclature des signaux est déjà en base, et se consulte dans « Classification fDi Markets »." }
     : { titre: "Company database",
         quoi: "Les entreprises investisseuses : siège, secteur, historique de leurs implantations.",
@@ -1024,7 +1024,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
 }) {
   // « null » = fermé, « "nouveau" » = ajout, un projet = correction.
   const [edite, setEdite] = useState<ProjetFiche | "nouveau" | null>(null);
-  // Un nom en cours d'enregistrement, et le refus éventuel du serveur — dit
+  // Un nom en cours d'enregistrement, et le refus éventuel du serveur – dit
   // au-dessus du tableau, là où l'on regarde, et non en tête de page.
   const [occupe, setOccupe] = useState(false);
   const [refusNom, setRefusNom] = useState<string | null>(null);
@@ -1051,7 +1051,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
     setOccupe(true); setRefusNom(null); setSuppression(null);
     try {
       const trace = await supprimerLigne("projets", p.id);
-      setSuppression({ trace, quoi: `« ${p.entreprise ?? p.entreprise_brut ?? "—"} », ${p.periode}`
+      setSuppression({ trace, quoi: `« ${p.entreprise ?? p.entreprise_brut ?? "–"} », ${p.periode}`
         + (p.destination ? `, ${p.destination}` : "") });
       await onRecharger();
     } catch (e: unknown) {
@@ -1092,7 +1092,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
       }
     >
       {/* Hors du tableau : supprimer la seule ligne d'une recherche vide la
-          page, et l'avis — avec son « Rétablir » — doit rester. */}
+          page, et l'avis – avec son « Rétablir » – doit rester. */}
       {refusNom && <div style={{ marginBottom: 12 }}><Avis ton="erreur">{refusNom}</Avis></div>}
       {suppression && (
         <div style={{ marginBottom: 12 }}>
@@ -1116,7 +1116,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
               <thead>
                 <tr>
                   <th style={TH}>Période</th>
-                  {/* Dans l'ordre des colonnes de fDi — « Parent company »
+                  {/* Dans l'ordre des colonnes de fDi – « Parent company »
                       puis « Investing company » : la page se vérifie ligne à
                       ligne contre la source, sans chercher où est quoi. */}
                   <th style={TH}>Mère</th>
@@ -1147,7 +1147,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
                     <td style={{ ...TD, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{p.periode}</td>
                     {/* Les deux noms se corrigent sur place : survol souligné,
                         clic, nouveau nom, Entrée. Un nom encore coupé par la
-                        source reste en orange — il reste à trancher. */}
+                        source reste en orange – il reste à trancher. */}
                     <td style={TD}>
                       <NomModifiable nom={p.parent} brut={p.parent_brut}
                         aTrancher={p.parent_a_trancher} occupe={occupe}
@@ -1166,12 +1166,12 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
                     </td>
                     <td style={TD}>
                       <span style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                        <span>{p.secteur ?? "—"}</span>
+                        <span>{p.secteur ?? "–"}</span>
                         <span style={{ fontSize: 11, color: "var(--gris)" }}>{p.sous_secteur ?? ""}</span>
                       </span>
                     </td>
-                    <td style={TD}>{p.activite ?? "—"}</td>
-                    <td style={{ ...TD, whiteSpace: "nowrap" }}>{p.type_projet ?? "—"}</td>
+                    <td style={TD}>{p.activite ?? "–"}</td>
+                    <td style={{ ...TD, whiteSpace: "nowrap" }}>{p.type_projet ?? "–"}</td>
                     <td style={{ ...TD, textAlign: "right" }}>
                       <Valeur v={p.capex_musd} estime={p.capex_estime} />
                     </td>
@@ -1276,7 +1276,7 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
  *
  *  Le composant ne garde AUCUN état de page : il reçoit la page courante et
  *  rend la nouvelle. Deux barres affichées ensemble lisent donc la même valeur
- *  et ne peuvent pas diverger — il n'y a rien à synchroniser. */
+ *  et ne peuvent pas diverger – il n'y a rien à synchroniser. */
 function Navigation({ courante, pages, onPage, marge = 16, bas = 0 }: {
   courante: number; pages: number; onPage: (n: number) => void;
   marge?: number; bas?: number;
@@ -1406,7 +1406,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
   const [erreur, setErreur] = useState<string | null>(null);
   // Les projets ÉCARTÉS de la décision en cours, par libellé. On mémorise les
   // exclus plutôt que les retenus : sans rien cocher, la décision vaut pour
-  // tout le libellé — c'est le cas courant, et il doit rester le plus simple.
+  // tout le libellé – c'est le cas courant, et il doit rester le plus simple.
   const [exclus, setExclus] = useState<Record<string, number[]>>({});
   const [remise, setRemise] = useState<"repos" | "demande" | "encours">("repos");
   const [lot, setLot] = useState<"repos" | "demande" | "encours">("repos");
@@ -1580,7 +1580,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
       }
       const d = await r.json();
       setExclus({}); setSaisies({});
-      await onFait(`${d.libelles_repris} libellé${d.libelles_repris > 1 ? "s" : ""} remis en arbitrage — ${d.a_arbitrer.toLocaleString("fr-FR")} projets à trancher.`);
+      await onFait(`${d.libelles_repris} libellé${d.libelles_repris > 1 ? "s" : ""} remis en arbitrage – ${d.a_arbitrer.toLocaleString("fr-FR")} projets à trancher.`);
     } catch (e: unknown) {
       setErreur(e instanceof Error ? e.message : "Remise à zéro impossible.");
     } finally { setRemise("repos"); }
@@ -1684,7 +1684,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
             : prop?.nom && v === prop.nom ? (
               <>
                 <span style={{ color: CONFIANCE[prop.confiance].couleur, fontWeight: 700 }}>{CONFIANCE[prop.confiance].mot}</span>
-                {prop.indice ? ` — ${prop.indice}` : ""}
+                {prop.indice ? ` – ${prop.indice}` : ""}
               </>
             ) : prop?.nom ? (
               <>
@@ -1728,7 +1728,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
                   aria-label={`Nom complet pour « ${g.brut} »`}
                   // Jamais `undefined` : React 19 écrit alors une chaîne vide
                   // dans border-color, ce qui efface la couleur posée par
-                  // `border` — la bordure retombe sur la couleur du texte.
+                  // `border` – la bordure retombe sur la couleur du texte.
                   style={{ ...IS, flex: 1, minWidth: 240,
                     borderColor: prop?.nom && v === prop.nom
                       ? `color-mix(in srgb, ${CONFIANCE[prop.confiance].couleur} 45%, transparent)`
@@ -1780,7 +1780,7 @@ function VueEntreprises({ groupes, libelles, libellesSenegal, ordre, onOrdre, pr
                     {(() => {
                       const n = retenus(g).length;
                       return n === g.projets.length
-                        ? "Ces lignes portent le même texte — décocher celles qui désignent une autre entreprise :"
+                        ? "Ces lignes portent le même texte – décocher celles qui désignent une autre entreprise :"
                         : `Décision sur ${n} ligne${n > 1 ? "s" : ""} ; les ${g.projets.length - n} autres resteront à trancher.`;
                     })()}
                   </span>

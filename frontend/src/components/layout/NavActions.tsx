@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { AUTH_ENFORCED, moduleAutorise, nomAffiche, ROLE_LABELS } from "@/lib/authGate";
 import { modules, PROTECTED_SLUGS } from "@/components/layout/navData";
 
-// ── Ligne de menu (icône bleue + titre) — lien OU action ───────────────────────
+// ── Ligne de menu (icône bleue + titre) – lien OU action ───────────────────────
 // Les rangées du menu, comme celles du panneau de compte d'e-Voting : l'icône en
 // gris, le mot à l'encre, un voile neutre au survol.
 const MENU_ROW: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 7, textDecoration: "none", transition: "background 0.12s", width: "100%", border: "none", background: "transparent", cursor: "pointer", textAlign: "left", fontFamily: "var(--font-google-sans)" };
@@ -47,9 +47,9 @@ function MenuLien({ href, onNav, icon, titre, action }: { href?: string; onNav: 
 // Les commandes d'en-tête de saas-rh : des ronds blancs cerclés d'un filet,
 // comme les blocs qu'ils surplombent. Ronds, comme tout bouton d'icône ; un
 // bouton qui porte un mot prend les coins des contrôles. Au repos, l'icône est
-// grise — elle ne porte aucune information tant qu'on ne la sollicite pas — et
+// grise – elle ne porte aucune information tant qu'on ne la sollicite pas – et
 // fonce à l'encre au survol ; le menu ouvert prend le bleu des positions.
-// La classe `nav-cmd` porte ce comportement en CSS (voir STYLE_NAV_CMD) —
+// La classe `nav-cmd` porte ce comportement en CSS (voir STYLE_NAV_CMD) –
 // l'icône est un enfant, un gestionnaire JS ne saurait pas la recolorer.
 export const CLASSE_CMD = "nav-cmd";
 export const STYLE_NAV_CMD = `
@@ -65,7 +65,7 @@ export const STYLE_NAV_CMD = `
 function boutonStyle(taille: number): React.CSSProperties {
   // `border-box` : la bordure d'un pixel est COMPRISE dans la taille demandée.
   // Sans elle, un bouton de 30 en mesure 32, et c'est lui qui fixe la hauteur
-  // de la bande — on ne peut pas la caler au pixel sur celle d'à côté si le
+  // de la bande – on ne peut pas la caler au pixel sur celle d'à côté si le
   // plus haut de ses éléments dépasse sa cote de deux pixels.
   return { display: "inline-flex", alignItems: "center", justifyContent: "center",
     boxSizing: "border-box", width: taille, height: taille, borderRadius: "50%",
@@ -149,7 +149,7 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
       )}
       {/* Menu hub (ouverture au survol / au clic). En flou total, le voile
           recouvre le bouton : on n'attache pas la fermeture au mouseleave du
-          conteneur (sinon clignotement) — fermeture au clic-voile / Échap. */}
+          conteneur (sinon clignotement) – fermeture au clic-voile / Échap. */}
       <div style={{ position: "relative" }} onMouseEnter={openUser} onMouseLeave={flouTotal ? undefined : closeUser}>
         <button ref={btnRef} onClick={() => { majPos(); userOpen ? fermer() : setUserOpen(true); }} title="Menu" aria-label="Menu"
           className={cmd} data-actif={userOpen ? "1" : undefined} style={boutonStyle(taille)}>
@@ -157,7 +157,7 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
         </button>
       </div>
 
-      {/* Panneau du menu — via portal pour échapper à overflow/z-index du bandeau */}
+      {/* Panneau du menu – via portal pour échapper à overflow/z-index du bandeau */}
       {mounted && userOpen && createPortal(
         <>
           <div onClick={fermer}
@@ -173,7 +173,7 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
                 </span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{afficheNom !== session.user.email ? afficheNom : session.user.email}</p>
-                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--gris-fort)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ROLE_LABELS[session.user.role || ""] || session.user.role || "—"}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--gris-fort)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ROLE_LABELS[session.user.role || ""] || session.user.role || "–"}</p>
                 </div>
               </div>
             ) : (

@@ -1,18 +1,18 @@
 "use client";
 
-// ── Fiche modale des pages publiques — une seule coquille pour toutes les
+// ── Fiche modale des pages publiques – une seule coquille pour toutes les
 // fiches (entreprise, événement, accord, projet, potentialité, avantage,
 // zone, prospect) : voile, panneau centré dans l'écran, en-tête (surtitre,
 // titre, ligne de repères), corps qui défile, pied pour les actions de
 // l'administration.
 //
 // STABLE ET FLUIDE QUEL QUE SOIT SON CONTENU : voir la rubrique « Fiche » de
-// globals.css — voile sans flou, panneau centré qui s'ouvre complet
+// globals.css – voile sans flou, panneau centré qui s'ouvre complet
 // (lib/ouvertureFiche), aucune balise <style> insérée à l'ouverture.
 //
 // Le contenu se compose de deux familles de pièces : le nouveau dessin
 // (FicheRubrique, FicheFaits, FicheTexte, FichePuces, FicheArborescence,
-// FicheDocuments, FicheAttente — classes .fiche-* de globals.css), et les
+// FicheDocuments, FicheAttente – classes .fiche-* de globals.css), et les
 // pièces d'avant (FicheSection, FicheBloc…), que les fiches quittent une à une.
 
 import { FileText, X } from "lucide-react";
@@ -43,7 +43,7 @@ export default function FicheModal({ titre, surtitre, meta, onClose, zIndex = 40
   // Contrat clavier des modales : piège de Tab, focus pris puis restitué.
   const dial = useDialogue(true);
 
-  // Échap ferme la fiche — sauf si une autre fenêtre est ouverte par-dessus
+  // Échap ferme la fiche – sauf si une autre fenêtre est ouverte par-dessus
   // (la visionneuse d'un de ses documents) : c'est elle qui se ferme
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && estAuSommet(dial.ref.current)) onClose(); };
@@ -78,13 +78,13 @@ export default function FicheModal({ titre, surtitre, meta, onClose, zIndex = 40
           </button>
         </header>
 
-        {/* Corps — la seule zone qui défile (classe .fiche-corps : composée à
+        {/* Corps – la seule zone qui défile (classe .fiche-corps : composée à
             part, sans enchaîner sur la page, gouttière réservée). */}
         <div data-corps className="fiche-corps">
           {children}
         </div>
 
-        {/* Pied — seulement pour des actions (l'administration) : pour lire,
+        {/* Pied – seulement pour des actions (l'administration) : pour lire,
             la croix et Échap ferment la fiche */}
         {actions && (
           <footer className="fiche-pied">
@@ -99,10 +99,10 @@ export default function FicheModal({ titre, surtitre, meta, onClose, zIndex = 40
   );
 }
 
-// ══ Le contenu des fiches — nouveau dessin ═══════════════════════════════════
+// ══ Le contenu des fiches – nouveau dessin ═══════════════════════════════════
 
 // Une rubrique : son titre en petites capitales grises, puis son contenu.
-// `arrivee` : elle vient d'arriver avec la fiche complète — elle apparaît en
+// `arrivee` : elle vient d'arriver avec la fiche complète – elle apparaît en
 // fondu, à sa place.
 export function FicheRubrique({ titre, compte, arrivee, children }: {
   titre: React.ReactNode; compte?: number; arrivee?: boolean; children: React.ReactNode;
@@ -117,7 +117,7 @@ export function FicheRubrique({ titre, compte, arrivee, children }: {
 
 // Les faits clés, en grille dans un aplat gris : un libellé, une valeur.
 // `attente` : la valeur n'est pas encore là (la fiche n'a que les champs de sa
-// carte) — une ligne qui scintille tient sa place, à sa hauteur.
+// carte) – une ligne qui scintille tient sa place, à sa hauteur.
 export function FicheFaits({ children }: { children: React.ReactNode }) {
   return <div className="fiche-faits">{children}</div>;
 }
@@ -165,7 +165,7 @@ export function FicheArborescence({ data }: { data: Niveau[] }) {
               {sec.enfants.map(bra => (
                 <div key={bra.cle} className="fiche-arbre-branche">
                   {bra.nom}
-                  {!!bra.enfants?.length && <span className="fiche-arbre-activites"> — {bra.enfants.map(a => a.nom).join(", ")}</span>}
+                  {!!bra.enfants?.length && <span className="fiche-arbre-activites"> – {bra.enfants.map(a => a.nom).join(", ")}</span>}
                 </div>
               ))}
             </div>
@@ -176,13 +176,13 @@ export function FicheArborescence({ data }: { data: Niveau[] }) {
   );
 }
 
-// Un document tel que les API le servent — le nom du fichier n'a pas le même
+// Un document tel que les API le servent – le nom du fichier n'a pas le même
 // champ d'une entité à l'autre
 export type FicheFichier = {
   id: number | string; titre?: string | null; fichier_nom?: string | null; nom?: string | null; type_fichier?: string | null;
 };
 
-// Les documents téléchargeables — sans icône : le format en toutes lettres,
+// Les documents téléchargeables – sans icône : le format en toutes lettres,
 // le nom, l'action écrite
 export function FicheDocuments({ fichiers, hrefDe, arrivee, contexte }: { fichiers: FicheFichier[]; hrefDe: (f: FicheFichier) => string; arrivee?: boolean; contexte?: string }) {
   if (!fichiers?.length) return null;
@@ -193,7 +193,7 @@ export function FicheDocuments({ fichiers, hrefDe, arrivee, contexte }: { fichie
   );
 }
 
-// La liste seule, sans rubrique — pour les documents d'un échange, d'un cycle…
+// La liste seule, sans rubrique – pour les documents d'un échange, d'un cycle…
 export function FicheListeDocuments({ fichiers, hrefDe, contexte }: { fichiers: FicheFichier[]; hrefDe: (f: FicheFichier) => string; contexte?: string }) {
   if (!fichiers?.length) return null;
   // Le format : celui que l'API donne, sinon l'extension du nom ; les fichiers
@@ -213,7 +213,7 @@ export function FicheListeDocuments({ fichiers, hrefDe, contexte }: { fichiers: 
   );
 }
 
-// Des personnes à joindre (porteurs, points focaux…) : une rangée chacune —
+// Des personnes à joindre (porteurs, points focaux…) : une rangée chacune –
 // le nom et la fonction à gauche, les coordonnées à droite
 export type FichePersonne = {
   cle?: React.Key; nom: string; role?: string | null; tels?: (string | null)[] | null; mails?: (string | null)[] | null;
@@ -303,7 +303,7 @@ export function FicheGrille({ children }: { children: React.ReactNode }) {
 
 // ── Bloc libellé ──────────────────────────────────────────────────────────────
 // Le bleu des fiches KPI : un fond à 4 % et un filet à 10 %. Assez pour poser
-// le champ, assez discret pour que la valeur reste le premier plan — et le
+// le champ, assez discret pour que la valeur reste le premier plan – et le
 // MÊME bleu d'un bout à l'autre de la plateforme, fiches de données comme
 // fiches d'entité.
 export const FICHE_BLOC: React.CSSProperties = {
@@ -380,7 +380,7 @@ export function FicheDocs({ fichiers, hrefDe }: { fichiers: any[]; hrefDe: (f: a
 // ── Cascade thématique à 3 niveaux ────────────────────────────────────────────
 //
 // La hiérarchie se lit à l'INDENTATION et à la graisse, comme dans
-// l'application mobile — pas à la couleur. Le bleu / orange / vert d'avant
+// l'application mobile – pas à la couleur. Le bleu / orange / vert d'avant
 // faisait croire à trois familles alors qu'il s'agit d'un seul chemin :
 // secteur → branche → activité. Trois couleurs vives sur cinq lignes, cela
 // criait plus fort que le nom des activités.

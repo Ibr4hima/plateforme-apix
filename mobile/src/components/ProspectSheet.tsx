@@ -1,4 +1,4 @@
-// Fiche prospect — éditoriale, comme les autres fiches : identité (nom en
+// Fiche prospect – éditoriale, comme les autres fiches : identité (nom en
 // grand, méta « statut · siège » avec le statut dans sa teinte), une rangée
 // d'actions Appeler · Email · Site web (l'atout du téléphone), puis la
 // bascule Échanges ⇄ Infos pour les prospects en contact ou transformés.
@@ -66,7 +66,7 @@ export function badgeProspect(p: any): { label: string } | null {
 }
 
 // Pastels des statuts (mêmes teintes que les cards du site)
-// Les statuts en BADGE de la maison — fond blanc, liseré et texte teintés,
+// Les statuts en BADGE de la maison – fond blanc, liseré et texte teintés,
 // la couleur portant le sens : vert ce qui avance, bleu ce qui attend une
 // action, rouge ce qui décroche, gris ce qui s'est arrêté.
 export const PROSPECT_COULEURS: Record<string, string> = {
@@ -97,7 +97,7 @@ export function echangesDuCycle(p: any, cy: any): any[] {
 
 const PHONE_CANAUX = ["Appel téléphonique", "SMS", "WhatsApp", "Signal", "Telegram"];
 // L'icône de chaque canal, dans le dessin de chaque système (SF Symbols,
-// Material) — sans logos de marque, qu'aucun des deux ne dessine
+// Material) – sans logos de marque, qu'aucun des deux ne dessine
 const CANAL_ICONES: Record<string, NomsIcone> = {
   "Mail": { sf: "envelope", materiel: "mail" },
   "Appel téléphonique": { sf: "phone", materiel: "call" },
@@ -128,7 +128,7 @@ function Rangee({ label, valeur, onPress }: { label: string; valeur?: string | n
 }
 
 
-// ── Les échanges et les cycles — au niveau du module : déclarés dans le rendu
+// ── Les échanges et les cycles – au niveau du module : déclarés dans le rendu
 // de la fiche, ils étaient recréés, donc démontés et remontés, à chaque mise à
 // jour (un cycle qu'on déplie remontait toute la frise) ──────────────────────
 type OuvrirDoc = (url: string, titre?: string | null) => void;
@@ -220,7 +220,7 @@ function CycleBloc({ num, issue, concluLe, commentaire, echanges, contraintes, o
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={s.cycleLigne}>
             <Text style={s.cycleNum}>CYCLE {num}</Text>
-            <Text style={[s.cycleIssue, { color: inst ? T.vert : T.texte }]}>— {inst ? "Installation au Sénégal" : "Possibilité écartée"}</Text>
+            <Text style={[s.cycleIssue, { color: inst ? T.vert : T.texte }]}>– {inst ? "Installation au Sénégal" : "Possibilité écartée"}</Text>
           </View>
           {concluLe ? <Text style={s.cycleDate}>Conclu le {fmtDateLong(concluLe.slice(0, 10))}</Text> : null}
         </View>
@@ -306,7 +306,7 @@ export default function ProspectSheet({ prospect: p, onglet, onClose }: { prospe
           {/* ── Infos investisseur ── */}
           {vue === "infos" && (
             <>
-              {/* Agir : appeler, écrire, visiter — l'atout du téléphone */}
+              {/* Agir : appeler, écrire, visiter – l'atout du téléphone */}
               <TuilesActions actions={[
                 tels.length > 0 && { sf: "phone", materiel: "call", label: "Appeler",
                   onPress: () => proposer("Appeler", tels.map(fmtPhone), i => ouvrirTel(tels[i])) },

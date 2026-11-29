@@ -1,10 +1,10 @@
-// L'onglet Recherche — toute la plateforme : pays, accords, événements,
+// L'onglet Recherche – toute la plateforme : pays, accords, événements,
 // entreprises, zones. Résultats groupés ; un tap ouvre la VRAIE fiche du
-// module (entreprise, zone, accord, événement — tout le contenu, pas un
+// module (entreprise, zone, accord, événement – tout le contenu, pas un
 // résumé générique).
 //
-// La page de recherche du système, sur les deux : sous la barre, le champ —
-// la capsule d'iOS 26, la barre de recherche de Material 3 sur Android —, le
+// La page de recherche du système, sur les deux : sous la barre, le champ –
+// la capsule d'iOS 26, la barre de recherche de Material 3 sur Android –, le
 // clavier ouvert quand on arrive sur l'onglet tant que rien n'est cherché, et
 // les résultats en sections, une ligne par résultat, sa légende dessous, le
 // chevron au bout (ListeIOS, au dessin de chaque système).
@@ -37,13 +37,13 @@ export default function Recherche() {
   const [q, setQ] = useState("");
   const [fiche, setFiche] = useState<Resultat | null>(null);
   const router = useRouter();
-  // Un pays ouvre SA Fiche Pays, face au Sénégal — pas un résumé
+  // Un pays ouvre SA Fiche Pays, face au Sénégal – pas un résumé
   const choisir = (r: Resultat) => {
     if (r.type === "pays") ouvrirModule(router, "/fiche-pays", { pays: String(r.item.id) });
     else setFiche(r);
   };
 
-  // L'onglet ouvert, le clavier suit — si rien n'est encore cherché.
+  // L'onglet ouvert, le clavier suit – si rien n'est encore cherché.
   // Pas d'autoFocus : les onglets sont montés dès le lancement, le clavier
   // surgirait sur l'Accueil
   const champ = useRef<TextInput>(null);
@@ -69,13 +69,13 @@ export default function Recherche() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [signature]);
   const fuse = useMemo(() => (index.length ? creerFuse(index) : null), [index]);
-  // En attente tant qu'aucune source n'a répondu — hors ligne, sans rien en
+  // En attente tant qu'aucune source n'a répondu – hors ligne, sans rien en
   // cache, l'attente le dit au lieu de tourner sans fin
   const rien = sources.every(r => r.data === undefined);
   const indexHorsLigne = rien && sources.some(r => horsLigne(r));
   const isLoading = rien && sources.some(r => enAttente(r));
 
-  // Les résultats en sections — une section par module, TOUS ses résultats :
+  // Les résultats en sections – une section par module, TOUS ses résultats :
   // l'en-tête dit leur vrai nombre, les six premiers se montrent, le reste
   // se déplie (« Tout afficher »)
   const sections = useMemo((): Section[] => {

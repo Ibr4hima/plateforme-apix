@@ -1,8 +1,8 @@
-// Résolution des couleurs dynamiques — le passage du mode sombre.
+// Résolution des couleurs dynamiques – le passage du mode sombre.
 //
 // Les jetons du thème sont des couleurs DYNAMIQUES (DynamicColorIOS) : iOS
 // choisit lui-même la variante claire ou sombre, en direct, sans qu'aucun
-// composant ne re-rende. C'est le mécanisme le plus fidèle — sauf pour DEUX
+// composant ne re-rende. C'est le mécanisme le plus fidèle – sauf pour DEUX
 // consommateurs qui ne parlent pas au natif :
 //
 //   · Reanimated valide les couleurs du style de tout composant animé et
@@ -12,7 +12,7 @@
 // D'où ce module : il lit la variante qui convient au schéma courant et la
 // rend en chaîne simple. On l'applique DANS les composants concernés
 // (Tapable, Feuille, curseur, silhouettes) plutôt qu'aux centaines de points
-// d'appel — une couleur oubliée redeviendrait invisible ou ferait planter.
+// d'appel – une couleur oubliée redeviendrait invisible ou ferait planter.
 import { useMemo } from "react";
 import {
   Appearance, Dimensions, Platform, StyleSheet, useColorScheme,
@@ -30,7 +30,7 @@ let sombreSysteme = Appearance.getColorScheme() === "dark";
 let forcage: boolean | null = null;
 Appearance.addChangeListener(({ colorScheme }) => { sombreSysteme = colorScheme === "dark"; });
 
-/** Le schéma en vigueur — la préférence de l'app, sinon celle du système. */
+/** Le schéma en vigueur – la préférence de l'app, sinon celle du système. */
 export const estSombreCourant = (): boolean => forcage ?? sombreSysteme;
 
 /**
@@ -54,20 +54,20 @@ export function appliquerSchema(sombre: boolean | null) {
 // écran de 390 pt (iPhone 13/14/15). Sur un téléphone plus étroit, les mêmes
 // 27 pt ne tenaient plus dans la même carte : « 126 arrondissements » sortait
 // de son bloc, une étiquette débordait de sa pilule. Aucun réglage au cas par
-// cas ne règle ça — c'est le rapport ENTRE le texte et l'écran qui doit être
+// cas ne règle ça – c'est le rapport ENTRE le texte et l'écran qui doit être
 // constant, pas la taille absolue.
 //
 // D'où un facteur unique, dérivé de la largeur : chaque taille, chaque
 // interligne et chaque interlettrage passe au travers. Il est borné des deux
-// côtés — en dessous de 0,88 le texte deviendrait illisible, au-dessus de 1,05
-// il grossirait sans rien apporter — et la largeur est plafonnée à 430 pour
+// côtés – en dessous de 0,88 le texte deviendrait illisible, au-dessus de 1,05
+// il grossirait sans rien apporter – et la largeur est plafonnée à 430 pour
 // que les tablettes, dont le contenu se recentre déjà, n'emportent pas
 // l'échelle avec elles.
 const REFERENCE = 390;
 const FACTEUR = Math.max(0.88, Math.min(1.05,
   Math.min(Dimensions.get("window").width, 430) / REFERENCE));
 
-/** La taille adaptée à cet écran — arrondie au demi-point près. */
+/** La taille adaptée à cet écran – arrondie au demi-point près. */
 export const pt = (taille: number): number => Math.round(taille * FACTEUR * 2) / 2;
 
 const adapter = (styles: any) => {
@@ -92,12 +92,12 @@ const adapter = (styles: any) => {
  *
  * Android réserve autour de chaque ligne la place des jambages les plus
  * extrêmes de la fonte (includeFontPadding), qu'ils servent ou non. Dans une
- * pilule, un badge ou une puce d'année — un gabarit court, calé au pixel —
+ * pilule, un badge ou une puce d'année – un gabarit court, calé au pixel –
  * ce coussin décentre le texte : il flotte haut, ou bas, jamais au milieu.
  * iOS ne connaît pas ce réglage : le désactiver, c'est le rejoindre.
  *
  * Appliqué à tout style qui porte du texte, plutôt qu'aux centaines de
- * feuilles une à une — un oubli se serait vu, et pas au bon endroit.
+ * feuilles une à une – un oubli se serait vu, et pas au bon endroit.
  */
 const cadrer = (styles: any) => {
   for (const cle of Object.keys(styles)) {
@@ -114,11 +114,11 @@ const cadrer = (styles: any) => {
 /**
  * Une feuille de style qui suit l'apparence.
  *
- * Sur iOS : rien ne change — les jetons dynamiques descendent au natif tels
+ * Sur iOS : rien ne change – les jetons dynamiques descendent au natif tels
  * quels et la feuille reste construite une seule fois.
  *
  * Sur Android : la fabrique est appelée DEUX fois, une fois chaque schéma
- * forcé, et l'objet rendu expose chaque style en accesseur — le rendu lit
+ * forcé, et l'objet rendu expose chaque style en accesseur – le rendu lit
  * donc toujours la bonne variante. Il fallait passer par une fabrique : un
  * StyleSheet.create ordinaire fige ses couleurs à l'import du module, bien
  * avant que l'apparence puisse changer, et RN gèle même l'objet en dev.
@@ -162,7 +162,7 @@ export function useCouleur<C>(couleur: C): C {
   return useMemo(() => resoudre(couleur, sombre), [couleur, sombre]);
 }
 
-// Toutes les propriétés de style qui portent une couleur — la liste doit
+// Toutes les propriétés de style qui portent une couleur – la liste doit
 // rester exhaustive : une clé oubliée laisse passer un objet vers Reanimated.
 const CLES = [
   "color", "backgroundColor", "borderColor", "borderTopColor", "borderBottomColor",

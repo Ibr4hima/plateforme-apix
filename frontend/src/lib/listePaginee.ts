@@ -22,7 +22,7 @@ import { authHeaders } from "@/lib/authHeaders";
 
 export type PageServeur<T> = { data: T[]; total: number; page: number; pages: number };
 
-/** La première page d'une liste publique, sous la clé de useListePaginee —
+/** La première page d'une liste publique, sous la clé de useListePaginee –
  *  pour la demander avant l'ouverture de sa page (lib/prechargement). */
 export const requetePremierePage = (url: string) => ({
   queryKey: ["liste-paginee", url] as const,

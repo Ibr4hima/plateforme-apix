@@ -1,11 +1,11 @@
 "use client";
 
-// Fiche avantages & incitations d'une activité — page Opportunités et
+// Fiche avantages & incitations d'une activité – page Opportunités et
 // recherche globale. Bâtie sur la fiche modale commune (FicheModal), dans le
 // dessin des autres fiches :
-//   en-tête   — le secteur en surtitre ; l'activité ;
-//   faits     — sa branche, le nombre d'avantages accordés, dans un aplat ;
-//   rubriques — les avantages (leur type, leur précision), la description,
+//   en-tête   – le secteur en surtitre ; l'activité ;
+//   faits     – sa branche, le nombre d'avantages accordés, dans un aplat ;
+//   rubriques – les avantages (leur type, leur précision), la description,
 //               les documents.
 
 import { useDonnees } from "@/lib/donnees";
@@ -15,7 +15,7 @@ import FicheModal, { FicheAttente, FicheDocuments, FicheFait, FicheFaits, FicheR
 import { API_BASE as API } from "@/lib/api";
 
 // `avg` peut n'être que la tuile (activité, secteur, branche) : la fiche
-// entière — sélections, texte, documents —, souvent déjà en cache depuis le
+// entière – sélections, texte, documents –, souvent déjà en cache depuis le
 // survol de la tuile, est attendue 0,4 s au plus avant d'ouvrir la fiche
 // (lib/ouvertureFiche) ; au-delà, la fiche s'ouvre sur la tuile et ce qui
 // manque arrive à sa place.

@@ -24,7 +24,7 @@ function toRomanNum(n: number): string {
 }
 const numArt = (n: number) => String(n);
 
-// ── Modal Code des investissements — refonte institutionnelle ─────────────────
+// ── Modal Code des investissements – refonte institutionnelle ─────────────────
 function CodeModal({ onClose }: { onClose: () => void }) {
   const dial = useDialogue(true);
   const [onglet,       setOnglet]      = useState<"code" | "modalites">("code");
@@ -238,7 +238,7 @@ function CodeModal({ onClose }: { onClose: () => void }) {
                         )}
                         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, marginBottom:6 }}>
                           <span style={{ fontSize:12.5, fontWeight:700, color:"var(--orange)" }}>
-                            Article {numArt(r.numero)}{r.titre ? ` — ${r.titre}` : ""}
+                            Article {numArt(r.numero)}{r.titre ? ` – ${r.titre}` : ""}
                           </span>
                           <ChevronRight size={14} style={{ color:"var(--gris)", flexShrink:0 }} />
                         </div>
@@ -308,7 +308,7 @@ function CodeModal({ onClose }: { onClose: () => void }) {
                           <div id={`code-art-${a.id}`} style={{ scrollMarginTop:24, borderRadius:8, transition:"background 0.6s ease", padding:"4px 8px", margin:"0 -8px 30px" }}>
                             <p style={{ fontWeight:700, fontSize:15, color:"var(--encre)", margin:"0 0 10px", lineHeight:1.4 }}>
                               <span style={{ color:"var(--orange)" }}>Article {a.num_display}</span>
-                              {a.titre && <span style={{ fontWeight:600, color:"var(--texte)" }}> — {a.titre}</span>}
+                              {a.titre && <span style={{ fontWeight:600, color:"var(--texte)" }}> – {a.titre}</span>}
                             </p>
                             {a.contenu ? (
                               <div data-rte style={{ fontSize:14.5, color:"var(--encre)", lineHeight:1.85 }}
@@ -346,7 +346,7 @@ function CodeModal({ onClose }: { onClose: () => void }) {
                           <div style={{ minWidth:0, flex:1, textAlign: dir==="prev" ? "left" as const : "left" as const }}>
                             <div style={{ fontSize:10, color:"var(--gris)", fontWeight:700, textTransform:"uppercase" as const, letterSpacing:"0.14em", marginBottom:3 }}>{dir === "prev" ? "Chapitre précédent" : "Chapitre suivant"}</div>
                             <div data-marquee style={{ fontSize:13, fontWeight:700, color:"var(--encre)", overflow:"hidden", whiteSpace:"nowrap" as const }}>
-                              <span style={{ display:"inline-block" }}>{chap.numero === 1 ? "Chapitre Premier" : `Chapitre ${toRomanNum(chap.numero)}`} — {chap.titre}</span>
+                              <span style={{ display:"inline-block" }}>{chap.numero === 1 ? "Chapitre Premier" : `Chapitre ${toRomanNum(chap.numero)}`} – {chap.titre}</span>
                             </div>
                           </div>
                           {dir === "next" && <ChevronRight size={16} style={{ color:"var(--orange)", flexShrink:0 }} />}
@@ -550,7 +550,7 @@ export default function Navbar() {
         @keyframes apixMenuFly { from { opacity: 0; transform: translateX(8px) scale(0.98); } to { opacity: 1; transform: translateX(0) scale(1); } }
         mark { background: rgb(var(--orange-rgb) / 0.2); color: var(--orange); border-radius: 3px; padding: 0 2px; }
         [data-rte] ul{padding-left:20px;list-style-type:disc}
-        [data-rte] ul.dash-list{list-style-type:"— ";padding-left:22px}
+        [data-rte] ul.dash-list{list-style-type:"– ";padding-left:22px}
         [data-rte] ol{padding-left:20px;list-style-type:decimal}
         [data-rte] li{margin-bottom:2px}
         [data-rte] p{margin:3px 0}

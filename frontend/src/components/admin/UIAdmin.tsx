@@ -16,7 +16,7 @@ import { voile } from "@/lib/couleurs";
  *  (« 1px solid rgb(…) ») dans une propriété qui n'attend qu'une couleur.
  *  Parce que la valeur contient un `var()`, le navigateur ne peut pas la
  *  refuser à la lecture : il la substitue d'abord, la trouve invalide ensuite,
- *  et applique alors la valeur par défaut de `border-color` — `currentColor`,
+ *  et applique alors la valeur par défaut de `border-color` – `currentColor`,
  *  donc la couleur du TEXTE. Les cartes n'étaient pas cernées d'un filet à
  *  12 % d'encre mais d'un trait d'encre PLEINE, presque noir, sur les quatre
  *  pages qui emploient ce composant. */
@@ -61,13 +61,13 @@ export function Carte({ titre, aide, extra, children, accent, style }: {
   return (
     <div style={{ ...CARTE, borderColor: accent ? `${voile(accent, 33)}` : FILET_CARTE, padding: "22px 26px", ...style }}>
       {/* LE TITRE DE SECTION EST UN TITRE, PAS UNE ÉTIQUETTE. Il était écrit en
-          capitales de 10,5 px très espacées et coloré comme un accent — la
+          capitales de 10,5 px très espacées et coloré comme un accent – la
           forme d'une étiquette de champ, employée pour nommer un bloc entier.
           À côté d'un `<h1>` de 21 px, ces micro-capitales ne se lisaient pas
           comme le rang immédiatement inférieur mais comme une annotation, et
           une page qui en empile quatre ressemblait à quatre encadrés sans
           hiérarchie. Il prend la couleur de l'encre et la casse normale ;
-          l'accent, lui, reste où il sert — sur la bordure de la carte. */}
+          l'accent, lui, reste où il sert – sur la bordure de la carte. */}
       {titre && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: aide ? 6 : 14, flexWrap: "wrap" }}>
           <span style={{ fontSize: 14, fontWeight: 800, color: accent ? c : "var(--encre)", letterSpacing: "-0.01em" }}>{titre}</span>
@@ -135,7 +135,7 @@ export function ChampRecherche({ value, onChange, placeholder, style, arrondi }:
 // ── Bascule segmentée ─────────────────────────────────────────────────────────
 // `n` affiche un compteur dans l'option : on voit ce que vaut un filtre avant
 // de le poser (« Passés 1 » évite de cliquer pour découvrir une liste vide).
-// `n` : le compte de l'onglet. `null` dit qu'il arrive, et tient sa place —
+// `n` : le compte de l'onglet. `null` dit qu'il arrive, et tient sa place –
 // sans cela les onglets s'élargissaient à l'arrivée des comptes, et ce qui
 // les suit sur la ligne passait à la suivante.
 const PASTILLE_SEGMENT: React.CSSProperties = { fontSize: 10, fontWeight: 800, lineHeight: 1, padding: "3px 6px",

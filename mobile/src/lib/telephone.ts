@@ -4,7 +4,7 @@
 //
 // UN NUMÉRO SANS INDICATIF EST SÉNÉGALAIS : saisi au format national
 // (« 33 869 98 40 ») ou précédé de 00, il restait brut à l'écran, et le lien
-// d'appel composait sans indicatif — injoignable depuis l'étranger.
+// d'appel composait sans indicatif – injoignable depuis l'étranger.
 import { parsePhoneNumber } from "libphonenumber-js";
 import { Linking } from "react-native";
 

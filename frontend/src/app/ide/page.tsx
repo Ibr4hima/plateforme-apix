@@ -20,8 +20,8 @@ export default function IdePage() {
   // Navigation de la page dans l'URL : vues partageables par lien, F5 conserve l'état
   const [ongletPrincipal, setOngletPrincipal] = useEtatUrl<"ide"|"national">("onglet", "ide", ["ide","national"]);
   const [section,    setSection]    = useEtatUrl<"realises"|"projetes">("section", "realises", ["realises","projetes"]);
-  // La vue ouverte dans l'onglet fDi. Elle vit là-bas — c'est lui qui la pilote
-  // et l'écrit dans l'URL — mais la page en a besoin pour le bouton « Rapport ».
+  // La vue ouverte dans l'onglet fDi. Elle vit là-bas – c'est lui qui la pilote
+  // et l'écrit dans l'URL – mais la page en a besoin pour le bouton « Rapport ».
   const [vueFdi, setVueFdi] = useState<"projets"|"signaux"|"entreprises">("projets");
   const [sousOnglet, setSousOnglet] = useEtatUrl<"pays"|"comparative"|"monde">("analyse", "pays", ["pays","comparative","monde"]);
   const [vueP, setVueP] = useEtatUrl<"pays"|"secteurs">("vue", "pays", ["pays","secteurs"]);
@@ -35,7 +35,7 @@ export default function IdePage() {
   const { data: paysDispoData, isPending: paysDispoEnAttente } = useDonnees<any[]>(`${API}/ide/cnuced/pays-disponibles`);
   const paysDispo = (paysDispoData ?? VIDE) as any[];
 
-  // Changer de vue referme le tableau de données — pendant le rendu, et non
+  // Changer de vue referme le tableau de données – pendant le rendu, et non
   // dans un effet, qui affichait d'abord la nouvelle vue avec l'ancien tableau.
   const cleVue = `${sousOnglet}|${section}|${vueP}|${typeSecteurs}`;
   const [vueDuTableau, setVueDuTableau] = useState(cleVue);
@@ -43,14 +43,14 @@ export default function IdePage() {
 
   // d3 est chargé dans un chunk séparé (préchargé au repos, cf. Providers).
   // LA PAGE NE L'ATTEND PLUS : chaque graphe l'attend pour son propre compte,
-  // à sa place et à sa taille. Elle l'attendait d'un bloc — un écran vide,
-  // puis deux cartes grises sans colonne de filtres — alors que ni la colonne,
+  // à sa place et à sa taille. Elle l'attendait d'un bloc – un écran vide,
+  // puis deux cartes grises sans colonne de filtres – alors que ni la colonne,
   // ni les chiffres, ni les investissements projetés n'en ont besoin.
 
   return (
     // La page occupe exactement la fenêtre et ne défile pas elle-même : le
     // bandeau et les onglets restent en place, et le défilement appartient aux
-    // deux colonnes du dessous, chacune la sienne. 100dvh et non 100vh — sur
+    // deux colonnes du dessous, chacune la sienne. 100dvh et non 100vh – sur
     // mobile, la barre d'adresse rétractable fausse la seconde.
     <div style={{ height:"100dvh", display:"flex", flexDirection:"column" as const, overflow:"hidden",
       background:"var(--champ)", fontFamily:"var(--font-google-sans)" }}>
@@ -67,7 +67,7 @@ export default function IdePage() {
         <div style={{ background:"var(--carte)", zIndex:10, flexShrink:0, borderBottom:"1px solid var(--bordure)" }}>
           <div style={{ maxWidth:1400, margin:"0 auto", padding:"10px 40px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" as const }}>
 
-            {/* Niveau 1 : Réalisés / Projetés — segmented control du site */}
+            {/* Niveau 1 : Réalisés / Projetés – segmented control du site */}
             <div className="ds-segments" style={{ padding:3, gap:3 }}>
               {([
                 {v:"realises", l:"Investissements réalisés"},
@@ -81,14 +81,14 @@ export default function IdePage() {
             </div>
 
             {/* Le rapport reste attaché aux investissements PROJETÉS, d'où on
-                l'ouvre. Il lit ensuite les deux sources ensemble — la CNUCED
-                mesure ce qui est entré, fDi relève ce qui est annoncé — mais
+                l'ouvre. Il lit ensuite les deux sources ensemble – la CNUCED
+                mesure ce qui est entré, fDi relève ce qui est annoncé – mais
                 proposer ce lien depuis « réalisés » laisserait croire à un
                 rapport de cette section-là.
 
                 CHAQUE VUE A LE SIEN, et le bouton mène à celui de la vue
                 ouverte : les projets annoncés et les signaux d'investisseur ne
-                se lisent pas de la même façon — un fait contre une intention —
+                se lisent pas de la même façon – un fait contre une intention –
                 et un rapport unique aurait menti sur l'un des deux.
 
                 LES TROIS VUES ONT LE LEUR, Entreprises comprise. Ce n'était pas
@@ -96,7 +96,7 @@ export default function IdePage() {
                 Projets montrait déjà. C'était vrai de la LISTE, pas du rapport.
                 Le rapport des projets compte des projets ; celui-ci compte des
                 INVESTISSEURS, et les questions qu'il répond n'existent pas
-                ailleurs — quelle part du relevé les dix premiers portent-ils,
+                ailleurs – quelle part du relevé les dix premiers portent-ils,
                 combien n'ont touché qu'un seul pays, et surtout lesquels
                 investissent en Afrique sans jamais être venus ici. */}
             {/* Le rapport est une destination, pas une option : le bouton plein,

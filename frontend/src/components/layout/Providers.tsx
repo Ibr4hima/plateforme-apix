@@ -27,7 +27,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           staleTime: 5 * 60 * 1000,     // les données restent « fraîches » 5 min
           // Une réponse reste EN MÉMOIRE une heure après la dernière page qui
           // s'en servait (le défaut est de cinq minutes) : revenir sur une page
-          // lue dans la demi-heure la raffiche complète, sans squelette — elle
+          // lue dans la demi-heure la raffiche complète, sans squelette – elle
           // se remet à jour en arrière-plan si elle a plus de cinq minutes.
           gcTime: 60 * 60 * 1000,
           refetchOnWindowFocus: false,  // pas de refetch au simple retour d'onglet
@@ -35,7 +35,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         },
       },
     });
-    // Le relevé de ce que chaque page demande à son ouverture — installé ici,
+    // Le relevé de ce que chaque page demande à son ouverture – installé ici,
     // avant les abonnements de la première page (lib/prechargement).
     installerReleve(client);
     return client;

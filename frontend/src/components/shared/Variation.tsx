@@ -1,6 +1,6 @@
 "use client";
 
-// La variation d'un KPI — une flèche de tendance, un pourcentage, l'année de
+// La variation d'un KPI – une flèche de tendance, un pourcentage, l'année de
 // référence.
 //
 // Un seul composant pour tous les KPI de la plateforme : le motif était
@@ -9,7 +9,7 @@
 //
 // ── Les glyphes ──────────────────────────────────────────────────────────────
 // trending_up / trending_down de Material Symbols, servis par la police
-// AUTO-HÉBERGÉE de public/polices — pas par fonts.googleapis.com. Le
+// AUTO-HÉBERGÉE de public/polices – pas par fonts.googleapis.com. Le
 // sous-ensemble a été régénéré pour les inclure ; la marche à suivre est notée
 // dans globals.css.
 //
@@ -19,13 +19,13 @@
 
 import React from "react";
 
-/** Le sens d'une variation, en toutes lettres — pour les lecteurs d'écran. */
+/** Le sens d'une variation, en toutes lettres – pour les lecteurs d'écran. */
 const sens = (v: number) => (v > 0 ? "en hausse de" : v < 0 ? "en baisse de" : "stable, variation de");
 
 export default function Variation({ valeur, annee, taille = 10.5, surFonce }: {
   /** La variation en pourcentage. `null` n'affiche rien. */
   valeur: number | null | undefined;
-  /** L'année de comparaison — affichée « vs 2024 ». */
+  /** L'année de comparaison – affichée « vs 2024 ». */
   annee?: number | null;
   taille?: number;
   /** Posé sur un aplat sombre : le rouge y serait illisible. */

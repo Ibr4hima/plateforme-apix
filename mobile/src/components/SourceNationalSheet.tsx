@@ -1,7 +1,7 @@
-// Sélecteur de la VUE des Investissements nationaux — la cascade BDEF portée
+// Sélecteur de la VUE des Investissements nationaux – la cascade BDEF portée
 // au pouce : trois segments en tête (Macro-secteurs · Groupes · Secteurs), le
 // Global des secteurs toujours accessible en tête de liste, puis la
-// hiérarchie qui correspond — les groupes rangés sous leur macro-secteur, les
+// hiérarchie qui correspond – les groupes rangés sous leur macro-secteur, les
 // secteurs sous leur groupe.
 //
 // La recherche court-circuite la hiérarchie et sert les résultats à plat.
@@ -27,7 +27,7 @@ const SEGMENTS = [
 
 const GLOBAL: SelNational = { niveau: "global", cible_id: null, libelle: "Global des secteurs" };
 
-/** Une ligne de la liste — sa marque dit la vue lue. */
+/** Une ligne de la liste – sa marque dit la vue lue. */
 function LigneVue({ cible, nom, legende, retrait, estChoisi, onChoisir }: {
   cible: SelNational; nom: string; legende?: string; retrait?: boolean;
   estChoisi: (s: SelNational) => boolean; onChoisir: (s: SelNational) => void;
@@ -54,7 +54,7 @@ export default function SourceNationalSheet({ refs, sel, onChoisir, onClose }: {
   const groupes: any[] = useMemo(() => refs?.groupe || [], [refs]);
   const secteurs: any[] = useMemo(() => refs?.secteur || [], [refs]);
 
-  // Le choix fait, la feuille descend — la même sortie animée que la croix
+  // Le choix fait, la feuille descend – la même sortie animée que la croix
   const { poignee, fermer } = usePoigneeFeuille();
   const valider = (s: SelNational) => { onChoisir(s); fermer(); };
   const estChoisi = (s: SelNational) => s.niveau === sel.niveau && s.cible_id === sel.cible_id;

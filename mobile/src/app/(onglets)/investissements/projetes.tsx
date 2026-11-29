@@ -1,10 +1,10 @@
-// Investissements projetés — les trois listes de fDi Markets (Financial
+// Investissements projetés – les trois listes de fDi Markets (Financial
 // Times) : les PROJETS annoncés, les SIGNAUX d'investissement, les
 // INVESTISSEURS présents. UNE PAGE PAR LISTE.
 //
 // CE QUE CES LISTES DISENT ET QUE « INVESTISSEMENTS RÉALISÉS » NE DIT PAS. La
 // CNUCED mesure ce qui est ENTRÉ, une fois l'argent versé ; fDi relève ce qui a
-// été ANNONCÉ, projet par projet, avec son entreprise, son secteur, son pays —
+// été ANNONCÉ, projet par projet, avec son entreprise, son secteur, son pays –
 // et, en amont, les INTENTIONS : une entreprise qui étudie un site, lève des
 // fonds, nomme un responsable régional. C'est le stade où la prospection a
 // encore prise.
@@ -14,11 +14,11 @@
 // investisseurs » ouvrent chacune SA liste, à son nom. Un écran à trois
 // onglets (Projets · Signaux · Entreprises) faisait croire qu'on changeait de
 // rubrique alors qu'on venait d'en choisir une. La page, de haut en bas :
-//   · la barre : le retour, le titre de la section, les filtres à droite —
+//   · la barre : le retour, le titre de la section, les filtres à droite –
 //     leur nombre actif en pastille ;
 //   · le champ de recherche, là d'emblée, qui dit ce qu'il cherche ;
-//   · le contexte : la destination lue — le pays, la région ou le continent
-//     (celle des projets se touche pour en changer) — et le compte de la
+//   · le contexte : la destination lue – le pays, la région ou le continent
+//     (celle des projets se touche pour en changer) – et le compte de la
 //     liste dans sa pastille ; ce qui est filtré ne s'y affiche pas ;
 //   · la liste : défilement continu, fiche en feuille, grille sur tablette.
 import { useLocalSearchParams } from "expo-router";
@@ -125,8 +125,8 @@ export default function InvestissementsProjetes() {
 
   const ouvrirFiltres = () => setFeuille("filtres");
 
-  // L'état vide dit ce qui restreint la liste — les filtres, la recherche, ou
-  // les deux — et son bouton défait TOUT : « Tout réinitialiser » vidait les
+  // L'état vide dit ce qui restreint la liste – les filtres, la recherche, ou
+  // les deux – et son bouton défait TOUT : « Tout réinitialiser » vidait les
   // filtres en laissant la recherche qui, seule, ne trouvait rien
   const restriction = (nb: number, rien: string) =>
     nb ? `Les filtres actifs ne laissent ${rien}.` : recherche ? `La recherche « ${recherche} » ne trouve ${rien}.` : undefined;
@@ -157,7 +157,7 @@ export default function InvestissementsProjetes() {
           entete={
             <Contexte
               principal={
-                <PuceDestination libelle={(fp.echelle === "regions" ? fp.region : fp.pays) ?? "—"}
+                <PuceDestination libelle={(fp.echelle === "regions" ? fp.region : fp.pays) ?? "–"}
                   onPress={() => setFeuille("destination")} />
               }
               compte={totalProjets != null ? `${fmtEntier(totalProjets)} ${totalProjets > 1 ? "projets" : "projet"}` : null}
@@ -176,7 +176,7 @@ export default function InvestissementsProjetes() {
           cle={(x: Signal) => String(x.id)}
           rendre={(x: Signal) => <CarteSignal s={x} onPress={() => setOuvert({ type: "signal", s: x })} />}
           entete={
-            // La destination lue — le Sénégal, une région, ou l'Afrique
+            // La destination lue – le Sénégal, une région, ou l'Afrique
             // entière quand aucune n'est choisie
             <Contexte principal={<TexteDefilant style={s.contexteTitre}>{fs.destination || PERIMETRE_AFRIQUE}</TexteDefilant>}
               compte={totalSignaux != null ? `${fmtEntier(totalSignaux)} ${totalSignaux > 1 ? "signaux" : "signal"}` : null}
@@ -258,7 +258,7 @@ function Liste<E>({ requete, elements, cle, rendre, entete, vide, colonnes, cap,
   // résultat qui n'en compte plus que douze n'aurait aucun sens
   useEffect(() => { liste.current?.scrollToOffset({ offset: 0, animated: false }); }, [cleFiltre]);
 
-  // Les pages ne se chevauchent pas — l'ordre du serveur est total —, mais
+  // Les pages ne se chevauchent pas – l'ordre du serveur est total –, mais
   // une donnée mise à jour entre deux pages pourrait faire glisser une ligne :
   // la clé de React doit rester unique quoi qu'il arrive
   const uniques = useMemo(() => {
@@ -282,7 +282,7 @@ function Liste<E>({ requete, elements, cle, rendre, entete, vide, colonnes, cap,
         keyExtractor={cle}
         // PAS DE CASCADE D'ENTRÉE SUR CES LISTES. Elle a été essayée : une
         // cellule animée à son montage se détachait du flux le temps de jouer,
-        // et les premières cartes finissaient rangées SOUS les suivantes — la
+        // et les premières cartes finissaient rangées SOUS les suivantes – la
         // liste commençait au neuvième projet sans que rien ne le signale.
         // Une liste qui se recharge à chaque filtre et s'allonge à chaque page
         // n'a de toute façon rien à mettre en scène : elle doit être là.
@@ -322,7 +322,7 @@ function Contexte({ principal, compte, chargement }: {
 }) {
   return (
     <View style={s.contexte}>
-      {/* Le lieu, puis le compte de la liste dans sa pastille — le style des
+      {/* Le lieu, puis le compte de la liste dans sa pastille – le style des
           onglets des Investissements privés : blanche, le nombre en bleu */}
       <View style={s.contexteLigne}>
         <View style={s.contexteGauche}>{principal}</View>
@@ -360,7 +360,7 @@ const s = creerStyles(() => ({
   contexteLigne: { flexDirection: "row", alignItems: "center", gap: 10 },
   contexteGauche: { flexShrink: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
   contexteTitre: { flexShrink: 1, fontSize: 21, lineHeight: 27, ...FONTE.gras, color: T.encre, letterSpacing: -0.5 },
-  // La pastille du compte — le style des onglets des Investissements privés
+  // La pastille du compte – le style des onglets des Investissements privés
   compte: {
     flexShrink: 0, backgroundColor: T.carte, borderRadius: 999, borderCurve: "continuous",
     borderWidth: StyleSheet.hairlineWidth, borderColor: T.carteBord,

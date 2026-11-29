@@ -10,7 +10,7 @@ const googleSans = Google_Sans({
   display: "swap",
   // next/font n'a pas les métriques de Google Sans : son repli automatique
   // échouait au build (« Failed to find font override values ») et le texte
-  // sautait au chargement. Le repli est fourni à la main — « Google Sans
+  // sautait au chargement. Le repli est fourni à la main – « Google Sans
   // Fallback », un Arial redimensionné aux métriques mesurées, dans globals.css.
   adjustFontFallback: false,
   fallback: ["Google Sans Fallback", "sans-serif"],
@@ -18,7 +18,7 @@ const googleSans = Google_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "APIX — Plateforme des Investissements",
+    default: "APIX – Plateforme des Investissements",
     template: "%s | APIX Sénégal",
   },
   description:
@@ -47,7 +47,7 @@ export default function RootLayout({
       <head>
         {/* Les icônes Material Symbols sont AUTO-HÉBERGÉES : la police
             subsettée (nos 38 glyphes, 41 Ko) vit dans public/polices et sa
-            @font-face dans globals.css. Aucune requête ne part vers Google —
+            @font-face dans globals.css. Aucune requête ne part vers Google –
             question de souveraineté autant que de latence. Pour AJOUTER une
             icône, régénérer le woff2 : l'URL css2 à interroger (avec le
             paramètre icon_names complété) est dans globals.css. */}

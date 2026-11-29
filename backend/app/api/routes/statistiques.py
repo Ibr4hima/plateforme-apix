@@ -238,7 +238,7 @@ def _detecter_colonnes(header):
 
 
 def _num(raw: str):
-    if raw in ("", "...", "—", "-", "n.d.", "N/A", "None"):
+    if raw in ("", "...", "\u2014", "\u2013", "-", "n.d.", "N/A", "None"):
         return None
     return float(raw.replace(" ", "").replace("\xa0", "").replace(",", "."))
 
@@ -291,7 +291,7 @@ def _parse_superficie_file(contenu: bytes, nom_fichier: str):
             if not label or label.lower() in SKIP:
                 continue
             raw = str(row[2]).strip() if len(row) > 2 else ""
-            valeur = None if raw in ("", "...", "—", "-", "n.d.", "N/A", "None") else float(
+            valeur = None if raw in ("", "...", "\u2014", "\u2013", "-", "n.d.", "N/A", "None") else float(
                 raw.replace(" ", "").replace(",", ".").replace(" ", "")
             )
             result.setdefault(label, []).append((ANNEE_SUPERFICIE, valeur))

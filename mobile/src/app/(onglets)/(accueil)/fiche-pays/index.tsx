@@ -1,9 +1,9 @@
-// Fiche Pays — deux pays face à face, comme sur la plateforme.
+// Fiche Pays – deux pays face à face, comme sur la plateforme.
 //
 // EN TÊTE, LES DEUX PAYS : deux pastilles sous la barre, le premier en bleu
 // (le Sénégal par défaut), le second en orange. Elles restent là pendant
 // toute la lecture : elles sont la légende des teintes de la fiche, et le
-// toucher de l'une ouvre la liste des pays pour en changer — les deux se
+// toucher de l'une ouvre la liste des pays pour en changer – les deux se
 // choisissent, comme sur le site. Choisir dans l'une le pays de l'autre les
 // échange.
 //
@@ -67,7 +67,7 @@ export default function FichePays() {
   // Les deux emplacements ; le premier vaut le Sénégal tant qu'on n'y a pas touché
   const [choix, setChoix] = useState<Paire>([null, null]);
   // Ouverte depuis la Recherche sur un pays : il se pose face au Sénégal (le
-  // jeton change à chaque ouverture — le même pays demandé deux fois s'y
+  // jeton change à chaque ouverture – le même pays demandé deux fois s'y
   // repose deux fois)
   const lien = useLocalSearchParams<{ pays?: string; jeton?: string }>();
   useEffect(() => {

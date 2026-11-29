@@ -1,9 +1,9 @@
-// Les dates des événements — partagées par l'agenda, sa fiche et l'accueil.
+// Les dates des événements – partagées par l'agenda, sa fiche et l'accueil.
 //
 // Un événement a une date arrêtée (date_debut, date_fin) ou seulement une
 // prochaine édition annoncée (prochain_jour / prochain_mois / prochain_annee),
 // souvent partielle : « novembre 2027 », « 2028 ». Une annonce partielle se
-// lit avec sa précision — jamais un « 1er janvier » inventé pour combler
+// lit avec sa précision – jamais un « 1er janvier » inventé pour combler
 // le jour et le mois qui manquent.
 import { premierDuMois } from "@/lib/format";
 import { computeStatutEvenement } from "@/lib/statuts";
@@ -42,7 +42,7 @@ export function statutEvenement(e: any): "a_venir" | "en_cours" | "termine" | nu
 const moisCourt = (d: Date) => d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "").toUpperCase();
 
 /** Le bloc date : « 20 NOV », « NOV 2027 », « 2027 ». `textuel` : le haut
-    est un mot, pas un nombre — il se compose plus petit. */
+    est un mot, pas un nombre – il se compose plus petit. */
 export function tuileDate(de: DateEvenement): { haut: string; bas: string | null; textuel: boolean } {
   if (de.precision === "jour") return { haut: String(de.date.getDate()), bas: moisCourt(de.date), textuel: false };
   if (de.precision === "mois") return { haut: moisCourt(de.date), bas: String(de.date.getFullYear()), textuel: true };
@@ -94,7 +94,7 @@ export function comparerEvenements(a: any, b: any): number {
   return finDePeriode(da).getTime() - finDePeriode(db).getTime();
 }
 
-/** Le prochain événement daté — celui que l'agenda signale en bleu plein. */
+/** Le prochain événement daté – celui que l'agenda signale en bleu plein. */
 export function prochainEvenement(evs: any[] | undefined): any | null {
   return (evs || [])
     .filter(e => statutEvenement(e) === "a_venir" && dateEvenementDe(e))
@@ -110,5 +110,5 @@ export function evenementPhare(evs: any[] | undefined): { ev: any; enCours: bool
   return prochain ? { ev: prochain, enCours: false } : null;
 }
 
-/** « 1re édition », « 2e édition » — l'abréviation française des ordinaux. */
+/** « 1re édition », « 2e édition » – l'abréviation française des ordinaux. */
 export const ordinal = (n: number) => (n === 1 ? "1re édition" : `${n}e édition`);

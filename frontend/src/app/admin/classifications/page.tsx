@@ -163,7 +163,7 @@ function OngletClassification({ systeme }: { systeme: "citi" | "nace" }) {
       const data = await r.json();
       const enriched = (Array.isArray(data) ? data : []).map((c: any) => {
         const act = activites.find(a => a.id === c.activite.id);
-        return { ...c, naema_code: act?.naema_code || "—" };
+        return { ...c, naema_code: act?.naema_code || "–" };
       });
       setCorrs(enriched);
     } finally { setCorrsLoad(false); }

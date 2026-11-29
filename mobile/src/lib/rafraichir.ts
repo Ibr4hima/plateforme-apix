@@ -1,5 +1,5 @@
 // Tirer pour rafraîchir : la roue ne tourne que sous le geste. `isRefetching`
-// est vrai à CHAQUE rechargement de fond — données vieilles de cinq minutes,
+// est vrai à CHAQUE rechargement de fond – données vieilles de cinq minutes,
 // retour du réseau, recherche qui garde la réponse précédente : la roue
 // apparaissait seule et, sur iOS, la liste sautait d'une soixantaine de points.
 import { useCallback, useRef, useState } from "react";

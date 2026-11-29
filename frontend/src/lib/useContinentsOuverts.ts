@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /** Les continents dépliés d'une liste de pays groupée, recherche comprise.
  *
- *  PENDANT UNE RECHERCHE, TOUT EST DÉPLIÉ — et cela se DÉDUIT de la recherche
+ *  PENDANT UNE RECHERCHE, TOUT EST DÉPLIÉ – et cela se DÉDUIT de la recherche
  *  au lieu d'être écrit dans l'état par un effet. L'effet passait après
  *  l'affichage : à chaque lettre tapée, la liste filtrée apparaissait d'abord
  *  repliée, puis s'ouvrait à l'image suivante. Les continents refermés à la

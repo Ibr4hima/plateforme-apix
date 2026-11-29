@@ -3,7 +3,7 @@
 // Sur iOS, dans Safari INTÉGRÉ à l'app (SFSafariViewController) : « OK » y
 // ramène, à la teinte de l'app. Sur Android, dans un onglet Chrome
 // personnalisé (Custom Tabs) : la barre aux couleurs de la page de l'app, le
-// titre du site, la flèche retour ramène à la fiche — l'onglet vit dans la
+// titre du site, la flèche retour ramène à la fiche – l'onglet vit dans la
 // tâche de l'app, pas dans une fenêtre à part des applications récentes.
 // Sans navigateur compatible, le lien part vers le navigateur par défaut.
 import * as WebBrowser from "expo-web-browser";

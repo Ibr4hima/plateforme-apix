@@ -30,7 +30,7 @@ export function HBarChart({ donnees, mini = false }: { donnees: any[]; mini?: bo
   const [dir,   setDir]   = useState("entrant");
 
   // d3 vit dans un chunk à part (lib/d3lazy) : le graphe l'attend lui-même,
-  // au lieu de compter sur une page qui pense à le faire — tracé sans lui, il
+  // au lieu de compter sur une page qui pense à le faire – tracé sans lui, il
   // faisait tomber l'écran entier.
   const d3Pret = useD3Pret();
   const draw = useCallback(() => {
