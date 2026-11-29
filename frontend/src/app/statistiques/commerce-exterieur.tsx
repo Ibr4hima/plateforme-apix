@@ -311,9 +311,9 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
         title={ouvrable ? `Voir le détail de « ${l.nom} »` : undefined}
         style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 8,
           cursor: ouvrable ? "pointer" : "default", transition: "background .12s",
-          background: epingle ? "var(--carte-douce)" : rang != null && rang % 2 === 0 ? "var(--carte-douce)" : "transparent" }}
+          background: epingle || (rang != null && rang % 2 === 0) ? "var(--zebre)" : "transparent" }}
         onMouseEnter={e => { if (ouvrable) e.currentTarget.style.background = "var(--bleu-voile)"; }}
-        onMouseLeave={e => { if (ouvrable) e.currentTarget.style.background = rang != null && rang % 2 === 0 ? "var(--carte-douce)" : "transparent"; }}>
+        onMouseLeave={e => { if (ouvrable) e.currentTarget.style.background = epingle || (rang != null && rang % 2 === 0) ? "var(--zebre)" : "transparent"; }}>
         <span style={{ width: 24, flexShrink: 0, display: "flex", alignItems: "center" }}>
           {rang != null && (
             <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
@@ -1160,7 +1160,7 @@ function TopPartenaires({ titre, lignes, total, couleur, montrerRegion, interval
         ? <p style={{ fontSize: 12, color: "var(--gris)", textAlign: "center", padding: "14px 0" }}>Aucun échange.</p>
         : lignes.map((l, i) => (
           <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0,
-            padding: "4px 8px", borderRadius: 8, background: i % 2 === 1 ? "var(--carte-douce)" : "transparent" }}>
+            padding: "4px 8px", borderRadius: 8, background: i % 2 === 1 ? "var(--zebre)" : "transparent" }}>
             <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20,
               borderRadius: 999, background: i < 3 ? couleur : "var(--sur-bleu)", color: i < 3 ? "var(--sur-bleu)" : "var(--gris)",
               fontSize: 10, fontWeight: 800, flexShrink: 0 }}>{i + 1}</span>

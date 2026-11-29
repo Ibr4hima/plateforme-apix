@@ -158,7 +158,7 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
     <div style={{ marginTop: 16 }} className="rap-eviter-coupure">
       <Carte titre={titre} tag={tag}>
         <div style={{ overflowX: "auto" as const }}>
-          <table className="rap-tableau" style={{ width: "100%", borderCollapse: "collapse" as const }}>
+          <table className="rap-tableau ds-zebre" style={{ width: "100%" }}>
             <thead>
               <tr>
                 <th style={{ ...ENT_RAP, width: 34, textAlign: "left" as const }}>#</th>
@@ -271,7 +271,7 @@ function TableauInvestissements({ rows, tag }: { rows: Investissement[]; tag?: s
     <div style={{ marginTop: 16 }} className="rap-eviter-coupure">
       <Carte titre="Classement des investissements annoncés" tag={tag}>
         <div style={{ overflowX: "auto" as const }}>
-          <table className="rap-tableau" style={{ width: "100%", borderCollapse: "collapse" as const }}>
+          <table className="rap-tableau ds-zebre" style={{ width: "100%" }}>
             <thead>
               <tr>
                 <th style={{ ...ENT_RAP, width: 34, textAlign: "left" as const }}>#</th>
@@ -400,7 +400,7 @@ function ClassementOuest({ zones, pays, tag }: {
               séparation n'écarte rien tant que `border-spacing` reste à zéro :
               le tableau se dessine exactement comme avant, à ceci près que la
               ligne épinglée peut porter son propre cadre. */}
-          <table className="rap-tableau" style={{ width: "100%", borderCollapse: "separate" as const,
+          <table className="rap-tableau ds-zebre" style={{ width: "100%", borderCollapse: "separate" as const,
             borderSpacing: 0 }}>
             <thead>
               <tr>
@@ -531,8 +531,7 @@ export default function RapportIde() {
         @media (max-width: 720px) { .rap-trio { grid-template-columns: 1fr; } }
         @media (max-width: 560px) { .rap-kpis { grid-template-columns: 1fr; } }
         /* La rangée sous le curseur se teinte, comme dans les tableaux de la charte. */
-        .rap-tableau tbody tr { transition: background-color .15s; }
-        .rap-tableau tbody tr:hover { background: var(--fond-creux); }
+        table.rap-tableau.ds-zebre > tbody > tr:hover > td { background-color: var(--fond-creux); }
         /* À l'impression, la page perd ses commandes et ses cartes cessent de
            se couper en deux entre deux feuilles. */
         @media print {

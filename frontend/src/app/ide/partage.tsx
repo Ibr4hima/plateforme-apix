@@ -497,11 +497,11 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
           </div>
 
           <div style={{ display: "flex", flexDirection: "column" as const, gap: 2 }}>
-            {affichees.map(r => {
+            {affichees.map((r, i) => {
               const pic = r.annee === anneePic;
               return (
                 <div key={r.annee} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 8px", borderRadius: 8,
-                  background: pic ? voile(accent, 8) : "transparent" }}>
+                  background: pic ? voile(accent, 8) : i % 2 ? "var(--zebre)" : "transparent" }}>
                   <span style={{ width: 34, fontSize: 11.5, fontWeight: pic ? 800 : 600, color: "var(--encre)", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{r.annee}</span>
                   <span style={{ width: largeurValeur, fontSize: 11.5, fontWeight: 800, color: accent, textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{fmt(r.valeur)}</span>
                   {(() => { const prec = precedentDe(r.annee); return (
@@ -603,9 +603,9 @@ export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }:
         {lignes.map((l, i) => {
           const zebre = i % 2 === 1;
           return (
-            <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 8, background: zebre ? "var(--carte-douce)" : "transparent", transition: "background 0.12s" }}
+            <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 8, background: zebre ? "var(--zebre)" : "transparent", transition: "background 0.12s" }}
               onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.05)"; }}
-              onMouseLeave={e => { e.currentTarget.style.background = zebre ? "var(--carte-douce)" : "transparent"; }}>
+              onMouseLeave={e => { e.currentTarget.style.background = zebre ? "var(--zebre)" : "transparent"; }}>
               <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "center", gap: 8 }}>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: l.couleur, flexShrink: 0 }} />
                 <span title={l.nom} style={{ fontSize: 12, fontWeight: 700, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{l.nom}</span>
@@ -731,8 +731,8 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
         <div style={{ overflowY:"auto" as const, flex:1, overflowX:"auto" as const }}>
           <table style={{ width:"100%", borderCollapse:"collapse" as const, fontSize:12 }}>
             <thead style={{ position:"sticky" as const, top:0, zIndex:2 }}>
-              <tr style={{ background:"var(--carte-douce)" }}>
-                <th style={{ padding:"12px 28px", textAlign:"left" as const, fontSize:9.5, fontWeight:800, color:"var(--gris-fort)", letterSpacing:"0.12em", textTransform:"uppercase" as const, position:"sticky" as const, left:0, background:"var(--carte-douce)", borderRight:"1px solid var(--bordure)", borderBottom:"1px solid var(--bordure-forte)", whiteSpace:"nowrap" as const, minWidth:170 }}>Indicateur</th>
+              <tr style={{ background:"var(--carte)" }}>
+                <th style={{ padding:"12px 28px", textAlign:"left" as const, fontSize:9.5, fontWeight:800, color:"var(--gris-fort)", letterSpacing:"0.12em", textTransform:"uppercase" as const, position:"sticky" as const, left:0, background:"var(--carte)", borderRight:"1px solid var(--bordure)", borderBottom:"1px solid var(--bordure-forte)", whiteSpace:"nowrap" as const, minWidth:170 }}>Indicateur</th>
                 {annees.map(a=><th key={a} style={{ padding:"12px 16px", fontSize:9.5, fontWeight:800, color:"var(--gris-fort)", letterSpacing:"0.12em", textAlign:"right" as const, minWidth:80, borderBottom:"1px solid var(--bordure-forte)" }}>{a}</th>)}
               </tr>
             </thead>
@@ -749,9 +749,12 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
                   </tr>
                   {SERIES.map((s,si)=>(
                     <tr key={`${pays.nom}-${s.dir}-${s.ind}`}
-                      style={{ borderBottom: si===SERIES.length-1?"1px solid var(--bordure)":"1px solid var(--filet)", background:"var(--carte)", transition:"background 0.1s" }}
+                      // Le dessin commun des tableaux : une ligne sur deux sur le
+                      // gris d'alternance, sans filet ; opaque (--zebre-plein),
+                      // parce que la colonne des libellés, collée, en hérite.
+                      style={{ background: si % 2 ? "var(--zebre-plein)" : "var(--carte)", transition:"background 0.1s" }}
                       onMouseEnter={e=>e.currentTarget.style.background="var(--fond-creux)"}
-                      onMouseLeave={e=>e.currentTarget.style.background="var(--carte)"}>
+                      onMouseLeave={e=>e.currentTarget.style.background = si % 2 ? "var(--zebre-plein)" : "var(--carte)"}>
                       <td style={{ padding:"13px 28px 13px 44px", position:"sticky" as const, left:0, background:"inherit", borderRight:"1px solid var(--bordure)", whiteSpace:"nowrap" as const }}>
                         <span style={{ fontSize:12, color:"var(--texte)", fontWeight:500 }}>{s.label}</span>
                       </td>
@@ -945,7 +948,7 @@ export function MiniModalKpi({ kpi, pays, famille, definition, onClose }: {
 
       {lignes.length > 1 && (
         <FicheRubrique titre="Évolution">
-          <table className="fiche-tableau">
+          <table className="fiche-tableau ds-zebre">
             <thead><tr><th>Année</th><th>Valeur</th>{nature && <th>{LIBELLE_ECART[nature]}</th>}</tr></thead>
             <tbody>
               {lignes.map(l => (
@@ -1723,15 +1726,13 @@ export function dateDuJour(): string {
 
 /** Une cellule de tableau de rapport. Douze pixels de côté, et non les seize
     des tableaux d'écran : un tableau de sept colonnes doit tenir sur une A4. */
-export const CEL = { fontSize: 12, color: "var(--texte)", padding: "12px 12px",
-  borderBottom: "1px solid var(--filet)" } as const;
+export const CEL = { fontSize: 12, color: "var(--texte)", padding: "12px 12px" } as const;
 
 /** L'en-tête de colonne des tableaux de rapport. LES DEUX RAPPORTS L'EMPLOIENT
     — projets et signaux —, et leurs tableaux se suivent d'un document à
     l'autre : deux définitions auraient divergé d'un demi-point de corps. */
 export const ENT_RAP = { fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)",
   letterSpacing: "0.12em", textTransform: "uppercase" as const, padding: "10px 12px",
-  background: "var(--carte-douce)", borderBottom: "1px solid var(--bordure-forte)",
   whiteSpace: "nowrap" as const } as const;
 
 /** Le nombre de lignes qu'un tableau de rapport montre avant dépliage. Dix :
@@ -2034,7 +2035,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
             <div style={{ display: "flex", alignItems: "center",
               gap: 8, padding: "4px 8px", borderRadius: 8,
               background: sen ? `${voile(accent, 7)}`
-                : i % 2 ? "rgb(var(--encre-rgb) / 0.018)" : "transparent",
+                : i % 2 ? "var(--zebre)" : "transparent",
               border: sen ? `1px solid ${voile(accent, 30)}` : "1px solid transparent",
               boxShadow: sen ? "0 1px 6px rgb(var(--ombre-rgb) / 0.10)" : "none" }}>
               <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>

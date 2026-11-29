@@ -110,7 +110,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
                     </div>
                   )}
                   <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderRadius: 8,
-                    background: sen ? fondSen : zebre ? "rgb(var(--encre-rgb) / 0.018)" : "transparent",
+                    background: sen ? fondSen : zebre ? "var(--zebre)" : "transparent",
                     border: sen ? "1px solid rgb(var(--bleu-rgb) / 0.30)" : "1px solid transparent" }}>
                     <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,

@@ -159,7 +159,7 @@ function MiniModalKpi({ kpi, pays, onClose }: { kpi: { ind: Indicateur; valeur: 
 
       {lignes.length > 1 && (
         <FicheRubrique titre="Évolution">
-          <table className="fiche-tableau">
+          <table className="fiche-tableau ds-zebre">
             <thead><tr><th>Année</th><th>Valeur</th>{avecEcarts && <th>{enPoints ? "Variation annuelle (en points)" : "Taux de variation annuel"}</th>}</tr></thead>
             <tbody>
               {lignes.map(l => (
@@ -238,8 +238,8 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
         <div style={{ overflowY: "auto", flex: 1, overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <thead style={{ position: "sticky", top: 0, zIndex: 2 }}>
-              <tr style={{ background: "var(--carte-douce)" }}>
-                <th style={{ padding: "12px 28px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", letterSpacing: "0.12em", textTransform: "uppercase", position: "sticky", left: 0, background: "var(--carte-douce)", borderRight: "1px solid var(--bordure)", borderBottom: "1px solid var(--bordure-forte)", whiteSpace: "nowrap", minWidth: 200 }}>Indicateur</th>
+              <tr style={{ background: "var(--carte)" }}>
+                <th style={{ padding: "12px 28px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", letterSpacing: "0.12em", textTransform: "uppercase", position: "sticky", left: 0, background: "var(--carte)", borderRight: "1px solid var(--bordure)", borderBottom: "1px solid var(--bordure-forte)", whiteSpace: "nowrap", minWidth: 200 }}>Indicateur</th>
                 {annees.map(a => <th key={a} style={{ padding: "12px 16px", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", letterSpacing: "0.12em", textAlign: "right", minWidth: 90, borderBottom: "1px solid var(--bordure-forte)" }}>{a}</th>)}
               </tr>
             </thead>
@@ -254,11 +254,17 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
                       </div>
                     </td>
                   </tr>
-                  {indicateurs.map((ind, si) => (
+                  {indicateurs.map((ind, si) => {
+                    // Le dessin commun des tableaux : un indicateur sur deux sur
+                    // le gris d'alternance, sans filet. Opaque (--zebre-plein) :
+                    // la colonne des libellés, collée à gauche, en hérite et doit
+                    // masquer ce qui défile dessous.
+                    const fondLigne = si % 2 ? "var(--zebre-plein)" : "var(--carte)";
+                    return (
                     <tr key={`${pays.id}-${ind.code}`}
-                      style={{ borderBottom: si === indicateurs.length - 1 ? "1px solid var(--bordure)" : "1px solid var(--filet)", background: "var(--carte)", transition: "background 0.1s" }}
+                      style={{ background: fondLigne, transition: "background 0.1s" }}
                       onMouseEnter={e => e.currentTarget.style.background = "var(--fond-creux)"}
-                      onMouseLeave={e => e.currentTarget.style.background = "var(--carte)"}>
+                      onMouseLeave={e => e.currentTarget.style.background = fondLigne}>
                       <td style={{ padding: "13px 28px 13px 44px", position: "sticky", left: 0, background: "inherit", borderRight: "1px solid var(--bordure)", whiteSpace: "nowrap" }}>
                         <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: 500 }}>{ind.libelle} <span style={{ color: "var(--gris)", fontSize: 11 }}>· {ind.unite}</span></span>
                       </td>
@@ -271,7 +277,8 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
                         );
                       })}
                     </tr>
-                  ))}
+                    );
+                  })}
                 </Fragment>
               ))}
             </tbody>
