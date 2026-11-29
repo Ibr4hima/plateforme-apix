@@ -45,8 +45,10 @@ export function sortContinents(conts: string[], sansAutre = false) {
  *  DES FICHES (« Destinations », « Secteurs ») : la classe fiche-puce, fond de
  *  carte, filet fin, coins à 6 px, texte encre. C'étaient des pastilles grises
  *  arrondies en gélule, d'un autre dessin que tout le reste de la page. */
+// Le texte de la période en gris ardoise (--ardoise, #546775), un ton sous
+// l'encre des étiquettes de série voisines.
 export function BadgePeriode({ children }: { children: React.ReactNode }) {
-  return <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{children}</span>;
+  return <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: "var(--ardoise)" }}>{children}</span>;
 }
 
 

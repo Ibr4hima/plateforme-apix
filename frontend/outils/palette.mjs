@@ -49,6 +49,9 @@ export const JETONS = {
   encre:        "#1a1a2e",
   texte:        "#4a5568",
   grisFort:     "#6b7280",
+  // Le texte des badges de période (« 2003 – 2026 ») des en-têtes d'analyse :
+  // un gris ardoise, bleuté, entre le texte courant et le gris fort.
+  ardoise:      "#546775",
   // Les légendes : un ton sous le texte secondaire, mais lisible – le gris
   // d'avant (#9aa5b4) ne donnait que 2,5:1 sur blanc.
   gris:         "#808a9b",

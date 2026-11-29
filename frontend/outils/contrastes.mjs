@@ -40,6 +40,7 @@ const PAIRES = [
   ["texte", "carte", 4.5, "texte courant sur carte"],
   ["texte", "fond", 4.5, "texte courant sur page"],
   ["gris-fort", "carte", 4.5, "texte secondaire sur carte"],
+  ["ardoise", "carte", 4.5, "badge de période sur carte"],
   ["gris", "carte", 4.5, "légende sur carte"],
   ["gris", "fond", 4.5, "légende sur page"],
   ["gris", "fond-creux", 4.5, "légende sur zone creuse"],
