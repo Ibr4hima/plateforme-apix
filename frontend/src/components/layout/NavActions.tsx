@@ -92,6 +92,7 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
   const [mounted, setMounted] = useState(false);
   const [pos, setPos] = useState<{ top: number; right: number; voile: number }>({ top: 0, right: 0, voile: 0 });
   const btnRef = useRef<HTMLButtonElement>(null);
+  const panneauRef = useRef<HTMLDivElement>(null);
   const userTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -113,11 +114,19 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
     const bandeau = btnRef.current?.closest("section, header, [data-bandeau]")?.getBoundingClientRect();
     setPos({ top: r.bottom + 10, right: Math.max(8, window.innerWidth - r.right), voile: flouTotal ? 0 : (bandeau ? Math.max(0, bandeau.bottom) : r.bottom + 6) });
   };
-  // Ouverture au survol ; fermeture quand on quitte le menu (grâce courte), au
-  // clic-extérieur (voile) ou à Échap.
-  const openUser  = () => { if (userTimeoutRef.current) clearTimeout(userTimeoutRef.current); majPos(); setUserOpen(true); };
-  const closeUser = () => { userTimeoutRef.current = setTimeout(() => { setUserOpen(false); setMenuModsOpen(false); }, 180); };
-  const fermer    = () => { if (userTimeoutRef.current) clearTimeout(userTimeoutRef.current); setUserOpen(false); setMenuModsOpen(false); };
+  // Ouverture au survol ; fermeture quand le pointeur n'est plus sur le menu
+  // (grâce courte, voir l'effet plus bas), au clic-extérieur (voile) ou à Échap.
+  const annulerFermeture = () => {
+    if (userTimeoutRef.current) { clearTimeout(userTimeoutRef.current); userTimeoutRef.current = null; }
+  };
+  const openUser  = () => { annulerFermeture(); majPos(); setUserOpen(true); };
+  // Une seule fermeture en attente à la fois : le pointeur qui continue de
+  // bouger hors du menu ne la repousse pas.
+  const closeUser = () => {
+    if (userTimeoutRef.current) return;
+    userTimeoutRef.current = setTimeout(() => { userTimeoutRef.current = null; setUserOpen(false); setMenuModsOpen(false); }, 180);
+  };
+  const fermer    = () => { annulerFermeture(); setUserOpen(false); setMenuModsOpen(false); };
   const openMods  = () => { if (modsTimeoutRef.current) clearTimeout(modsTimeoutRef.current); setMenuModsOpen(true); };
   const closeMods = () => { modsTimeoutRef.current = setTimeout(() => setMenuModsOpen(false), 150); };
 
@@ -130,6 +139,36 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
     window.addEventListener("resize", h);
     window.addEventListener("keydown", onKey);
     return () => { window.removeEventListener("scroll", h, true); window.removeEventListener("resize", h); window.removeEventListener("keydown", onKey); };
+  }, [userOpen]);
+
+  // LE MENU SE FERME DÈS QUE LE POINTEUR N'EST PLUS DESSUS – sur le bouton ou
+  // sur le panneau, sous-menu des modules compris –, QUEL QUE SOIT LE VOILE.
+  // La fermeture tenait aux sorties (mouseleave) du bouton et du panneau. Or
+  // le voile d'un flou total recouvre le bouton : sa sortie déclenchait une
+  // fermeture, le voile disparaissait, le bouton était de nouveau survolé…
+  // ce qui faisait clignoter le menu, et l'on avait donc retiré cette sortie
+  // sur ces pages. Le menu restait alors ouvert dès qu'on quittait le bouton
+  // sans passer par le panneau. On suit désormais la position du pointeur
+  // pendant que le menu est ouvert : le bouton se repère à sa place à l'écran,
+  // même sous le voile ; le panneau et son sous-menu, à leur contenu. Un
+  // pointeur qui sort de la fenêtre ferme aussi le menu. Le toucher n'a pas de
+  // survol : on ferme en touchant le voile, comme avant.
+  useEffect(() => {
+    if (!userOpen) return;
+    const surLeMenu = (e: PointerEvent) => {
+      const cible = e.target as Node | null;
+      if (cible && panneauRef.current?.contains(cible)) return true;
+      const r = btnRef.current?.getBoundingClientRect();
+      return !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    const suivre = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      if (surLeMenu(e)) annulerFermeture(); else closeUser();
+    };
+    const sortie = (e: MouseEvent) => { if (!e.relatedTarget) closeUser(); };
+    window.addEventListener("pointermove", suivre, true);
+    document.addEventListener("mouseout", sortie);
+    return () => { window.removeEventListener("pointermove", suivre, true); document.removeEventListener("mouseout", sortie); };
   }, [userOpen]);
 
   // L'icône hérite du bouton (classe nav-cmd) : c'est lui qui change de ton.
@@ -147,10 +186,9 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
           <span className="material-symbols-outlined" style={{ fontSize: Math.round(taille * 0.5), fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24", lineHeight: 1 }}>home</span>
         </Link>
       )}
-      {/* Menu hub (ouverture au survol / au clic). En flou total, le voile
-          recouvre le bouton : on n'attache pas la fermeture au mouseleave du
-          conteneur (sinon clignotement) – fermeture au clic-voile / Échap. */}
-      <div style={{ position: "relative" }} onMouseEnter={openUser} onMouseLeave={flouTotal ? undefined : closeUser}>
+      {/* Menu hub : ouverture au survol ou au clic ; la fermeture suit le
+          pointeur (voir l'effet plus haut). */}
+      <div style={{ position: "relative" }} onMouseEnter={openUser}>
         <button ref={btnRef} onClick={() => { majPos(); userOpen ? fermer() : setUserOpen(true); }} title="Menu" aria-label="Menu"
           className={cmd} data-actif={userOpen ? "1" : undefined} style={boutonStyle(taille)}>
           <span className="material-symbols-outlined" style={{ fontSize: Math.round(taille * 0.56), fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24", lineHeight: 1 }}>{userOpen ? "menu_open" : "menu"}</span>
@@ -162,7 +200,7 @@ export default function NavActions({ flouFond = false, flouTotal = false, home =
         <>
           <div onClick={fermer}
             style={{ position: "fixed", top: pos.voile, left: 0, right: 0, bottom: 0, zIndex: 1000, background: flou ? "rgb(var(--encre-rgb) / 0.16)" : "transparent", backdropFilter: flou ? "blur(4px)" : "none", WebkitBackdropFilter: flou ? "blur(4px)" : "none", animation: flou ? "apixFadeIn 0.18s ease" : "none" }} />
-          <div className="apix-menu-pop" onMouseEnter={openUser} onMouseLeave={closeUser}
+          <div ref={panneauRef} className="apix-menu-pop" onMouseEnter={openUser}
             style={{ position: "fixed", top: pos.top, right: pos.right, width: 280, background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 8, padding: 6, boxShadow: "var(--ombre-2)", zIndex: 1001, transformOrigin: "top right" }}>
 
             {/* En-tête compte */}
