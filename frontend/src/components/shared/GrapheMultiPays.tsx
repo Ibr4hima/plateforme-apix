@@ -13,7 +13,8 @@
 //  - une grille de filets pleins très clairs, des graduations grises écrites en
 //    entier sous 10 000, la ligne de zéro un cran plus marquée ;
 //  - le dernier point marqué, sa valeur écrite au bout de la courbe ; quand
-//    deux étiquettes se chevauchent, elles s'écartent, reliées à leur point ;
+//    deux étiquettes se chevauchent, elles s'écartent ; dans un graphe de
+//    comparaison, chacune est écrite dans la couleur de sa courbe ;
 //  - au survol, un filet vertical aimanté à l'année, un point par série et une
 //    infobulle sombre : l'année, la valeur, la variation sur l'année d'avant ;
 //  - des barres fines (24 px au plus), arrondies à leur bout, carrées sur la
@@ -38,6 +39,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef } from 
 import type { Selection } from "d3";
 import { d3, useD3Pret } from "@/lib/d3lazy";
 import { fmtCompact } from "@/lib/format";
+import { texteSerie } from "@/lib/couleurs";
 import { showD3Tooltip as montrerTooltip, hideD3Tooltip as cacherTooltip } from "@/components/charts/outilsTooltip";
 import type { ExporteurGraphe } from "@/components/charts/outilsExport";
 
@@ -366,25 +368,36 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
         });
 
         // La valeur au bout de chaque courbe. Deux étiquettes trop proches
-        // s'écartent – sans quitter le panneau –, et un trait fin relie
-        // celle qui a bougé à son point.
+        // s'écartent – sans quitter le panneau.
+        //
+        // PLUS DE TRAIT DE RAPPEL. Un trait gris reliait l'étiquette déplacée
+        // à son point ; quand plusieurs courbes finissaient au même endroit
+        // (trois à 0 $), trois « 0 $ » s'empilaient, reliés au même point par
+        // des traits qui ne disaient pas à qui était quoi. Dans un graphe de
+        // comparaison, l'étiquette prend désormais la couleur de sa courbe (sa
+        // version « texte », lisible sur blanc) ; et des courbes qui finissent
+        // au même point, à la même valeur, n'en ont qu'une, à l'encre.
         if (!etiquettesFin) return;
-        const items = idx.filter(i => !visibles[i].dash && dernieres[i]).map(i => {
+        const comparaison = idx.length > 1;
+        const bruts = idx.filter(i => !visibles[i].dash && dernieres[i]).map(i => {
           const f = dernieres[i];
-          return { x: x(f.annee), yPoint: y(f.valeur), y: y(f.valeur), texte: fmtV(f.valeur) };
-        }).sort((a, b) => a.y - b.y);
+          return { x: x(f.annee), yPoint: y(f.valeur), y: y(f.valeur), texte: fmtV(f.valeur),
+            couleur: comparaison ? texteSerie(visibles[i].couleur) : "var(--encre)" };
+        });
+        const items: typeof bruts = [];
+        bruts.forEach(it => {
+          const meme = items.find(o => o.texte === it.texte && Math.abs(o.yPoint - it.yPoint) < 1 && Math.abs(o.x - it.x) < 1);
+          if (meme) meme.couleur = "var(--encre)"; else items.push({ ...it });
+        });
+        items.sort((a, b) => a.y - b.y);
         const PAS = 14, [bas, haut] = y.range();
         for (let j = 1; j < items.length; j++) if (items[j].y - items[j - 1].y < PAS) items[j].y = items[j - 1].y + PAS;
         const debord = items.length ? items[items.length - 1].y - bas : 0;
         if (debord > 0) items.forEach(it => { it.y -= debord; });
         items.forEach(it => { it.y = Math.max(haut - 4, it.y); });
         items.forEach(it => {
-          const xT = it.x + 10;
-          if (Math.abs(it.y - it.yPoint) > 3)
-            svg.append("path").attr("d", `M${it.x + 5},${it.yPoint}L${xT - 3},${it.y}`)
-              .style("fill", "none").style("stroke", "var(--bordure-forte)").attr("stroke-width", 1);
-          svg.append("text").attr("x", xT).attr("y", it.y).attr("dy", "0.32em")
-            .attr("font-size", tailleFin).attr("font-weight", 600).style("fill", "var(--encre)").style("font-variant-numeric", "tabular-nums")
+          svg.append("text").attr("x", it.x + 10).attr("y", it.y).attr("dy", "0.32em")
+            .attr("font-size", tailleFin).attr("font-weight", 600).style("fill", it.couleur).style("font-variant-numeric", "tabular-nums")
             .text(it.texte);
         });
       });
