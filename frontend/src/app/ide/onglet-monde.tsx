@@ -89,7 +89,7 @@ function TableauTopPays({ titre, rows, annees, annee, onAnnee, chargement }: {
                     boxShadow: sen ? "0 1px 6px rgb(var(--ombre-rgb) / 0.10)" : "none", transition: "background 0.12s" }}
                     onMouseEnter={e => { if (!sen) e.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.05)"; }}
                     onMouseLeave={e => { if (!sen) e.currentTarget.style.background = zebre ? "var(--carte-douce)" : "transparent"; }}>
-                    <span style={{ width: 22, flexShrink: 0 }}>
+                    <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
                       <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
                         background: sen ? "var(--bleu-action)" : podium ? "var(--bleu-action)" : "var(--fond-creux)", color: sen || podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: 10, fontWeight: 800 }}>{rang}</span>
                     </span>

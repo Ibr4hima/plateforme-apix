@@ -866,7 +866,7 @@ function TableauPartenairesRessources({ partenaires, ressources, accent, epingle
                 </button>
               </td>
               <td style={{ padding: "7px 6px 7px 4px", borderBottom: bordure }}>
-                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: "50%",
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: "50%",
                   background: podium ? accent.trait : "var(--sur-bleu)", color: podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: rang > 99 ? 9 : 10.5, fontWeight: 800 }}>{rang}</span>
               </td>
               <td style={{ padding: "7px 10px", borderBottom: bordure }}>

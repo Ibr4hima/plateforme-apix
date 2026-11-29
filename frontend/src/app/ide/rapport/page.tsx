@@ -441,7 +441,7 @@ function ClassementOuest({ zones, pays, tag }: {
                         sous les yeux. C'est parce que la zone est rendue en
                         entier qu'il reste vrai d'un tri à l'autre. */}
                     <td style={{ ...CEL, padding: "8px 12px", ...encadre("debut") }}>
-                      <span style={{ display: "inline-flex", alignItems: "center",
+                      <span style={{ display: "flex", width: "fit-content", alignItems: "center",
                         justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px",
                         borderRadius: 10, fontSize: 10, fontWeight: 800,
                         background: ici || k < 3 ? "var(--bleu)" : "var(--bleu-voile)",
