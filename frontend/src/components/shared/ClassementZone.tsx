@@ -119,7 +119,6 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
                     <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "center", gap: 7 }}>
                       <DrapeauPays iso={r.code_iso2} nom={r.pays} taille={14} />
                       <span title={r.pays} style={{ fontSize: 12, fontWeight: sen ? 800 : 650, color: sen ? "var(--bleu)" : "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.pays}</span>
-                      {sen && horsTop && <span className="classement-zone-rang" style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.10)", padding: "2px 7px", borderRadius: 999, flexShrink: 0, whiteSpace: "nowrap" }}>{rang}ᵉ DU CLASSEMENT</span>}
                     </span>
                     <span className="ds-donnee" style={{ width: 68, fontSize: 11.5, fontWeight: 800, color: "var(--bleu)", textAlign: "right", flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{fmtMUSD(r.valeur)}</span>
                     <span style={{ width: 40, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right", flexShrink: 0 }}>

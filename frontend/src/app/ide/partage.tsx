@@ -1950,13 +1950,11 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
   /** Le nom de la ligne à mettre en évidence — le Sénégal, sur un rapport lu
    *  depuis Dakar.
    *
-   *  DEUX CAS, ET LE DESSIN LES DISTINGUE. Quand la ligne figure dans le haut
-   *  du classement, elle est simplement soulignée : pastille de rang pleine,
-   *  nom en bleu, cadre léger. Quand elle vient du fond — le service l'ajoute
-   *  alors à la liste, hors des dix premiers — un filet pointillé marque la
-   *  coupure et une étiquette dit le rang en toutes lettres. « Absent du haut
-   *  du classement » et « quatorzième sur seize » ne s'équivalent pas, et seul
-   *  le second est une information. */
+   *  Elle est soulignée : pastille de rang pleine, nom en bleu, cadre léger.
+   *  Quand elle vient du fond — le service l'ajoute alors à la liste, hors
+   *  des dix premiers — un filet pointillé marque en plus la coupure ; son
+   *  rang se lit dans sa pastille, comme sur toutes les lignes, sans être
+   *  répété en toutes lettres à côté du nom. */
   epingle?: string;
   /** Ce que la colonne chiffrée dénombre.
    *
@@ -2053,15 +2051,6 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
                     ? { lineHeight: 1.35 }
                     : { overflow: "hidden", textOverflow: "ellipsis",
                         whiteSpace: "nowrap" as const }) }}>{r.nom}</span>
-                {/* L'ÉTIQUETTE NE PARAÎT QU'APRÈS UNE COUPURE. Dans le haut du
-                    classement, la pastille de rang la rend inutile — elle
-                    répéterait un nombre lu deux centimètres à gauche. */}
-                {sen && saut && (
-                  <span style={{ fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em",
-                    color: accent, background: `${voile(accent, 10)}`, padding: "2px 7px",
-                    borderRadius: 999, flexShrink: 0, whiteSpace: "nowrap" as const }}>
-                    {rang}ᵉ DU CLASSEMENT</span>
-                )}
               </span>
               {colonneDetail && (
                 <span title={r.detail ?? undefined} style={{ flex: 1, minWidth: 0, fontSize: 12,
@@ -2074,21 +2063,12 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
               <span style={{ width: 40, fontSize: 11.5, fontWeight: 800, color: accent,
                 textAlign: "right" as const, flexShrink: 0,
                 fontVariantNumeric: "tabular-nums" }}>{fmtNombre(r.nb)}</span>
-              {/* LA BARRE CÈDE SA PLACE À L'ÉTIQUETTE, sur cette ligne-là
-                  seulement. Ces cartes tiennent sur un tiers de page : le nom,
-                  l'étiquette et la barre n'y tiennent pas ensemble, et c'est le
-                  NOM qui se faisait rogner — une ligne épinglée sans pays
-                  lisible ne sert à rien. La barre est ce qu'on sacrifie : à la
-                  treizième place elle ne vaut qu'un trait de trois pixels, que
-                  le nombre à côté dit déjà mieux. */}
-              {!(sen && saut) && (
-                <div style={{ width: "24%", height: 7, background: "var(--bleu-voile)",
-                  borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
-                  <div style={{ height: "100%", borderRadius: 99, background: accent,
-                    opacity: sen ? 1 : podium ? 0.9 : 0.55,
-                    width: `${Math.min(100, Math.max(3, r.nb / sommet * 100))}%` }} />
-                </div>
-              )}
+              <div style={{ width: "24%", height: 7, background: "var(--bleu-voile)",
+                borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
+                <div style={{ height: "100%", borderRadius: 99, background: accent,
+                  opacity: sen ? 1 : podium ? 0.9 : 0.55,
+                  width: `${Math.min(100, Math.max(3, r.nb / sommet * 100))}%` }} />
+              </div>
             </div>
             </Fragment>
           );
