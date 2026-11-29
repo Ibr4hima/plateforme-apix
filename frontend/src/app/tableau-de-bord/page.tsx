@@ -140,7 +140,7 @@ function TopTable({ rows, couleur = BLEU, fmt = (v: number) => nf(v), colNom = "
             onMouseEnter={(e) => { e.currentTarget.style.background = "var(--fond-creux)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
             <td style={{ padding: "13px 16px" }}>
-              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: 999, background: i < 3 ? couleur : "var(--bleu-voile)", color: i < 3 ? "var(--sur-bleu)" : "var(--texte)", fontSize: 10, fontWeight: 800 }}>{i + 1}</span>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: 999, background: i < 3 ? couleur : "var(--bleu-voile)", color: i < 3 ? "var(--sur-bleu)" : "var(--texte)", fontSize: 10, fontWeight: 800 }}>{i + 1}</span>
             </td>
             <td style={{ padding: "13px 16px", fontWeight: 650, color: ENCRE, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 220 }}>
               {drapeaux && <span style={{ marginRight: 7, display: "inline-flex", verticalAlign: "middle" }}><DrapeauPays iso={r.iso2} nom={r.nom} taille={14} /></span>}{r.nom}

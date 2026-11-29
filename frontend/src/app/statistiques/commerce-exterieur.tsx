@@ -314,7 +314,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
           background: epingle ? "var(--carte-douce)" : rang != null && rang % 2 === 0 ? "var(--carte-douce)" : "transparent" }}
         onMouseEnter={e => { if (ouvrable) e.currentTarget.style.background = "var(--bleu-voile)"; }}
         onMouseLeave={e => { if (ouvrable) e.currentTarget.style.background = rang != null && rang % 2 === 0 ? "var(--carte-douce)" : "transparent"; }}>
-        <span style={{ width: 24, flexShrink: 0 }}>
+        <span style={{ width: 24, flexShrink: 0, display: "flex", alignItems: "center" }}>
           {rang != null && (
             <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
               background: podium ? couleur : "var(--sur-bleu)", color: podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: 10, fontWeight: 800 }}>{rang}</span>

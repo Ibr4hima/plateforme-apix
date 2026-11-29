@@ -1740,9 +1740,14 @@ export const ENT_RAP = { fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort
 export const FENETRE_RAPPORT = 10;
 
 /** Le rang d'une ligne de tableau — la pastille des classements en liste, pour
-    que le podium se repère de la même façon dans toute la plateforme. */
+    que le podium se repère de la même façon dans toute la plateforme.
+ *
+ *  UN BLOC, PAS UNE BOÎTE EN LIGNE. En ligne, la pastille se posait sur la
+ *  ligne de base du texte de sa cellule et tombait sous le centre de la
+ *  rangée ; en bloc (à la largeur de son contenu), c'est la cellule qui la
+ *  centre, comme le texte des cellules voisines. */
 export const PastilleRang = ({ n }: { n: number }) => (
-  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center",
+  <span style={{ display: "flex", width: "fit-content", alignItems: "center", justifyContent: "center",
     minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10, fontSize: 10, fontWeight: 800,
     background: n <= 3 ? "var(--bleu)" : "var(--bleu-voile)",
     color: n <= 3 ? "var(--sur-bleu)" : "var(--texte)" }}>{n}</span>
@@ -2032,7 +2037,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
                 : i % 2 ? "rgb(var(--encre-rgb) / 0.018)" : "transparent",
               border: sen ? `1px solid ${voile(accent, 30)}` : "1px solid transparent",
               boxShadow: sen ? "0 1px 6px rgb(var(--ombre-rgb) / 0.10)" : "none" }}>
-              <span style={{ width: 22, flexShrink: 0 }}>
+              <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
                 <span style={{ display: "inline-flex", alignItems: "center",
                   justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px",
                   borderRadius: 10, fontSize: 10, fontWeight: 800,
