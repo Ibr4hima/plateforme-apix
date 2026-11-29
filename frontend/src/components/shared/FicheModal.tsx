@@ -302,13 +302,11 @@ export function FicheGrille({ children }: { children: React.ReactNode }) {
 }
 
 // ── Bloc libellé ──────────────────────────────────────────────────────────────
-// Le bleu des fiches KPI : un fond à 4 % et un filet à 10 %. Assez pour poser
-// le champ, assez discret pour que la valeur reste le premier plan – et le
-// MÊME bleu d'un bout à l'autre de la plateforme, fiches de données comme
-// fiches d'entité.
+// Le fond du bloc des chiffres des fiches (fiche-chiffre) : gris très clair,
+// sans filet, coins à 6 px – le même bloc d'un bout à l'autre de la
+// plateforme. Il était bleuté et bordé d'un filet.
 export const FICHE_BLOC: React.CSSProperties = {
-  background: "rgb(var(--bleu-rgb) / 0.04)",
-  border: "1px solid rgb(var(--bleu-rgb) / 0.10)",
+  background: "var(--carte-douce)",
   borderRadius: 6,
 };
 
@@ -366,8 +364,8 @@ export function FicheDocs({ fichiers, hrefDe }: { fichiers: any[]; hrefDe: (f: a
         {fichiers.map((f: any) => (
           <LienDocument key={f.id} href={hrefDe(f)} titre={f.titre || f.fichier_nom || f.nom || "Document"}
             style={{ ...FICHE_BLOC, display: "flex", alignItems: "center", gap: 8, padding: "10px 13px", textDecoration: "none", transition: "background 0.15s" }}
-            onMouseEnter={ev => (ev.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.10)")}
-            onMouseLeave={ev => (ev.currentTarget.style.background = "rgb(var(--bleu-rgb) / 0.04)")}>
+            onMouseEnter={ev => (ev.currentTarget.style.background = "var(--fond-creux)")}
+            onMouseLeave={ev => (ev.currentTarget.style.background = "var(--carte-douce)")}>
             <FileText size={13} style={{ color: "var(--bleu)", flexShrink: 0 }} />
             <span style={{ fontSize: 12.5, color: "var(--bleu)", fontWeight: 600 }}>{f.titre || f.fichier_nom || f.nom || "Document"}</span>
           </LienDocument>
