@@ -10,6 +10,7 @@ from app.api.routes import (
     assistant, lexique, nace, fdi, fdi_captures, fdi_projets, fdi_public, fdi_signaux,
     fdi_signaux_public,
     fdi_fiche_pays,
+    documents,
 )
 from contextlib import asynccontextmanager
 import logging
@@ -224,6 +225,7 @@ app.include_router(fdi_public.router,           prefix=settings.API_PREFIX)
 app.include_router(fdi_signaux.router,          prefix=settings.API_PREFIX)
 app.include_router(fdi_signaux_public.router,   prefix=settings.API_PREFIX)
 app.include_router(fdi_fiche_pays.router,       prefix=settings.API_PREFIX)
+app.include_router(documents.router,            prefix=settings.API_PREFIX)
 
 @app.get("/")
 async def root():

@@ -1,0 +1,203 @@
+"""La fiche pays en PDF : les nombres à la française, la mise en forme des
+données (sans base), la composition Typst et la route qui sert le fichier."""
+from datetime import date
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.documents import format_fr as f
+from app.documents.fiche_pays import composer, rendre
+
+FINE, INS = " ", " "
+
+
+# ─── Les nombres, comme à l'écran ────────────────────────────────────────────
+
+@pytest.mark.parametrize("v, attendu", [
+    (1.93e9, f"1,93{INS}Md{INS}$"),
+    (640e3, f"640{INS}k{INS}$"),          # 0,64 M $ passe à l'unité inférieure
+    (999.7e6, f"1{INS}Md{INS}$"),         # le palier se franchit à 999,5
+    (18.55e6, f"18,6{INS}M{INS}$"),       # trois chiffres significatifs, arrondi au plus proche
+    (-4.25e9, f"−4,25{INS}Md{INS}$"),
+    (None, "–"),
+])
+def test_usd(v, attendu):
+    assert f.usd(v) == attendu
+
+
+def test_nombre_milliers_et_arrondi():
+    assert f.nombre(1234567) == f"1{FINE}234{FINE}567"
+    assert f.nombre(0.125, 2) == "0,13"   # au plus proche, pas au pair
+    assert f.nombre(-0.004, 2) == "0"      # un négatif effacé par l'arrondi
+
+
+@pytest.mark.parametrize("part, attendu", [
+    (0.123, f"12,3{FINE}%"),
+    (0.0003, f"0,03{FINE}%"),             # et non « 0,0 % », qui la ferait nulle
+    (0.00001, f"<{INS}0,01{FINE}%"),
+])
+def test_pourcentage(part, attendu):
+    assert f.pourcentage(part) == attendu
+
+
+def test_selon_unite():
+    assert f.selon_unite(18_501_984, "habitants") == f"18,5{INS}M{INS}hab."
+    assert f.selon_unite(196_722, "km²") == f"196{FINE}722{INS}km²"
+    assert f.selon_unite(4.1, "%") == f"+4,1{FINE}%"
+    assert f.selon_unite(1751.16, "USD", "pib_hab") == f"1{FINE}751,16{INS}$"
+
+
+def test_dates():
+    assert f.date_longue("2010-07-01") == f"1er{INS}juillet 2010"
+    assert f.periode("2024-03") == f"mars{INS}2024"
+    assert f.periode("2019") == "2019"
+
+
+# ─── La mise en forme des données ────────────────────────────────────────────
+
+SEN, FRA = 157, 64
+
+
+def brut(fdi=True):
+    """Les réponses des services de la Fiche Pays pour Sénégal × France."""
+    return {
+        "senegal_id": SEN,
+        "comparaison": {
+            "pays": [{"id": SEN, "nom": "Sénégal", "code_iso3": "SEN", "code_iso2": "SN"},
+                     {"id": FRA, "nom": "France", "code_iso3": "FRA", "code_iso2": "FR"}],
+            "indicateurs": [
+                {"code": "population", "libelle": "Population", "unite": "habitants", "categorie": "Démographie"},
+                {"code": "croissance_pib", "libelle": "Croissance du PIB", "unite": "%", "categorie": "Économie"},
+                {"code": "balance_services", "libelle": "Balance des services", "unite": "USD",
+                 "categorie": "Commerce extérieur"},
+            ],
+            "valeurs": {
+                str(SEN): {"population": {"valeur": 18.5e6, "annee": 2024},
+                           "balance_services": {"valeur": -1.41e9, "annee": 2023}},
+                str(FRA): {"population": {"valeur": 68.4e6, "annee": 2024},
+                           "balance_services": {"valeur": 34e9, "annee": 2023}},
+            },
+        },
+        "flux": {str(SEN): {"entrant": {"valeur": 2.64e9, "annee": 2024}},
+                 str(FRA): {"entrant": {"valeur": 18.4e9, "annee": 2024}}},
+        "stock": {},
+        "bilateral": {
+            "a_vers_b": 300e6, "b_vers_a": 1.3e9, "annee_min": 2022, "annee_max": 2024,
+            "par_annee": [{"annee": 2022, "a_vers_b": 90e6, "b_vers_a": 400e6},
+                          {"annee": 2023, "a_vers_b": 100e6, "b_vers_a": 430e6},
+                          {"annee": 2024, "a_vers_b": 110e6, "b_vers_a": 470e6}],
+            "a_vers_b_dependance": 0.0003, "b_vers_a_dependance": 0.135,
+            "a_vers_b_ressources": [{"ressource": f"Produit {i}", "valeur": 30e6} for i in range(10)],
+            "b_vers_a_ressources": [{"ressource": "Céréales", "valeur": 1.3e9}],
+            "groupements_communs": [{"code": "OIF", "nom": "Organisation internationale de la Francophonie"}],
+            "accords": [{"type_accord": "tbi", "titre": "Sénégal x France", "reference": "TBI-1",
+                         "date_signature": "2007-07-26", "date_entree_vigueur": "2010-07-01"}],
+        },
+        "fdi": {
+            "projets": [
+                {"entreprise": "Petit", "capex_musd": 5.0, "emplois": 10, "periode": "2020-01"},
+                {"entreprise": "Inconnu", "capex_musd": None, "emplois": None, "periode": "2024-02"},
+                {"entreprise": "Grand", "capex_musd": 206.0, "emplois": 57, "periode": "2019-01"},
+            ],
+            "signaux": [{"entreprise": "Signal", "capex_musd": None, "funding_musd": 4.35, "periode": "2015-11",
+                         "destinations": [{"libelle": "Afrique"}, {"libelle": "Nigeria"}]}],
+        } if fdi else None,
+    }
+
+
+def test_composer_senegal_x_partenaire():
+    d = composer(brut(), date(2026, 11, 29))
+    assert d["duo"] == "Sénégal × France"
+    assert d["a"]["drapeau"] == "/ressources/drapeaux/sn.svg"
+    # Les chiffres clés d'une fiche « Sénégal × X » viennent du relevé fDi
+    assert [c["libelle"] for c in d["chiffres"]] == [
+        "Montant des investissements", "Signaux d'investissement", "Emplois créés", "Échanges bilatéraux"]
+    assert d["chiffres"][0]["valeur"] == f"211{INS}M{INS}$"
+    assert d["chiffres"][0]["note"] == "France → Sénégal"
+    # L'IDE ouvre le tableau ; la croissance du PIB n'y figure pas
+    assert [c["nom"] for c in d["indicateurs"]] == [
+        "Investissements directs étrangers", "Démographie", "Commerce extérieur"]
+    flux = d["indicateurs"][0]["lignes"][0]
+    assert flux["mene"] == 1 and flux["barre"] == pytest.approx([2.64 / 18.4, 1.0])
+    # Pas de barre de longueur pour une valeur négative
+    assert d["indicateurs"][2]["lignes"][0]["barre"] is None
+    # Les accords, avec leur statut du jour
+    assert d["accords"][0]["statut"] == "en_vigueur"
+    assert d["accords"][0]["titre"] == "Traité bilatéral d'investissement · Sénégal × France"
+
+
+def test_composer_echanges():
+    e = composer(brut(), date(2026, 11, 29))["echanges"]
+    assert e["periode"] == "2022–2024"
+    assert e["ab"]["note"] == f"Part de marché : 0,03{FINE}%"
+    assert e["balance"]["faveur"] == 1 and e["balance"]["montant"] == f"+1{INS}Md{INS}$"
+    # Huit produits, puis le reste en une ligne
+    assert len(e["composition"]["ab"]["lignes"]) == 8
+    assert e["composition"]["ab"]["reste"].startswith("et 2 autres produits")
+    # La courbe : graduations rondes, de 0 au sommet
+    graduations = e["courbe"]["graduations"]
+    assert graduations[0] == {"y": 0, "texte": "0"} and graduations[-1]["y"] == pytest.approx(1)
+
+
+def test_composer_fdi_trie_par_montant():
+    fdi = composer(brut(), date(2026, 11, 29))["fdi"]
+    assert [l["entreprise"] for l in fdi["projets"]["lignes"]] == ["Grand", "Petit", "Inconnu"]
+    assert fdi["signaux"]["lignes"][0]["destination"] == "Afrique (+1)"
+    assert fdi["origine"] == 1   # la France est le second pays du duo, en orange
+
+
+def test_composer_sans_senegal():
+    b = brut(fdi=False)
+    b["senegal_id"] = 999
+    d = composer(b, date(2026, 11, 29))
+    assert d["fdi"] is None
+    assert d["chiffres"][0]["libelle"] == "Échanges bilatéraux"
+
+
+# ─── Le PDF ──────────────────────────────────────────────────────────────────
+
+def test_rendre_un_pdf():
+    pdf = rendre(composer(brut(), date(2026, 11, 29)))
+    assert pdf.startswith(b"%PDF")
+    assert len(pdf) > 20_000
+
+
+def test_seules_les_polices_de_la_charte():
+    """Un signe absent des polices de la charte ferait appel, sans un mot, aux
+    polices de secours de Typst (Libertinus, DejaVu) : le PDF n'en contient
+    aucune."""
+    import re
+    pdf = rendre(composer(brut(), date(2026, 11, 29)))
+    polices = {p.decode() for p in re.findall(rb"/BaseFont\s*/[A-Z]{6}\+([A-Za-z-]+)", pdf)}
+    assert polices and all(p.startswith(("Raleway-", "Anton-", "Exo-")) for p in polices), polices
+
+
+def test_signets():
+    """Chaque partie est un signet du PDF."""
+    pdf = rendre(composer(brut(), date(2026, 11, 29)))
+    assert b"/Outlines" in pdf
+    assert "01 Synthèse".encode("utf-16-be").hex().upper().encode() in pdf.upper()
+
+
+def test_route(monkeypatch):
+    from app.api.routes import documents
+    from app.core.database import get_db
+
+    async def lire_factice(db, a, b):
+        return brut()
+
+    monkeypatch.setattr(documents, "lire", lire_factice)
+    app = FastAPI()
+    app.include_router(documents.router)
+    app.dependency_overrides[get_db] = lambda: None
+    with TestClient(app) as client:
+        r = client.get("/documents/fiche-pays?pays=157,64")
+        assert r.status_code == 200
+        assert r.headers["content-type"] == "application/pdf"
+        assert r.content.startswith(b"%PDF")
+        disposition = r.headers["content-disposition"]
+        assert 'filename="Fiche pays Senegal - France.pdf"' in disposition
+        assert "filename*=UTF-8''Fiche%20pays%20S%C3%A9n%C3%A9gal%20-%20France.pdf" in disposition
+        assert client.get("/documents/fiche-pays?pays=157").status_code == 400
+        assert client.get("/documents/fiche-pays?pays=157,157").status_code == 400
