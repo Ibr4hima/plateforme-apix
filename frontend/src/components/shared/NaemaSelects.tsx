@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { X, ChevronDown, ChevronUp, Filter } from "lucide-react";
 import { useNaema } from "@/lib/referentiels";
 import { voile } from "@/lib/couleurs";
+import { ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 import { API_BASE } from "@/lib/api";
 
@@ -196,9 +197,9 @@ export function NaemaCascadeMulti({
             Filtrer par activité NAEMA
           </span>
           {totalSelection > 0 && (
-            <span style={{ fontSize: 11, fontWeight: 700, color: "var(--orange)", background: "rgb(var(--orange-rgb) / 0.12)", padding: "2px 8px", borderRadius: 999 }}>
+            <ValeurEntete couleur="var(--orange)">
               {totalSelection} filtre{totalSelection > 1 ? "s" : ""}
-            </span>
+            </ValeurEntete>
           )}
         </div>
         {totalSelection > 0 && (

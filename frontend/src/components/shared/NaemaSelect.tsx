@@ -14,6 +14,7 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNaema } from "@/lib/referentiels";
 import { voile } from "@/lib/couleurs";
+import { ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 import { API_BASE } from "@/lib/api";
 
@@ -47,7 +48,7 @@ function ColSection({ title, color, children, open, onToggle, count }: { title:s
         style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", padding:"8px 10px", background:count>0?voile(color, 3):"var(--carte)", border:`1px solid ${count>0?voile(color, 19):"var(--bordure-forte)"}`, borderRadius:8, cursor:"pointer", marginBottom:open?4:0, transition:"all 0.15s" }}>
         <div style={{ display:"flex", alignItems:"center", gap:6 }}>
           <span style={{ fontSize:11, fontWeight:700, color:count>0?color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.08em" }}>{title}</span>
-          {count>0 && <span style={{ fontSize:10, fontWeight:700, color, background:voile(color, 8), padding:"1px 6px", borderRadius:999 }}>{count}</span>}
+          {count>0 && <ValeurEntete couleur={color}>{count}</ValeurEntete>}
         </div>
         {open ? <ChevronUp size={12} style={{color:"var(--gris)"}}/> : <ChevronDown size={12} style={{color:"var(--gris)"}}/>}
       </button>

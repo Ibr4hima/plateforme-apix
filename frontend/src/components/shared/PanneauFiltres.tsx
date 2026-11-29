@@ -43,9 +43,7 @@ export function EnteteFiltres({ nbFiltres = 0, aDesFiltres, onReinit }: {
       display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexShrink: 0 }}>
       <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 12, fontWeight: 700, color: "var(--encre)", letterSpacing: "0.08em", textTransform: "uppercase" }}>Filtres</span>
-        {nbFiltres > 0 && <span title={`${nbFiltres} filtre${nbFiltres > 1 ? "s" : ""} actif${nbFiltres > 1 ? "s" : ""}`}
-          style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.12)",
-            borderRadius: 999, padding: "1px 6px" }}>{nbFiltres}</span>}
+        {nbFiltres > 0 && <ValeurEntete title={`${nbFiltres} filtre${nbFiltres > 1 ? "s" : ""} actif${nbFiltres > 1 ? "s" : ""}`}>{nbFiltres}</ValeurEntete>}
       </span>
       {aDesFiltres && <button onClick={onReinit} className="filtres-effacer"
         title="Réinitialiser tous les filtres" aria-label="Réinitialiser tous les filtres">Effacer</button>}
@@ -85,15 +83,27 @@ export function AttenteFiltres() {
  * `resume` absent – bornes pas encore connues : la droite reste vide plutôt
  * que d'afficher des années de repli.
  */
+/** La valeur d'un en-tête de rubrique — « 1/4 », « 2 », « 2003 – 2026 » :
+ *  un mot en gras, dans la couleur de la rubrique (bleu par défaut), SANS
+ *  PASTILLE. Les comptes étaient des pastilles teintées, d'une rubrique à
+ *  l'autre de tailles et de fonds différents ; ils prennent tous le dessin
+ *  de la période, que voici, à droite de leur titre quand la ligne est libre. */
+export function ValeurEntete({ children, couleur = "var(--bleu)", title }: {
+  children: React.ReactNode; couleur?: string; title?: string;
+}) {
+  return (
+    <span title={title} style={{ fontSize: 11, fontWeight: 700, color: couleur,
+      fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{children}</span>
+  );
+}
+
 export function EntetePeriode({ titre = "Période", resume, marginBottom = 8 }: {
   titre?: string; resume?: React.ReactNode; marginBottom?: number;
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom }}>
       <span style={{ fontSize: 11, fontWeight: 700, color: "var(--gris)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{titre}</span>
-      {resume != null && (
-        <span style={{ fontSize: 11, fontWeight: 700, color: "var(--bleu)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{resume}</span>
-      )}
+      {resume != null && <ValeurEntete>{resume}</ValeurEntete>}
     </div>
   );
 }

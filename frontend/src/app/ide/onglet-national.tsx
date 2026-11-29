@@ -2,7 +2,7 @@
 import { useEchap } from "@/lib/useEchap";
 import { useDialogue } from "@/lib/dialogue";
 import { Fragment, useMemo, useRef, useState, useCallback } from "react";
-import { carteCliquable, EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode } from "@/components/shared/PanneauFiltres";
+import { carteCliquable, EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode, ValeurEntete } from "@/components/shared/PanneauFiltres";
 import { X, Plus, Table, ChevronDown, Search, FileSpreadsheet } from "lucide-react";
 import { SkeletonChartGrid, SkeletonKPIs, SkeletonRows } from "@/components/shared/Skeleton";
 import ErreurChargement from "@/components/shared/ErreurChargement";
@@ -558,7 +558,7 @@ function OngletNational() {
               {/* Compteur sélection */}
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
                 <span style={{ fontSize:11, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.08em" }}>Sélection</span>
-                <span style={{ fontSize:11, fontWeight:600, color:compSelec.length>=4?"var(--bleu)":"var(--gris)", background:compSelec.length>=4?"rgb(var(--bleu-rgb) / 0.08)":"var(--carte-douce)", padding:"2px 8px", borderRadius:999 }}>{compSelec.length}/4</span>
+                <ValeurEntete>{compSelec.length}/4</ValeurEntete>
               </div>
 
               {/* Liste (groupée par parent, non dépliante) */}
@@ -649,9 +649,9 @@ function OngletNational() {
 
           {/* Activités */}
           <div style={{ marginBottom:18 }}>
-            <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:8 }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:6, marginBottom:8 }}>
               <span style={{ fontSize:11, fontWeight:700, color:"var(--gris)", textTransform:"uppercase" as const, letterSpacing:"0.1em" }}>Activités</span>
-              {sel.niveau!=="global"&&(()=>{ const c=BDEF_NIVEAU_STYLE[sel.niveau]?.color||"var(--bleu)"; return <span style={{ fontSize:10, fontWeight:700, color:c, background:`${voile(c, 10)}`, padding:"1px 6px", borderRadius:999 }}>1</span>; })()}
+              {sel.niveau!=="global"&&<ValeurEntete couleur={BDEF_NIVEAU_STYLE[sel.niveau]?.color||"var(--bleu)"}>1</ValeurEntete>}
             </div>
 
             {/* Global */}

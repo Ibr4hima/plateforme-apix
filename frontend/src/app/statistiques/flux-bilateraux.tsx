@@ -8,7 +8,7 @@ import { fmtUnite as fmt, fmtUSD, plageAnnees } from "@/lib/format";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, FileSpreadsheet, Loader2, Search, Table, X } from "lucide-react";
-import { EnteteFiltres, EntetePeriode, resumePeriode } from "@/components/shared/PanneauFiltres";
+import { EnteteFiltres, EntetePeriode, resumePeriode, ValeurEntete } from "@/components/shared/PanneauFiltres";
 import { ACCENT_BLEU, ACCENT_ORANGE, AccentNace, StylesCurseurNace, pastilleCurseur, varsAccent, CurseurPlageNace } from "@/components/shared/CurseurNace";
 import { demarrerRedimension } from "@/lib/redimension";
 import { GrapheCard } from "@/components/charts/GrapheCardStatistiques";
@@ -425,7 +425,7 @@ function CommercePanel() {
           <div style={{ marginBottom: 18 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
               <span style={LBL}>Pays</span>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.18)", padding: "1px 6px", borderRadius: 999 }}>1</span>
+              <ValeurEntete>1</ValeurEntete>
             </div>
             {/* Sénégal épinglé (référence) */}
             {senId !== null && (() => {

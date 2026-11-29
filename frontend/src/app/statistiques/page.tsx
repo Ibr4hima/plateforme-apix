@@ -8,7 +8,7 @@ import { PALETTE_COMPARAISON as PALETTE, badge_gris, voile } from "@/lib/couleur
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import { fmtUnite as fmt, plageAnnees } from "@/lib/format";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { carteCliquable, EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode } from "@/components/shared/PanneauFiltres";
+import { carteCliquable, EnteteFiltres, EntetePeriode, PisteEnAttente, resumePeriode, ValeurEntete } from "@/components/shared/PanneauFiltres";
 import { ChevronDown, FileSpreadsheet, Plus, Search, Table, X } from "lucide-react";
 import { useEtatUrl } from "@/lib/useEtatUrl";
 import PickerKpi, { BtnSwapKpi, STYLE_KPI_SWAP, type PickerItem } from "@/components/shared/PickerKpi";
@@ -567,7 +567,7 @@ export default function StatistiquesPage() {
             <div style={{ marginBottom: 18 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
                 <span style={LBL}>Pays</span>
-                <span style={{ fontSize: 10, fontWeight: 700, color: "var(--bleu)", background: "rgb(var(--bleu-rgb) / 0.18)", padding: "1px 6px", borderRadius: 999 }}>{`${selection.length}/${MAX_SEL}`}</span>
+                <ValeurEntete>{`${selection.length}/${MAX_SEL}`}</ValeurEntete>
               </div>
               {/* Sénégal épinglé (référence) */}
               {senId !== null && (() => {
