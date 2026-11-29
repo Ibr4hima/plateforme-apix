@@ -9,6 +9,7 @@
 import { Fragment } from "react";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import { nf, fmtMillionsUSD as fmtMUSD } from "@/lib/format";
+import PastilleRang from "@/components/shared/PastilleRang";
 
 // ── Groupements du Sénégal (section IDE) ─────────────────────────────────────
 // Les 4 zones dont le Sénégal fait partie, résolues par nom/code dans la
@@ -113,8 +114,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
                     background: sen ? fondSen : zebre ? "var(--zebre)" : "transparent",
                     border: sen ? "1px solid rgb(var(--bleu-rgb) / 0.30)" : "1px solid transparent" }}>
                     <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
-                        background: sen || podium ? "var(--bleu)" : "var(--bleu-voile)", color: sen || podium ? "var(--sur-bleu)" : "var(--texte)", fontSize: 10, fontWeight: 800 }}>{rang}</span>
+                      <PastilleRang n={rang} fort={sen || podium} />
                     </span>
                     <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "center", gap: 7 }}>
                       <DrapeauPays iso={r.code_iso2} nom={r.pays} taille={14} />

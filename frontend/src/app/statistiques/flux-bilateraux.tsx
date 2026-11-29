@@ -7,7 +7,7 @@ import ErreurChargement from "@/components/shared/ErreurChargement";
 import { fmtUnite as fmt, fmtUSD, plageAnnees } from "@/lib/format";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, FileSpreadsheet, Loader2, Pin, Search, Table, X } from "lucide-react";
+import { ChevronDown, FileSpreadsheet, Loader2, Search, Table, X } from "lucide-react";
 import { EnteteFiltres, EntetePeriode, resumePeriode } from "@/components/shared/PanneauFiltres";
 import { ACCENT_BLEU, ACCENT_ORANGE, AccentNace, StylesCurseurNace, pastilleCurseur, varsAccent, CurseurPlageNace } from "@/components/shared/CurseurNace";
 import { demarrerRedimension } from "@/lib/redimension";
@@ -16,6 +16,7 @@ import { API, sortContinents, BadgePeriode, GrapheMultiPays, NACE_BLEU, NACE_ORA
 import { useDonnees } from "@/lib/donnees";
 import { usePeriodeChoisie } from "@/lib/periode";
 import { useContinentsOuverts } from "@/lib/useContinentsOuverts";
+import PastilleRang from "@/components/shared/PastilleRang";
 
 
 
@@ -243,13 +244,6 @@ function CommercePanel() {
   // partenaires et renvoie ceux dont le nom correspond, avec leur rang réel.
   const [rechPart, setRechPart] = useState("");
   const rechPartD = useDebounced(rechPart, 300);
-  // Partenaires épinglés, par nom : ils restent affichés quels que soient le
-  // top, la recherche ou l'année. Le serveur les recalcule à chaque requête —
-  // la page ne conserve aucune valeur figée.
-  const [partEpingles, setPartEpingles] = useState<string[]>([]);
-  const clefEpingles = partEpingles.join("|");
-  const togglePin = (nom: string) =>
-    setPartEpingles(prev => prev.includes(nom) ? prev.filter(n => n !== nom) : [...prev, nom]);
   // L'année que lit chacun des deux tableaux du bas, réglée à son curseur.
   // `null` : la lecture par défaut, la dernière année (anneeDe, plus bas).
   const [choixPoids, setChoixPoids] = useState<number | null>(null);
@@ -310,19 +304,16 @@ function CommercePanel() {
 
   type TopsCom = { partenaires: { nom: string; valeur: number }[]; ressources: { ressource: string; valeur: number }[]; total: number };
   type RepartCom = { ressources: string[]; partenaires: PartenaireRessources[] };
-  // Une requête par tableau, pour son année. La recherche d'un partenaire et
-  // les épingles ne concernent que la répartition.
+  // Une requête par tableau, pour son année. La recherche d'un partenaire ne
+  // concerne que la répartition.
   const urlTableau = (annee: number | null, repartition: boolean) => {
     if (!selId || annee === null) return null;
     const p = new URLSearchParams({ pays_id: String(selId), direction: vue, annees: String(annee) });
     if (ressources.length && ressSel.length && ressSel.length < ressources.length) p.set("ressources", ressSel.join(","));
-    if (repartition) {
-      if (rechPartD.trim()) p.set("recherche", rechPartD.trim());
-      if (clefEpingles) p.set("epingles", clefEpingles);
-    }
+    if (repartition && rechPartD.trim()) p.set("recherche", rechPartD.trim());
     return `${API}/statistiques/commerce/${repartition ? "repartition" : "tops"}?${p}`;
   };
-  // `garder` : pendant une recherche, une épingle ou un autre filtre,
+  // `garder` : pendant une recherche ou un autre filtre,
   // l'ancienne réponse reste en place. Une autre année repasse en revanche
   // par le squelette — c'est le signal que le millésime a changé
   // (useReponseLue).
@@ -685,17 +676,13 @@ function CommercePanel() {
                   <SkeletonRows n={Math.max(3, parts.length || 6)} h={30} />
                 ) : (
                   <>
-                    {/* Une recherche sans résultat se dit même lorsque le
-                        tableau n'est pas vide : les lignes qui restent sont
-                        les épinglées, pas des correspondances. */}
-                    {rechPart.trim() && parts.every(p => partEpingles.includes(p.nom)) && (
-                      <p style={{ fontSize: 12, color: "var(--gris)", textAlign: "center", padding: parts.length ? "4px 0 12px" : "22px 0" }}>
+                    {rechPart.trim() && parts.length === 0 && (
+                      <p style={{ fontSize: 12, color: "var(--gris)", textAlign: "center", padding: "22px 0" }}>
                         Aucun pays ne correspond à « {rechPart.trim()} » en {anneeRepart}.
                       </p>
                     )}
                     {parts.length > 0
-                      ? <TableauPartenairesRessources partenaires={parts} ressources={resLabels} accent={accent}
-                          epingles={partEpingles} onPin={togglePin} />
+                      ? <TableauPartenairesRessources partenaires={parts} ressources={resLabels} accent={accent} />
                       : !rechPart.trim() && <Vide annee={anneeRepart} />}
                   </>
                 )}
@@ -811,33 +798,18 @@ function TableauPoidsRessources({ data, total, accent }: {
 
 // ── Tableau des flux par partenaire et ressource (Flux bilatéraux) ────────────
 // Matrice pays × ressources : rang (top 3 en bleu), drapeau, lignes zébrées,
-// plus grande valeur de chaque pays en vert, colonne Total en bleu.
-//
-// Les partenaires épinglés remontent en tête, séparés du reste par un filet —
-// même geste que le tableau des années de la page IDE. Épingler sert à garder
-// sous les yeux un pays cherché hors du top pendant qu'on fait varier la
-// période ou qu'on cherche le suivant ; les valeurs restent celles du serveur,
-// rien n'est figé côté page.
-function TableauPartenairesRessources({ partenaires, ressources, accent, epingles, onPin }: {
+// plus grande valeur de chaque pays en vert, colonne Total en bleu. Le tableau
+// se lit dans l'ordre du classement : ses lignes ne se fixent plus en tête.
+function TableauPartenairesRessources({ partenaires, ressources, accent }: {
   partenaires: PartenaireRessources[]; ressources: string[]; accent: AccentNace;
-  epingles: string[]; onPin: (nom: string) => void;
 }) {
-  const pins = partenaires.filter(p => epingles.includes(p.nom));
-  const libres = partenaires.filter(p => !epingles.includes(p.nom));
-  const lignes = [...pins, ...libres];
   return (
     <div style={{ overflowX: "auto" }}>
-      <style>{`.ligne-part .pin-fantome{opacity:0;transition:opacity .12s}
-.ligne-part:hover .pin-fantome{opacity:1}
-.ligne-part .pin-fantome:focus-visible{opacity:1}`}</style>
       {/* Le dessin commun des tableaux (ds-zebre) : lignes alternées, sans
-          filet ; les épinglés et la ligne survolée prennent la teinte de
-          l'accent. */}
-      <table className="ds-zebre" style={{ width: "100%", minWidth: 560,
-        ["--ds-avant" as string]: accent.voile, ["--ds-survol" as string]: accent.voile } as React.CSSProperties}>
+          filet. */}
+      <table className="ds-zebre" style={{ width: "100%", minWidth: 560 }}>
         <thead>
           <tr>
-            <th style={{ width: 22 }}><span className="sr-only">Épinglé</span></th>
             <th style={{ textAlign: "left", padding: "8px 6px 8px 4px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase", width: 34 }}>#</th>
             <th style={{ textAlign: "left", padding: "8px 10px", fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" }}>Pays</th>
             {ressources.map(r => (
@@ -847,32 +819,21 @@ function TableauPartenairesRessources({ partenaires, ressources, accent, epingle
           </tr>
         </thead>
         <tbody>
-          {lignes.map((p, i) => {
+          {partenaires.map((p, i) => {
             // Ressource dominante du partenaire : sa valeur ressort en vert
             const vMax = Math.max(0, ...p.valeurs.map(v => v ?? 0));
-            const epingle = epingles.includes(p.nom);
             // Le rang vient du serveur : lors d'une recherche, la 37e destination
             // reste la 37e, elle ne devient pas la 1re parce qu'elle est seule.
             const rang = p.rang ?? i + 1;
-            const podium = rang <= 3;
             return (
-            <tr key={p.nom} className={`ligne-part ds-survol${epingle ? " ds-avant" : ""}`}>
-              <td style={{ padding: "7px 0 7px 8px" }}>
-                <button className={epingle ? undefined : "pin-fantome"} onClick={() => onPin(p.nom)}
-                  aria-label={epingle ? `Désépingler ${p.nom}` : `Épingler ${p.nom}`}
-                  title={epingle ? "Désépingler" : "Épingler ce pays en tête du tableau"}
-                  style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", color: epingle ? accent.trait : "var(--gris)" }}>
-                  <Pin size={11} fill={epingle ? accent.trait : "none"} />
-                </button>
-              </td>
-              <td style={{ padding: "7px 6px 7px 4px" }}>
-                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: "50%",
-                  background: podium ? accent.trait : "var(--sur-bleu)", color: podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: rang > 99 ? 9 : 10.5, fontWeight: 800 }}>{rang}</span>
+            <tr key={p.nom}>
+              <td style={{ padding: "7px 6px 7px 8px" }}>
+                <PastilleRang n={rang} accent={accent.trait} />
               </td>
               <td style={{ padding: "7px 10px" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
                   <DrapeauPays iso={p.code_iso2} nom={p.nom} />
-                  <span style={{ fontSize: 12.5, fontWeight: epingle ? 800 : 700, color: "var(--encre)", whiteSpace: "nowrap" }}>{p.nom}</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--encre)", whiteSpace: "nowrap" }}>{p.nom}</span>
                 </span>
               </td>
               {ressources.map((r, ri) => {

@@ -12,6 +12,7 @@ import LegendeGraphe from "@/components/charts/LegendeGraphe";
 import { API, NACE_BLEU, NACE_ORANGE } from "./partage";
 import { useDonnees } from "@/lib/donnees";
 import Variation from "@/components/shared/Variation";
+import PastilleRang from "@/components/shared/PastilleRang";
 
 
 // ── Panneau Commerce extérieur (Sénégal uniquement) ──────────────────────────
@@ -298,7 +299,6 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
     const vPrec = mesure === "valeur" ? l.vPrec : l.pPrec;
     const delta = vPrec != null && vPrec !== 0 ? ((mv(l) - vPrec) / Math.abs(vPrec)) * 100 : null;
     const bal = balanceDe(l);
-    const podium = rang != null && rang <= 3;
     const epingle = rang == null;
     const ouvrable = !!(l.ouvrable && onOuvrir);
     return (
@@ -316,8 +316,7 @@ function TableauClassementNace({ lignes, agregeSous, sens, mesure, colonne, drap
         onMouseLeave={e => { if (ouvrable) e.currentTarget.style.background = epingle || (rang != null && rang % 2 === 0) ? "var(--zebre)" : "transparent"; }}>
         <span style={{ width: 24, flexShrink: 0, display: "flex", alignItems: "center" }}>
           {rang != null && (
-            <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10,
-              background: podium ? couleur : "var(--sur-bleu)", color: podium ? "var(--sur-bleu)" : "var(--gris)", fontSize: 10, fontWeight: 800 }}>{rang}</span>
+            <PastilleRang n={rang} accent={couleur} />
           )}
         </span>
         {drapeaux && (epingle
@@ -1161,9 +1160,7 @@ function TopPartenaires({ titre, lignes, total, couleur, montrerRegion, interval
         : lignes.map((l, i) => (
           <div key={l.nom} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0,
             padding: "4px 8px", borderRadius: 8, background: i % 2 === 1 ? "var(--zebre)" : "transparent" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20,
-              borderRadius: 999, background: i < 3 ? couleur : "var(--sur-bleu)", color: i < 3 ? "var(--sur-bleu)" : "var(--gris)",
-              fontSize: 10, fontWeight: 800, flexShrink: 0 }}>{i + 1}</span>
+            <PastilleRang n={i + 1} accent={couleur} />
             <DrapeauPays iso={l.iso2} nom={l.nom} />
             <span style={{ flex: 1, minWidth: 0, display: "inline-flex", alignItems: "baseline", gap: 7 }}>
               <span title={l.nom} style={{ fontSize: 12.5, fontWeight: 650, color: "var(--encre)",

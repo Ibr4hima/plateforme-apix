@@ -11,6 +11,7 @@ import { fmtMillionsUSD, fmtMillionsUSDParts } from "@/lib/format";
 import { IconeCached } from "@/components/shared/PickerKpi";
 import { CurseurAnneeNace } from "@/components/shared/CurseurNace";
 import DrapeauPays from "@/components/shared/DrapeauPays";
+import PastilleRang from "@/components/shared/PastilleRang";
 
 
 import { API_BASE as API } from "@/lib/api";
@@ -1740,19 +1741,10 @@ export const ENT_RAP = { fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort
     doivent s'ouvrir à la même hauteur. */
 export const FENETRE_RAPPORT = 10;
 
-/** Le rang d'une ligne de tableau — la pastille des classements en liste, pour
-    que le podium se repère de la même façon dans toute la plateforme.
- *
- *  UN BLOC, PAS UNE BOÎTE EN LIGNE. En ligne, la pastille se posait sur la
- *  ligne de base du texte de sa cellule et tombait sous le centre de la
- *  rangée ; en bloc (à la largeur de son contenu), c'est la cellule qui la
- *  centre, comme le texte des cellules voisines. */
-export const PastilleRang = ({ n }: { n: number }) => (
-  <span style={{ display: "flex", width: "fit-content", alignItems: "center", justifyContent: "center",
-    minWidth: 20, height: 20, padding: "0 3px", borderRadius: 10, fontSize: 10, fontWeight: 800,
-    background: n <= 3 ? "var(--bleu)" : "var(--bleu-voile)",
-    color: n <= 3 ? "var(--sur-bleu)" : "var(--texte)" }}>{n}</span>
-);
+/** Le rang d'une ligne de tableau : la pastille commune, la même dans tous les
+    classements de la plateforme (components/shared/PastilleRang). Elle reste
+    exportée d'ici, où les rapports et la fiche pays vont la chercher. */
+export { PastilleRang };
 
 /** L'en-tête cliquable d'une colonne triable.
 
@@ -2039,11 +2031,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
               border: sen ? `1px solid ${voile(accent, 30)}` : "1px solid transparent",
               boxShadow: sen ? "0 1px 6px rgb(var(--ombre-rgb) / 0.10)" : "none" }}>
               <span style={{ width: 22, flexShrink: 0, display: "flex", alignItems: "center" }}>
-                <span style={{ display: "inline-flex", alignItems: "center",
-                  justifyContent: "center", minWidth: 20, height: 20, padding: "0 3px",
-                  borderRadius: 10, fontSize: 10, fontWeight: 800,
-                  background: sen || podium ? accent : "var(--bleu-voile)",
-                  color: sen || podium ? "var(--sur-bleu)" : "var(--texte)" }}>{rang}</span>
+                <PastilleRang n={rang} fort={sen || podium} accent={accent} />
               </span>
               <span style={{ flex: 1, minWidth: 0, display: "inline-flex",
                 alignItems: "center", gap: 7 }}>
