@@ -410,11 +410,9 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
 @media print { .bandeau-commandes { display: none !important; } }
 
 /* Le classement d'un groupement (tableau de bord, accueil) se règle sur sa
-   propre largeur : à l'étroit, la pastille « 15ᵉ du classement » s'efface
-   (le rang reste dans sa bulle), puis les barres (la part reste en chiffres),
-   pour que les noms des pays se lisent en entier. */
+   propre largeur : à l'étroit, les barres s'effacent (la part reste en
+   chiffres), pour que les noms des pays se lisent en entier. */
 .classement-zone { container-type: inline-size; }
-@container (max-width: 489px) { .classement-zone-rang { display: none; } }
 @container (max-width: 379px) { .classement-zone-barre { display: none; } }
 
 /* Nombre de donnée : chiffres tabulaires obligatoires */
