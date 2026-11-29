@@ -1,21 +1,21 @@
 "use client";
 
-// Signaux d'investissement — la lecture publique.
+// Signaux d'investissement – la lecture publique.
 //
 // CE QUE CETTE VUE SERT. Un projet annoncé est un fait ; un signal est une
-// INTENTION — une entreprise qui étudie un site, lève des fonds, nomme un
+// INTENTION – une entreprise qui étudie un site, lève des fonds, nomme un
 // responsable régional. On ne vient pas ici mesurer un flux, on vient trouver
 // qui approcher et à quel stade.
 //
 // ELLE SE LIT COMME CELLE DES PROJETS, et ce n'est pas une paresse : les deux
 // vues sont voisines dans le même écran, et l'on passe de l'une à l'autre. Même
-// colonne de filtres, même en-tête, même carte — période en haut, nom en
+// colonne de filtres, même en-tête, même carte – période en haut, nom en
 // grand, pied en deux colonnes. Ce qui change, ce sont les champs, pas la
 // grammaire.
 //
 // CE QUE LA CARTE MONTRE, ET CE QU'ELLE LAISSE À LA FICHE. Trois champs et
 // rien de plus : l'entreprise, d'où part l'intention, où elle va. Les montants
-// sont dans la fiche — ils sont rarement renseignés à ce stade, et une carte
+// sont dans la fiche – ils sont rarement renseignés à ce stade, et une carte
 // qui dit tout ne se parcourt plus, elle se lit.
 //
 // LES AUTRES DESTINATIONS NE DISPARAISSENT PAS POUR AUTANT : la carte n'a la
@@ -39,9 +39,9 @@ import { API, BadgePeriode, CARTE_CLIQUABLE, ETIQ, FacetteUnique, Filet,
 
 /** Ce que le lecteur peut restreindre.
 
-    L'ORDRE DES FACETTES SUIT LE TRAJET. D'OÙ part l'intention, OÙ elle va —
+    L'ORDRE DES FACETTES SUIT LE TRAJET. D'OÙ part l'intention, OÙ elle va –
     les deux questions géographiques se lisent ensemble, comme sur la carte où
-    origine et destination se font face — puis dans quoi, et pour y faire quoi.
+    origine et destination se font face – puis dans quoi, et pour y faire quoi.
 
     AUCUNE FACETTE N'EST COCHÉE AU DÉPART : la colonne vide montre tout. Il n'y
     a donc pas de ligne « Tous les pays », qui ferait croire à un filtre là où
@@ -50,7 +50,7 @@ import { API, BadgePeriode, CARTE_CLIQUABLE, ETIQ, FacetteUnique, Filet,
     LA NATURE DU SIGNAL FERME LA COLONNE, et c'est la facette qui décide du
     geste commercial : un projet à l'étude s'approche aujourd'hui, une levée de
     fonds se suit, une nomination régionale s'observe. Elle vient en dernier
-    parce qu'on la lit après avoir cerné qui, où et dans quoi — mais c'est
+    parce qu'on la lit après avoir cerné qui, où et dans quoi – mais c'est
     souvent sur elle qu'on repart. */
 export type FiltresSignaux = {
   origine: string; destination: string; secteur: string; activite: string;
@@ -94,7 +94,7 @@ type Reponse = {
 const PAR_PAGE = 30;
 
 /** L'adresse du périmètre. Elle est construite ici et employée par LES DEUX
-    composants — la colonne de filtres et la liste : la clé de cache étant
+    composants – la colonne de filtres et la liste : la clé de cache étant
     l'URL, ils partagent le même téléchargement sans se connaître. */
 function urlPerimetre(f: FiltresSignaux, recherche: string,
                       a0: number | null, a1: number | null): string {
@@ -112,7 +112,7 @@ function urlPerimetre(f: FiltresSignaux, recherche: string,
   return `${API}/fdi/public/signaux/perimetre?${p}`;
 }
 
-/** La colonne de filtres, montée dans la barre latérale de la page — celle des
+/** La colonne de filtres, montée dans la barre latérale de la page – celle des
     projets, la même. Mettre ces filtres dans le contenu aurait laissé une
     colonne vide à gauche et poussé les cartes vers le bas. */
 export function FiltresSignauxPanneau({ filtres, onChange }: {
@@ -130,7 +130,7 @@ export function FiltresSignauxPanneau({ filtres, onChange }: {
       <div style={{ height: 1, background: "var(--filet)", marginBottom: 18 }} />
       {/* QUAND. La période ouvre la colonne, avant même le pays d'origine :
           c'est le cadre dans lequel tout le reste se lit. « Les intentions
-          américaines » ne veut rien dire sans dire de quand — un signal de 2011
+          américaines » ne veut rien dire sans dire de quand – un signal de 2011
           et un de 2026 ne se démarchent pas de la même façon.
 
           LES BORNES VIENNENT DU RELEVÉ ENTIER, non du périmètre filtré : le
@@ -155,14 +155,14 @@ export function FiltresSignauxPanneau({ filtres, onChange }: {
       )}
       {/* D'OÙ PART L'INTENTION. C'est la première question d'une agence de
           promotion : quels pays regardent l'Afrique, et lesquels regardent le
-          Sénégal. Un signal a UNE origine — contrairement à ses destinations,
+          Sénégal. Un signal a UNE origine – contrairement à ses destinations,
           qui peuvent être plusieurs. */}
       <FacetteUnique titre="Pays d'origine" options={per.origines} valeur={filtres.origine}
         onChange={set("origine")} chercher="Rechercher un pays…" />
       {/* OÙ ELLE VA. Pays et régions du monde dans une seule liste : ce sont
           deux référentiels, mais une seule question pour qui lit. « Afrique »
           n'est pas un pays, et le ranger à part obligerait à choisir deux fois
-          — alors qu'un signal continental est exactement ce qu'on cherche
+          – alors qu'un signal continental est exactement ce qu'on cherche
           quand on démarche. */}
       {/* Le filet sépare les régions des pays : le groupe porte la nature, que
           le serveur trie régions d'abord.
@@ -176,15 +176,15 @@ export function FiltresSignauxPanneau({ filtres, onChange }: {
         onChange={set("destination")} chercher="Rechercher un pays…" />
       <FacetteUnique titre="Secteurs économiques" options={per.secteurs} valeur={filtres.secteur}
         onChange={set("secteur")} />
-      {/* L'activité dit ce que l'entreprise vient FAIRE — usine, siège,
-          logistique — indépendamment de son secteur. Les deux se croisent :
+      {/* L'activité dit ce que l'entreprise vient FAIRE – usine, siège,
+          logistique – indépendamment de son secteur. Les deux se croisent :
           « Software & IT services » en R&D n'est pas le même prospect qu'en
           centre d'appels. */}
       <FacetteUnique titre="Activités économiques" options={per.activites} valeur={filtres.activite}
         onChange={set("activite")} />
-      {/* PLUS DE FILTRE SUR LA NATURE DU SIGNAL. Les cinq stades — financement
+      {/* PLUS DE FILTRE SUR LA NATURE DU SIGNAL. Les cinq stades – financement
           levé, stratégie d'investissement, projet à l'étude, nomination
-          régionale, contrat de fourniture — restent lisibles sur la pastille de
+          régionale, contrat de fourniture – restent lisibles sur la pastille de
           chaque carte et sur la fiche ; ils ne servent plus à trancher la
           liste. */}
     </>
@@ -225,11 +225,11 @@ export default function VueSignauxPublics({ filtres, onChange }: {
   const d = q.data;
   const k = d.kpis;
   const periode = k.annees[0] == null ? null
-    : k.annees[0] === k.annees[1] ? `${k.annees[0]}` : `${k.annees[0]} — ${k.annees[1]}`;
+    : k.annees[0] === k.annees[1] ? `${k.annees[0]}` : `${k.annees[0]} – ${k.annees[1]}`;
 
   return (
     <div>
-      {/* En-tête : le titre et la période couverte — et la recherche sur la
+      {/* En-tête : le titre et la période couverte – et la recherche sur la
           même ligne, alignée à droite. C'est EXACTEMENT celui de la vue
           Projets : les deux vues sont voisines dans le même écran ; deux
           en-têtes différents pour la même page donneraient l'impression de
@@ -274,7 +274,7 @@ export default function VueSignauxPublics({ filtres, onChange }: {
   );
 }
 
-/** Une carte : le MÊME gabarit que celle des projets annoncés — période en
+/** Une carte : le MÊME gabarit que celle des projets annoncés – période en
     haut, nom en grand, pied en deux colonnes, survol bleu. Seuls les champs
     changent : d'où vient l'intention, où elle va. */
 function CarteSignal({ s, onOuvrir }: { s: Signal; onOuvrir: () => void }) {
@@ -289,9 +289,9 @@ function CarteSignal({ s, onOuvrir }: { s: Signal; onOuvrir: () => void }) {
       </span>
 
       <h3 style={{ fontSize: 15.5, fontWeight: 700, color: "var(--encre)", lineHeight: 1.25,
-        letterSpacing: "-0.01em", margin: 0 }}>{s.entreprise ?? "—"}</h3>
+        letterSpacing: "-0.01em", margin: 0 }}>{s.entreprise ?? "–"}</h3>
 
-      {/* Le pied, en deux colonnes séparées d'un filet — la forme des cartes de
+      {/* Le pied, en deux colonnes séparées d'un filet – la forme des cartes de
           la plateforme. D'OÙ part l'intention, OÙ elle va. */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14,
         paddingTop: 13, borderTop: "1px solid var(--bordure)" }}>
@@ -301,14 +301,14 @@ function CarteSignal({ s, onOuvrir }: { s: Signal; onOuvrir: () => void }) {
             fontWeight: 700, color: "var(--encre)", overflow: "hidden" }}>
             <DrapeauPays iso={s.origine_iso} nom={s.origine ?? ""} taille={14} sansIso="rien" />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {s.origine ?? "—"}
+              {s.origine ?? "–"}
             </span>
           </span>
         </div>
         <div style={{ minWidth: 0, paddingLeft: 14, borderLeft: "1px solid var(--bordure)" }}>
           <span style={{ ...ETIQ, display: "block", marginBottom: 4 }}>Destination</span>
           {s.destinations.length === 0 ? (
-            <span style={{ fontSize: 13.5, color: "var(--gris)" }}>—</span>
+            <span style={{ fontSize: 13.5, color: "var(--gris)" }}>–</span>
           ) : (
             <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}
               title={s.destinations.map(v => v.libelle).join(" · ")}>
@@ -343,15 +343,15 @@ function HoteFicheSignal({ magasin }: { magasin: MagasinFiche<Signal> }) {
   return s ? <FicheSignal s={s} onClose={magasin.fermer} /> : null;
 }
 
-/** La fiche d'un signal — le dessin commun des fiches (FicheModal) : TOUT ce
+/** La fiche d'un signal – le dessin commun des fiches (FicheModal) : TOUT ce
     que la base en sait.
 
     En tête, ce qu'est la fiche ; le nom de l'entreprise ; le mois où le signal
     a été repéré et la source. Puis les faits : les fonds levés et
-    l'investissement prévu — souvent absents à ce stade, ce que la fiche dit
-    plutôt que de taire la ligne —, et le pays d'origine. Les destinations,
+    l'investissement prévu – souvent absents à ce stade, ce que la fiche dit
+    plutôt que de taire la ligne –, et le pays d'origine. Les destinations,
     qui peuvent être plusieurs et mêler pays et régions, toutes montrées. Le
-    détail — secteurs, activités prévues —, la description pour finir. Le
+    détail – secteurs, activités prévues –, la description pour finir. Le
     stade de l'intention (« Financement levé », « Projet à l'étude »…) et sa
     définition n'y figurent plus.
 

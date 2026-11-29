@@ -5,7 +5,7 @@
  *
  * L'API garde en mémoire les réponses qui ne changent qu'aux imports et aux
  * modifications de l'administration (référentiels, IDE, statistiques, fDi,
- * zones : backend/app/core/cache.py) et les rafraîchit d'elle-même — en
+ * zones : backend/app/core/cache.py) et les rafraîchit d'elle-même – en
  * moins d'une seconde en général, au plus en une douzaine. Une page
  * d'administration qui vient d'enregistrer un secteur, un pays ou un pôle et
  * relit aussitôt la liste doit, elle, voir sa modification tout de suite.

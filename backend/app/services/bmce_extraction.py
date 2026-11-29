@@ -517,7 +517,7 @@ class Bulletin:
         mois_retenus = self.mois[1:]  # les 4 mois (sans le mois de l'année précédente)
         for num, (titre, unite) in BRUTS.items():
             ws = wb.create_sheet(f"T{num}")
-            ws.append([f"TABLEAU {num} — {titre} ({unite})"])
+            ws.append([f"TABLEAU {num} – {titre} ({unite})"])
             ws["A1"].font = gras
             ws.append(["Libellé", *mois_retenus])
             for c in ws[2]:

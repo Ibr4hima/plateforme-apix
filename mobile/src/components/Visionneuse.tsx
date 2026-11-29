@@ -1,11 +1,11 @@
-// La visionneuse des documents des fiches — dans l'app, comme Safari ou
+// La visionneuse des documents des fiches – dans l'app, comme Safari ou
 // l'aperçu de Mail.
 //
 // SUR iOS, le document s'ouvre dans une feuille d'iOS (pageSheet) : « OK »
 // pour la refermer, ou un glissement vers le bas ; son nom en titre. Il ne
 // part plus vers Safari, qui ne connaît pas les identifiants de la plateforme
 // (le basic-auth de la démo) : c'est la vue web de l'app qui le charge, en
-// portant les en-têtes de l'API, puis l'affiche — un PDF se lit, se zoome,
+// portant les en-têtes de l'API, puis l'affiche – un PDF se lit, se zoome,
 // défile comme dans Safari.
 //
 // La feuille est rendue DANS la fiche qui l'ouvre (la fiche est elle-même une
@@ -13,7 +13,7 @@
 // D'où le crochet : la fiche reçoit `ouvrir` et l'élément à poser dans son
 // arbre.
 //
-// SUR ANDROID AUSSI, LE DOCUMENT SE LIT DANS L'APP — plein écran, à la façon
+// SUR ANDROID AUSSI, LE DOCUMENT SE LIT DANS L'APP – plein écran, à la façon
 // de Material : la croix et le nom dans la barre, les pages qui défilent, le
 // pincement qui zoome, « 3 / 12 » qui passe en bas. La vue web d'Android ne
 // sait pas afficher un PDF : la page de la visionneuse embarque pdf.js
@@ -21,7 +21,7 @@
 // portant les en-têtes de l'API, le passe à la page par morceaux, et en
 // efface aussitôt la copie. Le document ne quitte jamais l'app : il partait
 // jusqu'ici vers la visionneuse du téléphone (Drive, Fichiers), qui offre
-// « Partager » — impensable pour les documents des prospects.
+// « Partager » – impensable pour les documents des prospects.
 //
 // Seul un PDF que pdf.js ne sait pas lire se propose, en dernier recours et
 // sur demande, à une autre application du téléphone.
@@ -70,7 +70,7 @@ async function telecharger(url: string) {
   return File.downloadFileAsync(url, dossier, { headers: ENTETES, idempotent: true });
 }
 
-/** Les copies des documents ouverts (Android) : effacées — un document de
+/** Les copies des documents ouverts (Android) : effacées – un document de
     prospect ne reste pas sur le téléphone plus longtemps que sa lecture. */
 export function effacerCopiesDocuments() {
   if (IOS) return;
@@ -109,7 +109,7 @@ async function ouvrirDansLeTelephone(url: string) {
 
 function Visionneuse({ doc, onClose }: { doc: Document; onClose: () => void }) {
   // L'échec dit sa nature : un document retiré de la plateforme (404) n'est
-  // pas un réseau absent — et ce dernier se réessaie d'un toucher
+  // pas un réseau absent – et ce dernier se réessaie d'un toucher
   const [erreur, setErreur] = useState<null | "absent" | "reseau">(null);
   const [essai, setEssai] = useState(0);
   // Le document recouvre l'écran : ses titres cessent de défiler
@@ -192,7 +192,7 @@ function VisionneuseAndroid({ doc, onClose }: { doc: Document; onClose: () => vo
     surPastille: sombre ? "#202124" : "#FFFFFF",
   };
 
-  // Quand le document ET la page sont prêts, le document part — une fois
+  // Quand le document ET la page sont prêts, le document part – une fois
   const envoyer = useCallback(() => {
     const b64 = contenu.current, v = vue.current;
     if (!b64 || !v || !pagePrete.current) return;
@@ -327,7 +327,7 @@ const s = creerStyles(() => ({
   centre: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 6 },
   erreurTitre: { fontSize: 17, ...FONTE.demi, color: T.encre },
   erreurTexte: { fontSize: 14, lineHeight: 20, ...FONTE.normal, color: T.gris, textAlign: "center" },
-  // Android : la petite barre d'app de Material 3 — 64 dp, la croix en
+  // Android : la petite barre d'app de Material 3 – 64 dp, la croix en
   // bouton icône de 48 dp calé sur la marge, le titre en 22 sp
   barreAndroid: { flexDirection: "row", alignItems: "center", gap: 4, height: 64, paddingHorizontal: 4, backgroundColor: T.fond },
   fermerAndroid: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },

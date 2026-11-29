@@ -31,14 +31,14 @@ type CarteEntreprise = { id: number; nom: string; forme_juridique: string | null
   pole_territoire_nom: string | null; region_nom: string | null };
 // La fiche entière d'une entreprise
 const urlFiche = (id: number) => `${API_BASE}/entreprises/${id}`;
-// La vue territoriale n'a pas de zones ici : une liste vide STABLE — un []
+// La vue territoriale n'a pas de zones ici : une liste vide STABLE – un []
 // neuf à chaque rendu de la page redessinait la carte à chaque fois
 const SANS_ZONES: never[] = [];
 
 /** La date de création, dans le dessin commun des périodes (EntetePeriode) :
     le titre à gauche, les années retenues à droite, le curseur dessous. Elle
-    avait son propre dessin — un titre repliable, des pastilles d'années sous
-    le curseur, un bouton « Réinitialiser » —, différent de toutes les autres
+    avait son propre dessin – un titre repliable, des pastilles d'années sous
+    le curseur, un bouton « Réinitialiser » –, différent de toutes les autres
     pages. Revenir à toute la période se fait au curseur, ou par la croix
     « Tout réinitialiser » de l'en-tête des filtres. */
 function DateRangeFilter({ minYear, maxYear, startYear, endYear, onChange }: {
@@ -59,7 +59,7 @@ export default function EntreprisesPage() {
   const gate = useAuthGate();
   const [onglet,      setOnglet]      = useEtatUrl<"liste"|"territoire">("onglet", "liste", ["liste","territoire"]);
   const [triDate,     setTriDate]     = useEtatUrl<"desc"|"asc">("tri", "desc", ["desc","asc"]);
-  // Référentiels servis par le cache partagé (une requête par session) —
+  // Référentiels servis par le cache partagé (une requête par session) –
   // LUS TELS QUELS. Quatre effets les recopiaient dans des états : à chaque
   // ouverture de la page, même référentiels en mémoire, les filtres
   // s'affichaient d'abord vides, puis remplis à l'image suivante.
@@ -129,7 +129,7 @@ export default function EntreprisesPage() {
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = liste;
   const temoin = useTemoinDeFin(() => { if (!isFetchingNextPage) fetchNextPage(); }, !!hasNextPage, panneau);
 
-  // La fiche : demandée dès le survol de la carte, elle s'ouvre complète —
+  // La fiche : demandée dès le survol de la carte, elle s'ouvre complète –
   // attendue 0,4 s au plus, sans quoi elle s'ouvre sur les champs de la carte
   // et ce qui manque arrive à sa place (lib/ouvertureFiche)
   const queryClient = useQueryClient();
@@ -166,12 +166,12 @@ export default function EntreprisesPage() {
                     <div style={{display:"flex",alignItems:"center",borderTop:"1px solid var(--bordure)",paddingTop:13,marginTop:"auto"}}>
                       <div style={{flex:1,minWidth:0}}>
                         <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Date de création</p>
-                        <p style={{fontSize:12.5,fontWeight:700,color:e.date_creation?"var(--encre)":"var(--gris)",fontVariantNumeric:"tabular-nums"}}>{e.date_creation?fmtDate(e.date_creation):"—"}</p>
+                        <p style={{fontSize:12.5,fontWeight:700,color:e.date_creation?"var(--encre)":"var(--gris)",fontVariantNumeric:"tabular-nums"}}>{e.date_creation?fmtDate(e.date_creation):"–"}</p>
                       </div>
                       <div style={{width:1,alignSelf:"stretch",background:"var(--carte-douce)",margin:"0 18px"}}/>
                       <div style={{flex:1,minWidth:0}}>
                         <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Région</p>
-                        <p style={{fontSize:12.5,fontWeight:700,color:e.region_nom?"var(--encre)":"var(--gris)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{e.region_nom||"—"}</p>
+                        <p style={{fontSize:12.5,fontWeight:700,color:e.region_nom?"var(--encre)":"var(--gris)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap" as const}}>{e.region_nom||"–"}</p>
                       </div>
                     </div>
                   </div>
@@ -256,7 +256,7 @@ export default function EntreprisesPage() {
           </div>
       </div>}
 
-      {/* Modal partagé — une seule source de vérité */}
+      {/* Modal partagé – une seule source de vérité */}
       <EntreprisePublicModal entreprise={ficheOuverte} complet={ficheComplete} onClose={()=>setSelId(null)}/>
     </main>
   );

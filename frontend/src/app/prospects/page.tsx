@@ -117,12 +117,12 @@ function CarteProspect({ p, onglet, onOpen, onOpenInfos, onSurvol }: { p: CarteP
         <div style={{ display: "flex", alignItems: "center", borderTop: "1px solid var(--bordure)", paddingTop: 13, marginTop: "auto" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.12em", color: "var(--gris)", textTransform: "uppercase" as const, marginBottom: 4 }}>Pays</p>
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: p.siege_nom ? "var(--encre)" : "var(--gris)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.siege_nom || "—"}</p>
+            <p style={{ fontSize: 12.5, fontWeight: 700, color: p.siege_nom ? "var(--encre)" : "var(--gris)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.siege_nom || "–"}</p>
           </div>
           <div style={{ width: 1, alignSelf: "stretch", background: "var(--carte-douce)", margin: "0 18px" }}/>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.12em", color: "var(--gris)", textTransform: "uppercase" as const, marginBottom: 4 }}>{info2.label}</p>
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: info2.value ? "var(--encre)" : "var(--gris)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, fontVariantNumeric: "tabular-nums" }}>{info2.value || "—"}</p>
+            <p style={{ fontSize: 12.5, fontWeight: 700, color: info2.value ? "var(--encre)" : "var(--gris)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, fontVariantNumeric: "tabular-nums" }}>{info2.value || "–"}</p>
           </div>
         </div>
       </div>
@@ -176,7 +176,7 @@ export default function ProspectsPage() {
     ? ["Installation à venir", "Décliné"]
     : [];
   // Le jeu de statuts change d'un onglet à l'autre : on repart à zéro au
-  // changement d'onglet — PENDANT le rendu. Dans un effet, l'onglet ouvert
+  // changement d'onglet – PENDANT le rendu. Dans un effet, l'onglet ouvert
   // partait d'abord chercher ses cartes avec les statuts de l'onglet quitté :
   // une requête pour rien, et une liste fausse le temps qu'elle revienne.
   const [ongletVu, setOngletVu] = useState(onglet);
@@ -214,7 +214,7 @@ export default function ProspectsPage() {
   const temoin = useTemoinDeFin(() => { if (!isFetchingNextPage) fetchNextPage(); }, !!hasNextPage, panneau);
 
   // La fiche : demandée dès le survol de sa carte, elle seule porte les
-  // échanges, points focaux, contraintes et cycles. Elle s'ouvre complète —
+  // échanges, points focaux, contraintes et cycles. Elle s'ouvre complète –
   // attendue 0,4 s au plus, sans quoi elle s'ouvre sur les champs de la carte
   // et ce qui manque arrive à sa place (lib/ouvertureFiche)
   const queryClient = useQueryClient();

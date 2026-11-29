@@ -1,7 +1,7 @@
-// Fiche zone — éditoriale, comme les autres fiches : identité (nom en grand,
+// Fiche zone – éditoriale, comme les autres fiches : identité (nom en grand,
 // une ligne de méta type · pôle · localisation), une rangée de faits
-// Superficie | Entreprises | Création sous filet — les trois chiffres qu'on
-// vient chercher — puis des sections plates : description, activités NAEMA,
+// Superficie | Entreprises | Création sous filet – les trois chiffres qu'on
+// vient chercher – puis des sections plates : description, activités NAEMA,
 // entreprises (chaque ligne ouvre la fiche entreprise), documents.
 //
 // Les listes du système (ListeIOS), sur iOS comme sur Android : les trois
@@ -35,10 +35,10 @@ function Rangee({ label, valeur }: { label: string; valeur?: string | null }) {
   return <LigneValeur label={label} valeur={valeur} />;
 }
 
-// Une ligne d'entreprise — la fiche au toucher
+// Une ligne d'entreprise – la fiche au toucher
 function LigneEnt({ ze, onPress }: { ze: any; onPress: () => void }) {
   return (
-    <Ligne label={ze.entreprise?.nom ?? "—"} legende={ze.entreprise?.forme_juridique || undefined}
+    <Ligne label={ze.entreprise?.nom ?? "–"} legende={ze.entreprise?.forme_juridique || undefined}
       lignes={1} onPress={onPress} accessoire={<Chevron />} />
   );
 }
@@ -85,7 +85,7 @@ export default function ZoneSheet({ zone, onClose }: { zone: any; onClose: () =>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.faitLabel}>SUPERFICIE</Text>
           <Text style={[s.faitVal, !zone.superficie && { color: T.grisClair }]} numberOfLines={1}
-            adjustsFontSizeToFit minimumFontScale={0.8}>{zone.superficie ? `${Number(zone.superficie).toLocaleString("fr-FR")} ha` : "—"}</Text>
+            adjustsFontSizeToFit minimumFontScale={0.8}>{zone.superficie ? `${Number(zone.superficie).toLocaleString("fr-FR")} ha` : "–"}</Text>
         </View>
         <View style={s.faitSep} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -97,7 +97,7 @@ export default function ZoneSheet({ zone, onClose }: { zone: any; onClose: () =>
           <Text style={s.faitLabel}>CRÉATION</Text>
           {/* Trois chiffres sur la largeur d'un téléphone : la date se resserre plutôt que de se couper */}
           <Text style={[s.faitVal, !zone.date_creation && { color: T.grisClair }]} numberOfLines={1}
-            adjustsFontSizeToFit minimumFontScale={0.8}>{zone.date_creation ? fmtDate(zone.date_creation) : "—"}</Text>
+            adjustsFontSizeToFit minimumFontScale={0.8}>{zone.date_creation ? fmtDate(zone.date_creation) : "–"}</Text>
         </View>
       </View>
 
@@ -115,14 +115,14 @@ export default function ZoneSheet({ zone, onClose }: { zone: any; onClose: () =>
         </Section>
       ) : null}
 
-      {/* ── Activités autorisées — hiérarchie NAEMA partagée ── */}
+      {/* ── Activités autorisées – hiérarchie NAEMA partagée ── */}
       {hasActivites ? (
         <Section titre="Activités autorisées">
           <ArbreNaema secIds={secIds} braIds={braIds} actIds={actIds} />
         </Section>
       ) : null}
 
-      {/* ── Entreprises — chaque ligne ouvre la fiche ── */}
+      {/* ── Entreprises – chaque ligne ouvre la fiche ── */}
       {installes.length > 0 ? (
         <Section titre={`Entreprises installées (${installes.length})`} liste>
           <Groupe>

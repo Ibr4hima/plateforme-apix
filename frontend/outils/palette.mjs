@@ -1,4 +1,4 @@
-// La palette de la plateforme — source unique.
+// La palette de la plateforme – source unique.
 //
 // Ce fichier n'est pas expédié au navigateur : c'est de l'outillage. Il produit
 // les variables CSS de globals.css (genere-css.mjs), dont contrastes.mjs
@@ -11,8 +11,8 @@
 // ── Le fond et les neutres ───────────────────────────────────────────────────
 // Le fond de page est un gris neutre très clair (#FAFAFA) ; les cartes et les
 // tableaux restent blancs et s'en détachent par un filet, pas par une ombre.
-// Les gris qui les accompagnent — filets, bordures, zones creuses, grilles de
-// graphe — sont NEUTRES, de la même famille que le fond : les gris beiges
+// Les gris qui les accompagnent – filets, bordures, zones creuses, grilles de
+// graphe – sont NEUTRES, de la même famille que le fond : les gris beiges
 // d'avant viraient au jaune à côté d'un fond neutre et ternissaient le blanc
 // des cartes.
 
@@ -20,7 +20,7 @@
 export const JETONS = {
   // ── Surfaces, de la plus haute à la plus creuse ──
   carte:        "#FFFFFF",
-  // La surface secondaire : ce qui est posé DANS une surface blanche — l'en-tête
+  // La surface secondaire : ce qui est posé DANS une surface blanche – l'en-tête
   // d'un tableau, un bloc de fiche, une pastille, la piste d'une barre, le rond
   // d'un bouton de fermeture. Elle se lit « creusée » dans le blanc.
   //
@@ -49,12 +49,12 @@ export const JETONS = {
   encre:        "#1a1a2e",
   texte:        "#4a5568",
   grisFort:     "#6b7280",
-  // Les légendes : un ton sous le texte secondaire, mais lisible — le gris
+  // Les légendes : un ton sous le texte secondaire, mais lisible – le gris
   // d'avant (#9aa5b4) ne donnait que 2,5:1 sur blanc.
   gris:         "#808a9b",
   // Posé sur un aplat de marque (bouton plein, bandeau) : blanc.
   surBleu:      "#FFFFFF",
-  // L'encre de ce qui est posé sur une surface blanche par construction — la
+  // L'encre de ce qui est posé sur une surface blanche par construction – la
   // pastille active d'un segment de bandeau, par exemple.
   bleuFixe:     "#004f91",
 
@@ -106,19 +106,19 @@ export const JETONS = {
   framboise:    "#d6336c",
   or:           "#b8860b",
   bleuroi:      "#3b4cc0",
-  // Séries des graphes — palette catégorielle, dans un ordre FIXE
+  // Séries des graphes – palette catégorielle, dans un ordre FIXE
   // (lib/couleurs, PALETTE_COMPARAISON) : la couleur suit l'entité, jamais
   // son rang. Validée sur la carte blanche (skill dataviz,
   // validate_palette.js) : clarté OKLCH 0,43–0,77, chroma ≥ 0,10, paires
   // voisines à ΔE ≥ 10,2 en daltonisme simulé et ≥ 22,8 en vision normale.
   // Le jaune or remplace le violet en 4e couleur ; comme tout jaune lisible,
-  // il reste sous 3:1 sur le blanc — la valeur écrite au bout de la courbe,
+  // il reste sous 3:1 sur le blanc – la valeur écrite au bout de la courbe,
   // l'infobulle et le tableau de données prennent le relais. Le bleu de tête
   // est celui de la marque, éclairci d'un cheveu pour entrer dans la bande.
   //
   // ILS VIVENT ICI, et non plus seulement dans globals.css : ils avaient été
   // ajoutés à la main dans le bloc généré, et la génération suivante les
-  // effaçait — toutes les courbes comparées perdaient leur couleur. Les clés
+  // effaçait – toutes les courbes comparées perdaient leur couleur. Les clés
   // portent déjà leur tiret (« serie-1 ») : nomCss les écrit telles quelles.
   "serie-1":    "#05549a",
   "serie-2":    "#ca631f",

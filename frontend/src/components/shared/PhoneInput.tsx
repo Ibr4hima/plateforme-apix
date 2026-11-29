@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 // Métadonnées complètes (/max) : contrairement au bundle par défaut (« min »)
 // qui ne vérifie que les longueurs plausibles, /max valide aussi les motifs de
-// préfixes par opérateur — indispensable pour rejeter p.ex. un mobile sénégalais
+// préfixes par opérateur – indispensable pour rejeter p.ex. un mobile sénégalais
 // commençant par 80 ou un numéro trop long accepté à tort.
 import { parsePhoneNumberWithError, isValidPhoneNumber, validatePhoneNumberLength, AsYouType, CountryCode, getExampleNumber } from "libphonenumber-js/max";
 import examples from "libphonenumber-js/mobile/examples";
@@ -60,7 +60,7 @@ export function listePreteAjout(values: string[], check: (v: string) => boolean,
 }
 
 // Téléphones / emails partagés entre plusieurs contacts (points focaux, porteurs…)
-// — détecte aussi les doublons internes à un même contact.
+// – détecte aussi les doublons internes à un même contact.
 export function contactsPartages(contacts: { telephones?: string[]; mails?: string[] }[]): string[] {
   const tels  = contacts.flatMap(c => (c.telephones || []).filter(Boolean));
   const mails = contacts.flatMap(c => (c.mails || []).filter(Boolean));
@@ -95,7 +95,7 @@ export default function PhoneInput({ value, onChange, placeholder = "Numéro" }:
   const [numType, setNumType] = useState<string>("");
   const ref = useRef<HTMLDivElement>(null);
 
-  // Charger les pays — les entrées sans code ISO2 (pseudo-pays créés par les
+  // Charger les pays – les entrées sans code ISO2 (pseudo-pays créés par les
   // imports IDE, ex. « Multi-National ») n'ont pas d'indicatif téléphonique
   useEffect(() => {
     fetch(`${API_BASE}/ref-pays`).then(r => r.json())
@@ -218,7 +218,7 @@ export default function PhoneInput({ value, onChange, placeholder = "Numéro" }:
       const lenIssue = validatePhoneNumberLength(raw, iso2 as CountryCode);
       if (lenIssue === "TOO_SHORT" || lenIssue === "NOT_A_NUMBER") return "Numéro trop court";
       if (lenIssue === "TOO_LONG") return "Numéro trop long";
-      return `Numéro invalide pour ${selectedPaysNom() || "ce pays"} — vérifiez le début du numéro`;
+      return `Numéro invalide pour ${selectedPaysNom() || "ce pays"} – vérifiez le début du numéro`;
     } catch { return `Numéro invalide pour ${selectedPaysNom() || "ce pays"}`; }
   })();
   function selectedPaysNom() { return pays.find(p => p.code_iso2 === iso2)?.nom_fr; }
@@ -265,7 +265,7 @@ export default function PhoneInput({ value, onChange, placeholder = "Numéro" }:
               borderRight: iso2 ? "1px solid rgb(var(--bleu-rgb) / 0.15)" : "none",
               transition:"background 0.15s",
               // Sans pays choisi, le bouton occupe tout le bloc (même gabarit que les
-              // autres champs) — propriétés longhand uniquement (pas de raccourci
+              // autres champs) – propriétés longhand uniquement (pas de raccourci
               // `flex` conditionnel : React interdit le mélange avec flexShrink)
               flexGrow: iso2 ? 0 : 1, flexShrink:0, flexBasis:"auto",
               justifyContent: iso2 ? "flex-start" : "space-between" }}

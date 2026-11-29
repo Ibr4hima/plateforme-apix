@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { JETONS, TRIPLETS, GRIS_ALPHA, nomCss } from "./palette.mjs";
 
-const DEBUT = "/* @@ PALETTE — généré par outils/genere-css.mjs, ne pas éditer à la main @@ */";
+const DEBUT = "/* @@ PALETTE – généré par outils/genere-css.mjs, ne pas éditer à la main @@ */";
 const FIN = "/* @@ FIN PALETTE @@ */";
 
 const ligne = (nom, valeur) => `  ${nom}: ${valeur};`;
@@ -21,7 +21,7 @@ for (const [nom, v] of Object.entries(TRIPLETS)) l.push(ligne(`${nomCss(nom)}-rg
 l.push(ligne("--gris-rgb", GRIS_ALPHA));
 
 const contenu = `${DEBUT}
-/* La palette de la plateforme, en clair uniquement — même sur un appareil
+/* La palette de la plateforme, en clair uniquement – même sur un appareil
    réglé en sombre. Source : outils/palette.mjs */
 :root {
   color-scheme: light;

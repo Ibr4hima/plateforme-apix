@@ -74,7 +74,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
   const [saving, setSaving] = useState(false);
   const [saveOk, setSaveOk] = useState(false);
   const [errors, setErrors] = useState<Record<string,string>>({});
-  // Pôle territorial : filtre de saisie (non stocké) — restreint les régions à celles du pôle
+  // Pôle territorial : filtre de saisie (non stocké) – restreint les régions à celles du pôle
   const [poles,  setPoles]  = useState<any[]>([]);
   const [poleId, setPoleId] = useState<number|null>(null);
 
@@ -185,7 +185,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
     let siteweb = form.siteweb?.trim() || "";
     if (siteweb) {
       const dom = extraireDomaine(siteweb);
-      if (!dom) e.siteweb="Site web invalide — saisissez une adresse du type exemple.com";
+      if (!dom) e.siteweb="Site web invalide – saisissez une adresse du type exemple.com";
       else siteweb = dom;
     }
 
@@ -229,7 +229,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
 
   const errStyle = (f: string) => errors[f] ? { borderColor: "var(--danger)" } : undefined;
   const Err = ({ f }: { f: string }) => errors[f] ? <span style={{ fontSize: 11, color: "var(--danger)", marginTop: 3, display: "block" }}>{errors[f]}</span> : null;
-  // Bouton « + » rond en pointillés — ajout d'une entrée (grisé tant que la
+  // Bouton « + » rond en pointillés – ajout d'une entrée (grisé tant que la
   // précédente n'est pas complète et valide)
   const BtnPlus = ({ ok, onClick, title }: { ok: boolean; onClick: () => void; title?: string }) => (
     <button onClick={()=>ok&&onClick()} disabled={!ok} title={ok?(title||"Ajouter"):(title||"Complétez d'abord l'entrée précédente")}
@@ -266,7 +266,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
           <div><FLabel>Dénomination sociale *</FLabel><FInput value={form.nom} onChange={e=>update("nom",e.target.value)} placeholder="Nom de l'entreprise" style={errStyle("nom")}/><Err f="nom"/></div>
           <div><FLabel>Forme juridique *</FLabel>
             <FSelect value={form.forme_juridique} onChange={e=>update("forme_juridique",e.target.value)} style={errStyle("forme_juridique")}>
-              <option value="">— Sélectionner —</option>
+              <option value="">– Sélectionner –</option>
               {FORMES_JURIDIQUES.map(f=><option key={f} value={f}>{f}</option>)}
             </FSelect><Err f="forme_juridique"/>
           </div>
@@ -294,9 +294,9 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
               // Le pôle change : la localisation repart de zéro, restreinte à ses régions
               update("region_id",null); update("departement_id",null); update("arrondissement_id",null);
             }}>
-              <option value="">— Sélectionner un pôle d&apos;abord —</option>
+              <option value="">– Sélectionner un pôle d&apos;abord –</option>
               {poles.map((p:any)=>(
-                <option key={p.id} value={p.id}>{p.pole_territoire}{p.localisation?` — ${p.localisation}`:""}</option>
+                <option key={p.id} value={p.id}>{p.pole_territoire}{p.localisation?` – ${p.localisation}`:""}</option>
               ))}
             </FSelect>
           </div>
@@ -366,7 +366,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
             <Err f="mail"/>
           </div>
 
-          {/* Site web — normalisé au domaine de base dès la sortie du champ */}
+          {/* Site web – normalisé au domaine de base dès la sortie du champ */}
           <div>
             {/* même hauteur d'en-tête que les colonnes voisines (bouton +) */}
             <div style={{display:"flex",alignItems:"center",minHeight:24,marginBottom:6}}>
@@ -467,10 +467,10 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
   );
 }
 // ═══════════════════════════════════════════════════════════════════════════
-// LA LISTE — dessin seulement. Mêmes appels, même ordre, mêmes actions.
+// LA LISTE – dessin seulement. Mêmes appels, même ordre, mêmes actions.
 // La carte, ses données, ses actions et l'état vide viennent du gabarit partagé
 // des grilles d'administration : c'est là que se décide la forme, ici que se
-// décide le CONTENU — quel badge, quelles données, quel contexte.
+// décide le CONTENU – quel badge, quelles données, quel contexte.
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ── Carte entreprise ─────────────────────────────────────────────────────────
@@ -480,7 +480,7 @@ function CarteEntreprise({ e, onVoir, onEditer, onPublier, onSupprimer, publiant
 }) {
   const nonPublie = e.est_publie === false;
 
-  // LA FORME JURIDIQUE PERD SA PARENTHÈSE — « Société Anonyme (SA) » devient
+  // LA FORME JURIDIQUE PERD SA PARENTHÈSE – « Société Anonyme (SA) » devient
   // « Société Anonyme ». Le sigle ne tenait pas sur la ligne de contexte, et une
   // forme coupée à « Société par actions simplifi… (SA… » n'apprend rien de plus
   // que la forme entière. La fiche porte le libellé complet.
@@ -493,7 +493,7 @@ function CarteEntreprise({ e, onVoir, onEditer, onPublier, onSupprimer, publiant
       // LE PÔLE TIENT LE COIN DROIT : c'est le rattachement territorial, la
       // propriété par laquelle on cherche une entreprise sur cette grille, et
       // celle que toutes portent. Sa couleur vient des jetons de pôle du design
-      // system — la même que sur la page publique et sur la carte des zones.
+      // system – la même que sur la page publique et sur la carte des zones.
       badge={e.pole_territoire_nom ? (
         <span title={e.pole_territoire_nom}
           style={{ ...badgePole(e.pole_territoire_nom), whiteSpace: "nowrap",
@@ -503,7 +503,7 @@ function CarteEntreprise({ e, onVoir, onEditer, onPublier, onSupprimer, publiant
       ) : null}
       // « CRÉATION », NON « DATE DE CRÉATION » : l'intitulé passait à deux
       // lignes dans une colonne de 140 px et décalait la valeur d'un cran par
-      // rapport à celle d'à côté. Le mot seul suffit — une date se reconnaît.
+      // rapport à celle d'à côté. Le mot seul suffit – une date se reconnaît.
       donnees={[
         <Donnee key="c" label="Création" valeur={e.date_creation ? fmtDate(e.date_creation) : null} />,
         <Donnee key="r" label="Région" valeur={e.region_nom || null} />,
@@ -598,7 +598,7 @@ export default function AdminEntreprises() {
 
   // LA RECHERCHE PORTE SUR CE QUE LA CARTE MONTRE, plus le pôle et la forme :
   // ce sont les quatre entrées par lesquelles on cherche une entreprise dans un
-  // registre — son nom, son territoire, sa région, son statut juridique. Elle
+  // registre – son nom, son territoire, sa région, son statut juridique. Elle
   // s'applique sur le serveur (/entreprises/cartes?admin=true).
   const liste = entreprises;
   const enRecherche = qEnvoyee !== "";

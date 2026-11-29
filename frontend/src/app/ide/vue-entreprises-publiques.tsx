@@ -1,6 +1,6 @@
 "use client";
 
-// Entreprises — les investisseurs, vus depuis les projets annoncés.
+// Entreprises – les investisseurs, vus depuis les projets annoncés.
 //
 // D'OÙ VIENNENT CES FICHES. Des SEULS projets annoncés. Les signaux
 // d'investisseur parlent des mêmes entreprises, mais ils décrivent des
@@ -9,14 +9,14 @@
 //
 // LE GROUPEMENT SE FAIT SUR LE COUPLE (NOM, PAYS D'ORIGINE), et le second
 // terme n'est pas décoratif : une même raison sociale peut désigner deux
-// entités distinctes selon le pays d'où part l'investissement — les filiales
+// entités distinctes selon le pays d'où part l'investissement – les filiales
 // nationales des grands groupes portent souvent le nom du groupe. Grouper sur
 // le seul nom les confondrait, et l'écran annoncerait un investisseur unique
 // là où il y en a deux.
 //
 // CE QUE LA CARTE COMPTE, ET CE QU'ELLE NE COMPTE PAS. Le nombre de projets et
 // le nombre de PAYS DISTINCTS où l'entreprise a annoncé : deux nombres qui se
-// vérifient ligne à ligne dans la vue Projets. Pas de montant total — il
+// vérifient ligne à ligne dans la vue Projets. Pas de montant total – il
 // mêlerait des projets déclarés et des projets estimés par l'algorithme du
 // Financial Times, et l'écran ne pourrait plus dire lequel il montre.
 //
@@ -28,7 +28,7 @@
 // ELLE LES ÉNUMÈRE SANS LES COMPTER. Le nombre de projets par secteur ou par
 // activité ferait doublon : le total est déjà en tête de fiche, et le répéter à
 // chaque ligne fait lire un tableau là où il n'y a qu'une liste. Seuls les PAYS
-// gardent leur compte — trente-neuf projets dans l'un contre un dans l'autre,
+// gardent leur compte – trente-neuf projets dans l'un contre un dans l'autre,
 // ce n'est pas la même présence, et rien d'autre ne le dit.
 
 import { useCallback, useMemo, useState } from "react";
@@ -45,7 +45,7 @@ import { requeteDonnees, useDonnees } from "@/lib/donnees";
 import { API, CARTE_CLIQUABLE, type ChoixSous, ETIQ, Facette, FacetteSecteurs,
          Filet, fmtNombre, Pagination, PaysFdi, survolCarte, AttenteCartes } from "./partage";
 
-/** Ce que le lecteur peut restreindre — LES MÊMES FACETTES QUE LA VUE PROJETS,
+/** Ce que le lecteur peut restreindre – LES MÊMES FACETTES QUE LA VUE PROJETS,
     et de la même façon : sélection multiple, secteurs et sous-secteurs
     emboîtés, activités à côté.
 
@@ -58,7 +58,7 @@ import { API, CARTE_CLIQUABLE, type ChoixSous, ETIQ, Facette, FacetteSecteurs,
     CE QUE COCHER DEUX SECTEURS VEUT DIRE, puisque le geste est maintenant
     possible : non pas les entreprises présentes dans LES DEUX, mais celles
     présentes dans L'UN OU L'AUTRE. Le OU porte sur les projets, et un projet
-    n'a qu'un secteur — c'est le comportement de la vue Projets, où l'on coche
+    n'a qu'un secteur – c'est le comportement de la vue Projets, où l'on coche
     deux secteurs pour en voir l'union. */
 export type FiltresEntreprises = {
   origines: string[]; destinations: string[];
@@ -92,7 +92,7 @@ type Fiche = {
 const PAR_PAGE = 30;
 
 /** L'adresse de la fiche d'un investisseur. LA CLEF EST LE COUPLE (NOM, PAYS
-    D'ORIGINE) — celui du groupement : sans le pays, deux entités homonymes
+    D'ORIGINE) – celui du groupement : sans le pays, deux entités homonymes
     venues de deux pays seraient fondues en une. Partagée par le préchargement
     au survol et par l'hôte de la fiche : la clé de cache étant l'URL, la fiche
     demandée au survol est celle qui s'ouvre. */
@@ -103,12 +103,12 @@ const urlFiche = (e: Entreprise) => {
 };
 
 /** L'adresse du périmètre. Elle est construite ici et employée par LES DEUX
-    composants — la colonne de filtres et la liste : la clé de cache étant
+    composants – la colonne de filtres et la liste : la clé de cache étant
     l'URL, ils partagent le même téléchargement sans se connaître.
 
     CE QUE LA HIÉRARCHIE SECTORIELLE TRANSMET, et qui vaut d'être dit : les
     secteurs retenus EN ENTIER d'un côté, les sous-secteurs retenus de l'autre.
-    Un secteur où l'on est descendu sort de la première liste — sinon le OU de
+    Un secteur où l'on est descendu sort de la première liste – sinon le OU de
     la requête le ramènerait tout entier, et la précision serait sans effet.
     C'est la règle de la vue Projets, mot pour mot. */
 function urlPerimetre(f: FiltresEntreprises, recherche: string): string {
@@ -124,7 +124,7 @@ function urlPerimetre(f: FiltresEntreprises, recherche: string): string {
   return `${API}/fdi/public/entreprises/perimetre?${p}`;
 }
 
-/** La colonne de filtres, montée dans la barre latérale de la page — celle des
+/** La colonne de filtres, montée dans la barre latérale de la page – celle des
     projets et des signaux, la même. Mettre ces filtres dans le contenu aurait
     laissé une colonne vide à gauche et poussé les cartes vers le bas.
 
@@ -146,7 +146,7 @@ export function FiltresEntreprisesPanneau({ filtres, onChange }: {
           sous-secteur et activité décrivent des PROJETS : l'entreprise
           apparaît parce que l'un des siens répond, et ses comptes se
           réduisent alors à ces projets-là. L'origine, elle, fait partie de
-          la clef qui définit la ligne — cocher « France » ne retient pas les
+          la clef qui définit la ligne – cocher « France » ne retient pas les
           entreprises ayant un projet français, il retient les entreprises
           FRANÇAISES, avec tous leurs projets.
 
@@ -158,7 +158,7 @@ export function FiltresEntreprisesPanneau({ filtres, onChange }: {
           Il porte un champ de recherche, seul de la colonne : cent
           quarante-quatre pays rangés par nombre d'investisseurs se parcourent
           mal quand on en cherche un précis. C'est celui de la vue Signaux, au
-          pixel et au libellé près — les deux vues se filtrent depuis la même
+          pixel et au libellé près – les deux vues se filtrent depuis la même
           colonne, à deux clics l'une de l'autre. */}
       <Facette titre="Pays d'origine" options={per.origines} filtrable="Rechercher un pays…"
         choix={filtres.origines}
@@ -167,7 +167,7 @@ export function FiltresEntreprisesPanneau({ filtres, onChange }: {
           LA DESTINATION NE QUALIFIE PAS L'INVESTISSEUR, MAIS SON PROJET.
           C'est la différence avec la facette du dessus, et elle change ce
           que la carte affiche ensuite : cocher « Nigeria » ne retient pas
-          les entreprises nigérianes — c'est l'origine qui le dirait — mais
+          les entreprises nigérianes – c'est l'origine qui le dirait – mais
           celles qui ont annoncé AU Nigeria, avec leurs seuls projets
           nigérians en regard. « Orange · 12 projets » s'y lit « douze
           projets au Nigeria ».
@@ -177,13 +177,13 @@ export function FiltresEntreprisesPanneau({ filtres, onChange }: {
           l'investissement, où il arrive, puis ce qu'il y fait.
 
           À CHOIX MULTIPLE, contrairement à celle des signaux : toute cette
-          colonne l'est, et pouvoir comparer deux marchés voisins — Sénégal
-          et Côte d'Ivoire — est précisément ce qu'on demande d'un filtre de
+          colonne l'est, et pouvoir comparer deux marchés voisins – Sénégal
+          et Côte d'Ivoire – est précisément ce qu'on demande d'un filtre de
           destination. */}
       <Facette titre="Destination" options={per.destinations} filtrable="Rechercher un pays…"
         choix={filtres.destinations}
         setChoix={v => onChange({ ...filtres, destinations: v })} />
-      {/* EXACTEMENT LES FILTRES DE LA VUE PROJETS — mêmes composants, même
+      {/* EXACTEMENT LES FILTRES DE LA VUE PROJETS – mêmes composants, même
           emboîtement, même sélection multiple. Les deux vues sont voisines dans
           le même écran ; deux façons de poser les mêmes facettes donneraient
           l'impression de deux produits.
@@ -196,8 +196,8 @@ export function FiltresEntreprisesPanneau({ filtres, onChange }: {
         secteurs={per.secteurs} sousSecteurs={per.sous_secteurs}
         choixSec={filtres.secteurs} choixSous={filtres.sousSecteurs}
         onChange={(secteurs, sousSecteurs) => onChange({ ...filtres, secteurs, sousSecteurs })} />
-      {/* L'activité dit ce que l'entreprise vient FAIRE — usine, siège,
-          logistique — indépendamment de son secteur. Les deux se croisent :
+      {/* L'activité dit ce que l'entreprise vient FAIRE – usine, siège,
+          logistique – indépendamment de son secteur. Les deux se croisent :
           un équipementier télécom qui ouvre un centre de R&D n'est pas le même
           prospect que le même équipementier qui ouvre un entrepôt.
 
@@ -304,7 +304,7 @@ const Jeton = ({ children }: { children: React.ReactNode }) => (
     letterSpacing: "0.05em", flexShrink: 0 }}>{children}</span>
 );
 
-/** Une entreprise, en tuile — le gabarit des cartes de la plateforme : la
+/** Une entreprise, en tuile – le gabarit des cartes de la plateforme : la
     qualification en haut, le nom en grand, le pied en deux colonnes séparées
     d'un filet.
 
@@ -342,7 +342,7 @@ function CarteEntreprise({ e, onOuvrir, onSurvol }: { e: Entreprise; onOuvrir: (
 }
 
 /** Un compte : le nombre en grand, son unité petite à côté. « pays » est
-    invariable — l'écrire au pluriel serait une faute que la Présidence lira. */
+    invariable – l'écrire au pluriel serait une faute que la Présidence lira. */
 function Compte({ n, mot, etiquette, filet }: {
   n: number; mot: string; etiquette: string; filet?: boolean;
 }) {
@@ -362,7 +362,7 @@ function Compte({ n, mot, etiquette, filet }: {
 }
 
 /** L'hôte de la fiche : le seul composant abonné au magasin. Il demande la
-    fiche et ne l'ouvre que COMPLÈTE — ou au plus tard après 0,4 s : elle est
+    fiche et ne l'ouvre que COMPLÈTE – ou au plus tard après 0,4 s : elle est
     presque toujours déjà là, demandée au survol de la carte. Passé ce délai,
     elle s'ouvre sur les nombres de la carte, et ce qui manque arrive à sa
     place, en fondu. Elle ne change donc plus de taille sous les yeux du
@@ -375,7 +375,7 @@ function HoteFicheEntreprise({ magasin }: { magasin: MagasinFiche<Entreprise> })
   return <FicheEntreprise e={e} f={q.data ?? null} onClose={magasin.fermer} />;
 }
 
-/** La fiche d'un investisseur — le dessin commun des fiches (FicheModal) : tout
+/** La fiche d'un investisseur – le dessin commun des fiches (FicheModal) : tout
     ce que les projets annoncés en disent.
 
     ELLE N'EST PAS FILTRÉE. La colonne de gauche restreint la LISTE des
@@ -383,10 +383,10 @@ function HoteFicheEntreprise({ magasin }: { magasin: MagasinFiche<Entreprise> })
     appliquer le filtre ferait varier « 54 projets » selon ce qui est coché à
     gauche, et deux lecteurs verraient deux fiches sous le même titre.
 
-    Les faits ouvrent sur les deux nombres de la carte — le lecteur reconnaît
-    où il a cliqué — et la période. Viennent ensuite les noms sous lesquels le
-    groupe a signé, les pays où il est allé et combien de fois — trente-neuf
-    projets dans l'un contre un dans l'autre, ce n'est pas la même présence —,
+    Les faits ouvrent sur les deux nombres de la carte – le lecteur reconnaît
+    où il a cliqué – et la période. Viennent ensuite les noms sous lesquels le
+    groupe a signé, les pays où il est allé et combien de fois – trente-neuf
+    projets dans l'un contre un dans l'autre, ce n'est pas la même présence –,
     puis ce qu'il y a investi et ce qu'il y est venu faire, énumérés sans être
     comptés : le total est déjà en tête. */
 function FicheEntreprise({ e, f, onClose }: { e: Entreprise; f: Fiche | null; onClose: () => void }) {
@@ -414,7 +414,7 @@ function FicheEntreprise({ e, f, onClose }: { e: Entreprise; f: Fiche | null; on
         <FicheRubrique titre="Pays d'implantation"><FicheAttente lignes={4} /></FicheRubrique>
       ) : (
         <>
-          {/* SOUS QUELS NOMS LE GROUPE A SIGNÉ — la première question d'une
+          {/* SOUS QUELS NOMS LE GROUPE A SIGNÉ – la première question d'une
               fiche de groupe. Les projets signés par le groupe lui-même n'y
               figurent pas : la somme des filiales est souvent inférieure au
               total, la différence étant ce qu'il a mené en propre. */}

@@ -1,7 +1,7 @@
 // Arbre NAEMA secteur → branche → activité, à partir des ids d'une fiche.
 // Il se dessine avec la hiérarchie UNIQUE des fiches (Thematiques) : le
 // secteur pointé de bleu, les branches sur un rail fin, les activités en
-// texte simple — et plus la cascade bleu / orange / vert, qui faisait lire un
+// texte simple – et plus la cascade bleu / orange / vert, qui faisait lire un
 // code couleur au lieu d'une indentation. Fiches Entreprise, Prospect, Zone,
 // Projet et Potentialité ; Événement et Accord passent directement par
 // Thematiques.
@@ -23,7 +23,7 @@ export function useNaema() {
 
 export default function ArbreNaema({ secIds, braIds, actIds }: { secIds: number[]; braIds: number[]; actIds: number[] }) {
   const { secteurs, branches, activites } = useNaema();
-  // Les ids remontés en arbre par noms — secteur → branches → activités —,
+  // Les ids remontés en arbre par noms – secteur → branches → activités –,
   // la forme que lit la hiérarchie partagée des fiches
   const arbre = useMemo<ArbreThemes>(() => {
     const a: ArbreThemes = {};

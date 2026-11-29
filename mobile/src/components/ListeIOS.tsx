@@ -1,4 +1,4 @@
-// Les listes du système — les sections groupées de Réglages, de Mail ou de
+// Les listes du système – les sections groupées de Réglages, de Mail ou de
 // Santé sur iOS, les listes de Material 3 sur Android.
 //
 // Sur iOS, une liste de choix ne se dessine ni en pastilles ni en points :
@@ -9,7 +9,7 @@
 // Sur Android, les mêmes groupes portent les lignes de Material 3 : 56 dp au
 // moins, le libellé en 16 sp, la case à cocher ou le bouton radio EN TÊTE de
 // ce qui se choisit, le compte au bout, la flèche qui se retourne pour ce qui
-// se déplie, l'ondulation au toucher — et pas de chevron pour ce qui mène
+// se déplie, l'ondulation au toucher – et pas de chevron pour ce qui mène
 // ailleurs. Les en-têtes de section sont ceux de Material : la teinte de
 // l'app, sans capitales.
 //
@@ -31,7 +31,7 @@ import { IOS } from "@/lib/plateforme";
 import { coin, ECHELLE, FONTE, T } from "@/theme";
 import TexteDefilant from "@/components/TexteDefilant";
 
-// Le retrait du texte dans une ligne — c'est de là que part son filet
+// Le retrait du texte dans une ligne – c'est de là que part son filet
 const MARGE = 16;
 // La place d'une icône de tête, et l'écart qui la sépare du texte (Material :
 // 16 dp)
@@ -81,7 +81,7 @@ export function Groupe({ hauteurMax, style, children }: {
 /** Une ligne : libellé (et sa légende), détail gris à droite, coche si
     `coche` est fourni, accessoire libre au bout (chevron de dépliage…).
     `attenue` l'estompe sans la retirer ; `filetPlein` trace un filet d'un bord
-    à l'autre — il sépare deux familles d'une même liste. */
+    à l'autre – il sépare deux familles d'une même liste. */
 export function Ligne({
   label, legende, legendeLibre, detail, coche, couleurCoche, retrait = 0, attenue, filetPlein, gras,
   lignes, onPress, avant, accessoire, role = "button",
@@ -91,11 +91,11 @@ export function Ligne({
       se replie sur autant de lignes qu'il faut au lieu de défiler. */
   legendeLibre?: boolean;
   retrait?: number; attenue?: boolean; filetPlein?: boolean; gras?: boolean; lignes?: number;
-  /** En tête de ligne : une icône (document), un drapeau — le filet part alors du texte. */
+  /** En tête de ligne : une icône (document), un drapeau – le filet part alors du texte. */
   avant?: React.ReactNode;
   onPress?: () => void; accessoire?: React.ReactNode; role?: AccessibilityRole;
 }) {
-  // Android : ce qui se choisit porte sa commande en tête — la case à cocher
+  // Android : ce qui se choisit porte sa commande en tête – la case à cocher
   // d'un choix multiple, le bouton radio d'un choix unique
   const commande = !IOS && coche !== undefined
     ? (role === "checkbox" ? <CaseACocher cochee={coche} couleur={couleurCoche} /> : <BoutonRadio choisi={coche} couleur={couleurCoche} />)
@@ -138,7 +138,7 @@ export function Ligne({
   );
 }
 
-/** Android : la case à cocher de Material 3 — 18 dp, coins de 2 dp, le
+/** Android : la case à cocher de Material 3 – 18 dp, coins de 2 dp, le
     contour de 2 dp au repos ; choisie, pleine de la teinte et cochée de la
     couleur de la surface (blanche le jour, sombre la nuit, sur un bleu
     clair). */
@@ -153,7 +153,7 @@ function CaseACocher({ cochee, couleur }: { cochee: boolean; couleur?: ColorValu
   );
 }
 
-/** Android : le bouton radio de Material 3 — un anneau de 20 dp, le point de
+/** Android : le bouton radio de Material 3 – un anneau de 20 dp, le point de
     10 dp au centre une fois choisi. */
 function BoutonRadio({ choisi, couleur }: { choisi: boolean; couleur?: ColorValue }) {
   const teinte = couleur ?? T.accent;
@@ -191,7 +191,7 @@ export function Chevron() {
 }
 
 /** Les documents d'une fiche : une liste, l'icône du document en tête, le
-    chevron au bout — chaque ligne ouvre son fichier. */
+    chevron au bout – chaque ligne ouvre son fichier. */
 export function GroupeDocuments({ fichiers, ouvrir }: { fichiers: any[]; ouvrir: (f: any) => void }) {
   return (
     <Groupe>
@@ -230,7 +230,7 @@ export function Bloc({ style, children }: { style?: StyleProp<ViewStyle>; childr
   return <View style={[s.groupe, s.bloc, style]}>{children}</View>;
 }
 
-/** Une ligne de fiche. iOS : le libellé à gauche, la valeur à côté — les
+/** Une ligne de fiche. iOS : le libellé à gauche, la valeur à côté – les
     « Informations » d'une page de l'App Store. Android : la valeur en 16 sp,
     son libellé dessous, comme une fiche de Google Contacts. La valeur se
     teinte quand elle agit (appeler, écrire, ouvrir). */
@@ -271,7 +271,7 @@ function LigneValeurAndroid({ label, valeur, children, onPress, lignes }: {
       <View style={[s.filet, { left: MARGE }]} />
       {children ?? (
         // Comme sur iOS : une valeur qui agit tient sur sa ligne en se
-        // resserrant — une adresse ou un numéro long n'est jamais coupé
+        // resserrant – une adresse ou un numéro long n'est jamais coupé
         <Text style={[s.valeurAndroid, onPress && { color: T.bleu }]} numberOfLines={lignes ?? (onPress ? 1 : undefined)}
           adjustsFontSizeToFit={!!onPress && lignes == null} minimumFontScale={0.75}>
           {valeur}
@@ -290,7 +290,7 @@ function LigneValeurAndroid({ label, valeur, children, onPress, lignes }: {
 
 export type TuileAction = { sf: SFSymbol; materiel: string; label: string; onPress: () => void };
 
-/** Les tuiles d'action d'une fiche — Appeler · E-mail · Site web. iOS :
+/** Les tuiles d'action d'une fiche – Appeler · E-mail · Site web. iOS :
     comme la fiche Contacts, blanches sur le fond gris, l'icône et le mot
     teintés. Android : comme Google Contacts, l'icône dans sa pilule tonale,
     le mot dessous. */
@@ -323,7 +323,7 @@ export function TuilesActions({ actions }: { actions: (TuileAction | null | fals
   );
 }
 
-/** Le champ de recherche d'iOS 26 — celui de Podcasts : une CAPSULE grise,
+/** Le champ de recherche d'iOS 26 – celui de Podcasts : une CAPSULE grise,
     la loupe en tête, et à droite, hors du champ, le X rond d'iOS. Quand la
     recherche a été ouverte (la loupe d'un en-tête), le X la referme
     (onFermer) ; ailleurs, il paraît dès qu'on tape ou qu'on touche le champ,
@@ -335,7 +335,7 @@ type ProprietesChamp = {
   autoFocus?: boolean;
   /** Pour donner le focus au champ de l'extérieur (l'onglet Recherche qu'on ouvre). */
   refChamp?: React.RefObject<TextInput | null>;
-  /** Referme la recherche — le X est alors toujours là. */
+  /** Referme la recherche – le X est alors toujours là. */
   onFermer?: () => void;
 };
 
@@ -370,7 +370,7 @@ function ChampRechercheIOS({ valeur, onChange, placeholder, style, autoFocus, re
   );
 }
 
-/** Android : la barre de recherche de Material 3 — une pilule tonale, la loupe
+/** Android : la barre de recherche de Material 3 – une pilule tonale, la loupe
     en tête, et le X DANS la barre, au bout, comme sur Android : il efface la
     saisie, ou referme la recherche quand elle a été ouverte par la loupe. */
 function ChampRechercheAndroid({ valeur, onChange, placeholder, style, autoFocus, refChamp, onFermer }: ProprietesChamp) {
@@ -394,22 +394,22 @@ function ChampRechercheAndroid({ valeur, onChange, placeholder, style, autoFocus
   );
 }
 
-/** Les segments d'iOS 26 — ceux de Podcasts ou de Musique : une capsule
+/** Les segments d'iOS 26 – ceux de Podcasts ou de Musique : une capsule
     blanche au liseré fin, le choix posé dans une pastille grise qui glisse de
     l'un à l'autre. Dessinés ici plutôt que confiés au contrôle du système :
-    même dessin sur tous les iPhone, en Google Sans, et sans compteurs — un
+    même dessin sur tous les iPhone, en Google Sans, et sans compteurs – un
     segment nomme une vue, il ne la mesure pas. Les libellés se resserrent
     plutôt que de se couper sur les petits écrans. */
 type OptionSegment = {
   cle: string; label: string;
-  /** La couleur propre de l'option — son libellé, et sur Android sa coche —,
+  /** La couleur propre de l'option – son libellé, et sur Android sa coche –,
       une fois choisie : au repos, elle garde l'encre des autres. Quand la
       bascule commande toute une page, l'option choisie dit la couleur de la
       sienne (Exportations en bleu, Importations en orange). L'encre par
       défaut. */
   teinte?: ColorValue;
   /** Android : le fond de l'option choisie, le ton de sélection de sa
-      couleur — celui de l'app par défaut. */
+      couleur – celui de l'app par défaut. */
   voile?: ColorValue;
 };
 type ProprietesSegments = {
@@ -429,7 +429,7 @@ function SegmentsCapsuleIOS({ options, valeur, onChange, compact }: ProprietesSe
   useEffect(() => { position.value = withSpring(index, RESSORT.standard); }, [index, position]);
   const pas = largeur > 0 ? (largeur - 2 * BORD_CAPSULE) / options.length : 0;
   const styleCurseur = useAnimatedStyle(() => ({ width: pas, transform: [{ translateX: position.value * pas }] }));
-  // Le curseur est une vue Reanimated : sa couleur lui arrive résolue — un
+  // Le curseur est une vue Reanimated : sa couleur lui arrive résolue – un
   // jeton dynamique d'iOS (DynamicColorIOS) y ferait tomber l'app
   const curseur = useStyleResolu(s.curseur);
   return (
@@ -449,13 +449,13 @@ function SegmentsCapsuleIOS({ options, valeur, onChange, compact }: ProprietesSe
   );
 }
 
-/** Android : les boutons segmentés de Material 3 — une rangée au contour fin,
+/** Android : les boutons segmentés de Material 3 – une rangée au contour fin,
     pleinement arrondie aux deux bouts, les segments séparés d'un filet ; le
     choisi se remplit du ton de sélection et porte sa coche, comme sur
     Android. L'ondulation au toucher. */
 function SegmentsAndroid({ options, valeur, onChange, compact }: ProprietesSegments) {
   // Quatre options et plus : la coche cède sa place au libellé, que le ton de
-  // sélection suffit à désigner — « En vigueur » ne tiendrait pas sur 80 dp
+  // sélection suffit à désigner – « En vigueur » ne tiendrait pas sur 80 dp
   const serre = options.length >= 4;
   return (
     <View style={[s.segmentsAndroid, compact && s.segmentsAndroidCompact]} accessibilityRole="tablist">
@@ -469,7 +469,7 @@ function SegmentsAndroid({ options, valeur, onChange, compact }: ProprietesSegme
               actif && o.voile ? { backgroundColor: o.voile } : null]}>
             {actif && !serre ? <Icone sf="checkmark" materiel="check" taille={18} couleur={o.teinte ?? T.surSelection} /> : null}
             {/* Le libellé se resserre plutôt que d'être coupé : choisi, la coche
-                lui prend 26 dp — « Zones d'investissement » tient alors sur un
+                lui prend 26 dp – « Zones d'investissement » tient alors sur un
                 écran de 360 dp à 70 % de sa taille, et non à 75 % */}
             <Text style={[s.segmentAndroidTexte, actif && s.segmentAndroidTexteActif, actif && o.teinte ? { color: o.teinte } : null]}
               numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={ECHELLE.compact}>
@@ -506,13 +506,13 @@ const s = creerStyles(() => ({
     flexDirection: "row", alignItems: "center", gap: 10,
     minHeight: 44, paddingVertical: 10, paddingRight: MARGE - 2,
   } : {
-    // Android : la ligne de liste de Material 3 — 56 dp, 16 dp de chaque côté
+    // Android : la ligne de liste de Material 3 – 56 dp, 16 dp de chaque côté
     flexDirection: "row", alignItems: "center", gap: ECART_AVANT,
     minHeight: 56, paddingVertical: 8, paddingRight: MARGE,
   },
-  // Android : une ligne à légende — la ligne de deux lignes de Material
+  // Android : une ligne à légende – la ligne de deux lignes de Material
   ligneDeuxLignes: { minHeight: 64 },
-  // Le gris de la ligne touchée — celui des cellules d'iOS
+  // Le gris de la ligne touchée – celui des cellules d'iOS
   enfoncee: { backgroundColor: T.voileFort },
   attenue: { opacity: 0.45 },
   avant: { width: LARGEUR_AVANT, alignItems: "center" },
@@ -561,7 +561,7 @@ const s = creerStyles(() => ({
     borderWidth: StyleSheet.hairlineWidth, borderColor: T.carteBord,
   },
   tuileLabel: { fontSize: 11.5, ...FONTE.moyen, color: T.bleu },
-  // Android : la fiche de Google Contacts — la valeur, son libellé dessous ;
+  // Android : la fiche de Google Contacts – la valeur, son libellé dessous ;
   // les actions en pilules tonales
   ligneValeurAndroid: { minHeight: 56, paddingVertical: 10, paddingHorizontal: MARGE, justifyContent: "center" },
   valeurAndroid: { fontSize: 16, lineHeight: 24, ...FONTE.normal, color: T.encre },
@@ -597,7 +597,7 @@ const s = creerStyles(() => ({
     paddingHorizontal: 14, height: 40,
   },
   champTexte: { flex: 1, fontSize: 16, ...FONTE.normal, color: T.encre, paddingVertical: 0 },
-  // Android : la barre de recherche de Material 3 — 48 dp, pleinement arrondie
+  // Android : la barre de recherche de Material 3 – 48 dp, pleinement arrondie
   champAndroid: {
     flexDirection: "row", alignItems: "center", gap: 12, height: 48, borderRadius: 24,
     paddingLeft: 16, paddingRight: 4, backgroundColor: T.champRecherche,

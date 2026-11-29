@@ -118,8 +118,8 @@ export default function AccordsPage() {
   const prechargerFiche = (id: number) => { queryClient.prefetchQuery(requeteDonnees(urlFiche(id))); };
   const [selId, setSelId] = useState<number | null>(null);
   const qFiche = useDonnees<Record<string, unknown>>(selId != null ? urlFiche(selId) : null);
-  // Elle s'ouvre complète, documents compris — déjà là le plus souvent,
-  // demandée au survol — ou, passé 0,4 s, sur les champs de sa carte, le reste
+  // Elle s'ouvre complète, documents compris – déjà là le plus souvent,
+  // demandée au survol – ou, passé 0,4 s, sur les champs de sa carte, le reste
   // arrivant à sa place (lib/ouvertureFiche)
   const ficheComplete = !!qFiche.data;
   const fichePrete = useOuvertureFiche(selId, ficheComplete);
@@ -174,7 +174,7 @@ export default function AccordsPage() {
                     <div style={{display:"flex",alignItems:"center",borderTop:"1px solid var(--bordure)",paddingTop:13,marginTop:"auto"}}>
                       <div style={{flex:1,minWidth:0}}>
                         <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.12em",color:"var(--gris)",textTransform:"uppercase" as const,marginBottom:4}}>Signature</p>
-                        <p style={{fontSize:12.5,fontWeight:700,color:a.date_signature?txtC:"var(--gris)",fontVariantNumeric:"tabular-nums"}}>{a.date_signature?fmtDate(a.date_signature):"—"}</p>
+                        <p style={{fontSize:12.5,fontWeight:700,color:a.date_signature?txtC:"var(--gris)",fontVariantNumeric:"tabular-nums"}}>{a.date_signature?fmtDate(a.date_signature):"–"}</p>
                       </div>
                       <div style={{width:1,alignSelf:"stretch",background:"var(--carte-douce)",margin:"0 18px"}}/>
                       <div style={{flex:1,minWidth:0}}>
@@ -203,7 +203,7 @@ export default function AccordsPage() {
           {/* Sidebar bande */}
           <PanneauFiltres nbFiltres={nbFiltres} aDesFiltres={hasFilter} onReinit={reinit}
             recherche={recherche} setRecherche={setRecherche} attente={filtresEnAttente}>
-                {/* Parties signataires — section personnalisée */}
+                {/* Parties signataires – section personnalisée */}
                 <div style={{marginBottom:18}}>
                   <button onClick={()=>setPartiesOpen(o=>!o)}
                     style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",background:"none",border:"none",cursor:"pointer",padding:"4px 0",marginBottom:partiesOpen?8:0}}>

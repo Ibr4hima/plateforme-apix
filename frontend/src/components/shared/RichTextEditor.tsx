@@ -40,8 +40,8 @@ export default function RichTextEditor({ value, onChange }: { value: string; onC
     ref.current?.focus();
   };
 
-  // Insère une liste à tirets cadratins — même comportement que la liste à puces,
-  // avec list-style-type: "— " via la classe CSS dash-list.
+  // Insère une liste à tirets cadratins – même comportement que la liste à puces,
+  // avec list-style-type: "– " via la classe CSS dash-list.
   const insertDashList = () => {
     ref.current?.focus();
     document.execCommand("insertUnorderedList", false);
@@ -67,7 +67,7 @@ export default function RichTextEditor({ value, onChange }: { value: string; onC
         .rte-cadre{transition:border-color 0.15s, box-shadow 0.15s}
         .rte-cadre:focus-within{border-color:var(--bleu)!important;box-shadow:0 0 0 3px rgb(var(--bleu-rgb) / 0.14)}
         [data-rte] ul{padding-left:20px;list-style-type:disc}
-        [data-rte] ul.dash-list{list-style-type:"— ";padding-left:22px}
+        [data-rte] ul.dash-list{list-style-type:"– ";padding-left:22px}
         [data-rte] ol{padding-left:20px;list-style-type:decimal}
         [data-rte] li{margin-bottom:2px}
         [data-rte][contenteditable] *{font-family:var(--font-google-sans)!important;font-size:13px!important;background:transparent!important}
@@ -77,7 +77,7 @@ export default function RichTextEditor({ value, onChange }: { value: string; onC
         <RichToolBtn label="I"  title="Italique (Ctrl+I)"          onExec={() => exec("italic")} italic />
         {SEP}
         <RichToolBtn label="•"  title="Liste à puces"              onExec={() => exec("insertUnorderedList")} />
-        <RichToolBtn label="—"  title="Liste à tirets cadratins"   onExec={insertDashList} />
+        <RichToolBtn label="–"  title="Liste à tirets cadratins"   onExec={insertDashList} />
         <RichToolBtn label="1." title="Liste numérotée"            onExec={() => exec("insertOrderedList")} />
         {SEP}
         <RichToolBtn label="⇥"  title="Augmenter l'indentation"    onExec={() => exec("indent")} />

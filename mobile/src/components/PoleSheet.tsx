@@ -1,4 +1,4 @@
-// Fiche pôle territoire — éditoriale, comme les autres fiches : identité
+// Fiche pôle territoire – éditoriale, comme les autres fiches : identité
 // (silhouette du pôle en tuile pastel, nom en grand, régions en méta), une
 // rangée de faits Zones | Entreprises | Régions sous filet, puis des sections
 // plates : zones du pôle (chaque ligne ouvre la fiche zone), répartition
@@ -22,7 +22,7 @@ export const splitLocalisation = (loc: string): string[] =>
   (loc || "").split(/,\s*|\s+et\s+/).map(x => x.trim()).filter(Boolean);
 
 // Une FONCTION, pas une constante de module : sur Android un jeton se lit au
-// rendu — figé à l'import, il resterait au schéma du lancement.
+// rendu – figé à l'import, il resterait au schéma du lancement.
 const secteursRepartition = () => [
   { label: "Secteur primaire",   cle: "primaire",   couleur: T.bleu },
   { label: "Secteur secondaire", cle: "secondaire", couleur: T.orange },
@@ -69,7 +69,7 @@ export default function PoleSheet({ pole, zones, onClose }: { pole: any; zones: 
     <Feuille onClose={onClose} ecart={22} fondGroupe
       titre={
         <View style={s.entete}>
-          {/* La forme du territoire d'abord — la même tuile que la liste */}
+          {/* La forme du territoire d'abord – la même tuile que la liste */}
           <View style={[s.tuile, { backgroundColor: `${pastel}33` }]}>
             <SilhouettePole noms={regions} taille={38} couleur={encrePastel(pastel)} />
           </View>
@@ -102,7 +102,7 @@ export default function PoleSheet({ pole, zones, onClose }: { pole: any; zones: 
         </View>
       </View>
 
-      {/* ── Zones du pôle — chaque ligne ouvre la fiche zone ── */}
+      {/* ── Zones du pôle – chaque ligne ouvre la fiche zone ── */}
       {poleZones.length > 0 && (
         <Section titre="Zones d'investissement" liste>
           <Groupe>

@@ -41,7 +41,7 @@ function Badge({ label, color="var(--gris)" }: { label:string; color?:string }) 
 }
 
 /** Une action de LIGNE de tableau : un pictogramme seul, muet au repos, teinté
- *  au survol — la règle des barres d'actions des cartes, transposée là où la
+ *  au survol – la règle des barres d'actions des cartes, transposée là où la
  *  place manque pour un libellé.
  *
  *  ELLES ÉTAIENT DES PASTILLES COLORÉES EN PERMANENCE. Deux par ligne sur
@@ -164,14 +164,14 @@ function ModalPays({ open, onClose, edit, meta, onSaved }: any) {
             <div>
               <label style={LS}>Continent</label>
               <select value={form.continent||""} onChange={e=>{ upd("continent",e.target.value); upd("region_geo",""); }} style={IS}>
-                <option value="">— Sélectionner —</option>
+                <option value="">– Sélectionner –</option>
                 {CONTINENTS.map(c=><option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
               <label style={LS}>Région géographique</label>
               <select value={form.region_geo||""} onChange={e=>upd("region_geo",e.target.value)} style={IS}>
-                <option value="">— Sélectionner —</option>
+                <option value="">– Sélectionner –</option>
                 {regionsDisponibles.map((r:string)=><option key={r} value={r}>{r}</option>)}
               </select>
             </div>
@@ -180,7 +180,7 @@ function ModalPays({ open, onClose, edit, meta, onSaved }: any) {
           <div style={{ marginBottom:14 }}>
             <label style={LS}>Niveau de revenu</label>
             <select value={form.niveau_revenu||""} onChange={e=>upd("niveau_revenu",e.target.value)} style={IS}>
-              <option value="">— Sélectionner —</option>
+              <option value="">– Sélectionner –</option>
               {NIVEAUX.map(n=><option key={n} value={n}>{n}</option>)}
             </select>
           </div>
@@ -421,7 +421,7 @@ export default function RefPaysPage() {
 
   // Filtres pays. `saisie` est ce qu'on tape, `search` ce qu'on interroge : la
   // recherche part au SERVEUR, et sans ce délai chaque caractère déclenchait
-  // trois requêtes — pays, groupements et méta sont rechargés ensemble.
+  // trois requêtes – pays, groupements et méta sont rechargés ensemble.
   const [saisie,     setSaisie]     = useState("");
   const [search,     setSearch]     = useState("");
   const [filtCont,   setFiltCont]   = useState("");
@@ -504,7 +504,7 @@ export default function RefPaysPage() {
 
       {/* ══════════════════════════════════════════════════════════════════
           L'EN-TÊTE COMMUN. Le titre flottait seul au-dessus d'une rangée
-          d'onglets soulignés — deux étages qui ne tenaient ensemble que par
+          d'onglets soulignés – deux étages qui ne tenaient ensemble que par
           leur voisinage, et qui défilaient tous les deux hors de l'écran dès
           la troisième ligne du tableau. L'en-tête de l'administration les
           réunit et les retient en haut : sur un référentiel de 274 pays,
@@ -523,7 +523,7 @@ export default function RefPaysPage() {
             {onglet==="pays" ? "Nouveau pays" : "Nouveau groupement"}
           </BoutonPrincipal>
         }>
-        {/* DEUX RÉFÉRENTIELS DISTINCTS — des pays, et des ensembles de pays —
+        {/* DEUX RÉFÉRENTIELS DISTINCTS – des pays, et des ensembles de pays –
             chacun avec sa forme, sa modale et son action de création. La page
             en réunit deux, elle ne les filtre pas. */}
         <Segments value={onglet} onChange={v=>setOnglet(v)} options={[
@@ -567,7 +567,7 @@ export default function RefPaysPage() {
           {/* LE TABLEAU PARTAGÉ DE L'ADMINISTRATION, à la place du tableau
               maison : même en-tête discret sur fond ivoire, mêmes filets,
               mêmes coins. Le liseré dégradé de 3 px qui le coiffait est
-              retiré — il annonçait le tableau comme une pièce de vitrine
+              retiré – il annonçait le tableau comme une pièce de vitrine
               alors qu'il est l'outil de travail de la page. */}
           {loading ? <SkeletonRows n={10} /> : pays.length===0 ? (
             <EtatVide icone={<Search size={26}/>} titre="Aucun pays trouvé"
@@ -600,19 +600,19 @@ export default function RefPaysPage() {
                         : <span style={{ color:"var(--gris)" }}>–</span>}
                     </td>
                     <td style={{ ...TD, fontWeight:700 }}>{p.nom_fr}</td>
-                    <td style={{ ...TD, color:"var(--texte)" }}>{p.continent||"—"}</td>
-                    <td style={{ ...TD, color:"var(--texte)", whiteSpace:"nowrap" as const }}>{p.region_geo||"—"}</td>
+                    <td style={{ ...TD, color:"var(--texte)" }}>{p.continent||"–"}</td>
+                    <td style={{ ...TD, color:"var(--texte)", whiteSpace:"nowrap" as const }}>{p.region_geo||"–"}</td>
                     <td style={TD}>
-                      {p.niveau_revenu ? <Badge label={p.niveau_revenu} color={REVENU_COLOR[p.niveau_revenu]||"var(--gris)"} /> : <span style={{ color:"var(--gris)" }}>—</span>}
+                      {p.niveau_revenu ? <Badge label={p.niveau_revenu} color={REVENU_COLOR[p.niveau_revenu]||"var(--gris)"} /> : <span style={{ color:"var(--gris)" }}>–</span>}
                     </td>
                     <td style={TD}>
                       <div style={{ display:"flex", gap:4 }}>
                         {p.est_industrialise && <Badge label="Industrialisé" color="var(--bleu)" />}
                         {p.est_emergent      && <Badge label="Émergent"      color="var(--vert)" />}
-                        {!p.est_industrialise && !p.est_emergent && <span style={{ color:"var(--gris)" }}>—</span>}
+                        {!p.est_industrialise && !p.est_emergent && <span style={{ color:"var(--gris)" }}>–</span>}
                       </div>
                     </td>
-                    {/* Muettes au repos, teintées au survol — la règle des
+                    {/* Muettes au repos, teintées au survol – la règle des
                         actions de l'administration, appliquée aux lignes. */}
                     <td style={{ ...TD, textAlign:"right" as const, whiteSpace:"nowrap" as const }} className="ro-w">
                       <IconeAction titre={`Modifier ${p.nom_fr}`} teinte="var(--bleu)"
@@ -633,13 +633,13 @@ export default function RefPaysPage() {
         // LA CARTE PARTAGÉE DE L'ADMINISTRATION. Ces fiches avaient leur propre
         // dessin : un bandeau orange plein de 3 px, un point qui CLIGNOTAIT en
         // permanence à côté du code, et la description enfermée dans un encadré
-        // orange — trois signaux d'alerte pour une ligne de référentiel qui
+        // orange – trois signaux d'alerte pour une ligne de référentiel qui
         // n'alerte de rien. Un groupement porte un code, un nom, un libellé
         // anglais et un nombre de membres : c'est exactement ce que la carte
         // commune sait montrer.
         loading ? <SkeletonRows n={6} /> : grps.length===0 ? (
           <EtatVide icone={<IconeModule taille={26}/>} titre="Aucun groupement"
-            texte="Les groupements réunissent des pays sous un même ensemble — continent, région, union économique."
+            texte="Les groupements réunissent des pays sous un même ensemble – continent, région, union économique."
             action={<BoutonPrincipal onClick={()=>{ setEditGrp(null); setModalGrp(true); }} icone={<Plus size={15}/>}>
               Nouveau groupement
             </BoutonPrincipal>} />

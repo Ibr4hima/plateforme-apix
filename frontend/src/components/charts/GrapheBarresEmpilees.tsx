@@ -15,7 +15,7 @@ export function GrapheBarresEmpilees({ partenaires, ressources, fmt, rowH = 36, 
   const wrapRef = useRef<HTMLDivElement>(null);
   const fmtV = fmt || fmtValGen;
   // d3 vit dans un chunk à part (lib/d3lazy) : le graphe l'attend lui-même,
-  // au lieu de compter sur une page qui pense à le faire — tracé sans lui, il
+  // au lieu de compter sur une page qui pense à le faire – tracé sans lui, il
   // faisait tomber l'écran entier.
   const d3Pret = useD3Pret();
   const draw = useCallback(() => {
@@ -29,7 +29,7 @@ export function GrapheBarresEmpilees({ partenaires, ressources, fmt, rowH = 36, 
     const nRes = ressources.length;
     const col = (i: number) => d3.interpolateRgb(rampe[0], rampe[1])(nRes > 1 ? i / (nRes - 1) : 0) as string;
 
-    // Légende des ressources (chips, avec retour à la ligne) — masquée sur la carte
+    // Légende des ressources (chips, avec retour à la ligne) – masquée sur la carte
     const legRowH = 20;
     let legendH = 0;
     let lines: { label: string; i: number; w: number }[][] = [];
@@ -80,7 +80,7 @@ export function GrapheBarresEmpilees({ partenaires, ressources, fmt, rowH = 36, 
         const segW = (hasFloor ? floorPx : 0) + (Math.pow(v, exposant) / racSum) * reste;
         svg.append("rect").attr("x", xc).attr("y", y(p.nom)!).attr("width", Math.max(0.5, segW)).attr("height", y.bandwidth())
           .style("fill", col(ri)).style("stroke", "var(--carte)").attr("stroke-width", 0.6).style("cursor", "pointer")
-          .on("mouseover", function (e) { d3.select(this).attr("opacity", 0.82); showD3Tooltip(tooltip, e, `<strong>${p.nom} — ${res}</strong><br/>${fmtV(v)} · ${(v / p.total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`); })
+          .on("mouseover", function (e) { d3.select(this).attr("opacity", 0.82); showD3Tooltip(tooltip, e, `<strong>${p.nom} – ${res}</strong><br/>${fmtV(v)} · ${(v / p.total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`); })
           .on("mousemove", (e) => showD3Tooltip(tooltip, e))
           .on("mouseout", function () { d3.select(this).attr("opacity", 1); hideD3Tooltip(tooltip); });
         xc += segW;

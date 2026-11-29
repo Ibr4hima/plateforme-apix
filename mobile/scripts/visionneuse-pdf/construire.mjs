@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Construit la page de la visionneuse PDF d'Android — src/components/pdf/pagePdf.ts —
+// Construit la page de la visionneuse PDF d'Android – src/components/pdf/pagePdf.ts –
 // à partir du modèle (scripts/visionneuse-pdf/modele.html) et de pdf.js.
 //
 // pdf.js n'est pas une dépendance de l'app : il voyage dans la page, en ligne,
@@ -44,7 +44,7 @@ const modele = readFileSync(join(ici, "modele.html"), "utf8");
 const page = modele.replace("/*PDFJS*/", () => pdf).replace("/*PDFJS_WORKER*/", () => worker);
 const empreinte = createHash("sha256").update(page).digest("hex").slice(0, 16);
 
-const sortie = `// FICHIER GÉNÉRÉ — ne pas modifier à la main.
+const sortie = `// FICHIER GÉNÉRÉ – ne pas modifier à la main.
 // La page de la visionneuse PDF d'Android : scripts/visionneuse-pdf/modele.html, avec
 // pdf.js ${VERSION} (Mozilla, licence Apache 2.0) en ligne.
 // Régénérer : node scripts/visionneuse-pdf/construire.mjs <dossier de pdfjs-dist ${VERSION}>
@@ -53,4 +53,4 @@ const sortie = `// FICHIER GÉNÉRÉ — ne pas modifier à la main.
 export const PAGE_PDF: string = ${JSON.stringify(page)};
 `;
 writeFileSync(join(racine, "src", "components", "pdf", "pagePdf.ts"), sortie);
-console.log(`src/components/pdf/pagePdf.ts écrit — ${(sortie.length / 1024).toFixed(0)} Ko, empreinte ${empreinte}`);
+console.log(`src/components/pdf/pagePdf.ts écrit – ${(sortie.length / 1024).toFixed(0)} Ko, empreinte ${empreinte}`);

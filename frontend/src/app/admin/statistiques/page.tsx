@@ -163,9 +163,9 @@ export default function AdminStatistiquesPage() {
           ══════════════════════════════════════════════════════════════════ */}
       <EnteteAdmin titre="Données Statistiques"
         compteur={tab === "indicateurs" && !loading ? couverture.length : null}>
-        {/* DEUX JEUX DE DONNÉES SANS RAPPORT L'UN AVEC L'AUTRE — des séries
+        {/* DEUX JEUX DE DONNÉES SANS RAPPORT L'UN AVEC L'AUTRE – des séries
             annuelles par pays d'un côté, des flux bilatéraux de ressources de
-            l'autre — chacun avec son import, son format de fichier et ses
+            l'autre – chacun avec son import, son format de fichier et ses
             tableaux. La page en réunit deux, elle ne les filtre pas : c'est le
             cas où la seconde rangée de l'en-tête se justifie. */}
         <Segments value={tab} onChange={v => setTab(v)} options={[
@@ -183,7 +183,7 @@ export default function AdminStatistiquesPage() {
             aide="Un fichier peut contenir plusieurs pays. Les en-têtes sont détectés automatiquement ; les valeurs existantes sont mises à jour.">
             <div className="ro-w">
               {/* UNE SEULE LIGNE DE RÉGLAGE : l'indicateur qu'on importe, et
-                  l'unité dans laquelle le fichier doit être libellé — la seule
+                  l'unité dans laquelle le fichier doit être libellé – la seule
                   chose qui fasse rater un import une fois le bon fichier
                   choisi. Elle se lit à la suite du choix, comme sa conséquence,
                   et non sous une étiquette de colonne à elle. */}
@@ -208,7 +208,7 @@ export default function AdminStatistiquesPage() {
                     peint en rouge en permanence, à l'autre bout de la ligne
                     d'import : la seule tache de couleur de la carte désignait
                     l'action qu'on ne veut faire presque jamais. Il reste à sa
-                    place — c'est bien de l'indicateur choisi qu'il parle — mais
+                    place – c'est bien de l'indicateur choisi qu'il parle – mais
                     muet, et ne prend sa couleur qu'au survol, comme les actions
                     des cartes du reste de l'administration. */}
                 <button onClick={handleVider} disabled={viding} title={`Vider toutes les données de « ${indActuel?.libelle} » pour tous les pays`}
@@ -230,13 +230,13 @@ export default function AdminStatistiquesPage() {
               <FileZone files={files} onChange={setFiles}
                 hint={indicateur === "superficie"
                   ? "Colonnes : ID · Pays · Superficie (sans année)"
-                  : "Colonnes Pays, Année et Valeur — ordre libre"} />
+                  : "Colonnes Pays, Année et Valeur – ordre libre"} />
 
               {res && (res.pays.length > 0 || res.erreurs.length > 0) && (
                 <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
                   {res.pays.length > 0 && (
                     <Avis ton="ok">
-                      {res.pays.map(p => <div key={p.pays}>✓ <strong>{p.pays}</strong> — {p.insere} insérées, {p.mis_a_jour} mises à jour</div>)}
+                      {res.pays.map(p => <div key={p.pays}>✓ <strong>{p.pays}</strong> – {p.insere} insérées, {p.mis_a_jour} mises à jour</div>)}
                     </Avis>
                   )}
                   {res.erreurs.length > 0 && (
@@ -255,7 +255,7 @@ export default function AdminStatistiquesPage() {
           {/* ── Pays non reconnus ── */}
           {res?.non_resolus?.length ? (
             <Carte accent="var(--orange)"
-              titre={`${res.non_resolus.length} pays non reconnus — association manuelle`}
+              titre={`${res.non_resolus.length} pays non reconnus – association manuelle`}
               aide="Associez-les une fois : ils seront reconnus automatiquement lors des prochains imports."
               extra={<Compteur n={Object.values(assoc).filter(v => v.id).length} mot="associé" couleur="var(--orange)" />}>
               <div className="ro-w" style={{ display: "flex", flexDirection: "column", gap: 9 }}>
@@ -323,7 +323,7 @@ export default function AdminStatistiquesPage() {
                         );
                       })}
                       <td style={{ ...TD, textAlign: "center" }} className="ro-w">
-                        {/* MUET AU REPOS, ROUGE AU SURVOL — la règle des actions
+                        {/* MUET AU REPOS, ROUGE AU SURVOL – la règle des actions
                             de carte, appliquée ici aux lignes. Peint en rouge en
                             permanence, à raison d'un par pays, il faisait de la
                             suppression la seule chose colorée d'un tableau dont
@@ -479,7 +479,7 @@ function TransactionsPanel({ headers }: { headers: () => Record<string, string> 
             {couv.map(cc => (
               <span key={cc.annee} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.06)", border: "1px solid rgb(var(--bleu-rgb) / 0.14)", borderRadius: 8, padding: "5px 6px 5px 14px", fontSize: 12.5, fontWeight: 700, color: "var(--bleu)", ...NUM }}>
                 {cc.annee} <span style={{ color: "var(--gris)", fontWeight: 500 }}>· {cc.nb_lignes.toLocaleString("fr-FR")} lignes</span>
-                {/* Muet au repos, rouge au survol — comme partout ailleurs. */}
+                {/* Muet au repos, rouge au survol – comme partout ailleurs. */}
                 <button onClick={() => delAnnee(cc.annee)} className="ro-w" title={`Supprimer toutes les transactions de ${cc.annee}`}
                   style={{ background: "transparent", border: "none", cursor: "pointer", borderRadius: 999, width: 22, height: 22, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--gris)", transition: "background 0.15s, color 0.15s" }}
                   onMouseEnter={e => { e.currentTarget.style.background = "rgb(var(--danger-rgb) / 0.12)"; e.currentTarget.style.color = "var(--danger)"; }}
@@ -553,7 +553,7 @@ function TransactionsPanel({ headers }: { headers: () => Record<string, string> 
 
       {/* ── Partenaires hors référentiel ── */}
       {partenaires.length > 0 && (
-        <Carte titre="Partenaires hors référentiel — noms éditables"
+        <Carte titre="Partenaires hors référentiel – noms éditables"
           aide="Territoires et agrégats ajoutés à l'import. Renommez-les en français (ex : Western Sahara → Sahara occidental) ; le nom d'origine reste reconnu aux imports suivants."
           extra={
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -589,7 +589,7 @@ function TransactionsPanel({ headers }: { headers: () => Record<string, string> 
 
       {/* ── Ressources ── */}
       {ressources.length > 0 && (
-        <Carte titre="Ressources — libellés éditables"
+        <Carte titre="Ressources – libellés éditables"
           aide="Traduisez ou renommez ; le libellé s'applique partout où la ressource apparaît."
           extra={
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>

@@ -26,7 +26,7 @@ import { LienDocument } from "@/components/shared/Visionneuse";
 const SENEGAL = "Sénégal";
 const APIX    = "APIX S.A";
 
-const fmtDate = (d: string) => fmtDateLib(d) || "—";
+const fmtDate = (d: string) => fmtDateLib(d) || "–";
 
 // ── Pastille pays (badge_bleu) avec suppression optionnelle ───────────────────
 function PillPays({ nom, onRemove }: { nom: string; onRemove?: () => void }) {
@@ -166,7 +166,7 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
   },[open, editItem?.id, allPays]);
 
   // TBI : Sénégal + un seul autre pays ; le titre est dérivé des deux noms,
-  // « Sénégal x Canada » (migration 156 pour les titres d'avant, « Sénégal — »)
+  // « Sénégal x Canada » (migration 156 pour les titres d'avant, « Sénégal – »)
   const estTbi     = form.type_accord === "tbi";
   const senIdRef   = allPays.find((p:any)=>p.nom_fr===SENEGAL)?.id;
   const tbiAutreId = (form.pays_ids as number[]).find((id:number)=>id!==senIdRef) ?? null;
@@ -278,7 +278,7 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
       </FSection>
 
       {form.type_accord === "tbi" ? (
-      /* TBI : Sénégal + un pays — le titre de l'accord est dérivé (ex. Sénégal x Maroc) */
+      /* TBI : Sénégal + un pays – le titre de l'accord est dérivé (ex. Sénégal x Maroc) */
       <FSection title="Pays signataires">
         <div style={{display:"flex",alignItems:"center",flexWrap:"wrap" as const,gap:6}}>
           <PillPays nom="Sénégal" />
@@ -406,10 +406,10 @@ function AccordModal({ open, onClose, editItem, onSaved }: {
   );
 }
 // ═══════════════════════════════════════════════════════════════════════════
-// LA LISTE — dessin seulement. Mêmes appels, même tri, mêmes actions.
+// LA LISTE – dessin seulement. Mêmes appels, même tri, mêmes actions.
 // La carte, ses données, ses actions et l'état vide viennent du gabarit partagé
 // des grilles d'administration : c'est là que se décide la forme, ici que se
-// décide le CONTENU — quel statut, quelles dates, quel contexte.
+// décide le CONTENU – quel statut, quelles dates, quel contexte.
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Durée écoulée depuis une date : « 3 ans », « 1 an », « 7 mois »…
@@ -424,7 +424,7 @@ const dureeDepuis = (dstr: string): string => {
 };
 
 // Statuts sur les jetons du design system : en vigueur vert, signé bleu,
-// expiré gris. Le badge tient le coin droit de la carte — c'est la propriété
+// expiré gris. Le badge tient le coin droit de la carte – c'est la propriété
 // que TOUS les accords portent, donc la seule qui gagne à être toujours au même
 // endroit.
 const STATUT_CARTE: Record<string, { label: string; badge: React.CSSProperties }> = {
@@ -444,10 +444,10 @@ function CarteAccord({ a, onVoir, onEditer, onPublier, onSupprimer, publiant, su
 
   // LA SECONDE COLONNE CHANGE DE SUJET SELON L'ACCORD, et c'est voulu : une
   // expiration connue prime sur une entrée en vigueur, parce que c'est la date
-  // qui appelle une action. À défaut, l'entrée en vigueur — ou le fait qu'elle
+  // qui appelle une action. À défaut, l'entrée en vigueur – ou le fait qu'elle
   // manque, ce qui est en soi l'information utile sur un accord signé.
   const secondaire = a.date_expiration
-    ? { label: "Expiration", valeur: fmtDate(a.date_expiration), absent: "—" }
+    ? { label: "Expiration", valeur: fmtDate(a.date_expiration), absent: "–" }
     : { label: "Entrée en vigueur",
         valeur: a.date_entree_vigueur ? fmtDate(a.date_entree_vigueur) : null,
         absent: "Non définie" };
@@ -500,8 +500,8 @@ export default function AdminAccords() {
 
   // Les accords, soixante cartes à la fois, les suivantes au fil du
   // défilement : ils arrivaient tous (1 Mo pour 2 500 accords) puis se
-  // triaient et se filtraient ici. Le serveur applique l'ordre — les
-  // échéances les plus proches d'abord, sans expiration en dernier — et la
+  // triaient et se filtraient ici. Le serveur applique l'ordre – les
+  // échéances les plus proches d'abord, sans expiration en dernier – et la
   // recherche (titre, référence), un quart de seconde après la dernière
   // touche ; la liste se relit toujours en base (administration).
   const rechercheEnvoyee = useDebounced(q.trim(), 250);
@@ -561,7 +561,7 @@ export default function AdminAccords() {
   };
 
   // LA RECHERCHE PORTE SUR LE TITRE ET LA RÉFÉRENCE. Le titre d'un accord est
-  // fait des deux pays qu'il lie — « Sénégal x Canada » —, donc chercher un pays
+  // fait des deux pays qu'il lie – « Sénégal x Canada » –, donc chercher un pays
   // revient à chercher dans le titre. La référence, elle, est ce qu'on a sous la
   // main quand on vient d'un courrier.
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = listeQ;

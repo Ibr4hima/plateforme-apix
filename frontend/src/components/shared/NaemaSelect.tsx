@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * NaemaSelect — sélecteur de thématiques NAEMA en cascade
+ * NaemaSelect – sélecteur de thématiques NAEMA en cascade
  * Travaille avec des IDs (integers), pas des noms texte.
  *
  * Props :
- *   secteurIds   / onChangeSecteurs   — ids sélectionnés + setter
+ *   secteurIds   / onChangeSecteurs   – ids sélectionnés + setter
  *   brancheIds   / onChangeBranches
  *   activiteIds  / onChangeActivites
  */

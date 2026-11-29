@@ -1,7 +1,7 @@
-// Sélecteur de pays — la liste du monde, groupée comme on la pense, dans
+// Sélecteur de pays – la liste du monde, groupée comme on la pense, dans
 // les listes du système (ListeIOS) : les continents en UNE liste à déplier,
 // leurs régions en sous-titre, leurs pays en retrait. Le continent du pays
-// courant s'ouvre à l'arrivée, et le pays choisi est marqué — la coche
+// courant s'ouvre à l'arrivée, et le pays choisi est marqué – la coche
 // d'iOS, le bouton radio d'Android : on sait toujours où l'on est.
 //
 // Le Sénégal est ÉPINGLÉ au-dessus des continents, dans son propre groupe,
@@ -10,7 +10,7 @@
 // les autres n'avait pas de sens. Il est retiré du groupe pour ne pas y
 // figurer deux fois.
 //
-// La recherche court-circuite la hiérarchie — elle sert les résultats à plat,
+// La recherche court-circuite la hiérarchie – elle sert les résultats à plat,
 // avec le rattachement en légende (Afrique · Afrique de l'Ouest).
 //
 // LA LISTE VIT AUSSI HORS DE LA FEUILLE : la Fiche Pays la pose dans sa page
@@ -30,7 +30,7 @@ export type PaysOption = {
 };
 
 
-/** Un pays de la liste — sa marque dit celui qui est lu. Sans pays courant
+/** Un pays de la liste – sa marque dit celui qui est lu. Sans pays courant
     (la liste posée dans la Fiche Pays), rien n'est à marquer : Android n'y
     dessine pas cent quarante boutons radio vides. */
 function LignePays({ p, legende, retrait, choisi, onChoisir }: {
@@ -53,7 +53,7 @@ export function ListePays({ pays, choisi, q, onChoisir }: {
   const [ouverts, setOuverts] = useState<Set<string>>(
     () => new Set([paysChoisi?.continent || "Afrique"]));
 
-  // Le Sénégal, épinglé en tête — et retiré de la hiérarchie
+  // Le Sénégal, épinglé en tête – et retiré de la hiérarchie
   const senegal = useMemo(
     () => pays.find(p => p.code_iso3 === "SEN" || plier(p.nom) === "senegal"), [pays]);
   const autres = useMemo(
@@ -144,7 +144,7 @@ export default function PaysSheet({ pays, choisi, titre = "Choisir un pays", onC
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
-  // Le choix fait, la feuille descend — la même sortie animée que la croix
+  // Le choix fait, la feuille descend – la même sortie animée que la croix
   const { poignee, fermer } = usePoigneeFeuille();
   const valider = (id: number) => { onChoisir(id); fermer(); };
 

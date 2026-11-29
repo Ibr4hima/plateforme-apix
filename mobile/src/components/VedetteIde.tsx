@@ -1,15 +1,15 @@
-// La situation — le bloc vedette de l'accueil, désormais COMMUTABLE.
+// La situation – le bloc vedette de l'accueil, désormais COMMUTABLE.
 //
 // Un grand nombre et sa tendance, plus quatre repères en pied de carte
 // (2 × 2) : Flux d'IDE sortants, PIB, Importations et Exportations (commerce
-// extérieur NACE). Toucher un repère l'installe en vedette — le nombre
-// recompte, seul mouvement de la carte — et les Flux d'IDE entrants (la
+// extérieur NACE). Toucher un repère l'installe en vedette – le nombre
+// recompte, seul mouvement de la carte – et les Flux d'IDE entrants (la
 // vedette par défaut) redescendent dans la grille. L'en-tête mène au module
 // concerné.
 //
 // Les clés de requête sont volontairement celles des écrans Investissements,
 // Échanges et Commerce extérieur : naviguer ensuite trouve les données déjà
-// en cache — et réciproquement.
+// en cache – et réciproquement.
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { ouvrirModule } from "@/lib/navigation";
@@ -63,11 +63,11 @@ export default function VedetteIde() {
   const [largeur, setLargeur] = useState(0);
   const [actif, setActif] = useState<Cle>("entrants");
 
-  // ── IDE (CNUCED) — mêmes clés que l'onglet Investissements ──
+  // ── IDE (CNUCED) – mêmes clés que l'onglet Investissements ──
   // v2 dans la clé : le cache persisté de l'ancienne forme ne doit pas resservir
   const cnuced = useQuery({ queryKey: ["accueil-situation", 2], queryFn: chargerCnuced, staleTime: 30 * 60 * 1000 });
 
-  // ── PIB — mêmes clés que les Indicateurs économiques ──
+  // ── PIB – mêmes clés que les Indicateurs économiques ──
   const pays = useQuery({ queryKey: ["stat-pays"], queryFn: () => getJson<any[]>("/statistiques/pays"), staleTime: 30 * 60 * 1000 });
   const indicateurs = useQuery({ queryKey: ["stat-indicateurs"], queryFn: () => getJson<any[]>("/statistiques/indicateurs"), staleTime: Infinity });
   const senId = useMemo(() => (pays.data || []).find((x: any) => x.code_iso3 === "SEN")?.id ?? null, [pays.data]);
@@ -85,7 +85,7 @@ export default function VedetteIde() {
       .sort((a: Point, b: Point) => a.annee - b.annee),
   [donneesSen.data]);
 
-  // ── Commerce extérieur (NACE) — même clé que le panneau dédié ──
+  // ── Commerce extérieur (NACE) – même clé que le panneau dédié ──
   const gu = useQuery({
     queryKey: ["nace-gu"], staleTime: 30 * 60 * 1000,
     queryFn: () => getJson<any>("/nace/groupes-utilisation"),
@@ -116,7 +116,7 @@ export default function VedetteIde() {
   // LES VALEURS LONGUES SE RÉDUISENT, ELLES NE SE COUPENT PAS. « 6 974 Md
   // FCFA » ne tenait pas dans un repère et finissait en « 6 973,9 Md FCF… » :
   // le chiffre lu n'était plus le vrai. Le corps se choisit d'après la
-  // longueur du texte — la valeur reste entière et exacte —, et l'ajustement
+  // longueur du texte – la valeur reste entière et exacte –, et l'ajustement
   // du système ne sert plus que de filet (iOS le fait au plus juste ; Android
   // rétrécit trop, d'où son plancher plus haut).
   const corpsRepere = (texte: string) => (texte.length >= 13 ? 13 : texte.length >= 10 ? 14 : 15);
@@ -124,14 +124,14 @@ export default function VedetteIde() {
   const plancher = IOS ? 0.6 : 0.82;
 
   // Hors ligne, sans rien en cache : la carte le dit sur une ligne, sans
-  // squelette qui attendrait pour rien — elle se remplit d'elle-même au
+  // squelette qui attendrait pour rien – elle se remplit d'elle-même au
   // retour du réseau
   if (horsLigne(cnuced)) {
     return (
       <View style={[s.carte, s.carteErreur]}>
         <Icone sf="wifi.slash" materiel="wifi_off" taille={15} couleur={T.gris} />
         <Text style={s.erreurTexte} maxFontSizeMultiplier={ECHELLE.texte}>
-          Hors ligne — les chiffres s'afficheront au retour du réseau
+          Hors ligne – les chiffres s'afficheront au retour du réseau
         </Text>
       </View>
     );
@@ -153,7 +153,7 @@ export default function VedetteIde() {
       <Tapable onPress={() => cnuced.refetch()} style={[s.carte, s.carteErreur]}>
         <Icone sf="arrow.clockwise" materiel="refresh" taille={15} couleur={T.gris} />
         <Text style={s.erreurTexte} maxFontSizeMultiplier={ECHELLE.texte}>
-          {enPanne(cnuced) ? "Chiffres indisponibles — toucher pour réessayer" : "Aucune donnée d'IDE disponible"}
+          {enPanne(cnuced) ? "Chiffres indisponibles – toucher pour réessayer" : "Aucune donnée d'IDE disponible"}
         </Text>
       </Tapable>
     );
@@ -180,7 +180,7 @@ export default function VedetteIde() {
           <Icone sf="chevron.right" materiel="chevron_right" taille={13} couleur={T.grisClair} poids="semibold" />
         </Tapable>
 
-        {/* Le nombre, puis sa variation — le mesureur reste monté d'une
+        {/* Le nombre, puis sa variation – le mesureur reste monté d'une
             vedette à l'autre */}
         <View onLayout={e => setLargeur(e.nativeEvent.layout.width)}>
         <View>
@@ -213,14 +213,14 @@ export default function VedetteIde() {
         </View>
         </View>
 
-        {/* Quatre repères (2 × 2) — le toucher de l'un l'installe en vedette */}
+        {/* Quatre repères (2 × 2) – le toucher de l'un l'installe en vedette */}
         <View style={s.pied}>
           {reperes.map((cle, i) => {
             const sx = series[cle];
             const d = sx.at(-1) ?? null;
             const p = sx.length > 1 ? sx[sx.length - 2] : null;
             const dpc = d && p && p.valeur !== 0 ? ((d.valeur - p.valeur) / Math.abs(p.valeur)) * 100 : null;
-            const texte = d ? fmtDe(cle)(d.valeur) : "—";
+            const texte = d ? fmtDe(cle)(d.valeur) : "–";
             const corps = corpsRepere(texte);
             return (
               <View key={cle} style={[s.repere, i % 2 === 1 && s.repereDroit, i >= 2 && s.repereBas]}>
@@ -230,7 +230,7 @@ export default function VedetteIde() {
                 <Text style={s.repereLabel} numberOfLines={2} maxFontSizeMultiplier={ECHELLE.compact}>{LABELS[cle].court}</Text>
                 <View style={s.repereLigne}>
                   {/* minimumFontScale : sans plancher, Android rétrécit le
-                      texte bien au-delà du nécessaire — « 7 161,4 Md FCFA »
+                      texte bien au-delà du nécessaire – « 7 161,4 Md FCFA »
                       finissait deux fois plus petit que son voisin */}
                   <Text style={[s.repereValeur, { fontSize: corps, lineHeight: corps + 5 }]} numberOfLines={1}
                     adjustsFontSizeToFit minimumFontScale={plancher} maxFontSizeMultiplier={ECHELLE.chiffre}>
@@ -259,13 +259,13 @@ const s = creerStyles(() => ({
   erreurTexte: { ...TYPO.legende, color: T.gris, flex: 1 },
   enTete: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   etiquette: { ...TYPO.micro, color: T.gris, flexShrink: 1 },
-  // Le nombre en bleu APIX — la donnée EST la marque, comme les KPIs du site
+  // Le nombre en bleu APIX – la donnée EST la marque, comme les KPIs du site
   nombre: { fontSize: 38, lineHeight: 44, ...FONTE.gras, color: T.bleu, letterSpacing: -1, marginTop: 8, fontVariant: ["tabular-nums"] },
   indispo: { fontSize: 12.5, ...FONTE.normal, color: T.gris, marginTop: 10 },
   bornes: { flexDirection: "row", justifyContent: "space-between", marginTop: 2 },
   borne: { fontSize: 10, ...FONTE.demi, color: T.gris, fontVariant: ["tabular-nums"] },
 
-  // La grille 2 × 2 des repères — filets fins, comme les rangées de faits
+  // La grille 2 × 2 des repères – filets fins, comme les rangées de faits
   pied: {
     flexDirection: "row", flexWrap: "wrap",
     marginTop: ESPACE.m, paddingTop: 2,

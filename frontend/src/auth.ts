@@ -83,7 +83,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // rejette l'en-tête Host (« UntrustedHost ») et renvoie 500 sur /api/auth/*.
   trustHost: true,
 
-  // Session par JWT — 12 h : back-office institutionnel, pas de session d'un mois
+  // Session par JWT – 12 h : back-office institutionnel, pas de session d'un mois
   session: { strategy: "jwt", maxAge: 12 * 60 * 60 },
 
   // Utilise notre encodage HS256 au lieu du JWE chiffré par défaut
@@ -100,7 +100,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.nom = user.nom ?? ""
       }
       // Connexion Microsoft Entra ID : identité garantie par Azure ; les droits
-      // (rôle/modules) restent gérés en base — le backend les relit à chaque
+      // (rôle/modules) restent gérés en base – le backend les relit à chaque
       // requête, le token ne porte que des valeurs indicatives pour l'UI.
       if (account && profile) {
         token.email = (profile.email as string) || token.email

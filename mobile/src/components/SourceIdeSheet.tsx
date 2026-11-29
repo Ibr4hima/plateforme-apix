@@ -1,13 +1,13 @@
-// Sélecteur de la SOURCE d'une lecture IDE — la VUE de la plateforme, portée
+// Sélecteur de la SOURCE d'une lecture IDE – la VUE de la plateforme, portée
 // au pouce : trois segments en tête (Pays · Monde · Secteurs) puis la liste
 // qui correspond.
 //
-//   · Pays    — le Sénégal épinglé en tête dans son groupe (il est la
+//   · Pays    – le Sénégal épinglé en tête dans son groupe (il est la
 //               référence de la plateforme), puis le monde en UNE liste à
 //               déplier : continents, régions, pays
-//   · Monde   — le total mondial, puis les continents, leurs régions et les
+//   · Monde   – le total mondial, puis les continents, leurs régions et les
 //               groupements économiques
-//   · Secteurs — le global, les trois grands secteurs et leurs branches
+//   · Secteurs – le global, les trois grands secteurs et leurs branches
 //
 // La recherche court-circuite la hiérarchie et sert les résultats à plat.
 import { useMemo, useState } from "react";
@@ -33,7 +33,7 @@ export type GroupementOption = { code: string; nom_fr: string; categorie: string
 export type SecteurOption = { id: number; nom_fr: string; branches?: { id: number; nom_fr: string }[] };
 
 
-/** Une ligne de la liste — sa marque dit la vue lue. */
+/** Une ligne de la liste – sa marque dit la vue lue. */
 function LigneSource({ src, nom, legende, retrait, estChoisi, onChoisir }: {
   src: SourceIde; nom: string; legende?: string; retrait?: boolean;
   estChoisi: (s: SourceIde) => boolean; onChoisir: (s: SourceIde) => void;
@@ -58,11 +58,11 @@ export default function SourceIdeSheet({ pays, groupements, secteurs, source, on
   const [ouverts, setOuverts] = useState<Set<string>>(
     () => new Set([paysCourant?.continent || "Afrique"]));
 
-  // Le choix fait, la feuille descend — la même sortie animée que la croix
+  // Le choix fait, la feuille descend – la même sortie animée que la croix
   const { poignee, fermer } = usePoigneeFeuille();
   const valider = (s: SourceIde) => { onChoisir(s); fermer(); };
 
-  // Le Sénégal, épinglé en tête — et retiré de la hiérarchie pour ne pas y
+  // Le Sénégal, épinglé en tête – et retiré de la hiérarchie pour ne pas y
   // figurer deux fois
   const senegal = useMemo(
     () => pays.find(p => p.code_iso3 === "SEN" || plier(p.nom) === "senegal"), [pays]);

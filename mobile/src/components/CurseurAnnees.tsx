@@ -1,7 +1,7 @@
-// Curseur d'années — le doigt remonte le temps au-dessus de la carte vedette.
+// Curseur d'années – le doigt remonte le temps au-dessus de la carte vedette.
 //
 // Une piste fine, la portion parcourue en bleu, un pouce blanc à ombre douce
-// et l'année choisie dans une pilule qui suit le pouce — au style des
+// et l'année choisie dans une pilule qui suit le pouce – au style des
 // étiquettes de section (SeparateurSection) : le fond de la page, un liseré
 // et le chiffre à la teinte de la section. Le glissement est
 // AIMANTÉ aux années, le tap saute
@@ -9,7 +9,7 @@
 // dernière année connue.
 //
 // VoiceOver et TalkBack le lisent comme un réglage : « Année, 2024,
-// ajustable » — un balayage vers le haut ou le bas passe à l'année voisine.
+// ajustable » – un balayage vers le haut ou le bas passe à l'année voisine.
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -24,7 +24,7 @@ const PILULE = 48;     // largeur de la pilule de l'année
 
 export default function CurseurAnnees({ annees, valeur, onChange, couleur: teinte }: {
   annees: number[]; valeur: number; onChange: (annee: number) => void;
-  // Teinte d'accent (portion parcourue, année, liseré de la pilule) — bleu
+  // Teinte d'accent (portion parcourue, année, liseré de la pilule) – bleu
   // par défaut, orange ou vert sous les sections de cette couleur
   couleur?: string;
 }) {
@@ -61,7 +61,7 @@ export default function CurseurAnnees({ annees, valeur, onChange, couleur: teint
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valeur, largeur, annees.join(",")]);
 
-  // L'année voisine — les gestes d'accessibilité (balayage haut / bas)
+  // L'année voisine – les gestes d'accessibilité (balayage haut / bas)
   const pas = (sens: 1 | -1) => {
     const i = annees.indexOf(valeur);
     const j = Math.min(n - 1, Math.max(0, (i < 0 ? n - 1 : i) + sens));
@@ -76,7 +76,7 @@ export default function CurseurAnnees({ annees, valeur, onChange, couleur: teint
   };
 
   // Le glissement ne s'arme qu'à l'horizontale : un geste vertical commencé
-  // sur le curseur fait défiler la page — sans toucher à l'année —, comme un
+  // sur le curseur fait défiler la page – sans toucher à l'année –, comme un
   // curseur d'iOS dans une liste. Un toucher bref saute à l'année visée.
   const glisser = Gesture.Pan().activeOffsetX([-6, 6]).failOffsetY([-10, 10])
     .onStart(e => { "worklet"; runOnJS(choisirDepuisX)(e.x); })

@@ -9,7 +9,7 @@ export function GrapheConcentration({ points, height = 200 }: { points: { rang: 
   const ref = useRef<SVGSVGElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   // d3 vit dans un chunk à part (lib/d3lazy) : le graphe l'attend lui-même,
-  // au lieu de compter sur une page qui pense à le faire — tracé sans lui, il
+  // au lieu de compter sur une page qui pense à le faire – tracé sans lui, il
   // faisait tomber l'écran entier.
   const d3Pret = useD3Pret();
   const draw = useCallback(() => {
@@ -54,7 +54,7 @@ export function GrapheConcentration({ points, height = 200 }: { points: { rang: 
     svg.selectAll("rect.hit").data(points).enter().append("rect")
       .attr("x", d => x(d.rang) - bw / 2).attr("y", M.top).attr("width", bw).attr("height", H - M.bottom - M.top)
       .style("fill", "transparent").style("cursor", "pointer")
-      .on("mouseover", (e, d) => showD3Tooltip(tooltip, e, `<strong>Top ${d.rang} — ${d.nom}</strong><br/>Part : ${d.part.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % · Cumulé : ${d.part_cumulee.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`))
+      .on("mouseover", (e, d) => showD3Tooltip(tooltip, e, `<strong>Top ${d.rang} – ${d.nom}</strong><br/>Part : ${d.part.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % · Cumulé : ${d.part_cumulee.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`))
       .on("mousemove", (e) => showD3Tooltip(tooltip, e))
       .on("mouseout", () => hideD3Tooltip(tooltip));
     svg.append("g").attr("transform", `translate(${M.left},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d => `${d}%`))

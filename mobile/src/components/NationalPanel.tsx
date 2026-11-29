@@ -1,7 +1,7 @@
-// Investissements nationaux (BDEF · ANSD) — la grammaire EXACTE des sections
-// IDE : un curseur d'années, puis UNE carte vedette — le Chiffre d'affaires
+// Investissements nationaux (BDEF · ANSD) – la grammaire EXACTE des sections
+// IDE : un curseur d'années, puis UNE carte vedette – le Chiffre d'affaires
 // par défaut (micro-étiquette, badge de la vue, nombre en 38 pt qui compte,
-// variation vs N-1 fléchée, silhouette Skia sans axes, bornes) — et TOUS les
+// variation vs N-1 fléchée, silhouette Skia sans axes, bornes) – et TOUS les
 // autres indicateurs BDEF en repères, un par ligne, la tendance en glyphe
 // teinté. Toucher un repère l'installe en vedette.
 //
@@ -23,10 +23,10 @@ import TexteDefilant from "@/components/TexteDefilant";
 
 type BdefIndic = { code: string; libelle: string; unite: string; categorie: string; valeurs: Record<string, number | null> };
 
-// L'indicateur qui ouvre la lecture — le chiffre d'affaires, comme le site
+// L'indicateur qui ouvre la lecture – le chiffre d'affaires, comme le site
 const VEDETTE_DEFAUT = "act_ca";
 
-// Montants en FCFA réels (fichier source en millions de FCFA) — règle du site
+// Montants en FCFA réels (fichier source en millions de FCFA) – règle du site
 export function fmtBdef(v: number | null, unite: string, court = false): string {
   if (v === null || v === undefined || isNaN(v)) return "N/A";
   const nf1 = (x: number) => x.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
@@ -66,7 +66,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
   }, [annees.join(",")]);
 
   // L'erreur ne prend le dessus que s'il n'y a RIEN d'autre : quand une
-  // réponse est déjà en cache, on la garde et on la montre — c'est ce qui
+  // réponse est déjà en cache, on la garde et on la montre – c'est ce qui
   // rend l'écran lisible hors ligne.
   if (enPanne(requete)) return <EtatErreur onRetry={() => refetch()} />;
   if (horsLigne(requete)) return <EtatHorsLigne />;
@@ -76,7 +76,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
       sousTexte="Les indicateurs BDEF seront disponibles après leur import dans l'administration." />
   );
 
-  // L'année que dit le curseur — aucune quand il s'efface, faute de deux
+  // L'année que dit le curseur – aucune quand il s'efface, faute de deux
   // années : la carte ne la répète pas, sauf si sa valeur date d'une autre
   const anneeCurseur = annees.length > 1 ? (anneeSel ?? annees[annees.length - 1]) : null;
 
@@ -99,7 +99,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
 
   return (
     <View style={s.rangee}>
-      {/* Le curseur d'années — le doigt remonte le temps */}
+      {/* Le curseur d'années – le doigt remonte le temps */}
       {annees.length > 1 && (
         <CurseurAnnees annees={annees}
           valeur={anneeSel ?? annees[annees.length - 1]}
@@ -111,7 +111,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
           <TexteDefilant style={s.etiquette}>
             {indActif.libelle.toUpperCase()}{dernier && dernier.annee !== anneeCurseur ? ` · ${dernier.annee}` : ""}
           </TexteDefilant>
-          {/* La vue en badge — le tap ouvre le sélecteur */}
+          {/* La vue en badge – le tap ouvre le sélecteur */}
           <Ondulable onPress={() => onOuvrirSource()} style={s.badgeVue} hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
             accessibilityLabel={`Vue : ${sel.libelle}. Changer`}>
             <TexteDefilant style={s.badgeVueTexte}>{sel.libelle}</TexteDefilant>
@@ -146,7 +146,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
         </View>
         </View>
 
-        {/* Les autres indicateurs, un par ligne, tous affichés — toucher l'un
+        {/* Les autres indicateurs, un par ligne, tous affichés – toucher l'un
             d'eux l'installe en vedette */}
         <View style={s.pied}>
           {autres.map((ind, i) => {
@@ -161,7 +161,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
                   style={[s.repere, i > 0 && s.repereBord]}>
                   <Text style={s.repereLabel}>{ind.libelle.toUpperCase()}</Text>
                   <Text style={s.repereValeur} numberOfLines={1}>
-                    {d ? fmtBdef(d.valeur, ind.unite, true) : "—"}
+                    {d ? fmtBdef(d.valeur, ind.unite, true) : "–"}
                   </Text>
                   <IconeTendance delta={dpc} />
                 </Tapable>
@@ -177,7 +177,7 @@ export default function NationalPanel({ sel, onOuvrirSource }: {
 const s = creerStyles(() => ({
   rangee: { paddingHorizontal: 16, marginTop: 14 },
 
-  // La carte vedette — les styles exacts de l'accueil
+  // La carte vedette – les styles exacts de l'accueil
   vedette: {
     backgroundColor: T.carte, borderRadius: coin(18), borderCurve: "continuous",
     paddingHorizontal: 18, paddingVertical: 16, overflow: "hidden",

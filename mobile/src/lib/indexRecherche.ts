@@ -1,4 +1,4 @@
-// Index de la recherche globale — port mobile de la palette ⌘K du site.
+// Index de la recherche globale – port mobile de la palette ⌘K du site.
 import Fuse from "@/lib/fuse";
 import { fetchTous, getJson } from "@/lib/api";
 import { plier } from "@/lib/format";
@@ -17,7 +17,7 @@ export const GROUPES: Record<Resultat["type"], string> = {
 
 // LES SOURCES DE L'INDEX SONT CELLES DES MODULES : mêmes clés, mêmes
 // requêtes que leurs écrans et que le préchargement. L'index se rafraîchit
-// avec eux — une entreprise ajoutée hier se trouve aujourd'hui — et rien ne
+// avec eux – une entreprise ajoutée hier se trouve aujourd'hui – et rien ne
 // se télécharge deux fois. Il était figé pour la session et persisté tel
 // quel : une source en échec le jour de sa construction manquait ensuite
 // pour de bon.
@@ -43,7 +43,7 @@ export function construireIndex([pays, accords, evenements, entreprises, zones]:
 }
 
 // Accents et casse repliés, des deux côtés : « senegal » trouve « Sénégal »
-// sans y laisser de score, et une faute de frappe en plus reste tolérée —
+// sans y laisser de score, et une faute de frappe en plus reste tolérée –
 // comme les listes des feuilles. La requête se replie avec `plier`.
 export function creerFuse(index: Resultat[]) {
   return new (Fuse as any)(index, {

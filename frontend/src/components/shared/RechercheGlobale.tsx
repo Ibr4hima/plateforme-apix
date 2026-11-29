@@ -1,6 +1,6 @@
 "use client";
 
-// Recherche globale ⌘K / Ctrl+K — palette de commande sur toute la plateforme.
+// Recherche globale ⌘K / Ctrl+K – palette de commande sur toute la plateforme.
 // Cherche dans les pages, pays (fiche pays), entreprises, accords, événements,
 // zones et prospects. L'index est chargé à la première ouverture puis gardé en
 // mémoire pour la session. Sélectionner un résultat navigue vers la page avec
@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDialogue } from "@/lib/dialogue";
 import { createPortal } from "react-dom";
-// fuse.js vient du paquet npm — une copie identique (fuse.esm.js v6.6.2) a
+// fuse.js vient du paquet npm – une copie identique (fuse.esm.js v6.6.2) a
 // longtemps vécu dans src/lib, chargée en double dans le bundle.
 import Fuse from "fuse.js";
 import { fetchTous } from "@/lib/fetchTous";
@@ -23,7 +23,7 @@ type Resultat = {
   sous?: string;       // sous-titre grisé
   href?: string;       // navigation (pages, zones)
   paysId?: number;     // fiche pays via l'événement navbar
-  item?: any;          // objet complet — la fiche s'ouvre sur place
+  item?: any;          // objet complet – la fiche s'ouvre sur place
   onglet?: string;     // onglet d'origine (prospects)
 };
 
@@ -204,7 +204,7 @@ export default function RechercheGlobale() {
 .rg-liste::-webkit-scrollbar-thumb:hover{background:var(--bordure-forte);border:3.5px solid var(--carte);background-clip:padding-box;}`}</style>
       <div {...dial} aria-label="Recherche globale" onClick={e => e.stopPropagation()} onKeyDown={onKeyDown}
         style={{ width: "100%", maxWidth: 510, display: "flex", flexDirection: "column" as const, maxHeight: "66vh", animation: "vueIn 0.16s ease" }}>
-        {/* Barre de recherche — un champ flottant, aux coins des contrôles */}
+        {/* Barre de recherche – un champ flottant, aux coins des contrôles */}
         <div style={{ display: "flex", alignItems: "center", gap: 11, padding: "0 16px", height: 48, background: "var(--carte)", borderRadius: 8, border: "1px solid var(--filet-carte)", boxShadow: "var(--ombre-2)", flexShrink: 0 }}>
           <span className="material-symbols-outlined" style={{ fontSize: 19, color: "var(--bleu)", fontVariationSettings: "'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24", lineHeight: 1, flexShrink: 0 }}>search</span>
           <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
@@ -212,7 +212,7 @@ export default function RechercheGlobale() {
             style={{ flex: 1, border: "none", outline: "none", fontSize: 15, fontWeight: 500, color: "var(--encre)", fontFamily: "var(--font-google-sans)", background: "transparent", letterSpacing: "-0.01em" }} />
         </div>
 
-        {/* Résultats — carte détachée sous la barre */}
+        {/* Résultats – carte détachée sous la barre */}
         {q.trim() && <div ref={listeRef} className="rg-liste"
           style={{ overflowY: "auto", padding: "8px 12px 12px", marginTop: 10, background: "var(--carte)", borderRadius: 8, boxShadow: "var(--ombre-2)", animation: "vueIn 0.14s ease" }}>
           {index === null && q.trim() && (

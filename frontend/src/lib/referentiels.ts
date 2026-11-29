@@ -35,7 +35,7 @@ const REFS = {
   polesTerritoires: `${API}/zones-types/poles`,
 } as const;
 
-/** Le couple clé + chargeur d'un référentiel — pour le demander hors d'un
+/** Le couple clé + chargeur d'un référentiel – pour le demander hors d'un
  *  composant (lib/prechargement), sous la clé que les crochets emploient. */
 export const estReferentiel = (cle: unknown): cle is keyof typeof REFS =>
   typeof cle === "string" && cle in REFS;

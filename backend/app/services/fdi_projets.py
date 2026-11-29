@@ -83,7 +83,7 @@ def rapprocher(brut: str, candidats: list[dict], champ: str = "libelle_en") -> t
 
 
 # ── Montants ─────────────────────────────────────────────────────────────────
-VIDES = {"", "-", "—", "n/a", "na"}
+VIDES = {"", "-", "\u2014", "\u2013", "n/a", "na"}  # l'un ou l'autre tiret
 
 
 def _est_vide(brut) -> bool:

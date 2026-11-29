@@ -3,8 +3,8 @@
 // Tout le cache de React Query tient dans une seule chaîne. Sous Android,
 // AsyncStorage la range dans SQLite et la relit d'un seul tenant, dans une
 // fenêtre de lecture de 2 Mo : au-delà, la lecture échoue (« Row too big to
-// fit into CursorWindow »). Une fois les modules préchargés — textes de loi,
-// entreprises, prospects… —, le cache peut dépasser cette taille : il serait
+// fit into CursorWindow »). Une fois les modules préchargés – textes de loi,
+// entreprises, prospects… –, le cache peut dépasser cette taille : il serait
 // perdu à chaque lancement, et l'app ne servirait jamais rien hors ligne.
 //
 // La chaîne est donc coupée en tranches d'un demi-million de caractères (un

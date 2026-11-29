@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* @@ PALETTE — généré par outils/genere-css.mjs, ne pas éditer à la main @@ */
-/* La palette de la plateforme, en clair uniquement — même sur un appareil
+/* @@ PALETTE – généré par outils/genere-css.mjs, ne pas éditer à la main @@ */
+/* La palette de la plateforme, en clair uniquement – même sur un appareil
    réglé en sombre. Source : outils/palette.mjs */
 :root {
   color-scheme: light;
@@ -122,8 +122,8 @@
    renvoient à la palette générée ci-dessus, sans qu'aucun de leurs points
    d'appel ait à changer. */
 :root {
-  /* Le fond des lignes paires d'un tableau : un gris très clair et neutre —
-     l'encre à 1,8 %, soit rgb(251 251 251) sur une carte blanche —, LE MÊME
+  /* Le fond des lignes paires d'un tableau : un gris très clair et neutre –
+     l'encre à 1,8 %, soit rgb(251 251 251) sur une carte blanche –, LE MÊME
      DANS TOUS LES TABLEAUX. Ils alternaient trois dessins : ce gris, un gris
      bleuté (--carte-douce) et des lignes blanches à filets. Translucide, il
      garde sa nuance sur n'importe quel fond ; --zebre-plein est sa version
@@ -166,7 +166,7 @@
   --esp-1: 4px;  --esp-2: 8px;  --esp-3: 12px; --esp-4: 16px;
   --esp-5: 24px; --esp-6: 32px; --esp-7: 48px; --esp-8: 64px;
 
-  /* Les coins — la charte APIX, celle d'e-Voting et de Teranga RH : des
+  /* Les coins – la charte APIX, celle d'e-Voting et de Teranga RH : des
      rectangles aux coins à peine adoucis. Boutons, champs, cartes, tableaux,
      menus, fenêtres : 8 px, un seul rayon pour tout ce qui se pose sur la page.
      7 px pour les petits contrôles (30 px de haut et moins) et pour les
@@ -180,7 +180,7 @@
 
   /* Les ombres, en couches à très basse opacité : la profondeur vient de la
      superposition, jamais d'une tache grise.
-     --ombre-1 : ce qui est posé (cartes, tableaux) — le trait de crayon sous
+     --ombre-1 : ce qui est posé (cartes, tableaux) – le trait de crayon sous
                  le filet, pas une ombre portée ;
      --ombre-survol : ce qui se soulève au survol parce qu'il se clique ;
      --ombre-2 : ce qui flotte (menus, fenêtres, info-bulles). */
@@ -211,7 +211,7 @@
 }
 
 /* Réservé aux lecteurs d'écran : présent dans l'arbre d'accessibilité,
-   invisible à l'écran. Défini ici plutôt que laissé à l'utilitaire Tailwind —
+   invisible à l'écran. Défini ici plutôt que laissé à l'utilitaire Tailwind –
    il porte le SENS des variations (« en hausse de »), que l'icône seule ne dit
    pas, et ne doit donc pas dépendre d'une génération de classe. */
 .sr-only {
@@ -242,7 +242,7 @@ body {
 
 /* LE CONTENU N'A PAS D'ANIMATION D'ENTRÉE. La classe `charge-in` faisait
    arriver en fondu, depuis l'opacité zéro, tout ce qui remplaçait un squelette
-   — et tout ce qui s'affichait en changeant d'onglet, données en mémoire ou
+   – et tout ce qui s'affichait en changeant d'onglet, données en mémoire ou
    non. Mesuré image par image : la zone se VIDAIT d'abord, puis se réaffichait
    sur quatre dixièmes de seconde ; c'est ce qu'on lisait comme un clignotement.
    Le contenu remplace désormais le squelette d'un seul coup. La classe reste
@@ -257,11 +257,11 @@ body {
   border-radius: var(--rayon-controle-sm);
 }
 /* Le panneau d'une modale prend le focus à l'ouverture (lib/dialogue) : c'est
-   un point de départ pour Tab, pas une cible d'action — pas d'anneau. */
+   un point de départ pour Tab, pas une cible d'action – pas d'anneau. */
 [role="dialog"]:focus, [role="alertdialog"]:focus { outline: none; }
 /* Les champs écrits en style en ligne posent presque tous `outline: none` :
    sans cette règle, ils ne montraient aucun focus. Le halo passe par l'ombre,
-   que le style en ligne ne fixe pas — comme dans FormUI et la connexion. */
+   que le style en ligne ne fixe pas – comme dans FormUI et la connexion. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea):focus-visible {
   box-shadow: 0 0 0 3px rgb(var(--bleu-rgb) / 0.14);
 }
@@ -400,7 +400,7 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
    tous les tableaux de la plateforme. Un tableau HTML le prend avec la classe
    ds-zebre ; une liste en div colore elle-même ses lignes paires avec
    var(--zebre). La séparation « separate » est ce qui permet d'arrondir les
-   cellules d'extrémité — en « collapse », les coins restent carrés. */
+   cellules d'extrémité – en « collapse », les coins restent carrés. */
 table.ds-zebre { border-collapse: separate; border-spacing: 0; }
 table.ds-zebre > tbody > tr > td { transition: background-color .12s; }
 table.ds-zebre > tbody > tr:nth-child(even) > td { background-color: var(--zebre); }
@@ -443,7 +443,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .ds-donnee { font-variant-numeric: tabular-nums; }
 
 /* ── Accueil (app/page.tsx, components/accueil) ───────────────────────────────
-   Le cadre est celui de la barre de navigation : 1 280 px, 40 px de marge —
+   Le cadre est celui de la barre de navigation : 1 280 px, 40 px de marge –
    le logo de la barre et le bord des blocs tombent l'un sous l'autre. */
 .acc-cadre { max-width: 1280px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
 .acc-section { padding-top: 8px; padding-bottom: 56px; }
@@ -456,12 +456,12 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 /* Les blocs de l'accueil s'affichent sans fondu d'entrée, comme tout le
    contenu du site (voir `charge-in`) : rejoué à chaque retour sur l'accueil,
    il faisait passer la page par des blocs vides. Sans animation, plus rien ne
-   peut non plus devenir le cadre des éléments en position fixe — une fiche
+   peut non plus devenir le cadre des éléments en position fixe – une fiche
    ouverte depuis l'accueil s'était retrouvée centrée dans le bloc du haut. */
 .acc-apparition { animation: none; }
 
-/* L'en-tête. « Invest in Senegal » sur une ligne, comme dans l'app —
-   « Senegal » dans le dégradé de la marque, les mêmes trois teintes — et les
+/* L'en-tête. « Invest in Senegal » sur une ligne, comme dans l'app –
+   « Senegal » dans le dégradé de la marque, les mêmes trois teintes – et les
    deux boutons sur LE MÊME AXE : la ligne est centrée verticalement, la date
    vit au-dessus, hors de la ligne, pour ne pas décaler le titre. Le mot en
    dégradé est un bloc en ligne avec une marge basse : le texte détouré ne se
@@ -470,7 +470,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
    de sa ligne. */
 .acc-tete { padding-top: calc(64px + 36px); padding-bottom: 56px; }
 /* 18 px : la hauteur de la ligne une fois la date posée (elle l'est dans le
-   navigateur, après le rendu d'avance) — à 1,3 em, le titre descendait de deux
+   navigateur, après le rendu d'avance) – à 1,3 em, le titre descendait de deux
    pixels à son arrivée. */
 .acc-date { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gris); margin: 0 0 8px; min-height: 18px; }
 .acc-titre-ligne { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; margin-bottom: 28px; }
@@ -607,7 +607,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
   color: var(--encre); text-wrap: balance;
 }
 /* Les repères sous le titre (date, lieu…) : du texte seul, séparés par un
-   filet — la plateforme n'emploie pas d'icônes décoratives */
+   filet – la plateforme n'emploie pas d'icônes décoratives */
 .fiche-meta { margin-top: 12px; overflow: hidden; font-size: 14px; font-weight: 500; color: var(--texte); }
 /* Chaque repère porte son filet à gauche ; la rangée recule de la largeur
    d'un filet et de sa marge, que le cadre masque : le premier repère de
@@ -666,7 +666,7 @@ table.ds-zebre > tbody > tr.ds-survol:hover > td { background-color: var(--ds-su
 .fiche-liste > dd > span { display: block; }
 .fiche-lien { color: var(--bleu); text-decoration: none; }
 .fiche-lien:hover { text-decoration: underline; text-underline-offset: 2px; }
-/* Les personnes à joindre : une rangée chacune — le nom et la fonction à
+/* Les personnes à joindre : une rangée chacune – le nom et la fonction à
    gauche, les coordonnées à droite */
 .fiche-personnes { border: 1px solid var(--bordure); border-radius: 8px; }
 .fiche-personne {
@@ -760,7 +760,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 }
 .fiche-chiffre-detail { margin: 8px 0 0; font-size: 13.5px; font-weight: 500; color: var(--gris-fort); }
 /* Un tableau de valeurs : les nombres alignés à droite sur leurs chiffres,
-   et le dessin commun des tableaux (classe ds-zebre, posée avec celle-ci) —
+   et le dessin commun des tableaux (classe ds-zebre, posée avec celle-ci) –
    lignes alternées, sans filet. Les cellules prennent un retrait de côté
    pour que le gris des lignes paires ne vienne pas buter contre le texte. */
 .fiche-tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -865,7 +865,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
    Le dessin des courbes vit dans le SVG (ses tailles et couleurs y sont
    posées en ligne : l'export PNG les fige). Ici, ce qui l'entoure.
 
-   L'infobulle : sombre, comme celle de l'accueil — l'année en tête, la valeur
+   L'infobulle : sombre, comme celle de l'accueil – l'année en tête, la valeur
    en blanc, appuyée, la variation en retrait ; pour plusieurs séries, une clé
    de couleur et le nom avant chaque valeur. */
 .gt-titre { font-size: 11px; font-weight: 600; color: rgb(255 255 255 / 0.62); font-variant-numeric: tabular-nums; margin-bottom: 3px; }
@@ -879,7 +879,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 .gt-pied { margin-top: 4px; font-size: 10.5px; color: rgb(255 255 255 / 0.5); }
 
 /* La légende : une clé du dessin de la série (un trait pour une courbe, un
-   carré pour des barres) et son nom, à l'encre — jamais du texte coloré, qui
+   carré pour des barres) et son nom, à l'encre – jamais du texte coloré, qui
    se lit mal dans les teintes claires (le jaune) */
 .graphe-legende { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .graphe-legende-item { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--texte); white-space: nowrap; line-height: 1.4; }
@@ -971,7 +971,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
 /* ── Police de repli ajustée sur Google Sans ─────────────────────────────────
    next/font ne connaît pas les métriques de Google Sans (avertissement au
    build : « Failed to find font override values ») et ne générait donc aucun
-   repli ajusté — le texte sautait au chargement de la vraie police. Ces
+   repli ajusté – le texte sautait au chargement de la vraie police. Ces
    valeurs sont MESURÉES dans Chromium (canvas, texte français représentatif,
    Google Sans chargée contre Arial), pas estimées. Le layout référence cette
    famille via l'option `fallback` de next/font. */
@@ -996,7 +996,7 @@ button.fiche-ligne { width: 100%; margin: 0; border: none; background: none; fon
    LA LISTE CI-DESSOUS EST LE CONTENU EXACT DU FICHIER, PAS UN PENSE-BÊTE. Un
    glyphe absent du sous-ensemble ne se dessine pas : il s'affiche EN TOUTES
    LETTRES, « data_table » écrit à la place de l'icône. Changer l'icône d'une
-   entrée de menu sans refaire la police se voit donc immédiatement — et
+   entrée de menu sans refaire la police se voit donc immédiatement – et
    seulement à l'exécution.
 
    ET C'EST ARRIVÉ. En ajoutant `data_table` pour la page « Données

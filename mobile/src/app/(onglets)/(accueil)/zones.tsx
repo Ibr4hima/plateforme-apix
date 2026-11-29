@@ -1,8 +1,8 @@
-// Zones d'investissement — le territoire d'abord.
+// Zones d'investissement – le territoire d'abord.
 //
-// Deux lectures du même sujet, en segments : les ZONES (le catalogue — cartes
+// Deux lectures du même sujet, en segments : les ZONES (le catalogue – cartes
 // au gabarit de la plateforme, une rangée Localisation | Superficie |
-// Entreprises sous filet) et les PÔLES TERRITOIRES — le même gabarit que la
+// Entreprises sous filet) et les PÔLES TERRITOIRES – le même gabarit que la
 // vue régionale des Entreprises : la silhouette unie des régions du pôle en
 // tuile pastel, la forme réelle du territoire à la place d'un chiffre.
 //
@@ -48,13 +48,13 @@ function CarteZone({ z, onPress }: { z: any; onPress: () => void }) {
         <View style={s.faits}>
           <View style={{ flex: 1.5, minWidth: 0 }}>
             <Text style={s.faitLabel}>LOCALISATION</Text>
-            <TexteDefilant style={[s.faitVal, !locStr && { color: T.grisClair }]}>{locStr || "—"}</TexteDefilant>
+            <TexteDefilant style={[s.faitVal, !locStr && { color: T.grisClair }]}>{locStr || "–"}</TexteDefilant>
           </View>
           <View style={s.faitSep} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.faitLabel}>SUPERFICIE</Text>
             <Text style={[s.faitVal, !z.superficie && { color: T.grisClair }]} numberOfLines={1}>
-              {z.superficie ? `${Number(z.superficie).toLocaleString("fr-FR")} ha` : "—"}
+              {z.superficie ? `${Number(z.superficie).toLocaleString("fr-FR")} ha` : "–"}
             </Text>
           </View>
           <View style={s.faitSep} />
@@ -91,7 +91,7 @@ export default function Zones() {
   const poles = requetePoles.data;
   const { tire, rafraichir } = useRafraichir(refetch, requetePoles.refetch);
 
-  // Base commune : la recherche, avant le filtre de type — les compteurs des
+  // Base commune : la recherche, avant le filtre de type – les compteurs des
   // chips se calculent dessus
   const communes = useMemo(() => {
     let liste = zones || [];
@@ -149,7 +149,7 @@ export default function Zones() {
           style={[{ flexGrow: 0 }, cap]} contentContainerStyle={s.chipsRangee} accessibilityRole="tablist">
           {ZONE_TYPE_ORDER.map(t => {
             const actif = type === t;
-            // Chips au bleu de la maison — la teinte du type vit dans les cartes
+            // Chips au bleu de la maison – la teinte du type vit dans les cartes
             return (
               <ChipFiltre key={t} label={ZONE_TYPE_META[t].label} actif={actif}
                 compte={pret ? parType[t] : null}
@@ -167,7 +167,7 @@ export default function Zones() {
     </>
   );
 
-  // La vue en cours lit l'état de SA requête — les pôles se dessinent
+  // La vue en cours lit l'état de SA requête – les pôles se dessinent
   // pourtant avec les zones : la vue territoire attend les deux
   const etat = vue === "zones" ? requete : requetePoles;
   const vide = horsLigne(etat) || (vue !== "zones" && horsLigne(requete)) ? <EtatHorsLigne />
@@ -210,7 +210,7 @@ export default function Zones() {
               <Apparition index={Math.min(index, 8)} style={[s.rangee, cap]}>
                 <Tapable onPress={() => setPoleSelec(p)} style={[s.carte, s.pole]}>
                   {/* La forme unie du pôle dans sa couleur, tuile assortie en
-                      très clair — le même gabarit que la vue régionale des
+                      très clair – le même gabarit que la vue régionale des
                       Entreprises */}
                   <View style={[s.poleTuile, { backgroundColor: `${pastel}33` }]}>
                     <SilhouettePole noms={regions} taille={38} couleur={encrePastel(pastel)} />

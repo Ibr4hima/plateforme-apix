@@ -1,4 +1,4 @@
-// Accès à l'API FastAPI de la plateforme — la même que le site web.
+// Accès à l'API FastAPI de la plateforme – la même que le site web.
 // L'URL vient de EXPO_PUBLIC_API_URL (fichier .env du dossier mobile) :
 //  · en développement : l'IP locale du Mac (ex. http://192.168.1.20:8000/api/v1),
 //    « localhost » désignerait le téléphone lui-même ;
@@ -7,7 +7,7 @@
 
 export const API = process.env.EXPO_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
-// Basic-auth de la démo (optionnel) — encodé sans dépendre de btoa (Hermes)
+// Basic-auth de la démo (optionnel) – encodé sans dépendre de btoa (Hermes)
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 function base64(texte: string): string {
   let sortie = "";
@@ -23,13 +23,13 @@ const AUTH = process.env.EXPO_PUBLIC_API_AUTH || "";
 export const ENTETES: Record<string, string> = AUTH ? { Authorization: `Basic ${base64(AUTH)}` } : {};
 
 /**
- * L'empreinte de la configuration d'accès — elle sert de « buster » au cache
+ * L'empreinte de la configuration d'accès – elle sert de « buster » au cache
  * persisté (voir app/_layout).
  *
  * Le cache garde une semaine de réponses sur l'appareil. Quand l'URL ou les
  * identifiants changent d'un build à l'autre, ce qu'il contient ne décrit plus
  * la même source : une version livrée sans identifiants a ainsi laissé des
- * entrées que la version corrigée continuait de servir — un écran restait vide
+ * entrées que la version corrigée continuait de servir – un écran restait vide
  * alors que l'API répondait. Lier l'empreinte à la configuration fait tomber
  * le cache de lui-même dès qu'elle bouge.
  */
@@ -40,7 +40,7 @@ export const EMPREINTE_API = `${API}|${AUTH ? "auth" : "libre"}`;
  *
  * React Query conserve la dernière réponse connue quand un rafraîchissement
  * échoue : `isError` devient vrai, mais `data` tient toujours. Les écrans
- * traitaient pourtant l'erreur comme une absence — ils vidaient la liste et
+ * traitaient pourtant l'erreur comme une absence – ils vidaient la liste et
  * affichaient « impossible de joindre la plateforme » alors que la donnée
  * était là. Hors ligne, l'app paraissait vide en ayant tout en cache.
  *
@@ -50,14 +50,14 @@ export const enPanne = (q: { isError: boolean; data?: unknown }): boolean =>
   q.isError && q.data === undefined;
 
 // La relecture du cache persisté (app/_layout) : tant qu'elle court, les
-// requêtes restent immobiles (« idle ») sans être vides pour autant — elles
+// requêtes restent immobiles (« idle ») sans être vides pour autant – elles
 // attendent leur réponse en cache. Le fournisseur appelle `finRestauration`
 // avant de rendre la main aux écrans, qui se redessinent alors tous.
 let restauration = true;
 export const finRestauration = () => { restauration = false; };
 
 /**
- * Une requête EN ATTENTE : rien n'est encore arrivé et elle attend — elle
+ * Une requête EN ATTENTE : rien n'est encore arrivé et elle attend – elle
  * charge, le réseau manque (requête mise en pause) ou le cache se relit. Ce
  * n'est PAS une absence de données : on montre l'attente, jamais « aucun
  * résultat ». `isLoading` (en attente ET en train de charger) ne suffisait

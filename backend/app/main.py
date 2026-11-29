@@ -118,6 +118,12 @@ app = FastAPI(
     redoc_url=f"{settings.API_PREFIX}/redoc" if settings.DEBUG else None,
 )
 
+# Aucun tiret cadratin ne sort de l'API : il devient demi-cadratin dans les
+# réponses JSON et texte (app/core/tirets.py). Ajouté avant CORS, il s'exécute
+# au plus près des routes et voit le corps tel qu'elles l'ont écrit.
+from app.core.tirets import DemiCadratinMiddleware
+app.add_middleware(DemiCadratinMiddleware)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins_list,

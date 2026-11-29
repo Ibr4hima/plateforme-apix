@@ -1,6 +1,6 @@
 "use client";
 
-// Tableau de bord exécutif — condense l'ensemble de la plateforme en sections
+// Tableau de bord exécutif – condense l'ensemble de la plateforme en sections
 // résumées (IDE, Flux bilatéraux, Commerce extérieur, Indicateurs socio-
 // économiques, Entreprises installées, Entreprises/prospects) : KPIs et
 // graphes. Style aligné sur le rapport commerce.
@@ -17,7 +17,7 @@ import { PALETTE_COMPARAISON } from "@/lib/couleurs";
 import LegendeGraphe from "@/components/charts/LegendeGraphe";
 import PastilleRang from "@/components/shared/PastilleRang";
 
-// Les échanges : exportations, importations, balance — les mêmes couleurs que
+// Les échanges : exportations, importations, balance – les mêmes couleurs que
 // le Commerce extérieur, et une légende, la couleur seule ne nommant rien
 const LEGENDE_ECHANGES = [
   { nom: "Exportations", couleur: PALETTE_COMPARAISON[0] },
@@ -38,7 +38,7 @@ import { keepPreviousData, useQuery, useQueries } from "@tanstack/react-query";
 const BLEU = "var(--bleu)", ENCRE = "var(--encre)";
 const SOCIO_KPIS = ["pib", "population", "pib_hab", "croissance_pib"];
 
-// Formatage : lib/format est LA source — les copies locales qui vivaient ici
+// Formatage : lib/format est LA source – les copies locales qui vivaient ici
 // avaient déjà divergé de /statistiques (« Md$ » contre « Md $ », 0 contre 1
 // décimale sur les mêmes flux). fmtMd s'appelle désormais fmtFCFA, son unité
 // d'entrée (FCFA bruts) étant dans le nom.
@@ -85,7 +85,7 @@ function Segment<T extends string>({ value, options, onChange, surFond }: { valu
 // Curseur d'année pour les KPIs d'une section : défile de la première année
 // disponible à la dernière (défaut), les cartes s'adaptent.
 // Curseur d'année : le composant commun de la plateforme. La page portait sa
-// propre copie (.tdb-curseur) — c'était l'original dont les autres pages ont
+// propre copie (.tdb-curseur) – c'était l'original dont les autres pages ont
 // été rapprochées, il ne restait plus qu'à le rapprocher de lui-même. Les
 // paramètres fmtMin/fmtVal de l'époque des mois BMCE n'étaient plus passés
 // par personne.
@@ -94,7 +94,7 @@ const CurseurAnnee = (p: { min: number; max: number; value: number; onChange: (a
 
 /** La place du curseur d'année tant que ses bornes ne sont pas connues : le
     même curseur, invisible. Il apparaissait avec les données, entre le titre
-    de la section et son filet — qui reculait d'un coup de près de trois cents
+    de la section et son filet – qui reculait d'un coup de près de trois cents
     pixels. */
 const PLACE_CURSEUR = (
   <span aria-hidden style={{ visibility: "hidden", display: "inline-flex", flexShrink: 0 }}>
@@ -180,11 +180,11 @@ function NavFleches({ libelle, onPrec, onSuiv, titre, fort }: {
 
 // KPI du bandeau. Deux dispositions, selon qu'il y a un rang à montrer :
 //
-//   flux d'IDE  — la valeur et sa variation partagent la première ligne, le
+//   flux d'IDE  – la valeur et sa variation partagent la première ligne, le
 //                 rang du Sénégal occupe la seconde avec sa navigation de
 //                 portée. La variation porte sur la VALEUR, pas sur le rang :
 //                 c'est la grandeur affichée juste à côté.
-//   commerce    — même dessin que les KPIs de la section 3, dont ces deux
+//   commerce    – même dessin que les KPIs de la section 3, dont ces deux
 //                 cartes sont le résumé : libellé, millésime, valeur, écart.
 //
 // La comparaison se dit « vs » quand elle voisine la valeur, faute de place, et
@@ -198,7 +198,7 @@ function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, valeur, chargem
 }) {
   const avecRang = !!(portee && onPortee);
   // Le composant partagé, présenté sur une ligne. `court` n'a plus d'objet
-  // depuis que la référence s'écrit « vs 2024 » dans les deux cas — il reste
+  // depuis que la référence s'écrit « vs 2024 » dans les deux cas – il reste
   // pour ne pas toucher aux points d'appel.
   const VariationLigne = (_: { court?: boolean }) =>
     delta == null ? null : <Variation valeur={delta} annee={annee != null ? annee - 1 : null} taille={11.5} />;
@@ -237,7 +237,7 @@ function KpiBandeau({ label, annee, onAnnee, anneeMin, anneeMax, valeur, chargem
           </div>
           <div style={{ marginTop: 9, minHeight: 23, display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
             {avecRang ? (
-              <NavFleches fort titre={`Rang du Sénégal — ${portee!.nomComplet}. Flèches : changer de classement.`}
+              <NavFleches fort titre={`Rang du Sénégal – ${portee!.nomComplet}. Flèches : changer de classement.`}
                 libelle={<>{rang != null ? `${rang}ᵉ · ` : ""}{portee!.abrege}</>}
                 onPrec={portees?.avant ? () => onPortee!(-1) : undefined}
                 onSuiv={portees?.apres ? () => onPortee!(1) : undefined} />
@@ -288,7 +288,7 @@ function MatriceRessources({ ressources, partenaires, fmt = (v: number) => nf(v)
 // `attente` : la hauteur du contenu tant que ses données ne sont pas arrivées.
 // La carte tient alors sa taille finale derrière une plage grise. Sans elle,
 // chaque carte annonçait « Aucune donnée » ou « Données indisponibles » le
-// temps du chargement — ce qui était faux —, puis doublait de hauteur à
+// temps du chargement – ce qui était faux –, puis doublait de hauteur à
 // l'arrivée des chiffres, et tout le bas du tableau de bord descendait.
 function Carte({ titre, tag, sousTitre, children, style, attente }: { titre?: string; tag?: string | null; sousTitre?: string; children: React.ReactNode; style?: React.CSSProperties; attente?: number | false }) {
   return (
@@ -316,7 +316,7 @@ const serie = (nom: string, couleur: string, rows: { annee: number; valeur: numb
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function TableauDeBordPage() {
-  // ── Données — tout vient du cache React Query ─────────────────────────────
+  // ── Données – tout vient du cache React Query ─────────────────────────────
   // Le tableau de bord agrège une dizaine de ressources ; chacune a sa clé-URL
   // et survit à la navigation : rouvrir la page en réunion est instantané.
   const tableau = (v: unknown) => (Array.isArray(v) ? v : []) as any[];
@@ -345,7 +345,7 @@ export default function TableauDeBordPage() {
   const [bilatAnneeSel, setBilatAnneeSel] = useState<number | null>(null);
   const bilatAnnee = bilatAnneeSel ?? commCtx?.amax ?? null;
   // Commerce extérieur : Notes d'analyse du commerce extérieur (NACE, ANSD),
-  // la même source que l'onglet dédié — annuelle, et non plus mensuelle.
+  // la même source que l'onglet dédié – annuelle, et non plus mensuelle.
   const qNaceProd = useDonnees<any>(`${API}/nace/principaux-produits`);
   const naceProd = qNaceProd.data ?? null;
   const qNaceGU = useDonnees<any>(`${API}/nace/groupes-utilisation`);
@@ -372,7 +372,7 @@ export default function TableauDeBordPage() {
   const socio = useMemo(() => tableau(qSocio.data), [qSocio.data]);
   const socioEnAttente = qPaysStat.isPending || (senStat != null && qSocio.isPending);
 
-  // Flux bilatéraux : KPIs, tops et répartition vont ensemble — UNE entrée de
+  // Flux bilatéraux : KPIs, tops et répartition vont ensemble – UNE entrée de
   // cache par (direction, année), remplie par un Promise.all pour que les
   // trois cartes basculent d'un coup, jamais en ordre dispersé. `garder`
   // maintient le triplet précédent pendant qu'un cran de curseur charge.
@@ -394,14 +394,14 @@ export default function TableauDeBordPage() {
   const bilat = qBilat.data?.kpis ?? null;
   // Les trois cartes de la section attendent : le référentiel d'abord (il
   // donne le pays et l'année), puis le triplet. Un référentiel en échec ou
-  // sans Sénégal n'est pas une attente — les cartes disent alors « — ».
+  // sans Sénégal n'est pas une attente – les cartes disent alors « – ».
   const bilatEnAttente = !qBilat.data && !qBilat.isError
     && (qFiltresCom.isPending || (commCtx != null && bilatAnnee != null));
   const bilatTops = qBilat.data?.tops ?? null;
   const bilatRepart = qBilat.data?.repart ?? null;
 
   // Commerce extérieur (NACE) : année choisie au curseur, dernière par défaut.
-  // Tout se calcule côté client à partir des trois familles déjà chargées —
+  // Tout se calcule côté client à partir des trois familles déjà chargées –
   // l'API les livre entières, il n'y a pas de requête par année à faire.
   const comAnnees: number[] = useMemo(() => (naceProd?.annees || []) as number[], [naceProd]);
   const comAnnee = comAnneeSel ?? (comAnnees.length ? comAnnees[comAnnees.length - 1] : null);
@@ -416,7 +416,7 @@ export default function TableauDeBordPage() {
 
   // Section 3 : les premiers partenaires de l'année (« Autres pays » écarté :
   // ce n'est pas un pays) et le premier suivi PAR SON NOM sur l'année d'avant
-  // — la variation compare le même pays, pas le premier de chaque millésime.
+  // – la variation compare le même pays, pas le premier de chaque millésime.
   // Le serveur les calcule (GET /nace/partenaires) ; la page n'a plus qu'à lire.
   const comTops = useMemo(() => {
     const d = comAnnee != null && nacePartenaires?.disponible ? nacePartenaires.donnees?.[comDir]?.[comAnnee] : null;
@@ -428,7 +428,7 @@ export default function TableauDeBordPage() {
 
   // ── Dérivés socio-économiques ──
   // Le tableau plat de l'API est indexé UNE fois par indicateur (série triée) :
-  // valeurs des KPIs et séries des graphes se servent ensuite en O(1) — les
+  // valeurs des KPIs et séries des graphes se servent ensuite en O(1) – les
   // sept filtre+tri qui se rejouaient à chaque rendu disparaissent.
   const socioParIndicateur = useMemo(() => {
     const m = new Map<string, { annee: number; valeur: number }[]>();
@@ -511,7 +511,7 @@ export default function TableauDeBordPage() {
 
   // Classements mémorisés par (groupement, année) : les KPIs du haut et les
   // tableaux de la section 1 puisent au même endroit, et chaque couple n'est
-  // demandé qu'une fois — naviguer d'une année à l'autre puis revenir ne
+  // demandé qu'une fois – naviguer d'une année à l'autre puis revenir ne
   // relance rien. Un code vide vaut le monde entier : l'API classe alors tous
   // les pays, sans restriction de groupement.
   const cleClass = (code: string, annee: number) => `${code || "MONDE"}|${annee}`;
@@ -553,8 +553,8 @@ export default function TableauDeBordPage() {
   const [kpiFluxZone, setKpiFluxZone] = useState<Record<string, number>>({ entrant: IDX_AFRIQUE, sortant: IDX_AFRIQUE });
   const [kpiComAnnee, setKpiComAnnee] = useState<Record<string, number>>({});
 
-  // Les KPIs déclarent ce dont ils ont besoin — année affichée et précédente,
-  // pour la variation de rang — et le cache s'en charge.
+  // Les KPIs déclarent ce dont ils ont besoin – année affichée et précédente,
+  // pour la variation de rang – et le cache s'en charge.
   useEffect(() => {
     (["entrant", "sortant"] as const).forEach((sens) => {
       const an = kpiFluxAnnee[sens] ?? ideBornes?.max ?? null;
@@ -597,7 +597,7 @@ export default function TableauDeBordPage() {
       <BandeauDocument titre="Tableau de bord" sousTitre="Résumé exécutif des données d'investissement" largeur={1240} />
 
       {/* content-box : la marge s'ajoute à la largeur maximale au lieu d'y
-          être prise — le corps a ainsi, au pixel, la largeur du bandeau. */}
+          être prise – le corps a ainsi, au pixel, la largeur du bandeau. */}
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 40px 90px", boxSizing: "content-box" }}>
 
         <>
@@ -658,18 +658,18 @@ export default function TableauDeBordPage() {
                 <Kpi label="Stock sortant" tag={ideAnnee != null ? String(ideAnnee) : undefined} chargement={qIdeStockSort.isPending} valeur={fmtMUSD(kStockSort.last?.valeur)} delta={kStockSort.delta} refAnnee={kStockSort.last ? kStockSort.prev?.annee : null} />
               </div>
               {/* Top 10 des pays dans les groupements dont fait partie le
-                  Sénégal — l'année suit le curseur de la section */}
+                  Sénégal – l'année suit le curseur de la section */}
               <div className="tdb-duo">
                 {/* LES QUATRE ZONES, TOUJOURS, DANS LE MÊME ORDRE. La liste
                     passait des quatre zones attendues à celles que le
                     référentiel connaît : qu'il en manque une, et les cartes
-                    changeaient de place sous les yeux — la CEDEAO remontait à
+                    changeaient de place sous les yeux – la CEDEAO remontait à
                     la place de l'Afrique occidentale. Une zone absente du
                     référentiel garde sa carte, qui dit « Aucune donnée ». */}
                 {ZONES_SEN.map((zs) => {
                   const z = zonesSen.find((x) => x.cle === zs.cle);
                   // Sans code (groupement pas encore résolu, ou absent), pas de
-                  // lecture : cleClass("", année) servirait la clé MONDE — un
+                  // lecture : cleClass("", année) servirait la clé MONDE – un
                   // classement mondial s'afficherait sous le titre « Afrique »
                   // ou « CEDEAO ».
                   const st = z && ideAnnee != null ? classements[cleClass(z.code, ideAnnee)] : undefined;
@@ -711,14 +711,14 @@ export default function TableauDeBordPage() {
                   texte
                   label={bilatDir === "exportateur" ? "1re ressource exportée" : "1re ressource importée"}
                   tag={bilat?.annee_ref ? String(bilat.annee_ref) : undefined}
-                  valeur={bilat?.top_ressource?.ressource || "—"}
+                  valeur={bilat?.top_ressource?.ressource || "–"}
                   sousLabel={bilat?.top_ressource ? fmtUSD(bilat.top_ressource.valeur) : ""}
                 />
                 <Kpi chargement={bilatEnAttente}
                   texte
                   label={bilatDir === "exportateur" ? "1er client" : "1er fournisseur"}
                   tag={bilat?.annee_ref ? String(bilat.annee_ref) : undefined}
-                  valeur={bilat?.top_partenaire?.nom || "—"}
+                  valeur={bilat?.top_partenaire?.nom || "–"}
                   sousLabel={bilat?.top_partenaire ? fmtUSD(bilat.top_partenaire.valeur) : ""}
                   delta={bilat?.top_partenaire?.variation ?? null}
                   refAnnee={bilat?.top_partenaire?.annee_prec}
@@ -726,7 +726,7 @@ export default function TableauDeBordPage() {
                 <Kpi chargement={bilatEnAttente}
                   label={bilatDir === "exportateur" ? "Part du 1er client" : "Part du 1er fournisseur"}
                   tag={bilat?.annee_ref ? String(bilat.annee_ref) : undefined}
-                  valeur={bilat?.part_top_partenaire != null ? `${nf(bilat.part_top_partenaire, 1)} %` : "—"}
+                  valeur={bilat?.part_top_partenaire != null ? `${nf(bilat.part_top_partenaire, 1)} %` : "–"}
                   delta={bilat?.part_top_partenaire_variation ?? null}
                   refAnnee={bilat?.annee_prec}
                 />
@@ -800,11 +800,11 @@ export default function TableauDeBordPage() {
                     <Kpi chargement={qNaceProd.isPending} label={exp ? "Exportations" : "Importations"} tag={tag}
                       valeur={fmtMFCFA(tot)} delta={varDe(tot, totPrec)} refAnnee={prec} />
                     <Kpi chargement={qNaceProd.isPending || qNacePartenaires.isPending} texte label={exp ? "1er client" : "1er fournisseur"} tag={tag}
-                      valeur={top?.nom || "—"} sousLabel={top ? fmtMFCFA(top.valeur) : ""}
+                      valeur={top?.nom || "–"} sousLabel={top ? fmtMFCFA(top.valeur) : ""}
                       delta={varDe(top?.valeur ?? null, topPrec?.valeur ?? null)} refAnnee={prec} />
                     <Kpi chargement={qNaceProd.isPending || qNacePartenaires.isPending} label={exp ? "Part du 1er client" : "Part du 1er fournisseur"} tag={tag}
-                      valeur={part != null ? `${nf(part, 1)} %` : "—"} delta={varDe(part, partPrec)} refAnnee={prec} />
-                    <Kpi chargement={qNaceProd.isPending} label="Taux de couverture" tag={tag} valeur={taux != null ? `${nf(taux, 1)} %` : "—"}
+                      valeur={part != null ? `${nf(part, 1)} %` : "–"} delta={varDe(part, partPrec)} refAnnee={prec} />
+                    <Kpi chargement={qNaceProd.isPending} label="Taux de couverture" tag={tag} valeur={taux != null ? `${nf(taux, 1)} %` : "–"}
                       delta={varDe(taux, tauxPrec)} refAnnee={prec} sousLabel="export / import" />
                   </div>
                 );
@@ -873,9 +873,9 @@ export default function TableauDeBordPage() {
               } />
               <div className="tdb-kpis" style={{ marginBottom: 16 }}>
                 <Kpi chargement={socioEnAttente} label="PIB" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={fmtUSD(pib?.valeur)} delta={pib?.delta} refAnnee={pib?.prevAnnee} />
-                <Kpi chargement={socioEnAttente} label="Population" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={pop?.valeur != null ? `${nf(pop.valeur)} hbts` : "—"} delta={pop?.delta} refAnnee={pop?.prevAnnee} />
-                <Kpi chargement={socioEnAttente} label="PIB / habitant" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={pibHab?.valeur != null ? `${nf(pibHab.valeur)} $` : "—"} delta={pibHab?.delta} refAnnee={pibHab?.prevAnnee} />
-                <Kpi chargement={socioEnAttente} label="Croissance du PIB" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={croiss?.valeur != null ? `${nf(croiss.valeur, 1)} %` : "—"} delta={croiss?.delta} refAnnee={croiss?.prevAnnee} />
+                <Kpi chargement={socioEnAttente} label="Population" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={pop?.valeur != null ? `${nf(pop.valeur)} hbts` : "–"} delta={pop?.delta} refAnnee={pop?.prevAnnee} />
+                <Kpi chargement={socioEnAttente} label="PIB / habitant" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={pibHab?.valeur != null ? `${nf(pibHab.valeur)} $` : "–"} delta={pibHab?.delta} refAnnee={pibHab?.prevAnnee} />
+                <Kpi chargement={socioEnAttente} label="Croissance du PIB" tag={socioAnnee != null ? String(socioAnnee) : undefined} valeur={croiss?.valeur != null ? `${nf(croiss.valeur, 1)} %` : "–"} delta={croiss?.delta} refAnnee={croiss?.prevAnnee} />
               </div>
               {(() => {
                 const seriePop = serieSocio("population");

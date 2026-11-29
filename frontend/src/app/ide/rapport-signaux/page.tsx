@@ -1,11 +1,11 @@
 "use client";
 
-// Rapport sur les signaux d'investissement — la page qu'on imprime et qu'on
+// Rapport sur les signaux d'investissement – la page qu'on imprime et qu'on
 // pose sur une table.
 //
 // CE QU'IL DIT ET QUE CELUI DES PROJETS NE DIT PAS. Un projet annoncé est un
 // fait : il se compte, se somme, se compare d'une année à l'autre. Un signal
-// est une INTENTION — une entreprise qui étudie un site, lève des fonds, nomme
+// est une INTENTION – une entreprise qui étudie un site, lève des fonds, nomme
 // un responsable régional. On ne vient pas ici mesurer un flux, on vient
 // décider qui approcher, quand, et avec quel argument.
 //
@@ -72,8 +72,8 @@ type Zone = {
     qu'il devra venir. */
 const PERIMETRE = "Afrique";
 
-/** Les colonnes triables d'un signal remarquable. Le montant d'abord — c'est
-    lui qui définit la carte —, la période en dernier : elle coupait la ligne
+/** Les colonnes triables d'un signal remarquable. Le montant d'abord – c'est
+    lui qui définit la carte –, la période en dernier : elle coupait la ligne
     entre ce qu'on lit et ce qu'on compare. */
 const COLS_GROS = [
   { cle: "montant", libelle: "" },
@@ -81,8 +81,8 @@ const COLS_GROS = [
 ] as const;
 type CleGros = (typeof COLS_GROS)[number]["cle"];
 
-/** Un tableau de signaux remarquables. Les deux montants ont le même gabarit —
-    ils se lisent l'un après l'autre — mais jamais la même colonne : voir
+/** Un tableau de signaux remarquables. Les deux montants ont le même gabarit –
+    ils se lisent l'un après l'autre – mais jamais la même colonne : voir
     l'en-tête du fichier.
 
     LE MÊME TABLEAU QUE LE RAPPORT DES PROJETS : rang en pastille, colonnes
@@ -91,7 +91,7 @@ type CleGros = (typeof COLS_GROS)[number]["cle"];
     briques viennent du fichier partagé pour qu'aucune ne puisse dériver d'un
     rapport à l'autre.
 
-    IL S'OUVRE SUR LE MONTANT, décroissant — c'est le critère qui définit la
+    IL S'OUVRE SUR LE MONTANT, décroissant – c'est le critère qui définit la
     carte. LE CLASSEMENT EST COMPLET : tous les signaux qui portent ce montant,
     et non plus les vingt plus gros. « Afficher la suite » déplie donc TOUT le
     reste, et le tri par période porte sur le relevé entier. */
@@ -101,7 +101,7 @@ function TableauGros({ lignes, unite }: { lignes: Gros[]; unite: string }) {
   const [tout, setTout] = useState(false);
 
   // Cliquer la colonne active RETOURNE le tri ; cliquer l'autre s'y pose en
-  // décroissant — personne ne demande d'un classement qu'il s'ouvre par le bas.
+  // décroissant – personne ne demande d'un classement qu'il s'ouvre par le bas.
   const trierPar = (c: CleGros) => {
     if (c === triCol) setTriSens(s => (s === "desc" ? "asc" : "desc"));
     else { setTriCol(c); setTriSens("desc"); }
@@ -116,8 +116,8 @@ function TableauGros({ lignes, unite }: { lignes: Gros[]; unite: string }) {
       if (x == null && y == null) return 0;
       if (x == null) return 1;
       if (y == null) return -1;
-      // La période se compare comme un texte — « 2024-12 » et « 2010-05 » se
-      // rangent d'eux-mêmes —, le montant comme un nombre.
+      // La période se compare comme un texte – « 2024-12 » et « 2010-05 » se
+      // rangent d'eux-mêmes –, le montant comme un nombre.
       const d = typeof x === "string" || typeof y === "string"
         ? String(x).localeCompare(String(y))
         : (x as number) - (y as number);
@@ -141,8 +141,8 @@ function TableauGros({ lignes, unite }: { lignes: Gros[]; unite: string }) {
               {["Entreprise", "Origine", "Destination", "Stade"].map(t => (
                 <th key={t} style={{ ...ENT_RAP, textAlign: "left" as const }}>{t}</th>
               ))}
-              {/* LA COLONNE DU MONTANT PORTE LE NOM DE CE QU'ELLE COMPTE —
-                  « Investissement » ou « Fonds levés » — et jamais l'autre :
+              {/* LA COLONNE DU MONTANT PORTE LE NOM DE CE QU'ELLE COMPTE –
+                  « Investissement » ou « Fonds levés » – et jamais l'autre :
                   des fonds levés mesurent ce qu'une entreprise a réuni, un
                   investissement ce qu'elle annonce dépenser. */}
               {COLS_GROS.map(c => (
@@ -163,10 +163,10 @@ function TableauGros({ lignes, unite }: { lignes: Gros[]; unite: string }) {
                       qu'on a sous les yeux, non une place absolue qui
                       contredirait l'ordre des lignes. */}
                   <td style={{ ...CEL, padding: "8px 12px" }}><PastilleRang n={i + 1} /></td>
-                  <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }}>{l.entreprise ?? "—"}</td>
-                  <td style={CEL}>{l.origine ?? "—"}</td>
-                  <td style={CEL}>{l.destination ?? "—"}</td>
-                  <td style={CEL}>{l.nature ?? "—"}</td>
+                  <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }}>{l.entreprise ?? "–"}</td>
+                  <td style={CEL}>{l.origine ?? "–"}</td>
+                  <td style={CEL}>{l.destination ?? "–"}</td>
+                  <td style={CEL}>{l.nature ?? "–"}</td>
                   <td style={chiffre("montant")}>
                     {fmtVal(l.montant)}
                   </td>
@@ -186,16 +186,16 @@ export default function RapportSignaux() {
   const d3Pret = useD3Pret();
 
   // La zone ouest-africaine regardée. Le rang plutôt que le code : l'ordre vient
-  // du serveur — géographie, union commerciale, union monétaire — et une zone
+  // du serveur – géographie, union commerciale, union monétaire – et une zone
   // que le référentiel ne porterait pas n'aurait pas d'onglet à sélectionner.
   const [zone, setZone] = useState(0);
 
   // Le rapport porte sur ce que le lecteur regardait, et le lien de retour le
-  // ramène EXACTEMENT à son écran — filtres compris. C'est l'onglet qui écrit
+  // ramène EXACTEMENT à son écran – filtres compris. C'est l'onglet qui écrit
   // cet état dans son URL ; on ne fait que le transporter.
   // LUS AU PREMIER RENDU, dans l'adresse d'ouverture. Un effet les posait après
   // l'affichage : le rapport sortait d'abord sur TOUT le relevé, puis se
-  // refaisait sur la sélection — un document faux à l'écran, le temps d'une
+  // refaisait sur la sélection – un document faux à l'écran, le temps d'une
   // seconde requête.
   const adresse = useAdresseInitiale();
   const [{ retour, filtres }] = useState(() => {
@@ -207,12 +207,12 @@ export default function RapportSignaux() {
     setRetour(brut.startsWith("?") ? brut : `?${brut}`);
     // LES FILTRES DE L'ÉCRAN S'APPLIQUENT AU RAPPORT. Un document tiré d'une
     // sélection doit porter cette sélection, sinon il dément l'écran d'où on
-    // l'a demandé. On ne reprend que les clefs du relevé — « section » et
+    // l'a demandé. On ne reprend que les clefs du relevé – « section » et
     // « vue » décrivent la navigation, pas les données.
     const p = new URLSearchParams(brut);
     const q = new URLSearchParams();
-    // Les clefs de l'onglet sont préfixées — « sec » et « act » appartiennent
-    // déjà aux projets — et l'API attend les siennes. La correspondance est
+    // Les clefs de l'onglet sont préfixées – « sec » et « act » appartiennent
+    // déjà aux projets – et l'API attend les siennes. La correspondance est
     // écrite ici, une fois.
     for (const [depuis, vers] of [["s_ori", "origine"], ["s_dest", "destination"],
                                   ["s_sec", "secteurs"], ["s_act", "activites"],
@@ -228,7 +228,7 @@ export default function RapportSignaux() {
   const d = q.data;
 
   const periode = d?.kpis?.annees?.[0] != null
-    ? `${d.kpis.annees[0]} — ${d.kpis.annees[1]}` : "";
+    ? `${d.kpis.annees[0]} – ${d.kpis.annees[1]}` : "";
   const dateEdition = dateDuJour();
 
   // Les années les plus denses en signaux. Elles se lisent comme un climat, non
@@ -269,14 +269,14 @@ export default function RapportSignaux() {
            titre, commandes). Le retour aux données rejoint les commandes, à
            droite, et disparaît avec elles à l'impression ; le logo, lui,
            s'imprime en tête du rapport. ── */}
-      <BandeauDocument titre={<>Signaux d&apos;investissement — {PERIMETRE}</>}
-        sousTitre={`Source fDi Markets — Mise à jour le ${dateEdition}`}
+      <BandeauDocument titre={<>Signaux d&apos;investissement – {PERIMETRE}</>}
+        sousTitre={`Source fDi Markets – Mise à jour le ${dateEdition}`}
         actions={<Link href={`/ide${retour}`} className="ds-bouton ds-bouton--secondaire" style={{ gap: 6 }}>
           <ArrowLeft size={14} /> Retour aux données
         </Link>} />
 
       {/* content-box : la marge s'ajoute à la largeur maximale au lieu d'y
-          être prise — le corps a ainsi, au pixel, la largeur du bandeau. */}
+          être prise – le corps a ainsi, au pixel, la largeur du bandeau. */}
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 40px 90px", boxSizing: "content-box" }}>
         {d && (
           <>
@@ -286,7 +286,7 @@ export default function RapportSignaux() {
             <div className="rap-kpis" style={{ marginTop: 0 }}>
               {/* « NB DE PROJETS ANNONCÉS », ET SOUS LUI CE QUE CE NOMBRE EST.
                   Un signal n'est pas un projet réalisé : c'est une intention
-                  exprimée — une entreprise qui étudie un site, lève des fonds,
+                  exprimée – une entreprise qui étudie un site, lève des fonds,
                   nomme un responsable régional. La ligne de note le dit
                   désormais en toutes lettres, à la place du nombre
                   d'entreprises, qui comptait autre chose que le compteur
@@ -318,8 +318,8 @@ export default function RapportSignaux() {
               {/* ── LE COMPTE PAR ANNÉE, PUIS D'OÙ ILS VIENNENT ───────────────
                   « FONDS LEVÉS PAR ANNÉE » EST RETIRÉ. Il doublait le compteur
                   du haut et la courbe, pour une mesure que ce rapport ne met
-                  pas en avant — 57 Md $ de fonds levés contre 512 Md $
-                  d'investissement prévu —, et sa série annuelle sautait d'un
+                  pas en avant – 57 Md $ de fonds levés contre 512 Md $
+                  d'investissement prévu –, et sa série annuelle sautait d'un
                   facteur mille d'un millésime à l'autre : 11 M $ en 2019,
                   22 141 M $ en 2024. Une série qui bondit ainsi ne se lit pas
                   comme une tendance, elle se lit comme une anomalie. Les fonds
@@ -328,7 +328,7 @@ export default function RapportSignaux() {
 
                   LES DEUX CLASSEMENTS GÉOGRAPHIQUES PRENNENT SA PLACE, et la
                   rangée passe à trois colonnes : le compte par année, d'où part
-                  l'intention, où elle va. Les trois se lisent ensemble — un
+                  l'intention, où elle va. Les trois se lisent ensemble – un
                   signal se résume par sa date, son origine et sa cible. */}
               <div className="rap-trio" style={{ marginTop: 16 }}>
                 <CarteTableauAnnees titre="Signaux relevés"
@@ -337,7 +337,7 @@ export default function RapportSignaux() {
                   accent="var(--bleu)" rows={d.tops.origines ?? []} />
                 {/* LE SÉNÉGAL Y FIGURE TOUJOURS, comme au bilan ouest-africain
                     plus bas : le rapport se lit depuis Dakar, et un classement
-                    continental où le pays n'apparaît pas laisse sans réponse —
+                    continental où le pays n'apparaît pas laisse sans réponse –
                     onzième, ou dernier des cinquante ? */}
                 <ClassementRapport titre="Destinations visées" tag="pays d'Afrique"
                   colonne="Pays" drapeaux epingle="Sénégal" max={10}
@@ -345,16 +345,16 @@ export default function RapportSignaux() {
               </div>
 
               {/* CE QU'ON VISE, DANS QUEL SECTEUR, POUR Y FAIRE QUOI. Les deux
-                  questions géographiques — d'où l'on vient, où l'on va — sont
+                  questions géographiques – d'où l'on vient, où l'on va – sont
                   remontées d'un cran, à côté du compte par année ; restent les
                   deux qui décrivent le CONTENU de l'intention.
 
                   LA GRILLE SUIT LE NOMBRE DE CARTES, comme à chaque fois dans ce
                   rapport : ils étaient cinq, puis quatre, puis trois. À deux,
-                  une rangée de deux est pleine — et c'est la seule qui le soit.
+                  une rangée de deux est pleine – et c'est la seule qui le soit.
 
                   « ENTREPRISES LES PLUS ACTIVES » EST RETIRÉ D'ICI. Sur tout le
-                  continent, ses valeurs tiennent en un mouchoir — dix signaux
+                  continent, ses valeurs tiennent en un mouchoir – dix signaux
                   pour la première, huit pour la quatrième : un palmarès qui se
                   retourne au premier signal relevé, quand les quatre autres
                   classements séparent nettement leur tête de leur queue. Le
@@ -382,7 +382,7 @@ export default function RapportSignaux() {
                   La composition vient du référentiel des groupements, jamais du
                   code : une adhésion corrigée par l'administration se répercute
                   ici toute seule. Une zone absente du référentiel ne fait pas
-                  d'onglet — la bascule n'offre que ce qui donnera un classement. */}
+                  d'onglet – la bascule n'offre que ce qui donnera un classement. */}
               {d.zones?.length > 0 && (() => {
                 const z = d.zones[Math.min(zone, d.zones.length - 1)];
                 return (
@@ -392,8 +392,8 @@ export default function RapportSignaux() {
                         droit. C'est le dessin des « Flux bilatéraux » du
                         tableau de bord, et il se lit mieux : l'œil passe du
                         sujet au choix sans traverser la page, et la bascule
-                        appartient visiblement au titre — donc à la section
-                        entière — au lieu de flotter au-dessus de la troisième
+                        appartient visiblement au titre – donc à la section
+                        entière – au lieu de flotter au-dessus de la troisième
                         carte. */}
                     <div style={{ display: "flex", alignItems: "center", gap: 16,
                       flexWrap: "wrap", marginBottom: 16 }}>
@@ -425,7 +425,7 @@ export default function RapportSignaux() {
                         À l'échelle d'une zone, ses valeurs s'écrasent : trois
                         signaux pour la première, deux pour les cinq suivantes.
                         Un palmarès qui se retourne au premier signal relevé ne
-                        classe rien — et il occupait un tiers de page à côté de
+                        classe rien – et il occupait un tiers de page à côté de
                         deux classements qui, eux, séparent nettement leur tête
                         de leur queue (195 contre 4 sur les pays).
 
@@ -441,7 +441,7 @@ export default function RapportSignaux() {
                         {/* LE SÉNÉGAL EST TOUJOURS LÀ. Le rapport se lit depuis
                             Dakar, et le premier réflexe devant un classement
                             régional est d'y chercher le Sénégal : ne pas l'y
-                            trouver laisse sans réponse — est-il onzième ou
+                            trouver laisse sans réponse – est-il onzième ou
                             dernier ? Le service le joint au classement avec son
                             rang réel quand il sort des dix premiers, et la
                             carte l'y montre après un filet pointillé. Quand il
@@ -456,8 +456,8 @@ export default function RapportSignaux() {
               })()}
 
               {/* L'INVESTISSEMENT PRÉVU PASSE DEVANT LES FONDS LEVÉS. C'est le
-                  montant que le rapport met en avant — 512 Md $ au compteur
-                  contre 57 Md $ — et celui qui intéresse une agence de
+                  montant que le rapport met en avant – 512 Md $ au compteur
+                  contre 57 Md $ – et celui qui intéresse une agence de
                   promotion : ce qu'une entreprise compte dépenser sur place,
                   non ce qu'elle a réuni auprès de ses actionnaires. Les deux
                   tableaux gardent leur contenu ; seul leur ordre change. */}

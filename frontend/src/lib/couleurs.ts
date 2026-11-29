@@ -1,11 +1,11 @@
-// Couleurs partagées de la plateforme — source unique de vérité pour les
+// Couleurs partagées de la plateforme – source unique de vérité pour les
 // palettes et les dérivations, à la place des copies locales par page.
 //
-// Les habillages (fonds voilés, badges, bordures) s'écrivent en jetons —
-// var(--bleu), rgb(var(--bleu-rgb) / 0.16) — y compris depuis les constantes
+// Les habillages (fonds voilés, badges, bordures) s'écrivent en jetons –
+// var(--bleu), rgb(var(--bleu-rgb) / 0.16) – y compris depuis les constantes
 // de module calculées une fois pour toutes ci-dessous. Les palettes de SÉRIES
 // aussi : les graphes posent leurs couleurs en style inline, et d3 accepte
-// parfaitement un var(--…) — c'est le navigateur qui résout, à la peinture.
+// parfaitement un var(--…) – c'est le navigateur qui résout, à la peinture.
 //
 // Reste ce que JavaScript CALCULE : une rampe interpolée (d3.interpolateRgb)
 // doit décomposer ses bornes en canaux, ce qu'une variable CSS ne permet pas.
@@ -13,12 +13,12 @@
 
 import type { CSSProperties } from "react";
 
-// Palette catégorielle des graphes — les jetons --serie-1…8 de globals.css,
+// Palette catégorielle des graphes – les jetons --serie-1…8 de globals.css,
 // validés CVD/contraste (skill dataviz : paires voisines ΔE ≥ 10,2 en
 // daltonisme simulé, ≥ 22,8 en vision normale). Bleu et orange de marque en
 // tête, émeraude, puis le jaune or à la place du violet, qui se mariait mal
 // aux deux couleurs de marque. L'ordre est FIXE : la couleur suit l'entité,
-// jamais son rang — et une 9e série ne recycle pas la 1re couleur.
+// jamais son rang – et une 9e série ne recycle pas la 1re couleur.
 export const PALETTE_COMPARAISON = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--serie-4)", "var(--serie-5)", "var(--serie-6)", "var(--serie-7)", "var(--serie-8)"] as const;
 
 // Sous-ensemble 4 séries (cas courant : IDE, BDEF, opportunités…)
@@ -30,7 +30,7 @@ export const COMP_PALETTE: readonly string[] = PALETTE_COMPARAISON.slice(0, 4);
  */
 export const RAMPE_BLEUE: [string, string] = ["#003468", "#EDF4FB"];
 
-// Couleurs des pôles territoriaux (par nom normalisé) — les pastels de la carte.
+// Couleurs des pôles territoriaux (par nom normalisé) – les pastels de la carte.
 export const POLE_COULEURS: Record<string, string> = {
   "dakar": "var(--pole-dakar)",
   "thies": "var(--pole-thies)",
@@ -60,13 +60,13 @@ export const COULEURS_4 = {
 export type Teinte = keyof typeof COULEURS_4;
 
 /**
- * Une couleur voilée — le remplaçant des suffixes d'opacité hexadécimaux qui
+ * Une couleur voilée – le remplaçant des suffixes d'opacité hexadécimaux qui
  * parsemaient le code (`couleur + "15"`).
  *
  * Cette concaténation exigeait un hexadécimal. Avec un jeton, elle produisait
  * « var(--bleu)15 » : une valeur invalide, silencieusement ignorée, et le fond
  * disparaissait. color-mix, lui, accepte n'importe quelle expression de
- * couleur — variable CSS comprise.
+ * couleur – variable CSS comprise.
  */
 export const voile = (couleur: string, pourcent: number): string =>
   `color-mix(in srgb, ${couleur} ${pourcent}%, transparent)`;
@@ -157,7 +157,7 @@ export const badge_sarcelle = badgeJeton("sarcelle");
 export const badge_indigo = badgeJeton("indigo");
 export const badge_rose = badgeJeton("rose");
 export const badge_olive = badgeJeton("olive");
-// Rouge (états critiques : inactif) — réservé aux alertes ailleurs
+// Rouge (états critiques : inactif) – réservé aux alertes ailleurs
 export const badge_rouge = badgeJeton("danger");
 export const fond_rouge = fondJeton("danger");
 export const fond_sarcelle = fondJeton("sarcelle");
@@ -186,7 +186,7 @@ export const badgePole = (nom: string): CSSProperties => {
   return jeton ? badgeJeton(jeton) : badge_gris;
 };
 
-// Fond survolé d'un badge cliquable (bordure et fond renforcés) — à appliquer
+// Fond survolé d'un badge cliquable (bordure et fond renforcés) – à appliquer
 // dans onMouseEnter/Leave, ou via le composant <Badge> ci-dessous.
 export const badgeSurvol = (teinte: Teinte) => {
   const rgb = tripletDe(teinte);

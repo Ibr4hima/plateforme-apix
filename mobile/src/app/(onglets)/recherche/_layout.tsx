@@ -1,4 +1,4 @@
-// La pile de l'onglet Recherche — la recherche dans toute la plateforme
+// La pile de l'onglet Recherche – la recherche dans toute la plateforme
 // (pays, accords, événements, entreprises, zones). La barre du système porte
 // le titre, sur iOS comme sur Android.
 import { Stack } from "expo-router";

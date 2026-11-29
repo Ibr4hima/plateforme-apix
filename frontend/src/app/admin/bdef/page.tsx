@@ -14,7 +14,7 @@ const IS: any  = { background: "var(--carte)", border: "1px solid var(--bordure-
 
 // La virgule décimale de fr-FR, et non le point de `toFixed`. Les taux et
 // ratios gardent la précision de contrôle de l'administration (2 et 4
-// décimales) ; un montant suit la règle commune (lib/format) — trois chiffres
+// décimales) ; un montant suit la règle commune (lib/format) – trois chiffres
 // significatifs, l'unité inférieure sous 1 : l'arrondi en kilo faisait de
 // 1 499 FCFA « 1 k ». Pas de « FCFA » : la colonne Unité le porte déjà.
 function fmtAdmin(v: number | null | undefined, unite: string): string {
@@ -57,7 +57,7 @@ function SecteurPicker({ options, value, onSelect }: { options: Secteur[]; value
   return (
     <div ref={ref} style={{ position: "relative", flex: 1 }}>
       <input
-        value={open ? search : (chosen ? `${chosen.code} — ${chosen.libelle}` : search)}
+        value={open ? search : (chosen ? `${chosen.code} – ${chosen.libelle}` : search)}
         onChange={e => { setSearch(e.target.value); setOpen(true); }}
         onFocus={() => { setSearch(""); setOpen(true); }}
         placeholder="Rechercher un secteur…"
@@ -137,7 +137,7 @@ export default function AdminBdefPage() {
   const [vCible, setVCible]     = useState<number | null>(null);
   const [valeurs, setValeurs]   = useState<Valeurs | null>(null);
   // « Chargement » dès le premier rendu : la page lit ses données en
-  // s'ouvrant, et elle annonçait d'abord « Aucune donnée » — le temps que
+  // s'ouvrant, et elle annonçait d'abord « Aucune donnée » – le temps que
   // l'effet lance la lecture.
   const [loadingV, setLoadingV] = useState(true);
   // Édition directe d'une valeur en base
@@ -365,7 +365,7 @@ export default function AdminBdefPage() {
 
         {res && res.statut === "termine" && (
           <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
-            ✓ Import terminé — <strong>{res.nb_secteurs}</strong> secteurs, <strong>{res.nb_valeurs}</strong> valeurs écrites (années {res.annees?.[0]}–{res.annees?.[res.annees.length - 1]}).
+            ✓ Import terminé – <strong>{res.nb_secteurs}</strong> secteurs, <strong>{res.nb_valeurs}</strong> valeurs écrites (années {res.annees?.[0]}–{res.annees?.[res.annees.length - 1]}).
             {res.fidelite && (
               res.fidelite.divergences.length === 0 ? (
                 <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}>
@@ -373,7 +373,7 @@ export default function AdminBdefPage() {
                 </div>
               ) : (
                 <div style={{ marginTop: 6, color: "var(--danger)", fontWeight: 600 }}>
-                  ⚠ {res.fidelite.divergences.length} valeur(s) divergente(s) entre le fichier et la base — à examiner.
+                  ⚠ {res.fidelite.divergences.length} valeur(s) divergente(s) entre le fichier et la base – à examiner.
                 </div>
               )
             )}
@@ -394,7 +394,7 @@ export default function AdminBdefPage() {
       {res && res.statut === "en_revue" && res.revue.length > 0 && (
         <div style={{ background: "var(--carte)", borderRadius: 8, border: "1px solid rgb(var(--orange-rgb) / 0.33)", padding: "24px 28px", marginBottom: 20 }}>
           <div style={{ ...SEC, color: "var(--orange)", borderBottomColor: "var(--orange-voile)" }}>
-            {res.revue.length} secteur(s) à valider — import bloqué
+            {res.revue.length} secteur(s) à valider – import bloqué
           </div>
           <p style={{ fontSize: 12, color: "var(--texte)", marginBottom: 16 }}>
             Aucune valeur n'a été enregistrée. Confirmez la correspondance de chaque secteur douteux (le meilleur candidat est pré-sélectionné),
@@ -443,11 +443,11 @@ export default function AdminBdefPage() {
         {loadingR ? (
           // 130 px : la hauteur du rapport quand tout est conforme (le score,
           // les compteurs, la ligne de bilan). Le contrôle relit toutes les
-          // valeurs — deux secondes — et son arrivée repoussait le tableau du
+          // valeurs – deux secondes – et son arrivée repoussait le tableau du
           // dessous de cinquante pixels.
           <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: 130 }}><Loader2 size={22} color="var(--bleu)" className="animate-spin" /></div>
         ) : !rapport || rapport.nb_valeurs === 0 ? (
-          <div style={{ textAlign: "center", padding: 24, color: "var(--gris-fort)", fontSize: 13 }}>Aucune donnée à vérifier — importez d'abord un fichier.</div>
+          <div style={{ textAlign: "center", padding: 24, color: "var(--gris-fort)", fontSize: 13 }}>Aucune donnée à vérifier – importez d'abord un fichier.</div>
         ) : (
           <>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
@@ -460,7 +460,7 @@ export default function AdminBdefPage() {
               const erreurs = rapport.anomalies.filter(a => a.severite === "erreur");
               return erreurs.length === 0 ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 8, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
-                  <CheckCircle size={16} /> Aucune erreur détectée — toutes les valeurs passent les contrôles.
+                  <CheckCircle size={16} /> Aucune erreur détectée – toutes les valeurs passent les contrôles.
                 </div>
               ) : (
                 <div style={{ maxHeight: 400, overflowY: "auto", border: "1px solid var(--bordure)", borderRadius: 8 }}>

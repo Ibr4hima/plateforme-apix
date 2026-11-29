@@ -1,6 +1,6 @@
 "use client";
 
-// Code des investissements & Modalités d'application — lecteur pleine page,
+// Code des investissements & Modalités d'application – lecteur pleine page,
 // dans le style du rapport exécutif (en-tête sur le fond, épure). Alimenté
 // par l'API /code-investissement et /modalites-application.
 
@@ -38,7 +38,7 @@ export default function CodeInvestissementsPage() {
   const qPdf = useDonnees<any>(`${base}/pdf/info`);
   const chapitres = useMemo(() => Array.isArray(qTexte.data) ? qTexte.data : [], [qTexte.data]);
   const pdfInfo = qPdf.data ?? null;
-  // Le chapitre ouvert : celui qu'on a choisi, sinon le premier — DÉDUIT du
+  // Le chapitre ouvert : celui qu'on a choisi, sinon le premier – DÉDUIT du
   // contenu pendant le rendu. Un effet l'ouvrait après l'affichage : à chaque
   // visite, même contenu en mémoire, la page se montrait une image sans
   // chapitre avant de l'ouvrir.
@@ -50,14 +50,14 @@ export default function CodeInvestissementsPage() {
   const charger = () => { qTexte.refetch(); qPdf.refetch(); };
   const [pendingArtId, setPendingArtId] = useState<string | null>(null);
 
-  // Changer de texte remet la lecture à zéro (sélection, recherche) — pendant
+  // Changer de texte remet la lecture à zéro (sélection, recherche) – pendant
   // le rendu, pour que le nouveau texte ne s'affiche pas une image avec la
   // sélection de l'ancien.
   const [baseVue, setBaseVue] = useState(base);
   if (base !== baseVue) { setBaseVue(base); setActiveChapId(null); setActiveSecId(null); setQ(""); }
 
   // Recherche full-text : elle part 0,35 s après la dernière touche, et vient
-  // du cache des données — une recherche déjà faite se raffiche aussitôt.
+  // du cache des données – une recherche déjà faite se raffiche aussitôt.
   // « Recherche… » s'affiche dès la saisie : l'écran annonçait « 0 résultat »
   // pendant le délai, avant même d'avoir cherché.
   const qValide = q.trim() && q.length >= 2 ? q : "";
@@ -101,7 +101,7 @@ export default function CodeInvestissementsPage() {
         @media (max-width: 880px) { .code-grille { grid-template-columns: 1fr; } .code-somm { position: static !important; max-height: none !important; } }
         [data-rte]{overflow-wrap:break-word;word-break:break-word}
         [data-rte] ul{padding-left:22px;list-style-type:disc;margin:8px 0}
-        [data-rte] ul.dash-list{list-style-type:"— ";padding-left:24px}
+        [data-rte] ul.dash-list{list-style-type:"– ";padding-left:24px}
         [data-rte] ol{padding-left:22px;list-style-type:decimal;margin:8px 0}
         [data-rte] li{margin-bottom:5px}
         [data-rte] p{margin:10px 0}
@@ -114,7 +114,7 @@ export default function CodeInvestissementsPage() {
 
       {/* ── Bandeau ── */}
       <BandeauDocument armoiries={{ surtitre: "République du Sénégal" }} titre="Lois & Règlementations"
-        sousTitre={loading ? "Chargement…" : erreur ? "—" : `${titreDoc} · ${chapitres.length} chapitre${chapitres.length > 1 ? "s" : ""} · ${nbArticles} article${nbArticles > 1 ? "s" : ""}`}
+        sousTitre={loading ? "Chargement…" : erreur ? "–" : `${titreDoc} · ${chapitres.length} chapitre${chapitres.length > 1 ? "s" : ""} · ${nbArticles} article${nbArticles > 1 ? "s" : ""}`}
         outils={<>
           {/* Les deux textes en choix exclusif : la couleur ne distingue pas
               deux textes de même nature, elle marque la sélection. */}
@@ -139,7 +139,7 @@ export default function CodeInvestissementsPage() {
 
       {/* ── Corps ── */}
       {/* content-box : la marge s'ajoute à la largeur maximale au lieu d'y
-          être prise — le corps a ainsi, au pixel, la largeur du bandeau. */}
+          être prise – le corps a ainsi, au pixel, la largeur du bandeau. */}
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 40px 80px", boxSizing: "content-box" }}>
         <div className="code-grille" style={{ marginTop: 0 }}>
 
@@ -225,7 +225,7 @@ export default function CodeInvestissementsPage() {
                           <p style={{ fontSize: 9.5, fontWeight: 800, color: "var(--gris)", textTransform: "uppercase", letterSpacing: "0.12em", margin: "0 0 5px" }}>{chapLabel(chap.numero)} · {chap.titre}</p>
                         )}
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
-                          <span style={{ fontSize: 12.5, fontWeight: 800, color: ORANGE }}>Article {r.numero}{r.titre ? ` — ${r.titre}` : ""}</span>
+                          <span style={{ fontSize: 12.5, fontWeight: 800, color: ORANGE }}>Article {r.numero}{r.titre ? ` – ${r.titre}` : ""}</span>
                           <ChevronRight size={14} style={{ color: "var(--gris)", flexShrink: 0 }} />
                         </div>
                         <div data-rte style={{ fontSize: 13, color: "var(--gris-fort)", lineHeight: 1.7 }} dangerouslySetInnerHTML={{ __html: r.extrait || "" }} />
@@ -274,7 +274,7 @@ export default function CodeInvestissementsPage() {
                       <div id={`art-${a.id}`} style={{ scrollMarginTop: 24, borderRadius: 8, transition: "background 0.6s ease", padding: "4px 8px", margin: "0 -8px 30px" }}>
                         <p style={{ fontWeight: 700, fontSize: 15, color: ENCRE, margin: "0 0 10px", lineHeight: 1.4 }}>
                           <span style={{ color: ORANGE }}>Article {a.num_display}</span>
-                          {a.titre && <span style={{ fontWeight: 600, color: "var(--texte)" }}> — {a.titre}</span>}
+                          {a.titre && <span style={{ fontWeight: 600, color: "var(--texte)" }}> – {a.titre}</span>}
                         </p>
                         {a.contenu ? (
                           <div data-rte style={{ fontSize: 14.5, color: "var(--encre)", lineHeight: 1.85 }} dangerouslySetInnerHTML={{ __html: a.contenu }} />
@@ -310,7 +310,7 @@ export default function CodeInvestissementsPage() {
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ fontSize: 10, color: "var(--gris)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.14em", marginBottom: 3 }}>{dir === "prev" ? "Chapitre précédent" : "Chapitre suivant"}</div>
                         <div data-marquee style={{ fontSize: 13, fontWeight: 700, color: ENCRE, overflow: "hidden", whiteSpace: "nowrap", textAlign: "left" }}>
-                          <span style={{ display: "inline-block" }}>{chapLabel(chap.numero)} — {chap.titre}</span>
+                          <span style={{ display: "inline-block" }}>{chapLabel(chap.numero)} – {chap.titre}</span>
                         </div>
                       </div>
                       {dir === "next" && <ChevronRight size={16} style={{ color: ORANGE, flexShrink: 0 }} />}

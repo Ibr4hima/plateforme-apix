@@ -132,7 +132,7 @@ export default function AdminCommerceExterieurPage() {
 
         {res && (
           <div style={{ marginTop: 14, padding: "10px 14px", borderRadius: 8, background: "var(--vert-voile)", border: "1px solid var(--vert-voile)", fontSize: 13, color: "var(--vert-fonce)" }}>
-            ✓ Bulletin de <strong>{fmtMois(res.bulletin)}</strong> importé — mois couverts : {res.mois_couverts.map(fmtMois).join(", ")}.
+            ✓ Bulletin de <strong>{fmtMois(res.bulletin)}</strong> importé – mois couverts : {res.mois_couverts.map(fmtMois).join(", ")}.
             <div style={{ marginTop: 6 }}>
               <strong>{res.valeurs.toLocaleString("fr-FR")}</strong> valeurs écrites,{" "}
               <strong>{res.revisions.toLocaleString("fr-FR")}</strong> révision(s) de mois antérieurs.
@@ -158,7 +158,7 @@ export default function AdminCommerceExterieurPage() {
                 <div style={{ fontSize: 12.5, lineHeight: 1.6 }}>
                   Un libellé non rattaché n&apos;apparaît PAS dans le classement public par pays (ex. la Chine
                   manquerait aux importations). Associez chaque vrai pays dans la section
-                  «&nbsp;Correspondance des pays&nbsp;» en bas de page — les regroupements ANSD
+                  «&nbsp;Correspondance des pays&nbsp;» en bas de page – les regroupements ANSD
                   («&nbsp;LES PAYS DE…&nbsp;») restent volontairement non rattachés.
                 </div>
                 <div style={{ fontSize: 12, marginTop: 6, color: "var(--orange)" }}>
@@ -248,7 +248,7 @@ export default function AdminCommerceExterieurPage() {
             <p style={{ fontSize: 12.5, color: "var(--gris-fort)", marginBottom: 14, lineHeight: 1.6 }}>
               Les libellés « pays » du bulletin sont rapprochés automatiquement du référentiel à chaque import ;
               seuls les libellés <strong>rattachés</strong> apparaissent sur la page publique, sous le nom du référentiel
-              (les regroupements ANSD — « LES PAYS DE L&apos;AFRIQUE DE L&apos;OUEST », etc. — restent volontairement non rattachés).
+              (les regroupements ANSD – « LES PAYS DE L&apos;AFRIQUE DE L&apos;OUEST », etc. – restent volontairement non rattachés).
               Toutes les rangées restent en base pour les vérifications de cumuls : le rattachement ne change aucun calcul.
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
@@ -282,7 +282,7 @@ export default function AdminCommerceExterieurPage() {
                           style={{ width: "100%", padding: "6px 10px", borderRadius: 8, fontSize: 12.5, fontFamily: "var(--font-google-sans)",
                             border: `1px solid ${c.pays_id === null ? "rgb(var(--orange-rgb) / 0.35)" : "var(--bordure-forte)"}`,
                             background: "var(--carte)", color: c.pays_id === null ? "var(--orange)" : "var(--encre)", cursor: "pointer" }}>
-                          <option value="">— Non rattaché (exclu de l&apos;affichage) —</option>
+                          <option value="">– Non rattaché (exclu de l&apos;affichage) –</option>
                           {refPays.map(p => <option key={p.id} value={p.id}>{p.nom_fr}</option>)}
                         </select>
                       </td>

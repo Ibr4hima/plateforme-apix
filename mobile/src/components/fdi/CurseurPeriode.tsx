@@ -1,4 +1,4 @@
-// Curseur de période — deux poignées sur une piste, aimantées aux années.
+// Curseur de période – deux poignées sur une piste, aimantées aux années.
 //
 // Le frère du curseur d'années de la carte vedette (CurseurAnnees) : même
 // piste fine, même pouce blanc à ombre douce, même pilule qui suit le pouce,
@@ -12,7 +12,7 @@
 //
 // Le doigt prend la poignée la plus proche de l'endroit touché : un tap sur la
 // piste y amène directement la borne la plus voisine. Les deux poignées ne se
-// croisent jamais ; elles peuvent se rejoindre — une seule année.
+// croisent jamais ; elles peuvent se rejoindre – une seule année.
 //
 // Quand elles se rapprochent, leurs deux pilules se fondent en une seule
 // (« 2015 – 2016 ») plutôt que de se chevaucher.
@@ -35,7 +35,7 @@ export default function CurseurPeriode({ min, max, debut, fin, onChange }: {
   onChange: (debut: number, fin: number) => void;
 }) {
   const [largeur, setLargeur] = useState(0);
-  // La période EN COURS de glissement — elle peut différer de celle reçue
+  // La période EN COURS de glissement – elle peut différer de celle reçue
   const [d, setD] = useState(debut);
   const [f, setF] = useState(fin);
   const courant = useRef({ d: debut, f: fin, actif: "d" as "d" | "f" });
@@ -79,7 +79,7 @@ export default function CurseurPeriode({ min, max, debut, fin, onChange }: {
   const commencer = (x: number) => {
     const c = courant.current;
     const a = anneeDe(x);
-    // La poignée la plus proche ; à égalité — poignées jointes —, celle du
+    // La poignée la plus proche ; à égalité – poignées jointes –, celle du
     // côté où va le doigt
     const ecartD = Math.abs(a - c.d), ecartF = Math.abs(a - c.f);
     c.actif = ecartD < ecartF ? "d" : ecartF < ecartD ? "f" : (a < c.d ? "d" : "f");
@@ -89,7 +89,7 @@ export default function CurseurPeriode({ min, max, debut, fin, onChange }: {
     const c = courant.current;
     if (c.d !== debut || c.f !== fin) onChange(c.d, c.f);
   };
-  // Une poignée d'un an de plus ou de moins — les gestes d'accessibilité
+  // Une poignée d'un an de plus ou de moins – les gestes d'accessibilité
   const regler = (quoi: "d" | "f", sens: 1 | -1) => {
     const c = courant.current;
     if (quoi === "d") {
@@ -149,7 +149,7 @@ export default function CurseurPeriode({ min, max, debut, fin, onChange }: {
         <Reanime.View style={[rempli, { backgroundColor: bleu }, styleRempli]} />
         <Reanime.View style={[pouce, stylePouceD]} />
         <Reanime.View style={[pouce, stylePouceF]} />
-        {/* Pour VoiceOver et TalkBack, DEUX réglages — un par poignée, posés
+        {/* Pour VoiceOver et TalkBack, DEUX réglages – un par poignée, posés
             sur elle : « Début de la période, 2019, ajustable » */}
         {largeur > 0 && (["d", "f"] as const).map(quoi => {
           const v = quoi === "d" ? d : f;

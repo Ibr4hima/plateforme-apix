@@ -1,4 +1,4 @@
-// Commerce extérieur du Sénégal (NACE · ANSD) — la grammaire de Flux
+// Commerce extérieur du Sénégal (NACE · ANSD) – la grammaire de Flux
 // bilatéraux, celle de la carte vedette de l'accueil.
 //
 // UNE BASCULE, EN TÊTE : Exportations · Importations. Elle met TOUTE la page
@@ -6,11 +6,11 @@
 //   · la carte vedette montre le total de ce sens (micro-étiquette, badge
 //     « Sénégal » sans point, nombre en 38 pt qui compte, variation vs N-1
 //     fléchée, silhouette Skia sans axes, bornes d'années), puis deux
-//     repères : l'autre flux — le toucher bascule la page — et la balance
+//     repères : l'autre flux – le toucher bascule la page – et la balance
 //     commerciale, AFFICHÉE seulement : elle n'est pas un sens, elle ne
 //     s'installe pas en vedette ;
 //   · les produits de ce sens suivent, dans l'une des quatre nomenclatures du
-//     rapport, comme sur le site — Principaux, Groupes d'utilisation,
+//     rapport, comme sur le site – Principaux, Groupes d'utilisation,
 //     Regroupés, Chapitres SH : le premier de l'année en vedette, les
 //     suivants en repères ;
 //   · puis ses zones géographiques, par continent ou par région, et le top 10
@@ -55,7 +55,7 @@ const LABELS: Record<CleSerie, string> = {
 type Sens = "export" | "import";
 
 // Les quatre nomenclatures de produits du rapport, de la plus synthétique à
-// la plus fine — les mêmes que sur le site. Elles ne s'emboîtent pas : ce
+// la plus fine – les mêmes que sur le site. Elles ne s'emboîtent pas : ce
 // sont quatre lectures indépendantes du même commerce, pas les niveaux d'une
 // hiérarchie. Chacune nomme sa modalité à sa façon (`champ`).
 type Famille = "principaux" | "groupes" | "regroupes" | "chapitres";
@@ -77,7 +77,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
       jeton change à chaque ouverture */
   sensDemande?: Sens; jeton?: string;
 } = {}) {
-  // Le sens de la page — la bascule du haut
+  // Le sens de la page – la bascule du haut
   const [sens, setSens] = useState<Sens>(sensDemande ?? "export");
   useEffect(() => {
     if (sensDemande) setSens(sensDemande);
@@ -110,7 +110,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
   const pucesRef = useRef<ScrollView>(null);
   const pucesPos = useRef<Partial<Record<Famille, { x: number; largeur: number }>>>({});
   // Les quatre se chargent ensemble : changer de nomenclature est immédiat.
-  // Les groupes d'utilisation sont déjà là — ils font les totaux.
+  // Les groupes d'utilisation sont déjà là – ils font les totaux.
   const pp = useQuery({
     queryKey: ["nace-principaux"], staleTime: 30 * 60 * 1000,
     queryFn: () => getJson<any>("/nace/principaux-produits"),
@@ -126,7 +126,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
   const requeteFamille = { principaux: pp, groupes: gu, regroupes: pr, chapitres: ch }[famille];
   const { champ, noms } = FAMILLES.find(f => f.cle === famille)!;
   // Toutes les lignes du sens, la modalité ramenée à `produit` quelle que soit
-  // la nomenclature — certains postes paraissent SANS valeur une année donnée
+  // la nomenclature – certains postes paraissent SANS valeur une année donnée
   // (Tourteaux d'arachide à l'export 2024) : ils restent listés, seules les
   // séries et le calendrier se limitent aux lignes chiffrées
   const brutPr: any[] = useMemo(() =>
@@ -134,7 +134,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
       .map((r: any) => ({ produit: r[champ] as string, annee: r.annee as number, valeur: (r.valeur ?? null) as number | null })),
   [requeteFamille.data, sens, champ]);
   const lignesPr: any[] = useMemo(() => brutPr.filter((r: any) => r.valeur != null), [brutPr]);
-  // Le calendrier des produits — en pratique celui des totaux (les mêmes
+  // Le calendrier des produits – en pratique celui des totaux (les mêmes
   // rapports annuels), sans garantie : le curseur du haut y cherche son année
   const anneesPr = useMemo(() =>
     [...new Set(lignesPr.map((r: any) => r.annee as number))].sort((a, b) => a - b), [lignesPr]);
@@ -150,7 +150,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
     queryKey: ["nace-regions"], staleTime: 30 * 60 * 1000,
     queryFn: () => getJson<any>("/nace/regions"),
   });
-  // Les pays partenaires — pour le top 10 de la zone en vedette
+  // Les pays partenaires – pour le top 10 de la zone en vedette
   const py = useQuery({
     queryKey: ["nace-pays"], staleTime: 30 * 60 * 1000,
     queryFn: () => getJson<any>("/nace/pays"),
@@ -166,7 +166,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
   const anneesZg = useMemo(() =>
     [...new Set(lignesZg.map(r => r.annee))].sort((a, b) => a - b), [lignesZg]);
 
-  // Totaux annuels par sens — les groupes d'utilisation couvrent tout
+  // Totaux annuels par sens – les groupes d'utilisation couvrent tout
   const series = useMemo<Record<CleSerie, Point[]>>(() => {
     const totaux = { export: new Map<number, number | null>(), import: new Map<number, number | null>() };
     for (const cle of ["export", "import"] as const) {
@@ -197,7 +197,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
   // isLoading vaut isPending ET isFetching : une requête MISE EN PAUSE par le
   // gestionnaire hors-ligne est pending sans être fetching. Elle échappait donc
   // aux deux premières branches et tombait dans « pas de données », où l'app
-  // affirmait que les indicateurs n'existent pas — alors qu'elle ne les avait
+  // affirmait que les indicateurs n'existent pas – alors qu'elle ne les avait
   // simplement jamais reçus. Tant qu'aucune réponse n'est arrivée, on attend.
   if (enPanne(gu)) return <EtatErreur onRetry={() => gu.refetch()} />;
   if (!gu.data) return <SqueletteDonnees />;
@@ -208,7 +208,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
 
   const jusqu = (sx: Point[]) => anneeSel == null ? sx : sx.filter(pt => pt.annee <= anneeSel);
   // L'année de la page, celle du curseur. Un module qui ne l'a pas dans son
-  // calendrier lit la dernière qu'il a avant elle — et sa carte dit alors
+  // calendrier lit la dernière qu'il a avant elle – et sa carte dit alors
   // l'année, puisqu'elle n'est plus celle du curseur.
   const anneeRef = anneeSel ?? anneesSerie[anneesSerie.length - 1] ?? null;
   const auPlusTard = (annees: number[]) =>
@@ -232,9 +232,9 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
     .filter((r: any) => r.produit === produit && anneeRefPr != null && r.annee <= anneeRefPr)
     .map((r: any) => ({ annee: r.annee, valeur: r.valeur }))
     .sort((a: Point, b: Point) => a.annee - b.annee);
-  // Le classement COMPLET de l'année de référence, par valeur décroissante —
+  // Le classement COMPLET de l'année de référence, par valeur décroissante –
   // TOUS les postes du rapport, y compris ceux sans valeur cette année-là
-  // (affichés « — », relégués en fin). Le fourre-tout « Autres produits »
+  // (affichés « – », relégués en fin). Le fourre-tout « Autres produits »
   // sort du classement et FERME la liste, comme sur le site : ce n'est pas
   // une modalité, mais il reste lisible en dernier. Les groupes
   // d'utilisation et les chapitres SH, exhaustifs, n'en ont pas. Plafond à
@@ -263,7 +263,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
     .filter(r => r.nom === nom && anneeRefZg != null && r.annee <= anneeRefZg)
     .map(r => ({ annee: r.annee, valeur: r.valeur! }))
     .sort((a, b) => a.annee - b.annee);
-  // Le classement de l'année — 6 continents ou 12 régions, tous listés,
+  // Le classement de l'année – 6 continents ou 12 régions, tous listés,
   // « Divers » rangé à sa place comme sur le site
   const classementZg: { nom: string; valeur: number | null }[] = brutZg
     .filter(r => r.annee === anneeRefZg)
@@ -281,8 +281,8 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
 
   // ── Le top 10 des pays de la zone en vedette ──
   // Un continent se choisit par le rattachement région → continent que sert
-  // le backend ; une région, directement. « Autres pays » — l'agrégat des
-  // partenaires hors référentiel — sort du top, comme sur le site.
+  // le backend ; une région, directement. « Autres pays » – l'agrégat des
+  // partenaires hors référentiel – sort du top, comme sur le site.
   const versContinent: Record<string, string> = py.data?.continents || rg.data?.continents || {};
   const paysZone: any[] = (py.data?.donnees?.[sens] || [])
     .filter((r: any) => r.annee === anneeRefZg && r.valeur != null && r.pays !== "Autres pays" &&
@@ -298,7 +298,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
       <View style={s.bascule}>
         <SegmentsCapsule options={optionsSens("export", "import")} valeur={sens} onChange={c => basculer(c as Sens)} />
       </View>
-      {/* Le curseur d'années, seul pour toute la page — le doigt remonte le
+      {/* Le curseur d'années, seul pour toute la page – le doigt remonte le
           temps. Bleu par défaut : il ne reçoit que l'orange des importations */}
       <CurseurAnnees annees={anneesSerie}
         valeur={anneeSel ?? anneesSerie[anneesSerie.length - 1]}
@@ -346,8 +346,8 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
         </View>
         </View>
 
-        {/* Les repères, un par ligne : l'autre flux — le toucher bascule la
-            page —, et la balance, qui se lit sans se toucher */}
+        {/* Les repères, un par ligne : l'autre flux – le toucher bascule la
+            page –, et la balance, qui se lit sans se toucher */}
         <View style={s.pied}>
           {reperes.map((cle, i) => {
             const sx = jusqu(series[cle]);
@@ -358,7 +358,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
               <>
                 <TexteDefilant style={s.repereLabel}>{LABELS[cle]}</TexteDefilant>
                 <Text style={s.repereValeur} numberOfLines={1}>
-                  {d ? fmtMFCFA(d.valeur) : "—"}
+                  {d ? fmtMFCFA(d.valeur) : "–"}
                 </Text>
                 <IconeTendance delta={dpc} />
               </>
@@ -378,7 +378,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
         </View>
       </View>
 
-      {/* ── Les produits du sens — la nomenclature en puces, puis sa carte, à
+      {/* ── Les produits du sens – la nomenclature en puces, puis sa carte, à
           la couleur du sens et à l'année du curseur. La rangée défile d'un
           bord à l'autre de l'écran, la puce touchée vient au centre ── */}
       <ScrollView ref={pucesRef} horizontal showsHorizontalScrollIndicator={false}
@@ -432,7 +432,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
               </View>
             )}
 
-            {/* Les autres produits du classement, un par ligne — cinq
+            {/* Les autres produits du classement, un par ligne – cinq
                 d'abord, la liste entière à la demande */}
             <View style={s.pied}>
               {(() => {
@@ -444,7 +444,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
                       const sx = seriePrDe(x.produit);
                       const d = sx.at(-1) ?? null;
                       const p = sx.length > 1 ? sx[sx.length - 2] : null;
-                      // Pas de flèche à côté d'un « — » : la tendance dirait une
+                      // Pas de flèche à côté d'un « – » : la tendance dirait une
                       // valeur que la ligne n'affiche pas
                       const dpc = x.valeur != null && d && p && p.valeur !== 0 ? ((d.valeur - p.valeur) / Math.abs(p.valeur)) * 100 : null;
                       return (
@@ -453,7 +453,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
                           style={[s.repere, i > 0 && s.repereBord]}>
                           <TexteDefilant style={s.repereLabel}>{x.produit.toUpperCase()}</TexteDefilant>
                           <Text style={s.repereValeur} numberOfLines={1}>
-                            {x.valeur != null ? fmtMFCFA(x.valeur) : "—"}
+                            {x.valeur != null ? fmtMFCFA(x.valeur) : "–"}
                           </Text>
                           <IconeTendance delta={dpc} />
                         </Tapable>
@@ -479,13 +479,13 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
         </>
       )}
 
-      {/* ── Les zones géographiques du sens — à sa couleur, à l'année du curseur ── */}
+      {/* ── Les zones géographiques du sens – à sa couleur, à l'année du curseur ── */}
       {/* Le module vit dès que l'un des deux découpages répond : les puces
-          restent là même si celui choisi n'a rien cette année — on peut
+          restent là même si celui choisi n'a rien cette année – on peut
           toujours revenir à l'autre */}
       {(co.data || rg.data) && (
         <>
-          {/* Le découpage : continent ou région — les puces des onglets du
+          {/* Le découpage : continent ou région – les puces des onglets du
               haut, en plus petit, la choisie à la couleur du sens */}
           <View style={s.chipsZone} accessibilityRole="tablist">
             {(["continent", "region"] as const).map(z => (
@@ -540,7 +540,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
                         style={[s.repere, i > 0 && s.repereBord]}>
                         <TexteDefilant style={s.repereLabel}>{x.nom.toUpperCase()}</TexteDefilant>
                         <Text style={s.repereValeur} numberOfLines={1}>
-                          {x.valeur != null ? fmtMFCFA(x.valeur) : "—"}
+                          {x.valeur != null ? fmtMFCFA(x.valeur) : "–"}
                         </Text>
                         <IconeTendance delta={dpc} />
                       </Tapable>
@@ -549,7 +549,7 @@ export default function CommerceExterieurPanel({ sensDemande, jeton }: {
                 </View>
               </View>
 
-              {/* Le top 10 des pays de la zone — clients ou fournisseurs */}
+              {/* Le top 10 des pays de la zone – clients ou fournisseurs */}
               {paysZone.length > 0 && (
                 <View style={s.cartePays}>
                   <View style={s.paysEnTete}>
@@ -607,7 +607,7 @@ const s = creerStyles(() => ({
   puces: { marginHorizontal: -16, marginTop: 18, marginBottom: 10, flexGrow: 0 },
   pucesContenu: { flexGrow: 1, justifyContent: "center", gap: 8, paddingHorizontal: 16 },
 
-  // La carte vedette — les styles exacts de l'accueil
+  // La carte vedette – les styles exacts de l'accueil
   vedette: {
     backgroundColor: T.carte, borderRadius: coin(18), borderCurve: "continuous",
     paddingHorizontal: 18, paddingVertical: 16, overflow: "hidden",
@@ -653,7 +653,7 @@ const s = creerStyles(() => ({
   bornes: { flexDirection: "row", justifyContent: "space-between", marginTop: 2 },
   borne: { fontSize: 10, ...FONTE.demi, color: T.gris, fontVariant: ["tabular-nums"] },
 
-  // Les repères, un par ligne — le label à gauche, la valeur et sa tendance à droite
+  // Les repères, un par ligne – le label à gauche, la valeur et sa tendance à droite
   pied: { marginTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.bordure },
   repere: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10.5 },
   repereBord: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.bordure },

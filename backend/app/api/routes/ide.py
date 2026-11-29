@@ -560,7 +560,7 @@ def _parse_cnuced_file(contenu: bytes, nom_fichier: str) -> dict[str, list[tuple
             if not (1970 <= annee <= 2050):
                 continue
             raw = str(row[2]).strip() if len(row) > 2 else ""
-            valeur = None if raw in ("", "...", "—", "-", "n.d.", "N/A") else float(
+            valeur = None if raw in ("", "...", "\u2014", "\u2013", "-", "n.d.", "N/A") else float(
                 raw.replace(",", ".").replace(" ", "").replace("\xa0", "")
             )
             result.setdefault(label, []).append((annee, valeur))
@@ -628,7 +628,7 @@ def _parse_annex_file(contenu: bytes, nom_fichier: str) -> dict[str, list[tuple[
         if isinstance(cell, (int, float)):
             return float(cell)
         raw = str(cell).strip()
-        if raw in ("", "...", "..", "—", "-", "n.d.", "N/A"):
+        if raw in ("", "...", "..", "\u2014", "\u2013", "-", "n.d.", "N/A"):
             return None
         try:
             return float(raw.replace(",", ".").replace(" ", "").replace("\xa0", ""))

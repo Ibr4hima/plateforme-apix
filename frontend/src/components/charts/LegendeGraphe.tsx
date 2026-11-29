@@ -1,7 +1,7 @@
 "use client";
 
-// Légende commune des graphes : pour chaque série, une clé de son dessin — un
-// trait pour une courbe, un carré pour des barres — et son nom, à l'encre.
+// Légende commune des graphes : pour chaque série, une clé de son dessin – un
+// trait pour une courbe, un carré pour des barres – et son nom, à l'encre.
 // L'identité ne repose jamais sur la couleur seule, et un nom n'est jamais
 // écrit dans la couleur de sa série : les teintes claires (le jaune) ne se
 // lisent pas en texte. Classes .graphe-legende* de globals.css.

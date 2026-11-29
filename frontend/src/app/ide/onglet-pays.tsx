@@ -20,7 +20,7 @@ import Variation from "@/components/shared/Variation";
 
 // La fiche d'un KPI, dans son propre hôte (lib/magasinFiche) : l'onglet
 // l'ouvre, seul l'hôte se réaffiche. Portée par l'onglet, elle le réaffichait
-// tout entier — et chaque graphe, recalculé sur des séries neuves, se
+// tout entier – et chaque graphe, recalculé sur des séries neuves, se
 // redessinait.
 type FicheKpiOuverte = { kpi: KpiResult; definition: string | null };
 function HoteFicheKpi({ magasin, pays, famille }: { magasin: MagasinFiche<FicheKpiOuverte>; pays: string; famille?: string }) {
@@ -139,7 +139,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
   // Analyses complémentaires (vue Pays, flux & stocks, hors comparatif) : le top
   // 10 des années dans chaque sens, affiché juste sous la courbe qu'il détaille.
   //
-  // Les soldes nets — flux et stocks — ont été retirés : le solde est déjà lu
+  // Les soldes nets – flux et stocks – ont été retirés : le solde est déjà lu
   // par les KPIs (« flux nets », « stocks nets » y figurent, avec leur
   // variation), et deux graphes de plus allongeaient une page qui se parcourt
   // désormais verticalement.
@@ -163,7 +163,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
   })() : null;
 
   // KPIs dédiés greenfield / M&A (les 25 KPIs épinglables ne concernent que
-  // flux & stocks) — même gabarit que les KPIs annuels : année en pastille +
+  // flux & stocks) – même gabarit que les KPIs annuels : année en pastille +
   // variation ▲/▼ % vs la valeur disponible précédente.
   const stCards = (() => {
     if (!stActif) return null;
@@ -183,8 +183,8 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
     const sSolde = sE.filter((r: any) => parAnneeS.has(r.annee)).map((r: any) => ({ annee: r.annee, valeur: r.valeur - (parAnneeS.get(r.annee) as number) }));
     const solde = pt(sSolde);
     const gf = sousType === "greenfield";
-    // Chaque carte porte sa fiche : un KpiResult synthétique — la valeur, son
-    // année et la série qui y mène — plus la définition de l'indicateur. Ces
+    // Chaque carte porte sa fiche : un KpiResult synthétique – la valeur, son
+    // année et la série qui y mène – plus la définition de l'indicateur. Ces
     // KPIs ne sortent pas de calculerKpis (qui ne traite que flux & stocks),
     // d'où la construction à la main.
     const fiche = (
@@ -394,7 +394,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
             <div style={{ display:"flex", alignItems:"center", gap:12 }}>
               {(()=>{
-                // Retrait d'un pays (✕) — il en reste toujours au moins un :
+                // Retrait d'un pays (✕) – il en reste toujours au moins un :
                 // retirer le pays de référence promeut le premier comparé.
                 const retirer = (nom: string) => {
                   if (nom === paysSelec) {
@@ -439,16 +439,16 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
               {(bornesConnues || (modeAnnees==="specifiques"&&anneesSpec.length>0)) && (
               <BadgePeriode>
                 {modeAnnees==="specifiques"&&anneesSpec.length>0
-                  ? `${anneesSpec[0]} — ${anneesSpec[anneesSpec.length-1]}`
-                  : `${perMin} — ${perMax}`}
+                  ? `${anneesSpec[0]} – ${anneesSpec[anneesSpec.length-1]}`
+                  : `${perMin} – ${perMax}`}
               </BadgePeriode>
               )}
             </div>
           </div>
 
-          {/* KPIs + graphes — floutés tant que le popover d'ajout de pays est ouvert */}
+          {/* KPIs + graphes – floutés tant que le popover d'ajout de pays est ouvert */}
           <div style={{ filter: compOpen ? "blur(4px)" : "none", opacity: compOpen ? 0.6 : 1, pointerEvents: compOpen ? "none" : "auto", transition: "filter 0.2s, opacity 0.2s" }}>
-          {/* KPI cards — 4 colonnes ; masquées en mode comparatif (les KPIs
+          {/* KPI cards – 4 colonnes ; masquées en mode comparatif (les KPIs
               ne concernent que le pays de référence) */}
           {/* Tant que les séries ne sont pas là, les cartes sont des
               squelettes : calculées sur une liste vide, elles affichaient
@@ -482,7 +482,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                   style={{ position:"relative", background:"var(--carte)", borderRadius:8, padding:"13px 14px", border:`1px solid ${pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"}`, cursor:"pointer", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow:"none", minWidth:0, zIndex:pickerOuvert?5:undefined }}
                   onMouseEnter={e=>{ e.currentTarget.style.boxShadow="var(--ombre-survol)"; e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.borderColor="rgb(var(--bleu-rgb) / 0.35)"; }}
                   onMouseLeave={e=>{ e.currentTarget.style.boxShadow="none"; e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.borderColor=pickerOuvert?"rgb(var(--bleu-rgb) / 0.35)":"rgb(var(--encre-rgb) / 0.12)"; }}>
-                  {/* Remplacer ce KPI — icône révélée au survol de la card */}
+                  {/* Remplacer ce KPI – icône révélée au survol de la card */}
                   <BtnSwapKpi ouvert={pickerOuvert} onClick={()=>setPickerSlot(pickerOuvert?-1:slot)}/>
                   {(()=>{ const { main, suffix } = splitKpiTitre(k.label); return (
                     <div style={{ marginBottom:7, paddingRight:26 }}>
@@ -526,7 +526,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
             </>}
           </div>}
 
-          {/* Graphes — multi-séries dès qu'un pays est ajouté à la comparaison ;
+          {/* Graphes – multi-séries dès qu'un pays est ajouté à la comparaison ;
               floutés tant qu'un picker de remplacement de KPI est ouvert */}
           <div style={{ filter: pickerSlot!==-1 ? "blur(4px)" : "none", opacity: pickerSlot!==-1 ? 0.6 : 1, pointerEvents: pickerSlot!==-1 ? "none" : "auto", transition: "filter 0.2s, opacity 0.2s" }}>
           {loading ? (
@@ -546,7 +546,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                 if (stActif && g.unite === "nombre" && estComparatif)
                   return <CarteTableauComparatif key={`${g.id}-${paysAvecCouleur.map(p=>p.nom).join(",")}`} titre={g.titre} series={g.series}/>;
                 // Greenfield / M&A : les graphes de valeur prennent toute la
-                // largeur, un par ligne — les comptages voisins sont des
+                // largeur, un par ligne – les comptages voisins sont des
                 // tableaux, pas des courbes, et une serie de trente-cinq ans a
                 // deux colonnes ecrase ses inflexions. Flux & Stocks garde ses
                 // deux colonnes : quatre courbes de meme nature s'y comparent.
@@ -562,7 +562,7 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                 // periode reellement couverte par la serie.
                 const tagG = plageAnnees(g.series);
                 // Flux & Stocks : le top 10 des annees suit immediatement la
-                // courbe qu'il detaille — le classement d'une serie se lit avec
+                // courbe qu'il detaille – le classement d'une serie se lit avec
                 // elle, pas trois graphes plus bas. iG 0 = flux entrants,
                 // 1 = flux sortants (l'ordre de SERIES_TYPES.fluxstock).
                 const top = grapheExtras && iG === 0 ? { titre: "Top 10 des années · flux entrants", rows: grapheExtras.top10, series: grapheExtras.serieTop, id: "fluxstock-top10", accent: "var(--bleu)" }

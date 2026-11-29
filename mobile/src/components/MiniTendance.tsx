@@ -1,7 +1,7 @@
-// Mini-tendance — la silhouette d'une série, sans axes ni étiquettes.
+// Mini-tendance – la silhouette d'une série, sans axes ni étiquettes.
 // Une sparkline n'est pas un graphe réduit : elle ne répond qu'à une question
 // (« ça monte ou ça descend, et comment ? ») posée d'un coup d'œil sous un
-// grand nombre. Tout ce qui se lit — valeurs, années — vit dans la carte qui
+// grand nombre. Tout ce qui se lit – valeurs, années – vit dans la carte qui
 // l'héberge. Rendu Skia : courbe lissée Catmull-Rom, aire en dégradé qui
 // s'évanouit, point terminal sur la dernière valeur.
 import {

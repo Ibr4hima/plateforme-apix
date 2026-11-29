@@ -71,7 +71,7 @@ export default function BarreTitre({ titre, children, droite, actions, compact, 
 //
 // LA PLACE DU COMPTE EST TENUE avant son arrivée (`count: null`) : la pastille
 // apparaissait avec la liste, élargissait son onglet et poussait les suivants
-// — « Frise chronologique » glissait de cinquante pixels sous le pointeur. La
+// – « Frise chronologique » glissait de cinquante pixels sous le pointeur. La
 // pastille a une largeur minimale, celle de son attente : un compte jusqu'à
 // quatre chiffres s'y pose sans rien déplacer.
 const PASTILLE_COMPTE: React.CSSProperties = { fontSize: 10.5, fontWeight: 700, lineHeight: 1, padding: "2px 7px",

@@ -1,4 +1,4 @@
-// Fiche avantage — éditoriale, comme les autres fiches : identité (activité
+// Fiche avantage – éditoriale, comme les autres fiches : identité (activité
 // en grand, méta « secteur · branche » avec le secteur dans sa couleur), puis
 // des sections plates : avantages & incitations en lignes à filets (le type
 // en vert, le commentaire dessous), description riche, documents.
@@ -44,7 +44,7 @@ export default function AvantageSheet({ avantage: a, onClose }: { avantage: any;
       titre={d.activite_nom}
       sousEntete={(d.secteur_nom || d.branche_nom) ? (
         <Text style={s.meta}>
-          {/* Le secteur à l'encre, la branche en gris — sans code couleur,
+          {/* Le secteur à l'encre, la branche en gris – sans code couleur,
               comme la hiérarchie des thématiques */}
           {d.secteur_nom ? (
             <Text style={{ color: T.encre, ...FONTE.gras }}>{d.secteur_nom}</Text>
@@ -54,7 +54,7 @@ export default function AvantageSheet({ avantage: a, onClose }: { avantage: any;
         </Text>
       ) : undefined}>
 
-      {/* ── Les avantages accordés — la coche verte en tête ── */}
+      {/* ── Les avantages accordés – la coche verte en tête ── */}
       {selections.length > 0 ? (
         <Section titre="Avantages & incitations" liste>
           <Groupe>

@@ -1,4 +1,4 @@
-// Lecteur du code — expérience de lecture immersive (façon Apple Books) :
+// Lecteur du code – expérience de lecture immersive (façon Apple Books) :
 // page blanche pleine, barre haute discrète (chapitre courant, réglage de
 // la taille du texte, progression de lecture), ouverture de chapitre
 // typographique centrée, articles en flux continu avec titres courants,
@@ -28,7 +28,7 @@ const CLE_TAILLE = "code.taille";
 
 // LA TAILLE DU TEXTE, LUE AVANT LA PREMIÈRE PAGE : la lecture commence dès le
 // chargement du module, et le chapitre ne se compose qu'une fois la taille
-// connue — il ne s'affichait qu'ensuite à la bonne taille, d'un saut.
+// connue – il ne s'affichait qu'ensuite à la bonne taille, d'un saut.
 let cranMemorise: number | null | undefined;
 const lectureCran = AsyncStorage.getItem(CLE_TAILLE)
   .then(v => { const n = Number(v); cranMemorise = v !== null && !isNaN(n) ? Math.min(CORPS.length - 1, Math.max(0, n)) : null; })
@@ -41,8 +41,8 @@ const lectureCran = AsyncStorage.getItem(CLE_TAILLE)
 let sombreTranche: { sombre: boolean; app: boolean } | null = null;
 
 // Palettes de lecture jour / nuit. DEUX TEINTES, DEUX RÔLES : l'orange dit
-// le chapitre — son surtitre, le trait sous son titre, la progression de sa
-// lecture ; le bleu dit la structure — articles, sections, fin du chapitre,
+// le chapitre – son surtitre, le trait sous son titre, la progression de sa
+// lecture ; le bleu dit la structure – articles, sections, fin du chapitre,
 // passage au chapitre voisin, article retrouvé par la recherche.
 const PALETTES = {
   jour: {
@@ -52,7 +52,7 @@ const PALETTES = {
     ondulation: "rgba(0,79,145,0.12)",
     neutreFond: "rgba(60,64,67,0.06)", neutreTexte: "#5F6368", neutreSep: "rgba(60,64,67,0.18)",
   },
-  // Nuit : EXACTEMENT le bleu des CARTES de l'app (T.carte, #151E2E) — pas
+  // Nuit : EXACTEMENT le bleu des CARTES de l'app (T.carte, #151E2E) – pas
   // celui du fond. Une page de lecture est une surface posée, comme une carte
   // ou une feuille ; le fond de l'app, plus sombre, est ce sur quoi les
   // surfaces reposent. Les encres reprennent les jetons du thème.
@@ -88,8 +88,8 @@ export default function Lecteur() {
       return n;
     });
   };
-  // Mode sombre de lecture : il SUIT l'apparence de l'app par défaut — une
-  // app en nuit qui ouvre un lecteur en plein jour éblouit — et la bascule
+  // Mode sombre de lecture : il SUIT l'apparence de l'app par défaut – une
+  // app en nuit qui ouvre un lecteur en plein jour éblouit – et la bascule
   // du lecteur tranche pour la séance (voir sombreTranche).
   const appSombre = useSombre();
   const [sombre, setSombre] = useState(() =>
@@ -116,8 +116,8 @@ export default function Lecteur() {
   // LE LECTEUR NE PERD PAS SA PLACE QUAND IL RÈGLE SA PAGE. Passer en lecture
   // de nuit ou changer la taille du texte le ramenait en haut du chapitre :
   // la barre du système, reconfigurée, réinitialisait le défilement. Avant
-  // chaque réglage, la place est retenue — en proportion du texte, que la
-  // taille allonge ou raccourcit —, puis rendue une fois la page recomposée ;
+  // chaque réglage, la place est retenue – en proportion du texte, que la
+  // taille allonge ou raccourcit –, puis rendue une fois la page recomposée ;
   // un retour en haut qui survient dans l'instant (0,6 s : le temps que la
   // barre se reconfigure) est aussitôt annulé.
   const yCourant = useRef(0);
@@ -166,7 +166,7 @@ export default function Lecteur() {
 
   // L'ARTICLE DEMANDÉ (depuis la recherche) : la page y descend dès qu'il est
   // posé. Les articles sont des enfants directs du contenu défilant : leur
-  // position est donc celle du défilement — dans leur section, elle était
+  // position est donc celle du défilement – dans leur section, elle était
   // relative à celle-ci, et la page s'arrêtait au mauvais endroit. Le haut
   // du défilement est sous la barre : seize points d'air, rien d'autre.
   const aAtteindre = useRef(art || null);
@@ -201,7 +201,7 @@ export default function Lecteur() {
   // Les pilules du chapitre voisin, au bleu de la page
   const pilule = { borderColor: P.bleuBord, backgroundColor: P.bleuVoile };
 
-  // La barre du système, à la couleur de la page — celle d'UIKit sur iOS,
+  // La barre du système, à la couleur de la page – celle d'UIKit sur iOS,
   // celle de Material sur Android : le retour et les réglages à droite, en
   // boutons de barre (SF Symbols sans pastilles sur iOS, où la barre d'iOS 26
   // les pose déjà dans sa capsule de verre ; icônes Material à l'ondulation
@@ -209,7 +209,7 @@ export default function Lecteur() {
   // la barre ne porte que les commandes. Le retour prend l'encre de la page :
   // le bleu de l'app disparaîtrait sur la page de nuit. Mémoïsé : la barre
   // n'est reconfigurée qu'au passage jour / nuit et quand A− ou A+ s'éteint
-  // ou se rallume — pas à chaque cran (ses boutons agissent par mise à jour
+  // ou se rallume – pas à chaque cran (ses boutons agissent par mise à jour
   // fonctionnelle de l'état, ils n'ont pas à être recréés).
   const auPlusPetit = cran === 0, auPlusGrand = cran === CORPS.length - 1;
   const optionsBarre = useMemo(() => ({
@@ -266,7 +266,7 @@ export default function Lecteur() {
               <TexteRiche html={chap.contenu} couleur={P.intro} fontSize={corps} lineHeight={interligne} />
             ) : null}
 
-            {/* Articles directs — sans conteneur : leur position est celle
+            {/* Articles directs – sans conteneur : leur position est celle
                 du défilement */}
             {(chap.articles || []).map(article)}
 
@@ -317,7 +317,7 @@ export default function Lecteur() {
       </Animated.ScrollView>
 
       {/* La progression de lecture, collée sous la barre du système, qui porte
-          les boutons — elle suit le défilement image par image */}
+          les boutons – elle suit le défilement image par image */}
       <View style={[s.barre, { backgroundColor: P.fond }]}>
         <View style={[s.progFond, { backgroundColor: P.filet }]}>
           <Animated.View style={[s.progBarre, { backgroundColor: P.orange,
@@ -355,7 +355,7 @@ function Article({ a, P, surligne, corps, interligne, titreTaille, onPosition }:
 }
 
 /** Un bouton de la barre du lecteur, à l'encre de la page : un SF Symbol qui
-    s'estompe au toucher sur iOS ; sur Android, le bouton icône de Material 3 —
+    s'estompe au toucher sur iOS ; sur Android, le bouton icône de Material 3 –
     l'icône en 24 dp, une ondulation circulaire, une cible de 48 dp. */
 function BoutonLecture({ sf, materiel, couleur, onPress, label, inactif }: {
   sf: SFSymbol; materiel: string; couleur: string; onPress: () => void; label: string; inactif?: boolean;

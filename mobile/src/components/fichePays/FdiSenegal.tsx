@@ -1,4 +1,4 @@
-// Investissements au Sénégal — ce que le pays partenaire investit, ou compte
+// Investissements au Sénégal – ce que le pays partenaire investit, ou compte
 // investir, au Sénégal (fDi Markets). Les deux rubriques du site :
 //
 //   · LES PROJETS d'investissement du partenaire au Sénégal ;
@@ -7,7 +7,7 @@
 //
 // Le site les dresse en tableaux de sept colonnes, triables. Un téléphone
 // n'en garde que l'essentiel, en listes d'iOS : le rang, le nom, le mois de
-// l'annonce, le montant — la capsule du haut choisit l'ordre, cinq lignes puis
+// l'annonce, le montant – la capsule du haut choisit l'ordre, cinq lignes puis
 // la suite. Le secteur, l'activité, les destinations se lisent dans la fiche
 // du projet ou du signal, celle des Investissements projetés, qu'ouvre le
 // toucher.
@@ -27,7 +27,7 @@ import { fmtMillionsUSD } from "@/lib/format";
 import { auPays } from "@/lib/pays";
 import { ECHELLE, FONTE, T } from "@/theme";
 
-/** Les lignes montrées d'emblée — un écran de téléphone, pas un tableau. */
+/** Les lignes montrées d'emblée – un écran de téléphone, pas un tableau. */
 const FENETRE = 5;
 
 type TriProjets = "capex_musd" | "emplois";
@@ -43,7 +43,7 @@ const TRIS_SIGNAUX: { cle: TriSignaux; label: string }[] = [
 ];
 
 /** Le tri des listes, celui des tableaux du site : décroissant, et LES
-    VALEURS MANQUANTES EN QUEUE — un signal dont on ignore le montant n'en
+    VALEURS MANQUANTES EN QUEUE – un signal dont on ignore le montant n'en
     annonce pas zéro. */
 function trier<E>(lignes: E[], cle: keyof E): E[] {
   return [...lignes].sort((a, b) => {
@@ -89,7 +89,7 @@ function ListeProjets({ projets, onOuvrir }: { projets: ProjetFdi[]; onOuvrir: (
       )}
       <Groupe>
         {(tout ? lignes : lignes.slice(0, FENETRE)).map((p, i) => (
-          <LigneFdi key={p.id} rang={i + 1} titre={p.entreprise ?? "—"} legende={moisEnClair(p.periode)}
+          <LigneFdi key={p.id} rang={i + 1} titre={p.entreprise ?? "–"} legende={moisEnClair(p.periode)}
             valeur={tri === "emplois"
               ? (p.emplois == null ? null : `${p.emplois_estime ? "≈ " : ""}${fmtEntier(p.emplois)} ${accorder(p.emplois, "emploi")}`)
               : montant(p.capex_musd, p.capex_estime)}
@@ -114,7 +114,7 @@ function ListeSignaux({ signaux, onOuvrir }: { signaux: Signal[]; onOuvrir: (s: 
       )}
       <Groupe>
         {(tout ? lignes : lignes.slice(0, FENETRE)).map((sg, i) => (
-          <LigneFdi key={sg.id} rang={i + 1} titre={sg.entreprise ?? "—"} legende={moisEnClair(sg.periode)}
+          <LigneFdi key={sg.id} rang={i + 1} titre={sg.entreprise ?? "–"} legende={moisEnClair(sg.periode)}
             valeur={tri === "funding_musd" ? montant(sg.funding_musd, sg.funding_estime) : montant(sg.capex_musd, sg.capex_estime)}
             onPress={() => onOuvrir(sg)} />
         ))}

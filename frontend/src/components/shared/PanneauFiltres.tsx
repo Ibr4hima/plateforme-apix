@@ -1,6 +1,6 @@
 "use client";
 /**
- * Coquille du panneau latéral de filtres — LA version unique.
+ * Coquille du panneau latéral de filtres – LA version unique.
  *
  * Accords, Événements et Entreprises portaient chacune ~70 lignes identiques :
  * poignée de redimensionnement, en-tête « FILTRES » avec compteur, bouton de
@@ -54,13 +54,13 @@ export function EnteteFiltres({ nbFiltres = 0, aDesFiltres, onReinit }: {
 }
 
 /** Ce que la colonne montre tant que les listes de ses filtres ne sont pas
- *  arrivées : deux rubriques esquissées — un titre, quelques lignes.
+ *  arrivées : deux rubriques esquissées – un titre, quelques lignes.
  *
  *  LES FILTRES ARRIVENT D'UN BLOC. Chaque rubrique s'affichait dès le premier
  *  rendu, vide, puis se remplissait quand sa liste arrivait : « Thématiques »
  *  apparaissait sous un « Pays hôte » sans pays, puis descendait de toute la
  *  hauteur de la liste une fois celle-ci là. Une seule bascule désormais, de
- *  l'esquisse à la colonne complète — et aucune en naviguant, les listes
+ *  l'esquisse à la colonne complète – et aucune en naviguant, les listes
  *  restant en mémoire d'une page à l'autre. */
 export function AttenteFiltres() {
   const rubrique = (lignes: number, largeurs: number[]) => (
@@ -75,14 +75,14 @@ export function AttenteFiltres() {
 }
 
 /**
- * L'en-tête d'une période dans une colonne de filtres — LE dessin commun à
+ * L'en-tête d'une période dans une colonne de filtres – LE dessin commun à
  * toutes les pages : le titre à gauche, la période retenue à droite, en bleu.
  * Le curseur vient dessous, seul : ni pastilles d'années sous le curseur, ni
- * compte d'années — la période se lit une fois, ici. Chaque page avait son
+ * compte d'années – la période se lit une fois, ici. Chaque page avait son
  * propre dessin (pastilles, compte, titre repliable) ; celui-ci est celui des
  * investissements projetés.
  *
- * `resume` absent — bornes pas encore connues : la droite reste vide plutôt
+ * `resume` absent – bornes pas encore connues : la droite reste vide plutôt
  * que d'afficher des années de repli.
  */
 export function EntetePeriode({ titre = "Période", resume, marginBottom = 8 }: {
@@ -136,7 +136,7 @@ export default function PanneauFiltres({ nbFiltres, aDesFiltres, onReinit,
       // La rangée qui le porte a la hauteur de la fenêtre : le panneau la
       // remplit et défile pour son propre compte. overscroll-behavior empêche
       // le défilement de se propager à la page quand on arrive en bout de
-      // liste — c'est ce qui rend les deux zones vraiment indépendantes.
+      // liste – c'est ce qui rend les deux zones vraiment indépendantes.
       height: "100%", overflowY: "auto", overscrollBehavior: "contain",
       display: "flex", flexDirection: "column" }}>
       <style>{`::-webkit-scrollbar-thumb{background:var(--fond-creux2)}::-webkit-scrollbar-thumb:hover{background:var(--fond-creux2)}`}</style>
@@ -162,14 +162,14 @@ export default function PanneauFiltres({ nbFiltres, aDesFiltres, onReinit,
 }
 
 /**
- * Compteur de résultats sous filtre — les trois pages n'en affichaient aucun :
+ * Compteur de résultats sous filtre – les trois pages n'en affichaient aucun :
  * après un filtrage, impossible de savoir combien la liste comptait d'entrées.
  */
 /**
  * Props clavier d'une carte cliquable : Entrée et Espace équivalent au clic.
  *
  * `label` est vivement recommandé dès que la carte contient du texte : sans
- * lui, le nom accessible du role="button" est TOUT le contenu de la carte —
+ * lui, le nom accessible du role="button" est TOUT le contenu de la carte –
  * une carte d'événement s'annonce « Web Summit 7ème édition Date 30 juil.
  * Lieu Madrid Modifier Retirer ». Avec, elle s'annonce d'une phrase.
  */

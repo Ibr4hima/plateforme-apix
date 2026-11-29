@@ -1,9 +1,9 @@
-// FLUX & STOCKS — la première section de l'onglet IDE, la grammaire EXACTE
+// FLUX & STOCKS – la première section de l'onglet IDE, la grammaire EXACTE
 // de la carte vedette de l'accueil : les Flux entrants en vedette
 // (micro-étiquette, badge « Sénégal » bleu sans point, nombre en 38 pt qui
 // compte, variation vs N-1 fléchée, silhouette Skia sans axes, bornes) et
-// CINQ repères — Flux sortants, Stock entrant, Stock sortant, Flux net,
-// Stock net — un par ligne, la tendance en glyphe teinté. Toucher un repère
+// CINQ repères – Flux sortants, Stock entrant, Stock sortant, Flux net,
+// Stock net – un par ligne, la tendance en glyphe teinté. Toucher un repère
 // l'installe en vedette ; le curseur d'années au-dessus remonte le temps.
 //
 // Flux net et Stock net se calculent ici : entrant − sortant, année par
@@ -35,9 +35,9 @@ type Point = { annee: number; valeur: number };
 
 // Valeurs CNUCED en millions USD
 // La règle commune des montants (lib/format) : trois chiffres significatifs,
-// et l'unité inférieure sous le million — 0,64 → « 640 k $ », pas « 1 M $ »
+// et l'unité inférieure sous le million – 0,64 → « 640 k $ », pas « 1 M $ »
 const fmtMusd = (v: number | null): string =>
-  v === null || v === undefined || isNaN(v) ? "—" : fmtMillionsUSD(v);
+  v === null || v === undefined || isNaN(v) ? "–" : fmtMillionsUSD(v);
 
 export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
   source: SourceIde; onOuvrirSource: () => void;
@@ -56,7 +56,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
 
   const { rows, chargement, horsLigne: reseauAbsent, panne, relancer } = useSeriesIde(source, INDICATEURS, bornes);
 
-  // ── Les six séries — les quatre servies, les deux nettes calculées ──
+  // ── Les six séries – les quatre servies, les deux nettes calculées ──
   const series = useMemo<Record<CleSerie, Point[]>>(() => {
     const de = (dir: string, ind: string): Point[] => rows
       .filter(d => d.direction === dir && d.indicateur === ind)
@@ -90,7 +90,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
   );
 
   const jusqu = (sx: Point[]) => anneeSel == null ? sx : sx.filter(pt => pt.annee <= anneeSel);
-  // L'année que dit le curseur — aucune quand il s'efface, faute de deux
+  // L'année que dit le curseur – aucune quand il s'efface, faute de deux
   // années : la carte ne la répète pas, sauf si sa valeur date d'une autre
   const anneeCurseur = anneesSerie.length > 1 ? (anneeSel ?? anneesSerie[anneesSerie.length - 1]) : null;
   const serie = jusqu(series[actif]);
@@ -105,7 +105,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
     <View style={s.rangee}>
       <SeparateurSection titre="FLUX & STOCKS" couleur={T.bleu as string} />
 
-      {/* Le curseur d'années — le doigt remonte le temps */}
+      {/* Le curseur d'années – le doigt remonte le temps */}
       <CurseurAnnees annees={anneesSerie}
         valeur={anneeSel ?? anneesSerie[anneesSerie.length - 1]}
         onChange={a => setAnneeSel(a === anneesSerie[anneesSerie.length - 1] ? null : a)} />
@@ -115,7 +115,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
           <TexteDefilant style={s.etiquette}>
             {LABELS[actif]}{dernier && dernier.annee !== anneeCurseur ? ` · ${dernier.annee}` : ""}
           </TexteDefilant>
-          {/* La source en badge, sans point — le tap ouvre le sélecteur */}
+          {/* La source en badge, sans point – le tap ouvre le sélecteur */}
           <Ondulable onPress={() => onOuvrirSource()} style={s.badgePays} hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
             accessibilityLabel={`Source : ${libelleSource(source)}. Changer`}>
             <TexteDefilant style={s.badgePaysTexte}>{libelleSource(source)}</TexteDefilant>
@@ -151,7 +151,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
           </View>
         </View>
 
-        {/* Les cinq repères, un par ligne — ils GLISSENT à leur nouvelle place
+        {/* Les cinq repères, un par ligne – ils GLISSENT à leur nouvelle place
             quand l'un d'eux monte en vedette */}
         <View style={s.pied}>
           {reperes.map((cle, i) => {
@@ -165,7 +165,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
                   onPress={() => setActif(cle)}
                   style={[s.repere, i > 0 && s.repereBord]}>
                   <TexteDefilant style={s.repereLabel}>{LABELS[cle]}</TexteDefilant>
-                  <Text style={s.repereValeur} numberOfLines={1}>{d ? fmtMusd(d.valeur) : "—"}</Text>
+                  <Text style={s.repereValeur} numberOfLines={1}>{d ? fmtMusd(d.valeur) : "–"}</Text>
                   <IconeTendance delta={dpc} />
                 </Tapable>
               </View>
@@ -180,7 +180,7 @@ export default function IdeFluxStocksPanel({ source, onOuvrirSource }: {
 const s = creerStyles(() => ({
   rangee: { paddingHorizontal: 16, marginTop: 18 },
 
-  // La carte vedette — les styles exacts de l'accueil
+  // La carte vedette – les styles exacts de l'accueil
   vedette: {
     backgroundColor: T.carte, borderRadius: coin(18), borderCurve: "continuous",
     paddingHorizontal: 18, paddingVertical: 16, overflow: "hidden",

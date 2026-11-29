@@ -1,7 +1,7 @@
-// Lois & Règlementations — sommaire façon table des matières d'un livre.
+// Lois & Règlementations – sommaire façon table des matières d'un livre.
 //
 // Les deux bases (Code des investissements, Modalités d'application) sont des
-// chips colorées à compteur — le pattern des lentilles de l'app — et les deux
+// chips colorées à compteur – le pattern des lentilles de l'app – et les deux
 // se chargent d'emblée : la bascule est instantanée et chaque chip porte son
 // nombre de chapitres. La recherche full-text sert ses extraits surlignés ;
 // les chapitres restent des rangées typographiques (numéro romain en colonne,
@@ -24,7 +24,7 @@ import TexteDefilant from "@/components/TexteDefilant";
 
 export type BaseCode = "code-investissement" | "modalites-application";
 
-// Les deux bases — chips colorées comme les lentilles des autres modules
+// Les deux bases – chips colorées comme les lentilles des autres modules
 const BASES = [
   { cle: "code-investissement" as BaseCode,   label: "Code des investissements" },
   { cle: "modalites-application" as BaseCode, label: "Modalités d'application" },
@@ -98,7 +98,7 @@ export default function CodeSommaire() {
         <Animated.ScrollView {...DEFILEMENT}
           style={{ backgroundColor: T.fond }} contentContainerStyle={{ paddingBottom: margeBas }}
           keyboardShouldPersistTaps="handled">
-        {/* Les deux bases en pastilles — le style des onglets des
+        {/* Les deux bases en pastilles – le style des onglets des
             Investissements privés */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}
           style={[{ flexGrow: 0 }, cap]} contentContainerStyle={s.pastilles} accessibilityRole="tablist">
@@ -110,7 +110,7 @@ export default function CodeSommaire() {
         {/* Résultats de recherche */}
         {enRecherche ? (
           <View style={[s.liste, cap]}>
-            {/* La recherche a ses états : attente, hors ligne, panne — jamais
+            {/* La recherche a ses états : attente, hors ligne, panne – jamais
                 un écran muet sous les pastilles */}
             {horsLigne(recherche) ? <EtatHorsLigne />
             : enAttente(recherche) ? <ActivityIndicator color={T.bleu} style={{ marginTop: 24 }} />

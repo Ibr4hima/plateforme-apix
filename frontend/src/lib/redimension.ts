@@ -1,4 +1,4 @@
-// Redimensionnement des sidebars de filtres — logique unique remplaçant les
+// Redimensionnement des sidebars de filtres – logique unique remplaçant les
 // copies locales de startResize dans chaque page.
 import type { RefObject } from "react";
 

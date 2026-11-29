@@ -1,7 +1,7 @@
 "use client";
 /**
- * En-tête des pages à bandeau — tableau de bord, Fiche Pays, Lexique, Code
- * des investissements —, écrit à même le fond de la page. LA version unique :
+ * En-tête des pages à bandeau – tableau de bord, Fiche Pays, Lexique, Code
+ * des investissements –, écrit à même le fond de la page. LA version unique :
  * chaque page portait sa copie, et les copies avaient commencé à dériver
  * (espacements, aria, taille et netteté du logo).
  *

@@ -8,7 +8,7 @@ import React from "react";
 
 const PULSE_CSS = `@keyframes skPulse{0%,100%{opacity:1}50%{opacity:0.45}}`;
 
-// Bloc de base — dimensions libres
+// Bloc de base – dimensions libres
 export function Skeleton({ w, h, r = 8, style }: {
   w?: number | string; h?: number | string; r?: number; style?: React.CSSProperties;
 }) {
@@ -57,7 +57,7 @@ export function SkeletonChartGrid({ n = 2, cols = 2, height = 300 }: { n?: numbe
 
 // Les continents repliés d'une colonne de filtres (Investissements privés,
 // Échanges commerciaux), en attente de la liste des pays : MÊME BALISAGE que
-// leurs lignes — même rembourrage, même corps de texte, mêmes marges — sans
+// leurs lignes – même rembourrage, même corps de texte, mêmes marges – sans
 // libellé. La colonne a donc dès l'attente la hauteur qu'elle aura, et ce qui
 // suit (la période) ne bouge pas à l'arrivée des pays. `n` : le nombre de
 // continents du référentiel (cinq).

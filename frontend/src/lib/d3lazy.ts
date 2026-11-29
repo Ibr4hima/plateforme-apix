@@ -2,8 +2,8 @@
 
 // d3 (~300 ko) et @observablehq/plot ne sont plus dans le bundle initial des
 // routes : ils sont chargés à la demande dans un chunk séparé. Les proxys
-// `d3` / `Plot` exposent les mêmes identifiants qu'un import namespace — le
-// code des pages reste inchangé — mais les propriétés ne sont résolues qu'à
+// `d3` / `Plot` exposent les mêmes identifiants qu'un import namespace – le
+// code des pages reste inchangé – mais les propriétés ne sont résolues qu'à
 // l'appel, après chargement. Les pages/effets consommateurs se gardent avec
 // `useD3Pret()` avant de rendre quoi que ce soit qui touche d3.
 
@@ -31,14 +31,14 @@ export function chargerPlot(): Promise<ModPlot> {
 
 export const d3: ModD3 = new Proxy({} as any, {
   get(_t, prop) {
-    if (!modD3) throw new Error("d3 n'est pas encore chargé — garder le rendu avec useD3Pret()");
+    if (!modD3) throw new Error("d3 n'est pas encore chargé – garder le rendu avec useD3Pret()");
     return (modD3 as any)[prop];
   },
 }) as ModD3;
 
 export const Plot: ModPlot = new Proxy({} as any, {
   get(_t, prop) {
-    if (!modPlot) throw new Error("Plot n'est pas encore chargé — garder le rendu avec useD3Pret(true)");
+    if (!modPlot) throw new Error("Plot n'est pas encore chargé – garder le rendu avec useD3Pret(true)");
     return (modPlot as any)[prop];
   },
 }) as ModPlot;

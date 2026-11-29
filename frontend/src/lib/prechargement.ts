@@ -8,21 +8,21 @@
  * certaines requêtes en attendent d'autres (la liste des pays, puis les
  * données du Sénégal). Sur une liaison ordinaire, cela fait entre un quart de
  * seconde et une seconde de cartes grises à chaque première ouverture. Or le
- * pointeur s'arrête sur un lien bien avant le clic — deux à trois dixièmes de
+ * pointeur s'arrête sur un lien bien avant le clic – deux à trois dixièmes de
  * seconde, souvent davantage dans un menu. Ce temps suffit : les données sont
  * demandées au survol, et la page s'ouvre complète.
  *
  * COMMENT, SANS LISTE À TENIR. Tenir à la main « ce que chaque page demande »
  * serait faux à la première évolution d'une page. On le RELÈVE : pendant les
  * deux premières secondes d'une page, chaque ressource à laquelle elle
- * s'abonne est notée sous son adresse. La fois suivante — dans une autre
- * session comprise, la note est gardée par le navigateur —, le survol d'un
+ * s'abonne est notée sous son adresse. La fois suivante – dans une autre
+ * session comprise, la note est gardée par le navigateur –, le survol d'un
  * lien vers cette adresse redemande ces mêmes ressources. Le relevé se refait
  * à chaque visite : une page qui change de requêtes est suivie sans qu'on y
  * pense, et une première visite se passe simplement comme avant.
  *
  * CE QUI N'EST PAS RELEVÉ : l'administration, qui relit toujours la base, et
- * la page Prospects — rien de ce qui la concerne n'est noté dans le
+ * la page Prospects – rien de ce qui la concerne n'est noté dans le
  * navigateur. Seules trois familles de ressources sont rejouées, celles dont
  * la clé EST l'adresse : les données (lib/donnees), la première page des
  * listes (lib/listePaginee) et les référentiels (lib/referentiels).
@@ -83,13 +83,13 @@ function demandeDe(cle: readonly unknown[]): Demande | null {
 }
 
 // La note, partagée par le relevé et par le survol. Lue une fois, au premier
-// besoin — jamais sur le serveur.
+// besoin – jamais sur le serveur.
 let releves: Record<string, Demande[]> | null = null;
 const note = () => (releves ??= lire());
 
 /**
  * Le relevé : ce à quoi chaque page s'abonne pendant ses deux premières
- * secondes. À installer DÈS LA CRÉATION du client de données — les
+ * secondes. À installer DÈS LA CRÉATION du client de données – les
  * abonnements de la première page se font avant les effets de la racine, et
  * un relevé installé là les manquerait tous.
  */
@@ -125,7 +125,7 @@ export function installerReleve(client: QueryClient): void {
   client.getQueryCache().subscribe(evenement => {
     if (evenement.type !== "observerAdded") return;
     // Un autre chemin : une nouvelle page s'ouvre. L'adresse est déjà la
-    // sienne à cet instant — les abonnements se font après l'écriture de
+    // sienne à cet instant – les abonnements se font après l'écriture de
     // l'adresse par le routeur.
     if (window.location.pathname !== chemin) ouvrir();
     if (!page || performance.now() - arrivee > FENETRE_MS) return;

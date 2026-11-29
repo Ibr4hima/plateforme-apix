@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  La visionneuse PDF d'Android — le modèle. construire.mjs y insère pdf.js
+  La visionneuse PDF d'Android – le modèle. construire.mjs y insère pdf.js
   (Mozilla, licence Apache 2.0) et en fait src/components/pdf/pagePdf.ts.
 
   La page reçoit le document de l'app, par morceaux (messages « debut » puis
@@ -131,7 +131,7 @@
   }
 
   // L'échelle de rendu : la largeur affichée, la densité de l'écran, le zoom
-  // du pincement — dans la limite de mémoire d'une page
+  // du pincement – dans la limite de mémoire d'une page
   function echelleVoulue(p) {
     var zoom = Math.min(ZOOM_MAX, (window.visualViewport && window.visualViewport.scale) || 1);
     var e = (p.bloc.clientWidth * dpr * zoom * QUALITE) / p.vp.width;
@@ -181,7 +181,7 @@
     }
   }
 
-  // Une page se dessine à l'approche de l'écran — un écran d'avance
+  // Une page se dessine à l'approche de l'écran – un écran d'avance
   var observateur = new IntersectionObserver(function (entrees) {
     entrees.forEach(function (en) {
       var p = pages[Number(en.target.dataset.index)];

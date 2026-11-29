@@ -1,10 +1,10 @@
 "use client";
 /**
- * Drapeau d'un pays — LE composant unique de la plateforme.
+ * Drapeau d'un pays – LE composant unique de la plateforme.
  *
  * Trois rendus, dans l'ordre :
  *   1. l'emoji, si le code figure dans la liste validée (lib/drapeaux) ;
- *   2. sinon le SVG local de public/drapeaux — jamais un CDN externe ;
+ *   2. sinon le SVG local de public/drapeaux – jamais un CDN externe ;
  *   3. sans code ISO du tout (« Bunkers », zones spéciales…), un globe,
  *      ou rien si `sansIso="rien"` (les fiches où un globe serait du bruit).
  *

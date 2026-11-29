@@ -10,7 +10,7 @@ import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react"
 import { API_BASE as API_URL } from "@/lib/api"
 import { oublierJeton } from "@/lib/authHeaders"
 
-// ── Création de compte — même scène que la connexion ──────────────────────────
+// ── Création de compte – même scène que la connexion ──────────────────────────
 export default function RegisterPage() {
   const router = useRouter()
   const [email, setEmail] = useState("")
@@ -275,7 +275,7 @@ export default function RegisterPage() {
 
       {/* ── Pied de page ── */}
       <footer style={{ padding: "16px 40px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderTop: "1px solid var(--bordure)", background: "var(--carte)" }}>
-        <span style={{ fontSize: 12, color: "var(--gris-fort)" }}>© {new Date().getFullYear()} APIX S.A — DIPE. Tous droits réservés.</span>
+        <span style={{ fontSize: 12, color: "var(--gris-fort)" }}>© {new Date().getFullYear()} APIX S.A – DIPE. Tous droits réservés.</span>
         <span style={{ fontSize: 12, color: "var(--gris-fort)" }}>Plateforme à usage institutionnel</span>
       </footer>
     </main>

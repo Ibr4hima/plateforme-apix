@@ -1,4 +1,4 @@
-// Silhouette d'une région du Sénégal — la forme réelle du territoire en
+// Silhouette d'une région du Sénégal – la forme réelle du territoire en
 // tuile, à la place d'un chiffre abstrait. Projection et chemins Skia
 // viennent de lib/senegal (mémorisés au niveau du module).
 import { Canvas, Path as CheminSkia, Skia, type SkPath } from "@shopify/react-native-skia";

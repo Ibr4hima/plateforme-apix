@@ -1,12 +1,12 @@
 "use client";
 
-// Fiche zone d'investissement — partagée entre la page Zones et la recherche
+// Fiche zone d'investissement – partagée entre la page Zones et la recherche
 // globale. Bâtie sur la fiche modale commune (FicheModal), dans le dessin des
 // autres fiches :
-//   en-tête   — le type en surtitre (son code sur l'aplat de sa couleur, son
+//   en-tête   – le type en surtitre (son code sur l'aplat de sa couleur, son
 //               nom en clair) ; le nom ; sa localisation et son pôle ;
-//   faits     — superficie, création (et décret), entreprises, dans un aplat ;
-//   rubriques — description, activités autorisées, entreprises installées et
+//   faits     – superficie, création (et décret), entreprises, dans un aplat ;
+//   rubriques – description, activités autorisées, entreprises installées et
 //               éligibles (chacune ouvre sa fiche), documents.
 
 import { useRef, useState } from "react";
@@ -21,7 +21,7 @@ import FicheModal, { arbreNaema, FicheArborescence, FicheAttente, FicheDocuments
 import { API_BASE } from "@/lib/api";
 
 // Le type de zone : son nom au singulier, et le ton de son étiquette
-// (.fiche-statut) — la couleur des zones de ce type sur toute la plateforme
+// (.fiche-statut) – la couleur des zones de ce type sur toute la plateforme
 const NATURE: Record<string, string> = {
   ZES: "Zone économique spéciale",
   ZAI: "Zone aménagée pour l'investissement",
@@ -65,7 +65,7 @@ function ListeEntreprises({ items, onOuvrir, onSurvol }: {
   );
 }
 
-// `complet` : faux tant que la fiche n'a que les champs de sa carte — ce qui
+// `complet` : faux tant que la fiche n'a que les champs de sa carte – ce qui
 // manque arrive ensuite, à sa place. Non fourni, il se lit sur la fiche : la
 // fiche entière porte la liste de ses entreprises, la carte leurs seuls
 // compteurs.

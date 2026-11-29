@@ -1,6 +1,6 @@
 "use client";
 
-// ── Le graphe des séries annuelles — un seul dessin pour toute la plateforme ──
+// ── Le graphe des séries annuelles – un seul dessin pour toute la plateforme ──
 // Tableau de bord, Fiche Pays, IDE (pays, monde, secteurs, national),
 // Statistiques, Commerce extérieur, rapports.
 //
@@ -32,7 +32,7 @@
 //
 // Rendu STATIQUE : aucune animation d'entrée (elle rejouait à chaque
 // redimensionnement), et un nouveau dessin seulement quand les données ou la
-// largeur changent — pas à chaque rendu de la page qui le porte.
+// largeur changent – pas à chaque rendu de la page qui le porte.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
 import type { Selection } from "d3";
@@ -52,15 +52,15 @@ export type SerieGraphe = {
   /** Forcer / retirer le lavis sous la courbe (par défaut : sous une courbe seule). */
   aire?: boolean;
 };
-/** « commune » par défaut ; « separee » — un panneau et une échelle par
-    série — seulement sur demande explicite. */
+/** « commune » par défaut ; « separee » – un panneau et une échelle par
+    série – seulement sur demande explicite. */
 export type EchelleGraphe = "commune" | "separee";
 
 const estValide = (d: Point): d is PointValide => d.valeur !== null && Number.isFinite(d.valeur);
 const valides = (s: SerieGraphe): PointValide[] => s.data.filter(estValide).sort((a, b) => a.annee - b.annee);
 
 /** Les graduations d'un axe : en entier sous 10 000 (0 / 2 000 / 4 000), avec
-    autant de décimales que le pas en demande — l'ancien format arrondissait
+    autant de décimales que le pas en demande – l'ancien format arrondissait
     9,8 / 9,9 / 10,0 en « 10 / 10 / 10 » ; au-delà, en abrégé, chaque
     graduation dans son unité (200 k, 1 M, 1,5 M, 8 000 Md) plutôt qu'en
     fractions d'une unité trop grande (0,2M). */
@@ -83,7 +83,7 @@ function formateurGraduations(ticks: number[]): (v: number) => string {
 
 /** Les années écrites sous l'axe : des multiples ronds (2000, 2005…), douze
     au plus, que la largeur laisse tenir ; la première et la dernière année
-    toujours écrites — elles disent la période. En vignette, seulement ces
+    toujours écrites – elles disent la période. En vignette, seulement ces
     deux-là. Sur une courbe, l'axe est CONTINU : des années manquantes dans les
     données (2014, 2015, puis 2020) ne serrent plus deux étiquettes l'une
     contre l'autre. Sous des barres, seules les années présentes ont une place. */
@@ -143,7 +143,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
   type?: "line" | "bar";
   titre?: string;
   fmt?: (v: number | null) => string;
-  /** Libellé de l'axe X et des infobulles (défaut : l'année telle quelle) —
+  /** Libellé de l'axe X et des infobulles (défaut : l'année telle quelle) –
       permet un axe mensuel en passant x = numéro de mois. */
   fmtX?: (x: number) => string;
   /** Points sur les séries courtes (12 valeurs au plus). */
@@ -159,7 +159,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
   /** Variation de l'infobulle : en points (taux) ou en taux de variation.
       Par défaut, en points quand la valeur formatée finit par « % ». */
   variation?: "points" | "taux";
-  /** Les graduations de l'axe lisent la valeur multipliée par ce facteur —
+  /** Les graduations de l'axe lisent la valeur multipliée par ce facteur –
       pour des données stockées en millions (1e6) : l'axe écrit alors
       « 8 000 Md », comme les étiquettes, et non « 8 M » de millions. */
   facteurAxe?: number;
@@ -196,7 +196,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
     : height;
 
   // `cible` : le graphe se redessine pour l'EXPORT (outilsExport), dans un SVG
-  // détaché et à la taille de l'image — jamais en vignette, sans survol, le
+  // détaché et à la taille de l'image – jamais en vignette, sans survol, le
   // texte un cran plus grand
   const draw = useCallback((W: number, cible?: { svg: SVGSVGElement; H: number }) => {
     const el = cible?.svg ?? ref.current;
@@ -248,7 +248,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
       if (mn === mx) { const d = Math.abs(mn) * 0.1 || 1; mn -= d; mx += d; }
       const y = d3.scaleLinear().domain([mn, mx]).nice(nbGrad);
       // Une valeur à peine négative n'ouvre pas tout un pas de graduation sous
-      // zéro — un axe à −2 000 sous une série qui frôle zéro : le bas de l'axe
+      // zéro – un axe à −2 000 sous une série qui frôle zéro : le bas de l'axe
       // s'arrête juste sous la donnée
       const t = y.ticks(nbGrad), pas = t.length > 1 ? t[1] - t[0] : 0;
       const [n0, n1] = y.domain();
@@ -258,7 +258,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
     const grads = ys.map(y => y.ticks(nbGrad));
     const formats = grads.map(g => { const f = formateurGraduations(g.map(t => t * facteurAxe)); return (v: number) => f(v * facteurAxe); });
 
-    // Marge gauche : la plus large graduation, mesurée — partagée par les
+    // Marge gauche : la plus large graduation, mesurée – partagée par les
     // panneaux, qui restent alignés
     const mGauche = Math.round(Math.max(26, ...grads.flatMap((g, k) => g.map(t => largeurTexte(formats[k](t), tailleGrad)))) + 10);
     // Marge droite : la plus large valeur de fin de courbe
@@ -366,7 +366,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
         });
 
         // La valeur au bout de chaque courbe. Deux étiquettes trop proches
-        // s'écartent — sans quitter le panneau —, et un trait fin relie
+        // s'écartent – sans quitter le panneau –, et un trait fin relie
         // celle qui a bougé à son point.
         if (!etiquettesFin) return;
         const items = idx.filter(i => !visibles[i].dash && dernieres[i]).map(i => {
@@ -467,7 +467,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
 
   // L'export (outilsExport) redessine le graphe à la taille de l'image : il
   // trouve ici, sur le SVG affiché, de quoi le faire. Le SVG d'export est
-  // monté hors de l'écran — ses couleurs et sa police doivent se résoudre —,
+  // monté hors de l'écran – ses couleurs et sa police doivent se résoudre –,
   // puis retiré par `liberer`.
   useEffect(() => {
     const el = ref.current as (SVGSVGElement & { __exporter?: ExporteurGraphe }) | null;
@@ -488,7 +488,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
   // quand la LARGEUR change (le ResizeObserver signale aussi les hauteurs).
   //
   // AVANT L'AFFICHAGE (useLayoutEffect), et non après : dessiné dans un effet
-  // ordinaire, le graphe laissait passer une image où sa carte était vide —
+  // ordinaire, le graphe laissait passer une image où sa carte était vide –
   // à chaque ouverture de page, chaque changement d'onglet, chaque nouvelle
   // série. Le tracé prend quelques millisecondes ; l'écran ne montre plus que
   // le graphe fini.
@@ -511,7 +511,7 @@ export default function GrapheMultiPays({ series, height = 280, type = "line", f
   // Libellé accessible : les séries et la période
   const anneesValides = visibles.flatMap(s => s.data.filter(estValide).map(d => d.annee));
   const libelleGraphe = visibles.length
-    ? `${type === "bar" ? "Barres" : "Courbes"} : ${visibles.map(s => s.nom).filter(Boolean).join(", ")}${anneesValides.length ? ` — ${Math.min(...anneesValides)} à ${Math.max(...anneesValides)}` : ""}${separee ? " (une échelle par série)" : ""}`
+    ? `${type === "bar" ? "Barres" : "Courbes"} : ${visibles.map(s => s.nom).filter(Boolean).join(", ")}${anneesValides.length ? ` – ${Math.min(...anneesValides)} à ${Math.max(...anneesValides)}` : ""}${separee ? " (une échelle par série)" : ""}`
     : "Graphique";
 
   return (

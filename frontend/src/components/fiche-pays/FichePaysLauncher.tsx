@@ -29,8 +29,8 @@ function sortContinents(conts: string[]) {
 }
 
 /** L'adresse d'une fiche. On y va PAR LE ROUTEUR : « window.location.href »
-    rechargeait le site entier — écran blanc, scripts relus, données en mémoire
-    perdues — pour une page qui s'ouvre en un instant de l'intérieur. */
+    rechargeait le site entier – écran blanc, scripts relus, données en mémoire
+    perdues – pour une page qui s'ouvre en un instant de l'intérieur. */
 const adresseFiche = (ids: number[]) => `/fiche-pays?pays=${ids.join(",")}`;
 
 // ── Sélecteur de pays (modal) ─────────────────────────────────────────────────
@@ -174,11 +174,11 @@ export function FichePaysPickerGlobal() {
   const [pickerOpen, setPickerOpen] = useState(false);
   // La liste des pays vient du cache des données, sous la même clé que les
   // pages qui s'en servent (Échanges commerciaux, tableau de bord, Fiche
-  // Pays) : une seule requête pour tous, là où ce composant — monté sur
-  // toutes les pages — lançait la sienne à part à chaque chargement.
+  // Pays) : une seule requête pour tous, là où ce composant – monté sur
+  // toutes les pages – lançait la sienne à part à chaque chargement.
   // Le type de la réponse est vérifié : ce composant vit dans le layout
-  // racine, si bien qu'un corps JSON valide mais non conforme — l'objet
-  // { detail } d'une erreur FastAPI, par exemple — ferait tomber toute
+  // racine, si bien qu'un corps JSON valide mais non conforme – l'objet
+  // { detail } d'une erreur FastAPI, par exemple – ferait tomber toute
   // l'application sur le pays.find qui suit.
   const { data } = useDonnees<Pays[]>(`${API}/statistiques/pays`);
   const pays = useMemo(() => (Array.isArray(data) ? data : []), [data]);

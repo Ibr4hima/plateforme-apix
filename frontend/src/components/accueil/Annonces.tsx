@@ -1,6 +1,6 @@
 "use client";
 
-// Investissements annoncés — ce que le relevé fDi Markets dit du Sénégal : à
+// Investissements annoncés – ce que le relevé fDi Markets dit du Sénégal : à
 // gauche, plus étroite, l'origine des investisseurs (les dix premiers pays,
 // en nombre de projets ou en montant investi), à droite l'historique des
 // investissements annoncés (les dix plus récents). Une seule requête nourrit
@@ -73,7 +73,7 @@ function EtatListe({ chargement, message }: { chargement: boolean; message: stri
 function Origines({ tous, chargement, erreur }: { tous?: Rang[]; chargement: boolean; erreur: boolean }) {
   const [mesure, setMesure] = useState<Mesure>("nb");
   // Le classement arrive COMPLET, trié par nombre de projets : en montant, on
-  // le retrie sur toute la liste, et pas sur les dix premiers en nombre — un
+  // le retrie sur toute la liste, et pas sur les dix premiers en nombre – un
   // pays de deux gros projets y entre. Les pays sans montant connu ferment la
   // marche.
   const pays = useMemo(() => {
@@ -115,7 +115,7 @@ function Origines({ tous, chargement, erreur }: { tous?: Rang[]; chargement: boo
                 {v != null && <span style={{ width: `${Math.max(3, (v / plusGrand) * 100)}%` }} />}
               </span>
               <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--encre)", textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-                {mesure === "nb" ? p.nb.toLocaleString("fr-FR") : v == null ? "—" : fmtMillionsUSD(v)}
+                {mesure === "nb" ? p.nb.toLocaleString("fr-FR") : v == null ? "–" : fmtMillionsUSD(v)}
               </span>
             </div>
           );
@@ -140,14 +140,14 @@ function DerniersProjets({ projets = [], chargement, erreur }: { projets?: Proje
             style={{ borderTop: i ? "1px solid var(--filet)" : "none" }}>
             <span style={{ fontSize: 12, fontWeight: 600, color: "var(--gris)", fontVariantNumeric: "tabular-nums" }}>{moisEnClair(p.periode)}</span>
             <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {p.entreprise ?? "—"}
+              {p.entreprise ?? "–"}
             </span>
             <span className="acc-projet-origine" style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, fontSize: 13, color: "var(--texte)" }}>
               <DrapeauPays iso={p.partenaire_iso} nom={p.partenaire ?? ""} taille={13} sansIso="rien" />
-              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.partenaire ?? "—"}</span>
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.partenaire ?? "–"}</span>
             </span>
             <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--encre)", textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-              {p.capex_musd == null ? "—" : fmtMillionsUSD(p.capex_musd)}
+              {p.capex_musd == null ? "–" : fmtMillionsUSD(p.capex_musd)}
             </span>
           </Link>
         ))}

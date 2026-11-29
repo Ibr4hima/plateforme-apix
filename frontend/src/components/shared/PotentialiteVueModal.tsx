@@ -1,12 +1,12 @@
 "use client";
 
-// Fiche potentialité territoriale — page Opportunités et recherche globale.
+// Fiche potentialité territoriale – page Opportunités et recherche globale.
 // Bâtie sur la fiche modale commune (FicheModal), dans le dessin des autres
 // fiches :
-//   en-tête   — le niveau territorial en surtitre ; le titre ; le
+//   en-tête   – le niveau territorial en surtitre ; le titre ; le
 //               rattachement de la zone (département, région) ;
-//   faits     — la zone, ses activités porteuses, dans un aplat ;
-//   rubriques — activités porteuses, description, documents.
+//   faits     – la zone, ses activités porteuses, dans un aplat ;
+//   rubriques – activités porteuses, description, documents.
 
 import { useNaema } from "@/lib/referentiels";
 import { useDonnees } from "@/lib/donnees";

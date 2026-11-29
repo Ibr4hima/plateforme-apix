@@ -1,11 +1,11 @@
-// Les fiches des Investissements projetés — un projet, un signal, un
-// investisseur — en feuilles, comme toutes les fiches de l'app.
+// Les fiches des Investissements projetés – un projet, un signal, un
+// investisseur – en feuilles, comme toutes les fiches de l'app.
 //
 // ELLES SONT CONSTRUITES COMME UNE PAGE, PAS COMME UN FORMULAIRE, et dans
 // l'ordre des fiches du site : les chiffres qu'on vient chercher ouvrent, en
 // grand ; le trajet de l'investissement suit sur une ligne ; le détail vient
 // en rangées sous un intertitre ; la description ferme. Aucun encadré gris
-// empilé — trois boîtes dans une boîte, et rien ne ressort.
+// empilé – trois boîtes dans une boîte, et rien ne ressort.
 //
 // LA PAGE PUBLIQUE EST EN FRANÇAIS : seule la description française se lit
 // ici. L'anglais de la source reste en base et sert la recherche ; tant qu'un
@@ -31,7 +31,7 @@ export const LARGEUR_FICHE = 720;
 // ── Briques de fiche ─────────────────────────────────────────────────────────
 
 // La page se lit en LISTES GROUPÉES, comme une fiche Contacts ou un lieu de
-// Plans — sur iOS comme sur Android (ListeIOS) : le fond gris de la feuille,
+// Plans – sur iOS comme sur Android (ListeIOS) : le fond gris de la feuille,
 // les chiffres, le trajet et la description dans des blocs blancs arrondis,
 // les détails en lignes séparées d'un filet fin. L'ordre de lecture ne
 // change pas.
@@ -40,7 +40,7 @@ export function SectionFiche({ titre, children }: { titre: string; children: Rea
   return <View><EnTeteSection titre={titre} />{children}</View>;
 }
 
-/** Une ligne de fiche — la LigneValeur du système. Pas de damier :
+/** Une ligne de fiche – la LigneValeur du système. Pas de damier :
     « Fabrication » d'un côté, « Commerce de détail de vêtements et
     d'accessoires vestimentaires » de l'autre, une grille étirerait tout à la
     taille du plus long. */
@@ -50,7 +50,7 @@ export function RangeeFiche({ label, children }: { label: string; children: Reac
     : <LigneValeur label={label}>{children}</LigneValeur>;
 }
 
-/** Des valeurs ÉNUMÉRÉES — filiales, secteurs, activités — en liste à puces :
+/** Des valeurs ÉNUMÉRÉES – filiales, secteurs, activités – en liste à puces :
     des noms qui se lisent l'un sous l'autre. En badges, ils avaient l'air de
     filtres à toucher, et un intitulé long (« Édition et diffusion sur Internet
     et moteurs de recherche ») se cassait dans sa pastille. */
@@ -133,13 +133,13 @@ export function FicheProjetFdi({ p, onClose }: { p: ProjetFdi; onClose: () => vo
         de={<PaysDrapeau iso={p.partenaire_iso} nom={p.partenaire} taille={17} style={s.trajetNom} lignes={2} />}
         vers={<PaysDrapeau iso={p.pays_iso} nom={p.pays} taille={17} style={s.trajetNom} lignes={2} />} />
 
-      {/* Le type de projet, en clair parmi les détails — pas en pastille */}
+      {/* Le type de projet, en clair parmi les détails – pas en pastille */}
       <SectionFiche titre="Détails du projet">
         <Groupe>
-          <RangeeFiche label="Type de projet">{p.type_projet ?? "—"}</RangeeFiche>
-          <RangeeFiche label="Secteur">{p.secteur ?? "—"}</RangeeFiche>
-          <RangeeFiche label="Sous-secteur">{p.sous_secteur ?? "—"}</RangeeFiche>
-          <RangeeFiche label="Activité prévue">{p.activite ?? "—"}</RangeeFiche>
+          <RangeeFiche label="Type de projet">{p.type_projet ?? "–"}</RangeeFiche>
+          <RangeeFiche label="Secteur">{p.secteur ?? "–"}</RangeeFiche>
+          <RangeeFiche label="Sous-secteur">{p.sous_secteur ?? "–"}</RangeeFiche>
+          <RangeeFiche label="Activité prévue">{p.activite ?? "–"}</RangeeFiche>
         </Groupe>
       </SectionFiche>
 
@@ -150,7 +150,7 @@ export function FicheProjetFdi({ p, onClose }: { p: ProjetFdi; onClose: () => vo
 
 // ── La fiche d'un signal ─────────────────────────────────────────────────────
 
-const enListe = (v: ValeurSignal[]) => v.length === 0 ? "—" : v.map(x => x.libelle).join(" · ");
+const enListe = (v: ValeurSignal[]) => v.length === 0 ? "–" : v.map(x => x.libelle).join(" · ");
 
 export function FicheSignal({ s: sg, onClose }: { s: Signal; onClose: () => void }) {
   const definitions = sg.natures.filter(n => n.definition);
@@ -164,19 +164,19 @@ export function FicheSignal({ s: sg, onClose }: { s: Signal; onClose: () => void
       }>
       {/* Les deux montants ne s'additionnent pas : des fonds levés mesurent ce
           qu'une entreprise a réuni, un investissement prévu ce qu'elle
-          annonce dépenser. Souvent absents à ce stade — le tiret le dit. */}
+          annonce dépenser. Souvent absents à ce stade – le tiret le dit. */}
       <Chiffres items={[
         { label: "Fonds levés", contenu: grand(sg.funding_musd, sg.funding_estime, "M$") },
         { label: "Investissement prévu", contenu: grand(sg.capex_musd, sg.capex_estime, "M$") },
       ]} />
 
       {/* L'arrivée peut être MULTIPLE et mêler pays et régions : toutes sont
-          montrées, aucune n'est résumée — en clair, comme le départ, et non
+          montrées, aucune n'est résumée – en clair, comme le départ, et non
           en jetons qui feraient de chaque destination une étiquette. */}
       <Trajet
         de={<PaysDrapeau iso={sg.origine_iso} nom={sg.origine} taille={17} style={s.trajetNom} lignes={2} />}
         vers={<Text style={[s.trajetNom, !sg.destinations.length && { color: T.grisClair }]}>
-          {sg.destinations.length ? sg.destinations.map(d => d.libelle ?? "—").join(" · ") : "—"}
+          {sg.destinations.length ? sg.destinations.map(d => d.libelle ?? "–").join(" · ") : "–"}
         </Text>} />
 
       {/* CE QUE LE STADE VEUT DIRE : « Stratégie d'investissement » ne se
@@ -187,7 +187,7 @@ export function FicheSignal({ s: sg, onClose }: { s: Signal; onClose: () => void
         <View style={s.definition}>
           {definitions.map(n => (
             <Text key={n.id} style={s.definitionTexte}>
-              <Text style={s.definitionNom}>{n.court ?? n.libelle} — </Text>
+              <Text style={s.definitionNom}>{n.court ?? n.libelle} – </Text>
               {n.definition}
             </Text>
           ))}
@@ -210,7 +210,7 @@ export function FicheSignal({ s: sg, onClose }: { s: Signal; onClose: () => void
 
 // ── La fiche d'un investisseur ───────────────────────────────────────────────
 // ELLE SE DEMANDE : la carte ne porte que deux nombres, et ce qui fait
-// l'intérêt de la fiche — où le groupe est allé, dans quoi, pour y faire quoi —
+// l'intérêt de la fiche – où le groupe est allé, dans quoi, pour y faire quoi –
 // suppose de regrouper TOUS ses projets. Elle n'est pas filtrée : elle dit
 // l'investisseur entier, quelle que soit la sélection de la liste.
 
@@ -253,7 +253,7 @@ export function FicheInvestisseurSheet({ e, onClose }: { e: Investisseur; onClos
       ) : (
         <>
           {/* SOUS QUELS NOMS LE GROUPE A SIGNÉ : la contrepartie du
-              regroupement par maison mère — sans cette section, le nom de la
+              regroupement par maison mère – sans cette section, le nom de la
               filiale ne se lirait plus nulle part. Les projets menés en propre
               n'y figurent pas, d'où une somme souvent inférieure au total. */}
           {f.filiales.length > 0 && (

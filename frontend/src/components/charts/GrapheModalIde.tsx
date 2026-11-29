@@ -1,6 +1,6 @@
 "use client";
 
-// ── Un graphe en grand — la fenêtre des cartes de graphe (IDE, Statistiques) ──
+// ── Un graphe en grand – la fenêtre des cartes de graphe (IDE, Statistiques) ──
 // Dans la coquille commune des fiches (FicheModal) : voile sans flou, panneau
 // centré, Échap et focus gérés, aucune balise <style> insérée à l'ouverture.
 // En tête, le titre, puis la période, l'unité et la source ; dans le corps, la

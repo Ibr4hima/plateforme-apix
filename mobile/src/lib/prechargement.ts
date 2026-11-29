@@ -2,7 +2,7 @@
 //
 // L'app garde une semaine de réponses sur l'appareil, mais le cache ne se
 // remplit qu'à l'usage : un module jamais ouvert reste vide hors ligne. Ce
-// module va les chercher — sans jamais gêner l'écran qui est à l'écran.
+// module va les chercher – sans jamais gêner l'écran qui est à l'écran.
 //
 // ── Ce qui rendrait le préchargement nuisible ────────────────────────────────
 // Lancer dix requêtes au démarrage, c'est disputer la bande passante à
@@ -22,7 +22,7 @@
 //      pas, et rien ne se relance à chaque lancement de l'app.
 //
 // Le préchargement s'interrompt de lui-même hors ligne, et à la sortie de
-// l'écran d'accueil il est simplement abandonné — aucune requête n'est
+// l'écran d'accueil il est simplement abandonné – aucune requête n'est
 // annulée en vol, elles alimentent le cache de toute façon.
 import { useEffect } from "react";
 import { InteractionManager } from "react-native";
@@ -39,7 +39,7 @@ const MINUTE = 60 * 1000;
 // Le calme avant de commencer : l'accueil a fini de se peindre et ses propres
 // requêtes ont abouti
 const ATTENTE_INITIALE = 3000;
-// Entre deux préchargements — de quoi rendre la main au rendu
+// Entre deux préchargements – de quoi rendre la main au rendu
 const RESPIRATION = 500;
 
 type Tache = { cle: readonly unknown[]; fn: () => Promise<unknown>; frais?: number };

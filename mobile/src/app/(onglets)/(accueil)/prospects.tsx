@@ -1,11 +1,11 @@
-// Prospects — le pipeline de prospection en trois lentilles : Ciblés /
+// Prospects – le pipeline de prospection en trois lentilles : Ciblés /
 // En contact / Transformés, en pastilles à compteurs. Les compteurs suivent
 // la recherche : on voit où se trouvent les résultats sans changer de
 // pastille.
 //
 // Cartes au gabarit de la plateforme (contour fin, sans ombre) : dénomination,
-// ancienneté contextuelle, statut en badge de la maison — fond blanc, liseré
-// et texte teintés par le sens —, rangée Pays | info contextuelle sous
+// ancienneté contextuelle, statut en badge de la maison – fond blanc, liseré
+// et texte teintés par le sens –, rangée Pays | info contextuelle sous
 // filets. Fiche ProspectSheet.
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
@@ -25,7 +25,7 @@ import { creerStyles } from "@/lib/apparence";
 import { useTeinte } from "@/lib/couleurs";
 import TexteDefilant from "@/components/TexteDefilant";
 
-// Les trois étapes du pipeline — chips colorées, libellés complets
+// Les trois étapes du pipeline – chips colorées, libellés complets
 const LENTILLES = [
   { cle: "cibles",     label: "Investisseurs ciblés",      couleur: "bleu" },
   { cle: "historique", label: "Investisseurs en contact",  couleur: "bleu" },
@@ -63,7 +63,7 @@ function info2De(p: any, onglet: OngletProspect): { label: string; valeur: strin
   return { label: "CONCLUSION", valeur: null };
 }
 
-// ── La carte de prospect — le gabarit de la plateforme ───────────────────────
+// ── La carte de prospect – le gabarit de la plateforme ───────────────────────
 function CarteProspect({ p, onglet, onPress }: { p: any; onglet: OngletProspect; onPress: () => void }) {
   const teinte = useTeinte();
   const badge = onglet !== "cibles" ? badgeProspect(p) : null;
@@ -86,12 +86,12 @@ function CarteProspect({ p, onglet, onPress }: { p: any; onglet: OngletProspect;
         <View style={s.faits}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.faitLabel}>PAYS</Text>
-            <TexteDefilant style={[s.faitVal, !p.siege_nom && { color: T.grisClair }]}>{p.siege_nom || "—"}</TexteDefilant>
+            <TexteDefilant style={[s.faitVal, !p.siege_nom && { color: T.grisClair }]}>{p.siege_nom || "–"}</TexteDefilant>
           </View>
           <View style={s.faitSep} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.faitLabel}>{info2.label}</Text>
-            <TexteDefilant style={[s.faitVal, !info2.valeur && { color: T.grisClair }]}>{info2.valeur || "—"}</TexteDefilant>
+            <TexteDefilant style={[s.faitVal, !info2.valeur && { color: T.grisClair }]}>{info2.valeur || "–"}</TexteDefilant>
           </View>
         </View>
       </View>
@@ -111,7 +111,7 @@ export default function Prospects() {
   const contact = useQuery({ queryKey: ["prospects", "contact"], queryFn: () => fetchTous("/prospects?conclu=false&contactes=true") });
   const termines = useQuery({ queryKey: ["prospects", "termines"], queryFn: () => fetchTous("/prospects?conclu=true") });
 
-  // La recherche seule filtre les listes — accents et casse repliés ; les
+  // La recherche seule filtre les listes – accents et casse repliés ; les
   // compteurs des chips se calculent sur la même base, pour chacune des trois
   const parVue = useMemo(() => {
     const t = plier(q);

@@ -150,7 +150,7 @@ export default function PolesPage() {
   useEffect(() => { charger(); }, [charger]);
 
   const nomsRegions = (ids: number[]) =>
-    regions.filter(r => ids?.includes(r.id)).map(r => r.nom).join(", ") || "—";
+    regions.filter(r => ids?.includes(r.id)).map(r => r.nom).join(", ") || "–";
 
   const handleSaveEdit = async (pole: any, data: any) => {
     setSavingId(pole.id);

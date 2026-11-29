@@ -1,12 +1,12 @@
-// Fiche entreprise — une fiche de contact, pas un modal de back-office.
+// Fiche entreprise – une fiche de contact, pas un modal de back-office.
 //
 // Le gain décisif du téléphone sur le web : il sait APPELER. La fiche mène
-// donc par l'action — une rangée Appeler · E-mail · Site web sous l'identité,
-// l'idiome de la fiche Contacts d'iOS et de Google Contacts — et chaque
+// donc par l'action – une rangée Appeler · E-mail · Site web sous l'identité,
+// l'idiome de la fiche Contacts d'iOS et de Google Contacts – et chaque
 // numéro ou adresse des points focaux est lui-même tappable (tel: / mailto:).
 //
 // Structure éditoriale, comme les autres fiches : identité (nom en grand,
-// une ligne de méta forme · pôle · région), actions, puis sections plates —
+// une ligne de méta forme · pôle · région), actions, puis sections plates –
 // rangées clé-valeur, activités NAEMA, points focaux.
 import { Text, View } from "react-native";
 import ArbreNaema, { useNaema } from "@/components/ArbreNaema";
@@ -61,7 +61,7 @@ export default function EntrepriseSheet({ entreprise: e, onClose }: { entreprise
       titre={e.nom}
       sousEntete={meta ? <Text style={s.meta}>{meta}</Text> : undefined}>
 
-      {/* ── Agir : appeler, écrire, visiter — l'atout du téléphone ── */}
+      {/* ── Agir : appeler, écrire, visiter – l'atout du téléphone ── */}
       <TuilesActions actions={[
         telephones.length > 0 && { sf: "phone", materiel: "call", label: "Appeler",
           onPress: () => proposer("Appeler", telephones.map(fmtPhone), i => ouvrirTel(telephones[i])) },
@@ -99,7 +99,7 @@ export default function EntrepriseSheet({ entreprise: e, onClose }: { entreprise
       {/* ── Points focaux : les personnes, avec leurs actions ── */}
       {focaux.length > 0 ? (
         <Section titre="Points focaux">
-          {/* Un groupe par personne — son nom et son poste, puis ses numéros
+          {/* Un groupe par personne – son nom et son poste, puis ses numéros
               et adresses, chacun d'un toucher */}
           <View style={{ gap: 12 }}>
             {focaux.map((pf: any, i: number) => (

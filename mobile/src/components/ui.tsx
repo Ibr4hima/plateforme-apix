@@ -1,4 +1,4 @@
-// Bibliothèque de composants canoniques de l'app — chaque brique est
+// Bibliothèque de composants canoniques de l'app – chaque brique est
 // définie UNE fois ici et consommée partout : Tapable et Ondulable (le
 // toucher de chaque système), SeparateurSection, IconeTendance et Variation
 // (la tendance des cartes vedettes), Bouton (primaire / secondaire / fantôme,
@@ -34,7 +34,7 @@ const ANDROID = Platform.OS === "android";
 const PressableReanime = Reanime.createAnimatedComponent(Pressable);
 const FlouAnime = Reanime.createAnimatedComponent(BlurView);
 
-// ── Tapable : le retour tactile de toute l'app — CHAQUE SYSTÈME LE SIEN ─────
+// ── Tapable : le retour tactile de toute l'app – CHAQUE SYSTÈME LE SIEN ─────
 // iOS : la surbrillance des cellules d'UIKit (voir TapableIOS). Android :
 // l'ondulation de Material (voir TapableAndroid). Ni l'un ni l'autre ne
 // rétrécit ce qu'on touche, et rien ne vibre.
@@ -60,8 +60,8 @@ type Debord = number | { top?: number; bottom?: number; left?: number; right?: n
 const DELAI_APPUI = IOS ? 90 : 100;
 
 // SUR iOS, LE TOUCHER D'iOS : ni ressort ni rétrécissement. La surface se
-// grise à l'appui — le gris des cellules d'UIKit, posé par-dessus, aux coins
-// de la carte — et s'efface au relâcher. C'est ce que fait une ligne de
+// grise à l'appui – le gris des cellules d'UIKit, posé par-dessus, aux coins
+// de la carte – et s'efface au relâcher. C'est ce que fait une ligne de
 // Réglages ou de Mail ; l'œil d'un utilisateur d'iPhone le reconnaît.
 function TapableIOS({ onPress, onLongPress, disabled, style, surbrillance = true, hitSlop, onLayout, accessibilityRole, accessibilityState, accessibilityLabel, children }: ProprietesTapable) {
   const appui = useSharedValue(0);
@@ -75,7 +75,7 @@ function TapableIOS({ onPress, onLongPress, disabled, style, surbrillance = true
     <Pressable
       onPress={onPress} onLongPress={onLongPress} disabled={disabled} hitSlop={hitSlop}
       unstable_pressDelay={DELAI_APPUI}
-      // Ce qui se touche s'annonce comme un bouton — sauf rôle plus précis
+      // Ce qui se touche s'annonce comme un bouton – sauf rôle plus précis
       onLayout={onLayout} accessibilityRole={accessibilityRole ?? (onPress ? "button" : undefined)}
       accessibilityState={accessibilityState} accessibilityLabel={accessibilityLabel}
       onPressIn={() => { if (surbrillance) appui.value = withTiming(1, { duration: 40 }); }}
@@ -94,14 +94,14 @@ function TapableIOS({ onPress, onLongPress, disabled, style, surbrillance = true
   );
 }
 
-// SUR ANDROID, LE TOUCHER D'ANDROID : l'ondulation de Material — le
-// RippleDrawable du système, qui part du doigt et s'étale sur la surface —,
+// SUR ANDROID, LE TOUCHER D'ANDROID : l'ondulation de Material – le
+// RippleDrawable du système, qui part du doigt et s'étale sur la surface –,
 // sans ressort ni rétrécissement. C'est ce que fait une carte de Google Agenda
 // ou une ligne des Paramètres.
 //
 // L'ondulation vit dans le fond de la vue, que les coins arrondis ne rognent
 // pas : sur une carte, elle déborderait en rectangle. Une surface arrondie se
-// pose donc en deux étages — dehors, la boîte (sa place, sa taille, son fond,
+// pose donc en deux étages – dehors, la boîte (sa place, sa taille, son fond,
 // son bord, son ombre), qui rogne à ses coins ; dedans, le Pressable qui
 // ondule et range le contenu.
 // Ce que reçoit la surface d'Android : les propriétés d'un Pressable, son
@@ -124,7 +124,7 @@ function TapableAndroid({ style, surbrillance = true, disabled, onLayout, hitSlo
   );
   const { dehors, dedans } = repartirStyle(plat);
   // La marge de toucher va AUSSI à la boîte : Android écarte un toucher hors
-  // d'une vue qui rogne avant même de regarder ses enfants — sans elle, la
+  // d'une vue qui rogne avant même de regarder ses enfants – sans elle, la
   // marge du Pressable intérieur ne servait jamais
   return (
     <View onLayout={onLayout} hitSlop={hitSlop} style={[dehors, { overflow: "hidden" }, disabled && { opacity: 0.45 }]}>
@@ -133,9 +133,9 @@ function TapableAndroid({ style, surbrillance = true, disabled, onLayout, hitSlo
   );
 }
 
-/** Une surface touchable qu'iOS dessine à sa façon — sans retour (un badge,
+/** Une surface touchable qu'iOS dessine à sa façon – sans retour (un badge,
     un libellé qui ouvre un sélecteur) ou avec le sien (`style` en fonction de
-    `pressed`) — et qui, sur Android, ondule comme toute surface de Material.
+    `pressed`) – et qui, sur Android, ondule comme toute surface de Material.
     Sur iOS, c'est le Pressable d'avant, à l'identique. */
 type ProprietesOndulable = Omit<PressableProps, "style" | "children" | "hitSlop"> & {
   style?: StyleProp<ViewStyle> | ((etat: PressableStateCallbackType) => StyleProp<ViewStyle>);
@@ -216,7 +216,7 @@ const ss = creerStyles(() => ({
 
 // ── IconeTendance : la direction d'une série en un glyphe ────────────────────
 // trending_up / trending_down / trending_flat, teinté vert / rouge / gris
-// selon la dernière variation — le langage des repères des cartes vedettes.
+// selon la dernière variation – le langage des repères des cartes vedettes.
 // Le sens n'est pas porté par le seul glyphe : la ligne qui le contient le
 // lit à VoiceOver et TalkBack (« en hausse », « en baisse », « stable »).
 export function IconeTendance({ delta, taille = 18 }: { delta: number | null; taille?: number }) {
@@ -232,7 +232,7 @@ export function IconeTendance({ delta, taille = 18 }: { delta: number | null; ta
 }
 
 // ── Variation : la tendance d'une carte vedette ──────────────────────────────
-// La flèche teintée, la valeur, l'année de comparaison — les huit cartes
+// La flèche teintée, la valeur, l'année de comparaison – les huit cartes
 // vedettes de l'app la recopiaient. VoiceOver et TalkBack la lisent d'un seul
 // tenant : « en hausse de 4,2 % par rapport à 2023 » ; la flèche seule ne
 // disait rien du sens.
@@ -288,15 +288,15 @@ export function Bouton({ label, onPress, variante = "primaire", taille = "moyenn
 // Une rangée qui défile, une pastille par vue, une seule choisie. Chaque
 // système la dessine à sa façon : les pastilles grises des onglets du site
 // sur iOS, la puce de filtre de Material 3 sur Android. Défini ici une seule
-// fois — six écrans en recopiaient la mise en forme.
+// fois – six écrans en recopiaient la mise en forme.
 export function ChipFiltre({ label, actif, compte, onPress, onLayout, compact, teinte, voile }: {
   label: string; actif: boolean; compte?: number | null;
   onPress: () => void; onLayout?: (e: LayoutChangeEvent) => void;
   /** Un cran sous les onglets du haut : une bascule de lecture dans la page
       (Continent · Région, les nomenclatures de produits). */
   compact?: boolean;
-  /** La couleur du choix — le bleu de l'app par défaut, celle du sens sur
-      une page qui en a une (Commerce extérieur) — et, sur Android, son ton de
+  /** La couleur du choix – le bleu de l'app par défaut, celle du sens sur
+      une page qui en a une (Commerce extérieur) – et, sur Android, son ton de
       sélection. */
   teinte?: ColorValue; voile?: ColorValue;
 }) {
@@ -321,7 +321,7 @@ export function ChipFiltre({ label, actif, compte, onPress, onLayout, compact, t
       )}
     </Pressable>
   );
-  // Android : la puce de filtre de Material 3 — 32 dp, coins de 8 dp. Au
+  // Android : la puce de filtre de Material 3 – 32 dp, coins de 8 dp. Au
   // repos, un contour fin et l'encre ; choisie, le ton de sélection, sans
   // contour, sa coche en tête, l'ondulation au toucher. Le compte suit le
   // nom, plus discret.
@@ -365,7 +365,7 @@ const scf = creerStyles(() => ({
     flexDirection: "row", alignItems: "center", gap: 6,
     paddingHorizontal: 16, paddingVertical: 8, borderRadius: RAYON.pilule, borderCurve: "continuous",
     backgroundColor: T.voile, borderWidth: StyleSheet.hairlineWidth, borderColor: "transparent",
-    // La rangée défile : sur iOS elle rogne ce qui dépasse — ce jeu garde
+    // La rangée défile : sur iOS elle rogne ce qui dépasse – ce jeu garde
     // l'ombre de la choisie entière
     marginVertical: 3,
   },
@@ -394,14 +394,14 @@ const scf = creerStyles(() => ({
 //
 // L'OUVERTURE EST CELLE D'UNE FEUILLE D'iOS : elle monte du bas de l'écran,
 // toujours, sur la courbe des feuilles du système (lib/motion), sans échelle
-// ni rebond. Elle partait de la card touchée — d'en haut ou d'en bas selon
-// l'endroit du doigt, en grandissant de 86 à 100 % —, et démarrait au montage,
+// ni rebond. Elle partait de la card touchée – d'en haut ou d'en bas selon
+// l'endroit du doigt, en grandissant de 86 à 100 % –, et démarrait au montage,
 // pendant que la fiche se construisait encore : ses premières images
 // sautaient. Elle part désormais une fois la feuille mesurée, une image plus
 // tard : le mouvement est entier, du premier pixel au dernier.
 //
 // LA FERMETURE AU DOIGT, comme une feuille d'iOS : on la tire vers le bas par
-// son en-tête OU PAR SON CONTENU dès que celui-ci est revenu en haut — le
+// son en-tête OU PAR SON CONTENU dès que celui-ci est revenu en haut – le
 // défilement remonte d'abord, puis la feuille suit le doigt sans à-coup. Au
 // lâcher, c'est l'élan qui décide : un geste vif ferme même court, un geste
 // lent ferme passé 140 pt (le quart d'une feuille plus courte) ; un coup sec
@@ -420,11 +420,11 @@ const scf = creerStyles(() => ({
 // du titre. La fenêtre est bord à bord : la feuille descend sous la barre de
 // navigation, et son contenu s'arrête au-dessus.
 /** Une commande de la barre. `ferme` : après son action, la feuille
-    descend — la même sortie que la croix, le fond ou le geste. */
+    descend – la même sortie que la croix, le fond ou le geste. */
 type ActionFeuille = { label: string; onPress?: () => void; ferme?: boolean };
 
 /** La poignée d'une feuille : de quoi la fermer, ANIMÉE, depuis son contenu
-    — un choix fait dans la liste ferme la feuille comme la croix. Appeler
+    – un choix fait dans la liste ferme la feuille comme la croix. Appeler
     `onClose` directement la démontait d'un coup, flou compris. */
 export type PoigneeFeuille = { fermer: () => void };
 export function usePoigneeFeuille() {
@@ -433,7 +433,7 @@ export function usePoigneeFeuille() {
   return { poignee, fermer };
 }
 
-/** Le geste qui tire la feuille par son contenu — les listes qui défilent en
+/** Le geste qui tire la feuille par son contenu – les listes qui défilent en
     elles-mêmes dans la feuille (Groupe hauteurMax) le font attendre : on fait
     défiler la liste, on ne ferme pas la feuille, comme sur UIKit. */
 export const GesteFeuilleContexte = createContext<GestureType | null>(null);
@@ -448,9 +448,9 @@ type ProprietesFeuille = {
    *  pour toutes les feuilles. */
   largeurMax?: number;
   /** Le fond gris des listes groupées, sur lequel se posent les groupes
-   *  blancs (ListeIOS) — celui des feuilles de réglages et de filtres. */
+   *  blancs (ListeIOS) – celui des feuilles de réglages et de filtres. */
   fondGroupe?: boolean;
-  /** La barre des filtres, sans croix. iOS : celle d'UIKit — le titre centré,
+  /** La barre des filtres, sans croix. iOS : celle d'UIKit – le titre centré,
    *  une commande de chaque côté (« Réinitialiser » · « OK »). Android : le
    *  titre à gauche, les deux commandes en boutons texte au bout. */
   actions?: { gauche?: ActionFeuille; droite?: ActionFeuille };
@@ -467,7 +467,7 @@ export function Feuille(props: ProprietesFeuille) {
 // quoi sortir entière, coins compris
 const MARGE_SORTIE = 48;
 
-// Le plafond par défaut d'une feuille sur tablette — celui des fiches fDi
+// Le plafond par défaut d'une feuille sur tablette – celui des fiches fDi
 const LARGEUR_FEUILLE = 720;
 
 // Sur iPad, la feuille suit l'écran dans toutes ses orientations ; sur
@@ -478,7 +478,7 @@ const ORIENTATIONS_FEUILLE: ModalProps["supportedOrientations"] = IPAD
 
 /** Une commande de la barre d'une feuille. iOS : du texte à la teinte de
     l'app, en gras pour celle qui conclut (« OK »). Android : le bouton texte
-    de Material 3 — 40 dp, l'ondulation en pilule. */
+    de Material 3 – 40 dp, l'ondulation en pilule. */
 function ActionBarre({ action, principale, fermer }: { action: ActionFeuille; principale?: boolean; fermer: () => void }) {
   const agir = () => { action.onPress?.(); if (action.ferme) fermer(); };
   if (!IOS) return (
@@ -502,12 +502,12 @@ function FeuilleDessinee({
   // feuilles d'en dessous) cessent de défiler tant qu'elle est ouverte
   const couche = useOuvrirCouche();
   // Le fond gris des listes groupées, sur lequel se posent leurs groupes
-  // blancs — sur iOS comme sur Android
+  // blancs – sur iOS comme sur Android
   const groupe = fondGroupe;
-  // Toute la page, jusque sous la barre d'état — 8 pt laissent voir le fond.
+  // Toute la page, jusque sous la barre d'état – 8 pt laissent voir le fond.
   // iOS : la hauteur de l'écran. Android : la fenêtre de la feuille couvre
   // tout l'écran, bord à bord, quand les dimensions de la fenêtre de l'app en
-  // retranchent la barre de navigation — la feuille s'ancre donc aux bords de
+  // retranchent la barre de navigation – la feuille s'ancre donc aux bords de
   // sa fenêtre, centrée sous son plafond de largeur sur tablette.
   const insets = useSafeAreaInsets();
   const largeurEcran = Dimensions.get("window").width;
@@ -523,7 +523,7 @@ function FeuilleDessinee({
   const H = Dimensions.get("window").height;
 
   // Deux grandeurs pilotent tout : l'ouverture (0→1) et le tirage du doigt.
-  // Fond, flou et position en dérivent en continu — pendant le geste, c'est
+  // Fond, flou et position en dérivent en continu – pendant le geste, c'est
   // l'écran entier qui suit la main.
   const feuilleResolue = useStyleResolu(sf.feuille);
   const progres = useSharedValue(0);
@@ -569,7 +569,7 @@ function FeuilleDessinee({
   const { gesteEntete, natif, gesteContenu } = useMemo(() => {
     // Le lâcher : l'élan d'abord (projection à ~150 ms, dans son sens), la
     // distance ensuite. Relancée d'un coup sec vers le haut, la feuille se
-    // repose, même tirée loin — comme une feuille d'iOS
+    // repose, même tirée loin – comme une feuille d'iOS
     const lacher = (vy: number) => {
       "worklet";
       const projete = tirage.value + vy * 0.15;
@@ -611,7 +611,7 @@ function FeuilleDessinee({
   }, [conclure, defil, hauteurFeuille, refDefil, tirage]);
 
   // Le voile s'éclaircit à mesure que la feuille est tirée vers le bas, et
-  // s'éteint tout à fait quand elle sort de l'écran — quelle que soit sa hauteur
+  // s'éteint tout à fait quand elle sort de l'écran – quelle que soit sa hauteur
   const styleFond = useAnimatedStyle(() => ({
     opacity: progres.value * Math.max(0, 1 - Math.max(tirage.value, 0) / (hauteurFeuille.value + 40)),
   }));
@@ -619,7 +619,7 @@ function FeuilleDessinee({
   const propsFlou = useAnimatedProps(() => ({
     intensity: 28 * progres.value * Math.max(0, 1 - Math.max(tirage.value, 0) / (hauteurFeuille.value + 40)),
   }));
-  // Un seul mouvement : la translation — ni fondu, ni échelle
+  // Un seul mouvement : la translation – ni fondu, ni échelle
   const styleFeuille = useAnimatedStyle(() => ({
     transform: [{ translateY: (1 - progres.value) * course.value + Math.max(tirage.value, -30) }],
   }));
@@ -629,17 +629,17 @@ function FeuilleDessinee({
       <CoucheContexte.Provider value={couche}>
       <GestureHandlerRootView style={{ flex: 1, justifyContent: "flex-end" }}>
       {/* Le fond n'est pas qu'assombri : il est FLOUTÉ. Le contenu de l'écran
-          reste reconnaissable — on sait d'où l'on vient — mais devient
+          reste reconnaissable – on sait d'où l'on vient – mais devient
           illisible, donc la feuille prend tout le regard. Le voile sombre
           garde son rôle : garantir le contraste du texte de la feuille.
           IMPORTANT : c'est l'INTENSITÉ du flou qui est animée, pas l'opacité
-          de la vue — une BlurView iOS à l'opacité animée rend par bandes non
+          de la vue – une BlurView iOS à l'opacité animée rend par bandes non
           uniformes, visibles surtout à la fermeture. */}
-      {/* Sur Android, BlurView ne floute pas sans dimezisBlurView — qui, lui,
+      {/* Sur Android, BlurView ne floute pas sans dimezisBlurView – qui, lui,
           fait tomber l'app (bitmap matériel sur canevas logiciel). À 28
           d'intensité il n'y posait qu'un voile imperceptible : « le flou ne
-          marche pas ». Android prend donc le parti de Material — un voile
-          franc, sans flou — et c'est le voile ci-dessous qui s'y charge. */}
+          marche pas ». Android prend donc le parti de Material – un voile
+          franc, sans flou – et c'est le voile ci-dessous qui s'y charge. */}
       {ANDROID ? null : (
         <FlouAnime animatedProps={propsFlou} tint="dark" style={StyleSheet.absoluteFill} pointerEvents="none" />
       )}
@@ -661,7 +661,7 @@ function FeuilleDessinee({
               <View style={sf.poignee} />
             </View>
             {actions && IOS ? (
-              // iOS : la barre d'une feuille d'UIKit — les deux côtés ont la
+              // iOS : la barre d'une feuille d'UIKit – les deux côtés ont la
               // même largeur, le titre reste au centre optique
               <View style={sf.barreIOS}>
                 <View style={sf.barreCote}>
@@ -709,7 +709,7 @@ function FeuilleDessinee({
           <View style={sf.corps}>
             <GestureDetector gesture={natif}>
               {/* Pas de rebond en haut : tiré vers le bas, c'est la feuille
-                  qui descend, pas son contenu dans la feuille — ni rebond sur
+                  qui descend, pas son contenu dans la feuille – ni rebond sur
                   iOS, ni étirement sur Android (overScrollMode) */}
               <Reanime.ScrollView ref={refDefil} onScroll={surDefil} scrollEventThrottle={16} bounces={false}
                 overScrollMode="never"
@@ -734,7 +734,7 @@ function FeuilleDessinee({
 // entrée de 40 ms pour l'effet de cascade. Ressort standard (lib/motion).
 // Les blocs qui portent une `cle` ne s'animent qu'UNE FOIS par session : sur
 // un écran d'onglet, revenir dix fois dans la journée ne doit pas rejouer dix
-// fois la cascade. Les listes, elles, gardent l'animation à chaque montage —
+// fois la cascade. Les listes, elles, gardent l'animation à chaque montage –
 // c'est leur façon d'accuser réception d'un nouveau contenu.
 const dejaJoue = new Set<string>();
 
@@ -756,7 +756,7 @@ export function Apparition({ index = 0, cle, style, children }: {
 // animé de 0 à sa valeur en conservant préfixe, suffixe et décimales.
 // Le contenu d'un <Text> ne peut venir que de React : impossible de le pousser
 // depuis le thread UI comme le reste de nos animations. L'écouteur tourne donc
-// sur le thread JS — mais à 60 Hz, avec plusieurs compteurs simultanés sur
+// sur le thread JS – mais à 60 Hz, avec plusieurs compteurs simultanés sur
 // l'accueil, cela faisait des centaines de rendus par seconde au moment précis
 // où l'utilisateur commence à faire défiler. Deux garde-fous : cadence
 // plafonnée (un nombre qui défile est parfaitement lisse à ~20 Hz, l'œil ne
@@ -769,12 +769,12 @@ export function Apparition({ index = 0, cle, style, children }: {
 // de bord. Le nombre recompte ; tout le reste change en place.
 //
 // D'UNE VALEUR À L'AUTRE : un nouveau nombre de la même forme (même unité,
-// même texte autour — l'année suivante au curseur) part de celui qu'on lit,
+// même texte autour – l'année suivante au curseur) part de celui qu'on lit,
 // pas de zéro : le curseur qu'on fait glisser fait rouler le chiffre au lieu
 // de le remettre à zéro à chaque cran. Mouvement réduit : la valeur, d'emblée.
 const CADENCE_MS = 50;
 // Le nombre d'un texte formaté : « 1 234,5 », « 640 » dans « 640 k $ », « -4,8 »
-// — l'espace qui SUIT un nombre n'en fait pas partie (« 640 k » s'affichait
+// – l'espace qui SUIT un nombre n'en fait pas partie (« 640 k » s'affichait
 // « 0k » pendant le décompte) : seuls des groupes de trois chiffres le suivent
 const NOMBRE = /-?\d+(?:[\u202F\u00A0 ]\d{3})*(?:,\d+)?/;
 const valeurDe = (brut: string) => parseFloat(brut.replace(/[\u202F\u00A0 ]/g, "").replace(",", "."));
@@ -845,7 +845,7 @@ export function EtatErreur({ onRetry, texte = "Impossible de joindre la platefor
 }
 
 /** Hors ligne, sans rien en cache : la donnée viendra d'elle-même au retour
-    du réseau — les requêtes en pause reprennent seules. */
+    du réseau – les requêtes en pause reprennent seules. */
 export function EtatHorsLigne() {
   return (
     <View style={se.centre}>
@@ -883,7 +883,7 @@ const sf = creerStyles(() => ({
   // Le voile couvre TOUT l'écran, pas seulement la place laissée au-dessus de
   // la feuille : en `flex: 1` il s'arrêtait à la hauteur calculée à la mise en
   // page, alors que la feuille se déplace ensuite par transform. Deux coutures
-  // en découlaient — les coins arrondis laissaient voir un flou non voilé, et
+  // en découlaient – les coins arrondis laissaient voir un flou non voilé, et
   // le glissement vers le bas découvrait une bande plus claire à l'ancienne
   // position. La feuille étant opaque, la voiler dessous ne coûte rien.
   // Le voile : léger sur iOS, où le flou fait le gros du travail ; franc sur
@@ -896,19 +896,19 @@ const sf = creerStyles(() => ({
   feuille: IOS ? {
     backgroundColor: T.carte, borderTopLeftRadius: 34, borderTopRightRadius: 34,
     // La courbe continue (« squircle ») : c'est elle qui fait les coins
-    // d'une vraie feuille iOS — un rayon circulaire paraît toujours
+    // d'une vraie feuille iOS – un rayon circulaire paraît toujours
     // légèrement faux sans qu'on sache dire pourquoi.
     borderCurve: "continuous", overflow: "hidden",
     paddingHorizontal: 22, paddingTop: 10,
   } : {
-    // Android : la feuille de Material 3 — coins de 28 dp, les marges de
+    // Android : la feuille de Material 3 – coins de 28 dp, les marges de
     // 16 dp du système
     backgroundColor: T.carte, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden",
     paddingHorizontal: 16, elevation: 1,
   },
   // Le corps défilant remplit la feuille pleine page
   corps: { flex: 1 },
-  // iOS : la barre d'une feuille d'UIKit — titre centré, une commande de
+  // iOS : la barre d'une feuille d'UIKit – titre centré, une commande de
   // chaque côté
   barreIOS: { flexDirection: "row", alignItems: "center", minHeight: 44, gap: 8 },
   barreCote: { flex: 1, alignItems: "flex-start" },
@@ -916,7 +916,7 @@ const sf = creerStyles(() => ({
   action: { paddingVertical: 6 },
   actionTexte: { fontSize: 16, ...FONTE.moyen, color: T.bleu },
   actionPrincipale: { ...FONTE.gras },
-  // Android : la poignée de Material 3 — 32 × 4 dp, 22 dp au-dessus
+  // Android : la poignée de Material 3 – 32 × 4 dp, 22 dp au-dessus
   zonePoignee: IOS
     ? { alignSelf: "stretch", alignItems: "center", paddingTop: 2, paddingBottom: ESPACE.s, marginTop: -6 }
     : { alignSelf: "stretch", alignItems: "center", paddingTop: 22, paddingBottom: 14 },

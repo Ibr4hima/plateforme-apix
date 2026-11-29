@@ -1,11 +1,11 @@
 "use client";
 
-// Fiche projet d'investissement — page Opportunités et recherche globale.
+// Fiche projet d'investissement – page Opportunités et recherche globale.
 // Bâtie sur la fiche modale commune (FicheModal), dans le dessin des autres
 // fiches :
-//   en-tête   — « Projet d'investissement » en surtitre ; le titre ; son pôle ;
-//   faits     — investissement, date de début, localisation, dans un aplat ;
-//   rubriques — description, thématiques, porteurs, points focaux, documents.
+//   en-tête   – « Projet d'investissement » en surtitre ; le titre ; son pôle ;
+//   faits     – investissement, date de début, localisation, dans un aplat ;
+//   rubriques – description, thématiques, porteurs, points focaux, documents.
 
 import { useNaema } from "@/lib/referentiels";
 import { fmtDateLong, fmtFCFA } from "@/lib/format";
@@ -36,7 +36,7 @@ function investissement(p: any): { valeur: string; exact?: string } | null {
   };
 }
 
-// `complet` : faux tant que la fiche n'a que les champs de sa carte — ce qui
+// `complet` : faux tant que la fiche n'a que les champs de sa carte – ce qui
 // manque arrive ensuite, à sa place. Non fourni, il se lit sur la fiche : la
 // fiche entière porte ses porteurs, la carte non. Les référentiels NAEMA
 // viennent du cache partagé (secteurs, branches, activites ne sont plus lus).

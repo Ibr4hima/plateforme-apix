@@ -1,4 +1,4 @@
-// Icône par son nom Material — la police Material Symbols Outlined, la même
+// Icône par son nom Material – la police Material Symbols Outlined, la même
 // que la plateforme web (rendu par ligature : le nom devient le glyphe).
 //
 // SUR iOS, le nom Material est traduit en SF Symbol quand l'app en connaît
@@ -50,7 +50,7 @@ export default function Symbole({ nom, taille = 20, couleur = "#004f91", style }
 }) {
   // La ligature est un texte : sans ces réglages, TalkBack lisait son nom
   // (« check France », « expand more ») et la taille de police du système
-  // l'agrandissait hors de sa case. L'icône est une image, pas un mot — le
+  // l'agrandissait hors de sa case. L'icône est une image, pas un mot – le
   // libellé de l'élément qui la porte suffit
   const materiel = (
     <Text allowFontScaling={false} accessible={false} importantForAccessibility="no" accessibilityElementsHidden

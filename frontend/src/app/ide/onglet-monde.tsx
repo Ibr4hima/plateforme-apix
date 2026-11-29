@@ -99,7 +99,7 @@ function TableauTopPays({ titre, rows, annees, annee, onAnnee, chargement }: {
                     </span>
                     <span style={{ width: 74, fontSize: 11.5, fontWeight: 800, color: "var(--bleu)", textAlign: "right" as const, flexShrink: 0, whiteSpace: "nowrap" as const, fontVariantNumeric: "tabular-nums" }}>{fmtVal(r.valeur)}</span>
                     <span style={{ width: 44, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right" as const, flexShrink: 0 }}>
-                      {total > 0 ? `${(Math.max(0, r.valeur) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "—"}
+                      {total > 0 ? `${(Math.max(0, r.valeur) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "–"}
                     </span>
                     <div style={{ width: "26%", height: 8, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
                       {r.valeur > 0 && <div style={{ height: "100%", width: `${Math.min(100, Math.max(2, r.valeur / max * 100))}%`, borderRadius: 99, background: "var(--bleu-action)", opacity: sen ? 1 : podium ? 0.9 : 0.55 }} />}
@@ -165,7 +165,7 @@ function VueMondeGlobale({ sousType, modeAnnees, anneeMin, anneeMax, anneesSpec,
   const [, borneMax, bornesConnues] = useBornesCnuced(sousType);
 
   // PAR LE CACHE DES DONNÉES, comme le reste de la page. La vue chargeait
-  // avec un état à elle : rien n'était gardé — revenir sur « Monde » repassait
+  // avec un état à elle : rien n'était gardé – revenir sur « Monde » repassait
   // par le squelette, et chaque réglage de période VIDAIT l'écran le temps de
   // la requête. Les données précédentes restent maintenant affichées pendant
   // qu'une nouvelle période charge (`garder`).
@@ -183,8 +183,8 @@ function VueMondeGlobale({ sousType, modeAnnees, anneeMin, anneeMax, anneesSpec,
   const donnees = qGlobal.data ?? null;
   const loading = qGlobal.isPending, erreur = qGlobal.isError;
 
-  // La dernière année de chaque top : celle de sa série — la carte KPI au-dessus
-  // la montre —, dès que la réponse porte sur la période affichée ; d'ici là,
+  // La dernière année de chaque top : celle de sa série – la carte KPI au-dessus
+  // la montre –, dès que la réponse porte sur la période affichée ; d'ici là,
   // la fin de la période, la même en pratique : le top part sans attendre.
   const anneesSeries = useMemo(() => [...new Set([...(donnees?.series?.entrant ?? []), ...(donnees?.series?.sortant ?? [])]
     .map(d => d.annee))].sort((a, b) => a - b), [donnees]);
@@ -204,7 +204,7 @@ function VueMondeGlobale({ sousType, modeAnnees, anneeMin, anneeMax, anneesSpec,
   const anneeTopED = useDebounced(anneeTopE, 250) ?? anneeTopE;
   const anneeTopSD = useDebounced(anneeTopS, 250) ?? anneeTopS;
 
-  // Top d'une année précise (par direction) — chaque année vue reste en cache.
+  // Top d'une année précise (par direction) – chaque année vue reste en cache.
   const urlTop = (annee: number | null) => annee === null ? null
     : `${API}/ide/monde/global?indicateur=${L.ind}&annees=${annee}${code ? `&code=${code}` : ""}`;
   const qTopE = useDonnees<Global>(urlTop(anneeTopED));
@@ -250,10 +250,10 @@ function VueMondeGlobale({ sousType, modeAnnees, anneeMin, anneeMax, anneesSpec,
   };
   const kE = kpiDe(sE), kS = kpiDe(sS);
   // Le 1er pays d'une direction, sa valeur dessous. Tant que la réponse de
-  // son année n'est pas là, la carte tient sa place plutôt que d'écrire « — ».
+  // son année n'est pas là, la carte tient sa place plutôt que d'écrire « – ».
   const premier = (q: typeof qPremierE, sens: "entrant" | "sortant", annee: number | null) => {
     const r = q.data?.tops?.[sens]?.[0];
-    return { annee, val: r?.pays || "—", sous: r ? fmtVal(r.valeur) : "", attente: annee !== null && q.isPending };
+    return { annee, val: r?.pays || "–", sous: r ? fmtVal(r.valeur) : "", attente: annee !== null && q.isPending };
   };
   const cards = [
     { label: L.kpiE, annee: kE.l?.annee ?? null, val: kE.l ? fmtVal(kE.l.valeur) : "N/A", delta: kE.delta, ref: kE.ref, texte: false },
@@ -291,11 +291,11 @@ function VueMondeGlobale({ sousType, modeAnnees, anneeMin, anneeMax, anneesSpec,
         ))}
       </div>
 
-      {/* Totaux mondiaux — un graphe par ligne.
+      {/* Totaux mondiaux – un graphe par ligne.
           Entrants et sortants ne se comparent pas terme a terme ici : ce sont
           deux agregats mondiaux d'ordres de grandeur souvent tres differents,
           chacun sur sa propre echelle. Cote a cote, ils invitaient a une
-          lecture comparee que les axes ne permettent pas — et une serie de
+          lecture comparee que les axes ne permettent pas – et une serie de
           trente-cinq ans en demi-largeur perd ses inflexions. */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14, marginBottom: 20 }}>
         <GrapheCard titre={L.serieE} unite="M$ USD" source="CNUCED" series={seriesE} grapheId={`monde-global-e-${sousType}-${code ?? "monde"}`} hideLegend hideSousTitre
@@ -351,7 +351,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
 
   // La liste des groupements, lue telle quelle dans le cache : recopiée dans
   // un état par un effet, elle arrivait un affichage plus tard. `qGroupements`
-  // dit aussi si elle CHARGE — une liste vide n'est pas une liste en attente.
+  // dit aussi si elle CHARGE – une liste vide n'est pas une liste en attente.
   const qGroupements = useDonnees<{code:string; nom_fr:string; categorie:string}[]>(`${API}/ide/monde/groupements`);
   const groupements = useMemo(() => qGroupements.data ?? [], [qGroupements.data]);
 
@@ -426,7 +426,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
   const continents = groupements.filter(g => g.categorie === 'continent');
   const groupes    = groupements.filter(g => g.categorie === 'groupe');
   const regionsDe  = (cont: string) => groupements.filter(g => g.categorie === cont);
-  // Famille d'un code : « cont » (continents & régions) ou « groupe » — les
+  // Famille d'un code : « cont » (continents & régions) ou « groupe » – les
   // comparaisons restent homogènes, on ne mélange pas les deux familles.
   const familleDe = (code: string) => (groupements.find(x => x.code === code)?.categorie === "groupe" ? "groupe" : "cont");
   const familleActive = grpSelec.length ? familleDe(grpSelec[0]) : null;
@@ -498,7 +498,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
           </div>
           <div style={{ height:1, background:"var(--filet)", marginBottom:18 }}/>
 
-          {/* ── Monde (agrégat mondial) — sélectionné quand rien d'autre ne l'est ── */}
+          {/* ── Monde (agrégat mondial) – sélectionné quand rien d'autre ne l'est ── */}
           {(() => { const mondeSel = grpSelec.length === 0; return (
             <button onClick={()=>setGrpSelec([])}
               style={{ display:"flex", alignItems:"center", gap:9, padding:"7px 10px", borderRadius:8, border:"none", cursor:"pointer", background:mondeSel?"rgb(var(--bleu-rgb) / 0.07)":"transparent", textAlign:"left" as const, width:"100%", marginBottom:10 }}
@@ -512,7 +512,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
           ); })()}
           <div style={{ height:1, background:"var(--filet)", marginBottom:12 }}/>
 
-          {/* Le squelette tant que la liste CHARGE — pas tant qu'elle est vide :
+          {/* Le squelette tant que la liste CHARGE – pas tant qu'elle est vide :
               une liste vide, ou en erreur, le laissait pulser indéfiniment. */}
           {qGroupements.isPending&&<div style={{ padding:"8px 0" }}><SkeletonRows n={8} h={26}/></div>}
           {!qGroupements.isPending&&groupements.length===0&&(
@@ -650,8 +650,8 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
             {(bornesConnues || (modeAnnees==="specifiques"&&anneesSpec.length>0)) && (
             <BadgePeriode>
               {modeAnnees==="specifiques"&&anneesSpec.length>0
-                ? anneesSpec.length===1?`${anneesSpec[0]}`:`${anneesSpec[0]} — ${anneesSpec[anneesSpec.length-1]}`
-                : `${perMin} — ${perMax}`}
+                ? anneesSpec.length===1?`${anneesSpec[0]}`:`${anneesSpec[0]} – ${anneesSpec[anneesSpec.length-1]}`
+                : `${perMin} – ${perMax}`}
             </BadgePeriode>
             )}
           </div>
@@ -676,7 +676,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
           {/* Comparaison de groupements : un graphe par ligne, comme partout
               ailleurs. Deux courbes de zones aux ordres de grandeur tres
               differents ont chacune leur echelle, elles ne se comparaient donc
-              pas terme a terme d'une carte a l'autre — et trente-cinq ans en
+              pas terme a terme d'une carte a l'autre – et trente-cinq ans en
               demi-largeur ecrasent leurs inflexions.
               Les comptages, eux, deviennent des tableaux : un nombre de projets
               se lit et se compare mieux chiffre par chiffre qu'en barres
@@ -697,11 +697,11 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
 
           {modeDetail && !stActif && (
             <div style={{ marginTop:28, display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:14 }}>
-              <GrapheCard titre={`Flux entrant — Top 10 · ${grpAvecCouleur[0]?.abrege ?? ''}`} unite="M$ USD" source="CNUCED" sous_titre="Flux IDE entrant · dernière année" grapheId="hbar" hideSousTitre
+              <GrapheCard titre={`Flux entrant – Top 10 · ${grpAvecCouleur[0]?.abrege ?? ''}`} unite="M$ USD" source="CNUCED" sous_titre="Flux IDE entrant · dernière année" grapheId="hbar" hideSousTitre
                 fullChildren={<HBarChart donnees={donneesDetail}/>}>
                 <HBarChart donnees={donneesDetail} mini/>
               </GrapheCard>
-              <GrapheCard titre={`Ent. vs Sort. — Top 10 · ${grpAvecCouleur[0]?.abrege ?? ''}`} unite="M$ USD" source="CNUCED" sous_titre="Top 10 · net entrant − sortant · bleu au-dessus de zéro, orange en dessous" grapheId="divbar" hideSousTitre
+              <GrapheCard titre={`Ent. vs Sort. – Top 10 · ${grpAvecCouleur[0]?.abrege ?? ''}`} unite="M$ USD" source="CNUCED" sous_titre="Top 10 · net entrant − sortant · bleu au-dessus de zéro, orange en dessous" grapheId="divbar" hideSousTitre
                 fullChildren={<DivergingBars donnees={donneesDetail}/>}>
                 <DivergingBars donnees={donneesDetail} mini/>
               </GrapheCard>

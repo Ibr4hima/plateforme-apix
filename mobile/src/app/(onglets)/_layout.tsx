@@ -1,16 +1,16 @@
-// Barre d'onglets — CHAQUE SYSTÈME LA SIENNE.
+// Barre d'onglets – CHAQUE SYSTÈME LA SIENNE.
 //
 // SUR iOS : la barre d'onglets DU SYSTÈME (UITabBar), plus une imitation.
 // Trois onglets et, tout à droite, la Recherche, avec le rôle d'iOS.
-// Sur iOS 26 elle est en verre Liquid Glass ; elle reste TOUJOURS visible —
+// Sur iOS 26 elle est en verre Liquid Glass ; elle reste TOUJOURS visible –
 // jamais réduite au défilement, jamais cachée par un écran empilé : chaque
 // onglet a sa pile, où s'ouvrent ses écrans. Sur iPad, iPadOS la place en
 // haut de l'écran. Elle porte les SF Symbols, la teinte de l'app et ses
 // libellés en Google Sans, aux tailles d'iOS (10 pt sur iPhone, plus grands
-// sur iPad). Retoucher l'onglet actif ramène en haut et à la racine — le
+// sur iPad). Retoucher l'onglet actif ramène en haut et à la racine – le
 // réflexe iOS, assuré par le système.
 //
-// SUR ANDROID : la barre de navigation de Material 3 — 80 dp, d'un bord à
+// SUR ANDROID : la barre de navigation de Material 3 – 80 dp, d'un bord à
 // l'autre, l'indicateur de 64 × 32 dp derrière l'icône de l'onglet actif, le
 // libellé dessous, l'ondulation au toucher. Elle est dessinée ici : retoucher
 // l'onglet actif remonte l'écran en haut (émission de « tabPress », que
@@ -68,7 +68,7 @@ function OngletsIOS() {
 // ── Android : la barre de navigation de Material 3 ───────────────────────────
 // Aux mesures de Material 3 : 80 dp de haut, d'un bord à l'autre, sur la
 // surface de la barre ; l'icône en 24 dp dans l'indicateur de l'onglet actif
-// — une pilule de 64 × 32 dp au ton de sélection, derrière l'icône seule —,
+// – une pilule de 64 × 32 dp au ton de sélection, derrière l'icône seule –,
 // le libellé dessous ; l'ondulation au toucher. Dessinée ici plutôt que
 // confiée aux onglets natifs de react-native-screens : sur Android, ceux-ci ne
 // savent pas encore remonter la page quand on retouche l'onglet actif.

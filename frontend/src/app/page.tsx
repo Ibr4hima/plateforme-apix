@@ -1,13 +1,13 @@
 "use client";
 
-// L'accueil — l'identité de la plateforme, et le résumé de toutes ses pages.
+// L'accueil – l'identité de la plateforme, et le résumé de toutes ses pages.
 //
 // Il se lit comme l'accueil de l'app (mobile/src/app/(onglets)/(accueil)) :
 // la date du jour en petites capitales, puis « Invest in Senegal » sur une
-// ligne — Senegal dans le dégradé de la marque — et, sur le même axe, les
+// ligne – Senegal dans le dégradé de la marque – et, sur le même axe, les
 // deux entrées principales. Dessous, côte à côte et à la même hauteur : la
 // situation du Sénégal en un chiffre (la vedette), et la colonne du moment
-// — le prochain événement, puis les derniers signaux d'investissement.
+// – le prochain événement, puis les derniers signaux d'investissement.
 // Puis les investissements directs étrangers, sur les deux mêmes colonnes :
 // deux chiffres et le classement de l'Afrique occidentale sous la vedette,
 // ceux de la CEDEAO et de l'UEMOA sous les signaux. Enfin les investissements
@@ -15,7 +15,7 @@
 // investissements, dix lignes de chaque côté.
 //
 // Tout s'écrit sur le fond de la page, comme les autres écrans : ni bandeau
-// ni aplat — les blocs blancs, les mots bleus, l'orange pour « Senegal », et
+// ni aplat – les blocs blancs, les mots bleus, l'orange pour « Senegal », et
 // le seul bloc de couleur est celui de l'agenda.
 
 import Navbar from "@/components/layout/Navbar";
@@ -29,7 +29,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-/** La date du jour, en toutes lettres — « MERCREDI 28 OCTOBRE 2026 ». Lue
+/** La date du jour, en toutes lettres – « MERCREDI 28 OCTOBRE 2026 ». Lue
     côté navigateur seulement : la page est rendue d'avance sur le serveur,
     et une date figée au rendu y resterait fausse le lendemain. Le serveur
     n'en écrit rien ; le navigateur la pose à l'hydratation. */
@@ -78,8 +78,8 @@ export default function HomePage() {
       <Annonces />
 
       {/* ── FOOTER ────────────────────────────────────────────────────────────── */}
-      {/* Une seule ligne basse : l'identité de la DIPE à gauche — le logo de
-          l'APIX, un filet, son nom et celui de l'agence —, les droits à
+      {/* Une seule ligne basse : l'identité de la DIPE à gauche – le logo de
+          l'APIX, un filet, son nom et celui de l'agence –, les droits à
           droite. Le logo tient dans la hauteur du texte : le pied reste bas. */}
       <footer style={{ borderTop: "1px solid var(--bordure)", background: "var(--carte)" }}>
         <div className="acc-cadre" style={{ paddingTop: 16, paddingBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px 40px" }}>
@@ -89,11 +89,11 @@ export default function HomePage() {
             <Image src="/logo_apix.png" alt="APIX Sénégal" width={120} height={68} style={{ height: 38, width: "auto", objectFit: "contain" }} />
             <div style={{ width: 1, height: 34, background: "var(--fond-creux2)" }} />
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--encre)" }}>DIPE — Direction de l&apos;Intelligence et des Perspectives Économiques</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "var(--encre)" }}>DIPE – Direction de l&apos;Intelligence et des Perspectives Économiques</div>
               <div style={{ fontSize: 12, color: "var(--gris-fort)", marginTop: 2 }}>Agence Nationale pour la Promotion des Investissements et des Grands Travaux</div>
             </div>
           </div>
-          <p style={{ color: "var(--gris-fort)", fontSize: 12 }}>© {new Date().getFullYear()} APIX S.A — DIPE. Tous droits réservés.</p>
+          <p style={{ color: "var(--gris-fort)", fontSize: 12 }}>© {new Date().getFullYear()} APIX S.A – DIPE. Tous droits réservés.</p>
         </div>
       </footer>
     </main>

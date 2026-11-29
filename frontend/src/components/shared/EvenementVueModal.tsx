@@ -1,12 +1,12 @@
 "use client";
 
-// Fiche événement — partagée entre la page Événements (publique et admin) et
+// Fiche événement – partagée entre la page Événements (publique et admin) et
 // la recherche globale (⌘K). Bâtie sur la fiche modale commune (FicheModal),
 // dans son nouveau dessin :
-//   en-tête  — le statut et l'édition en surtitre, le nom, puis la date et le
+//   en-tête  – le statut et l'édition en surtitre, le nom, puis la date et le
 //              lieu, ce que l'on cherche d'abord ;
-//   faits    — le rôle de l'APIX, l'organisateur, la récurrence, dans un aplat ;
-//   rubriques — description, thématiques, participants, documents.
+//   faits    – le rôle de l'APIX, l'organisateur, la récurrence, dans un aplat ;
+//   rubriques – description, thématiques, participants, documents.
 
 import { fmtPlageDatesLongue } from "@/lib/format";
 import { computeStatutEvenement } from "@/lib/statuts";
@@ -18,7 +18,7 @@ import { API_BASE } from "@/lib/api";
 export const MOIS = ["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
 const MOIS_LONGS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 
-// Rôles APIX sur les jetons du design system — alignés sur les cards :
+// Rôles APIX sur les jetons du design system – alignés sur les cards :
 // organisation vert, participant orange, partenaire bleu, invité violet,
 // sponsor ambre. (ROLE_PILL conservé pour les imports historiques.)
 export const ROLE_BADGE: Record<string, React.CSSProperties> = {
@@ -50,7 +50,7 @@ const STATUT_BADGE: Record<string, { label: string; ton: string }> = {
 
 // ── Fiche événement ───────────────────────────────────────────────────────────
 // `actions` : boutons du pied (ex. « Modifier » en admin).
-// `complet` : faux tant que la fiche n'a que les champs de sa carte — la
+// `complet` : faux tant que la fiche n'a que les champs de sa carte – la
 // description, les thématiques et les participants arrivent ensuite, à leur
 // place (lignes en attente, puis fondu).
 export default function EvenementVueModal({ ev: e, onClose, actions, complet = true }: {

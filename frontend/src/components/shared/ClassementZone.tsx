@@ -1,6 +1,6 @@
 "use client";
 
-// Le classement d'un groupement dont fait partie le Sénégal — les dix premiers
+// Le classement d'un groupement dont fait partie le Sénégal – les dix premiers
 // pays en flux d'IDE (rang, drapeau, valeur, part, barre), le Sénégal toujours
 // mis en valeur, et la bascule entrants / sortants. Partagé par le tableau de
 // bord et l'accueil. À l'étroit (.classement-zone, dans globals.css), la
@@ -51,7 +51,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
   const fondSen = "rgb(var(--bleu-rgb) / 0.06)";
   // La hauteur de la liste pleine : `top` lignes, celle du Sénégal, et le
   // séparateur qui la précède quand il sort du top. L'attente, le classement
-  // et l'absence de donnée la partagent — la carte ne change pas de taille.
+  // et l'absence de donnée la partagent – la carte ne change pas de taille.
   const hauteurListe = (top + 1) * 34 + top * 2 + 16;
   return (
     <div className="ds-carte classement-zone" style={{ padding: "20px 22px", minWidth: 0, display: "flex", flexDirection: "column", gap: 12, ...(etire ? { flex: "1 1 auto" } : {}) }}>
@@ -122,7 +122,7 @@ export default function TableauZoneSenegal({ titre, nomComplet, tag, rows, charg
                     </span>
                     <span className="ds-donnee" style={{ width: 68, fontSize: 11.5, fontWeight: 800, color: "var(--bleu)", textAlign: "right", flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{fmtMUSD(r.valeur)}</span>
                     <span style={{ width: 40, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right", flexShrink: 0 }}>
-                      {total > 0 ? `${nf(Math.max(0, r.valeur) / total * 100)} %` : "—"}
+                      {total > 0 ? `${nf(Math.max(0, r.valeur) / total * 100)} %` : "–"}
                     </span>
                     <div className="classement-zone-barre" style={{ width: "22%", height: 7, background: "var(--bleu-voile)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
                       {r.valeur > 0 && <div style={{ height: "100%", width: `${Math.min(100, Math.max(2, r.valeur / max * 100))}%`, borderRadius: 99, background: "var(--bleu)", opacity: sen ? 1 : podium ? 0.9 : 0.55 }} />}

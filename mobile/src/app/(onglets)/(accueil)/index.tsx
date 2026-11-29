@@ -1,4 +1,4 @@
-// Accueil — le briefing du jour, pas une vitrine.
+// Accueil – le briefing du jour, pas une vitrine.
 //
 // Sur téléphone, l'écran d'ouverture répond à trois questions, dans l'ordre :
 // où en est l'investissement au Sénégal (chiffre vedette + tendance), qu'est-ce
@@ -8,9 +8,9 @@
 // capitales grises, le bouton jour/nuit sur sa ligne, et dessous le grand
 // titre de 34 pt, « Senegal » dans le dégradé de la marque. Pas de barre de
 // navigation sur cet écran. Chaque système garde ses gestes :
-//   · iOS — le bouton en verre d'iOS 26 (un disque gris avant), et un flou de
+//   · iOS – le bouton en verre d'iOS 26 (un disque gris avant), et un flou de
 //     matériau qui se pose sous la barre d'état dès qu'on fait défiler ;
-//   · Android — le bouton icône tonal de Material 3 et son ondulation, et une
+//   · Android – le bouton icône tonal de Material 3 et son ondulation, et une
 //     bande de la couleur du fond sous la barre d'état : le texte n'y passe
 //     jamais.
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -37,7 +37,7 @@ import { usePrechargement } from "@/lib/prechargement";
 import { coin, ECHELLE, ESPACE, FONTE, RAYON, T, TYPO } from "@/theme";
 import TexteDefilant from "@/components/TexteDefilant";
 
-// ── Prochain événement — le bloc bleu de la page, tappable ───────────────────
+// ── Prochain événement – le bloc bleu de la page, tappable ───────────────────
 // Le toucher ouvre SA fiche, directement : c'est elle qu'on vient chercher,
 // pas la liste de tous les événements (l'Explorer y mène).
 //
@@ -54,7 +54,7 @@ function ProchainEvenement() {
   return (
     <Apparition index={1} cle="accueil-evenement" style={s.blocEvenement}>
       <Text style={s.titreSection} accessibilityRole="header" maxFontSizeMultiplier={ECHELLE.texte}>{enCours ? "En ce moment" : "Événement à venir"}</Text>
-      {/* Un bleu UNI — le bloc de couleur qui ancre la page, sans dégradé ni
+      {/* Un bleu UNI – le bloc de couleur qui ancre la page, sans dégradé ni
           reflet : la couleur de la maison, franche */}
       <Tapable onPress={() => setOuvert(true)} style={s.evenementCoquille}
         accessibilityRole="button" accessibilityLabel={`${ev.nom_event}, ouvrir la fiche`}>
@@ -82,7 +82,7 @@ function ProchainEvenement() {
 
 export default function Accueil() {
   // Le cache des autres modules se remplit en arrière-plan, une fois l'accueil
-  // peint et ses propres requêtes abouties — pour qu'ils soient consultables
+  // peint et ses propres requêtes abouties – pour qu'ils soient consultables
   // hors ligne sans avoir été ouverts une première fois
   usePrechargement();
   const insets = useSafeAreaInsets();
@@ -94,7 +94,7 @@ export default function Accueil() {
   useScrollToTop(defilement);
 
   // Apparence : le système décide par défaut, le bouton lune/soleil tranche
-  // et la préférence est mémorisée d'une session à l'autre — relue par la
+  // et la préférence est mémorisée d'une session à l'autre – relue par la
   // racine avant le premier affichage (app/_layout). appliquerSchema plutôt
   // qu'Appearance.setColorScheme : Android lit le schéma hors de React
   // (lib/apparence) et ce cache doit suivre la bascule
@@ -169,7 +169,7 @@ export default function Accueil() {
       {/* Sur tablette, le contenu se plafonne et se centre : une carte de
           1 000 pt de large aplatit la courbe et rend les lignes illisibles */}
       <View style={cap}>
-        {/* ── La situation — la carte respire sous l'en-tête ── */}
+        {/* ── La situation – la carte respire sous l'en-tête ── */}
         <View style={{ height: ESPACE.m }} />
         <VedetteIde />
 
@@ -193,7 +193,7 @@ export default function Accueil() {
 
 /** Le bouton rond de l'en-tête. iOS 26 et suivants : en verre Liquid Glass,
     comme les commandes du système ; avant iOS 26, un disque gris. Android :
-    le bouton icône tonal de Material 3 — un disque de 40 dp, l'icône en 24 dp,
+    le bouton icône tonal de Material 3 – un disque de 40 dp, l'icône en 24 dp,
     l'ondulation au toucher. */
 const VERRE = IOS && isLiquidGlassAvailable();
 
@@ -241,7 +241,7 @@ const s = creerStyles(() => ({
   voileHaut: { position: "absolute", top: 0, left: 0, right: 0 },
 
   titreLigne: { flexDirection: "row", alignItems: "baseline", marginTop: 6 },
-  // Titres de section affirmés — la hiérarchie se voit avant de se lire
+  // Titres de section affirmés – la hiérarchie se voit avant de se lire
   titreSection: { fontSize: 17, ...FONTE.gras, color: T.encre, letterSpacing: -0.3, marginBottom: ESPACE.s + 2 },
   blocEvenement: { marginTop: ESPACE.l, paddingHorizontal: ESPACE.m },
   evenementCoquille: {

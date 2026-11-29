@@ -6,8 +6,8 @@
  *
  * Une fiche qui s'ouvre sur les seuls champs de sa carte, puis se complète
  * quand la fiche entière arrive (description, thématiques, documents), change
- * de taille sous les yeux du lecteur — et, centrée, se déplace : c'est
- * l'ouverture « saccadée ». Or la fiche est presque toujours déjà là —
+ * de taille sous les yeux du lecteur – et, centrée, se déplace : c'est
+ * l'ouverture « saccadée ». Or la fiche est presque toujours déjà là –
  * demandée dès le survol de la carte.
  * On attend donc qu'elle soit complète, sans jamais faire attendre plus que
  * `delai` : passé ce délai, la fiche s'ouvre sur sa carte, et ce qui manque

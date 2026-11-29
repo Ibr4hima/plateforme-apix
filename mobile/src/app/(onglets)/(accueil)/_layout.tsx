@@ -1,4 +1,4 @@
-// La pile de l'onglet Accueil — l'accueil et les modules qu'il ouvre
+// La pile de l'onglet Accueil – l'accueil et les modules qu'il ouvre
 // (prospects, entreprises, zones, opportunités, accords, événements, fiche
 // pays, lois). Ils s'empilent DANS l'onglet : la barre d'onglets reste
 // visible, chacun a son retour, et retoucher « Accueil » ramène à la racine.

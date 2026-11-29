@@ -3,7 +3,7 @@
 // ── Remplacement d'un KPI depuis sa card ──────────────────────────────────────
 // Icône « échanger » (Material Symbols « cached ») révélée au survol de la
 // card : popover listant les indicateurs non affichés (groupes facultatifs),
-// avec recherche et aperçu de la valeur — un clic remplace le KPI de la card.
+// avec recherche et aperçu de la valeur – un clic remplace le KPI de la card.
 
 import { useEffect, useRef, useState } from "react";
 
@@ -44,7 +44,7 @@ export default function PickerKpi({ items, alignDroite, onPick, onClose }: {
   const ref = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    // Clic extérieur — en ignorant les déclencheurs (bouton « échanger », card
+    // Clic extérieur – en ignorant les déclencheurs (bouton « échanger », card
     // vide) : React délègue ses événements sur document, comme ce listener, si
     // bien que stopPropagation ne peut pas l'en empêcher ; sans cette garde le
     // reclic sur le déclencheur fermerait ici puis rouvrirait au click.

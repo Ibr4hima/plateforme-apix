@@ -1,13 +1,13 @@
 "use client";
 
-// Barre latérale de l'espace d'administration — LA navigation de l'espace.
+// Barre latérale de l'espace d'administration – LA navigation de l'espace.
 // Présente en permanence sur toutes les pages admin : la destination courante
 // est toujours visible, et changer de module ne demande plus d'ouvrir un menu.
 //
 // ── À MÊME LE FOND, COMME DANS E-VOTING ──────────────────────────────────────
 // Ni bandeau, ni colonne peinte : le menu s'écrit sur le fond de la page, comme
-// le titre de l'écran. Seuls les blocs et les tableaux sont blancs — ce qui se
-// lit — et la coquille, elle, se tait. En tête, le logo de l'APIX dans ses
+// le titre de l'écran. Seuls les blocs et les tableaux sont blancs – ce qui se
+// lit – et la coquille, elle, se tait. En tête, le logo de l'APIX dans ses
 // couleurs ; puis les pages, par familles ; au pied, le compte.
 //
 // Une rangée survolée prend un voile d'encre. La page ouverte prend le bleu
@@ -45,7 +45,7 @@ const Ico = ({ nom, taille = 17, rempli = 0 }: {
 const STYLE = `
 .nav-admin { transition: width 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
 
-/* La rangée : l'icône tient dans une case ronde de 24 px — sur la page
+/* La rangée : l'icône tient dans une case ronde de 24 px – sur la page
    ouverte, elle passe dans un rond plein sans décaler le mot. */
 .nav-lien { position: relative; display: flex; align-items: center; gap: 8px;
   padding: 5px 10px; border-radius: 7px; text-decoration: none; border: none;
@@ -191,7 +191,7 @@ export default function Sidebar() {
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{afficheNom}</p>
                 <p style={{ margin: "2px 0 0", fontSize: 11, color: "var(--gris-fort)", lineHeight: 1.25,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {ROLE_LABELS[session.user.role || ""] || session.user.role || "—"}
+                  {ROLE_LABELS[session.user.role || ""] || session.user.role || "–"}
                 </p>
               </div>
             )}

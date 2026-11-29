@@ -1,6 +1,6 @@
-// Opportunités d'investissement — trois lentilles sur le même sujet, en chips
+// Opportunités d'investissement – trois lentilles sur le même sujet, en chips
 // colorées (le pattern des types de zones) : Banque de projets, Potentialités
-// par zone, Avantages & incitations. Chaque chip porte son compteur — la
+// par zone, Avantages & incitations. Chaque chip porte son compteur – la
 // recherche montre immédiatement où se trouvent les résultats.
 //
 // Banque de projets en cartes au gabarit de la plateforme (contour fin, rangée
@@ -29,7 +29,7 @@ import { creerStyles } from "@/lib/apparence";
 import { useTeinte } from "@/lib/couleurs";
 import TexteDefilant from "@/components/TexteDefilant";
 
-// Les trois lentilles — chips colorées comme les types de zones
+// Les trois lentilles – chips colorées comme les types de zones
 const LENTILLES = [
   { cle: "projets",       label: "Banque de projets",       couleur: "bleu" },
   { cle: "potentialites", label: "Potentialités par zone",   couleur: "bleu" },
@@ -53,13 +53,13 @@ const SECTEURS_AVGS = [
 
 
 // Une carte ouverte reste SEULE : les autres quittent la liste. L'écran ne
-// montre alors qu'une chose — le bloc choisi et ce qu'il contient — au lieu
+// montre alors qu'une chose – le bloc choisi et ce qu'il contient – au lieu
 // d'un contenu coincé entre des cartes qui ne servent plus à rien.
 const reduire = <O extends { cle: string }>(liste: readonly O[], choisi: string | null): O[] =>
   choisi ? liste.filter(o => o.cle === choisi) : [...liste];
 
 // Le mouvement : les cartes écartées s'effacent en glissant vers le haut, la
-// carte retenue remonte à leur place. Bref et ferme — on doit sentir qu'elles
+// carte retenue remonte à leur place. Bref et ferme – on doit sentir qu'elles
 // se rangent, pas les regarder voyager.
 const GLISSE = LinearTransition.springify().damping(24).stiffness(320).mass(0.6);
 const ENTREE_CARTE = FadeInUp.duration(180);
@@ -72,7 +72,7 @@ const potTitre = (p: any) => (p.titre || "")
   .replace(/^[Pp]otentialités?\s+(de\s+l['’]|de\s+la\s+|de\s+le\s+|du\s+|de\s+)/i, "")
   .replace(/^(.)/, (_: string, c: string) => c.toUpperCase());
 
-// ── La carte de projet — le gabarit de la plateforme ─────────────────────────
+// ── La carte de projet – le gabarit de la plateforme ─────────────────────────
 function CarteProjet({ p, onPress }: { p: any; onPress: () => void }) {
   return (
     <Tapable onPress={onPress} style={s.carte}>
@@ -82,12 +82,12 @@ function CarteProjet({ p, onPress }: { p: any; onPress: () => void }) {
         <View style={s.faits}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.faitLabel}>RÉGION</Text>
-            <TexteDefilant style={[s.faitVal, !p.region_nom && { color: T.grisClair }]}>{p.region_nom || "—"}</TexteDefilant>
+            <TexteDefilant style={[s.faitVal, !p.region_nom && { color: T.grisClair }]}>{p.region_nom || "–"}</TexteDefilant>
           </View>
           <View style={s.faitSep} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.faitLabel}>DÉPARTEMENT</Text>
-            <TexteDefilant style={[s.faitVal, !p.departement_nom && { color: T.grisClair }]}>{p.departement_nom || "—"}</TexteDefilant>
+            <TexteDefilant style={[s.faitVal, !p.departement_nom && { color: T.grisClair }]}>{p.departement_nom || "–"}</TexteDefilant>
           </View>
         </View>
       </View>
@@ -106,7 +106,7 @@ function CarteCompteur({ couleur, label, valeur, unite, sousLigne, pct, actif, o
       <View style={s.compteurEntete}>
         <View style={[s.compteurPoint, { backgroundColor: couleur }]} />
         {/* Un simple Text : depuis que les cartes tiennent toute la largeur,
-            ces intitulés ne se coupent plus — rien à faire défiler ici */}
+            ces intitulés ne se coupent plus – rien à faire défiler ici */}
         <TexteDefilant style={[s.compteurLabel, { color: couleur }]}>{label.toUpperCase()}</TexteDefilant>
       </View>
       {/* « 126 arrondissements » : sans plancher de rétraction, l'unité
@@ -114,7 +114,7 @@ function CarteCompteur({ couleur, label, valeur, unite, sousLigne, pct, actif, o
           (il porte l'information), l'unité se rétracte et se coupe. */}
       <View style={s.compteurValeurs}>
         <Text style={[s.compteurValeur, { color: valeur > 0 ? T.encre : T.grisClair }]}
-          numberOfLines={1}>{valeur || "—"}</Text>
+          numberOfLines={1}>{valeur || "–"}</Text>
         <TexteDefilant style={s.compteurUnite}>{unite}{valeur > 1 ? "s" : ""}</TexteDefilant>
       </View>
       <View style={s.compteurBarFond}>
@@ -183,7 +183,7 @@ export default function Opportunites() {
   const projets: any[] = useMemo(() => projetsQ.data || [], [projetsQ.data]);
   const pots: any[] = useMemo(() => potsQ.data || [], [potsQ.data]);
   const avgs: any[] = useMemo(() => avgsQ.data || [], [avgsQ.data]);
-  // La recherche, repliée (accents, casse) comme le texte de chaque fiche —
+  // La recherche, repliée (accents, casse) comme le texte de chaque fiche –
   // lui se replie une fois par réponse, pas à chaque frappe
   const requete = plier(q);
   const texteProjets = useMemo(() => projets.map((p: any) => plier(`${p.titre_projet || ""} ${p.porteur_projet || ""}`)), [projets]);
@@ -232,7 +232,7 @@ export default function Opportunites() {
   };
 
   // La requête de la vue en cours, et son état : rien encore (attente ou
-  // hors ligne), en panne — et non « en erreur » : une réponse déjà en cache
+  // hors ligne), en panne – et non « en erreur » : une réponse déjà en cache
   // prime sur l'échec du rafraîchissement, c'est ce qui rend l'écran lisible
   // hors ligne
   const requeteVue = vue === "projets" ? projetsQ : vue === "potentialites" ? potsQ : avgsQ;
@@ -336,7 +336,7 @@ export default function Opportunites() {
             <View style={[{ paddingHorizontal: 16, marginTop: 14 }, cap]}>
               {/* Ouvrir un niveau le laisse SEUL à l'écran, avec son contenu ;
                   les autres s'effacent. Ils restent frères dans la même liste et
-                  gardent leurs clés — c'est la condition pour que Reanimated
+                  gardent leurs clés – c'est la condition pour que Reanimated
                   anime leur sortie au lieu de les faire disparaître d'un coup. */}
               <View style={s.grilleCompteurs}>
                 {reduire(NIVEAUX, niveauSel).map(n => {
@@ -462,7 +462,7 @@ const s = creerStyles(() => ({
   faitLabel: { fontSize: 8.5, ...FONTE.gras, letterSpacing: 1, color: T.gris, marginBottom: 3 },
   faitVal: { fontSize: 12.5, ...FONTE.demi, color: T.encre },
 
-  // Les niveaux territoriaux s'emboîtent — pôle, région, département,
+  // Les niveaux territoriaux s'emboîtent – pôle, région, département,
   // arrondissement : les empiler dit cette hiérarchie, une grille 2×2 la perd
   grilleCompteurs: { gap: 10 },
   compteur: {

@@ -1,6 +1,6 @@
-// La pile de l'onglet Investissements — les Investissements privés, et les
+// La pile de l'onglet Investissements – les Investissements privés, et les
 // Investissements projetés qu'ouvre leur tableau de bord. La barre du système,
-// en titre en ligne — celle d'UIKit sur iOS, celle de Material sur Android.
+// en titre en ligne – celle d'UIKit sur iOS, celle de Material sur Android.
 import { Stack } from "expo-router";
 import { titreListeFdi } from "@/lib/fdi";
 import { ecran, useOptionsPile } from "@/lib/navigation";

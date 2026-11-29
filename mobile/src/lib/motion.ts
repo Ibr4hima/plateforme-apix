@@ -1,4 +1,4 @@
-// Système de motion de l'app — UN seul vocabulaire physique, consommé
+// Système de motion de l'app – UN seul vocabulaire physique, consommé
 // partout. Deux ressorts (l'énergie), trois durées (le tempo), des courbes
 // (les entrées/sorties non physiques, les feuilles). Toute animation de l'app
 // doit puiser ici : c'est ce qui donne l'impression d'un même matériau
@@ -43,7 +43,7 @@ export const DUREE = { courte: 160, moyenne: 300, longue: 480 } as const;
 export const SORTIE = Easing.out(Easing.cubic);
 
 // ── Les feuilles : le mouvement d'une feuille d'iOS ──────────────────────────
-// Un départ franc, une arrivée longue et posée, AUCUN rebond — et une durée
+// Un départ franc, une arrivée longue et posée, AUCUN rebond – et une durée
 // fixe : la feuille met le même temps à venir quelle que soit la fiche.
 const COURBE_FEUILLE = Easing.bezier(0.32, 0.72, 0, 1);
 export const MOUVEMENT_FEUILLE = {

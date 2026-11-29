@@ -10,7 +10,7 @@
 //
 // La capture reste affichée au-dessus du tableau : c'est elle qui fait foi, et
 // chaque case lue se corrige sur place. Le serveur refait son verdict après
-// chaque correction, et le refait encore au moment de verser — une ligne
+// chaque correction, et le refait encore au moment de verser – une ligne
 // illisible ou déjà relevée ne part jamais, quoi que l'écran ait coché.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -117,8 +117,8 @@ const prefixeAffiche = (v: string) => v.replace(FIN_TRONQUEE, "").trim();
 const normaliser = (v: string) => v.normalize("NFKD").replace(/[^\x00-\x7F]/g, "").toLowerCase()
   .replace(/&/g, " and ").replace(FIN_TRONQUEE, "").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 /** Le nom donné correspond-il au texte coupé ? Il peut le prolonger, l'égaler
-    ou le raccourcir — « Aya Gold & Silver » pour « Aya Gold & Silver (… », la
-    parenthèse entamée tombe —, pas en différer ni être coupé lui-même. La
+    ou le raccourcir – « Aya Gold & Silver » pour « Aya Gold & Silver (… », la
+    parenthèse entamée tombe –, pas en différer ni être coupé lui-même. La
     règle du serveur (fdi_captures.accepter_nom), qui la revérifie. */
 const accepte = (brut: string, nom: string) => {
   const p = normaliser(prefixeAffiche(brut)), n = normaliser(nom);
@@ -126,7 +126,7 @@ const accepte = (brut: string, nom: string) => {
 };
 
 // Le raccourci de collage tel qu'il se tape sur la machine : « ⌘V » sur Mac,
-// où Ctrl+V ne colle rien. Lu après l'hydratation — le serveur ne connaît pas
+// où Ctrl+V ne colle rien. Lu après l'hydratation – le serveur ne connaît pas
 // la machine, il écrit « Ctrl+V », et l'écran se corrige sans désaccord.
 const sansAbonnement = () => () => {};
 function useRaccourciColler(): string {
@@ -139,8 +139,8 @@ const aujourdhui = () => {
   return `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}`;
 };
 
-/** Le choix d'une destination : on tape le pays en français ou en anglais —
-    c'est l'écran de fDi qu'on a sous les yeux —, Entrée l'ajoute et le champ
+/** Le choix d'une destination : on tape le pays en français ou en anglais –
+    c'est l'écran de fDi qu'on a sous les yeux –, Entrée l'ajoute et le champ
     reste ouvert pour la suivante ; Échap ou un clic ailleurs le referme. */
 function ChoixDestination({ options, onChoisir, onFermer }: {
   options: PosteDest[]; onChoisir: (p: PosteDest) => void; onFermer: () => void;
@@ -343,7 +343,7 @@ export default function VerserCapture({ base, onVerse }: {
     });
 
   // Un nom complété vaut pour toutes les cases de la page qui portent le même
-  // texte coupé et que personne n'a encore complétées — la société mère de la
+  // texte coupé et que personne n'a encore complétées – la société mère de la
   // même ligne, et les autres lignes du même groupe.
   const propager = (brut: string, nom: string, sauf?: { rang: number; col: string }) =>
     setNoms(n => {
@@ -428,14 +428,14 @@ export default function VerserCapture({ base, onVerse }: {
         : 0;
       const n = d.lignes as number;
       const dest = d.destinations_ajoutees
-        ? ` — ${d.destinations_ajoutees} destination${d.destinations_ajoutees > 1 ? "s" : ""} ajoutée${d.destinations_ajoutees > 1 ? "s" : ""}`
+        ? ` – ${d.destinations_ajoutees} destination${d.destinations_ajoutees > 1 ? "s" : ""} ajoutée${d.destinations_ajoutees > 1 ? "s" : ""}`
           + (d.signaux_deja_completes ? `, dont ${d.signaux_deja_completes} signal${d.signaux_deja_completes > 1 ? "aux" : ""} déjà relevé${d.signaux_deja_completes > 1 ? "s" : ""}` : "")
         : "";
       const retablies = d.retablies
-        ? ` — ${d.retablies} ligne${d.retablies > 1 ? "s" : ""} supprimée${d.retablies > 1 ? "s" : ""} rétablie${d.retablies > 1 ? "s" : ""}`
+        ? ` – ${d.retablies} ligne${d.retablies > 1 ? "s" : ""} supprimée${d.retablies > 1 ? "s" : ""} rétablie${d.retablies > 1 ? "s" : ""}`
         : "";
       const nomsTxt = d.noms_completes
-        ? ` — ${d.noms_completes} nom${d.noms_completes > 1 ? "s" : ""} complété${d.noms_completes > 1 ? "s" : ""}`
+        ? ` – ${d.noms_completes} nom${d.noms_completes > 1 ? "s" : ""} complété${d.noms_completes > 1 ? "s" : ""}`
           + (d.lignes_renommees ? ` (${d.lignes_renommees} ligne${d.lignes_renommees > 1 ? "s" : ""} complétée${d.lignes_renommees > 1 ? "s" : ""} dans toute la base)` : "")
         : "";
       if (n === 0) {
@@ -448,8 +448,8 @@ export default function VerserCapture({ base, onVerse }: {
         + (sen ? `, dont ${sen} au relevé du Sénégal` : "")
         + retablies
         + nomsTxt
-        + (d.a_arbitrer ? ` — ${d.a_arbitrer} entreprise${d.a_arbitrer > 1 ? "s" : ""} au nom tronqué à arbitrer` : "")
-        + (d.non_rattaches ? ` — ${d.non_rattaches} case${d.non_rattaches > 1 ? "s" : ""} non rattachée${d.non_rattaches > 1 ? "s" : ""} à reprendre dans la fiche de la ligne` : "")
+        + (d.a_arbitrer ? ` – ${d.a_arbitrer} entreprise${d.a_arbitrer > 1 ? "s" : ""} au nom tronqué à arbitrer` : "")
+        + (d.non_rattaches ? ` – ${d.non_rattaches} case${d.non_rattaches > 1 ? "s" : ""} non rattachée${d.non_rattaches > 1 ? "s" : ""} à reprendre dans la fiche de la ligne` : "")
         + `. Collez la page ${deuxChiffres(d.serie.suivante)}.`);
       setSerie(d.serie); setPage(d.serie.suivante);
       setImage(null); setLignes([]); setAnalyse(null); setChoix({}); setNoms({}); setAjouts({}); setEtat("attente");
@@ -483,7 +483,7 @@ export default function VerserCapture({ base, onVerse }: {
 
       <p style={{ fontSize: 12.5, color: "var(--gris-fort)", lineHeight: 1.65, margin: "0 0 14px", maxWidth: 860 }}>
         Dans fDi, ouvrir {LISTE[base]}, triée par date, la plus récente en tête. Capturer une page
-        entière — ses quinze lignes et toutes ses colonnes — puis la coller ici. La plateforme la lit,
+        entière – ses quinze lignes et toutes ses colonnes – puis la coller ici. La plateforme la lit,
         la compare au relevé et ne propose que ce qui manque ; on continue page après page jusqu&apos;à
         ce qu&apos;elle annonce que tout est déjà relevé.
       </p>
@@ -561,7 +561,7 @@ export default function VerserCapture({ base, onVerse }: {
       {etat === "lecture" && (
         <p role="status" style={{ fontSize: 13, color: "var(--gris-fort)", margin: "4px 0 0" }}>
           Lecture de la capture… {chrono > 0 ? `${chrono} s` : ""}
-          <span style={{ color: "var(--gris)" }}> — une page de quinze lignes se lit en une vingtaine de secondes.</span>
+          <span style={{ color: "var(--gris)" }}> – une page de quinze lignes se lit en une vingtaine de secondes.</span>
         </p>
       )}
 
@@ -655,14 +655,14 @@ export default function VerserCapture({ base, onVerse }: {
                   const notes = [
                     ...(v.statut === "deja" && v.trouvee ? [`Déjà relevée : ${v.trouvee.lot}, rang ${v.trouvee.ligne}.`] : []),
                     // Une ligne supprimée à la main ne revient pas d'elle-même :
-                    // cochée, elle est rétablie — jamais versée une seconde fois.
+                    // cochée, elle est rétablie – jamais versée une seconde fois.
                     ...(v.statut === "supprimee" ? [`Supprimée à la main${v.supprimee?.le ? ` le ${v.supprimee.le}` : ""} : elle n'est pas reversée. La cocher la rétablit telle qu'elle était, si la suppression était une erreur.`] : []),
-                    ...(v.statut === "ressemble" && v.trouvee ? [`Ressemble à ${v.trouvee.lot}, rang ${v.trouvee.ligne} — ${v.ecarts.map(e => e.message).join(" ")}`] : []),
+                    ...(v.statut === "ressemble" && v.trouvee ? [`Ressemble à ${v.trouvee.lot}, rang ${v.trouvee.ligne} – ${v.ecarts.map(e => e.message).join(" ")}`] : []),
                     ...v.problemes.map(p => p.message),
                     ...(v.senegal && !connue ? ["Ira au relevé du Sénégal, pas à celui de l'Afrique."] : []),
                   ];
                   // Les noms coupés encore à compléter, et ce que la base en
-                  // connaît déjà — une seule fois quand société mère et
+                  // connaît déjà – une seule fois quand société mère et
                   // entreprise portent le même texte.
                   const suggestions = !nomsActifs(v) ? [] : COLONNES_NOMS
                     .filter(col => estTronque(l.cases[col]) && !nomValide(l, col) && (v.connus?.[col]?.length ?? 0) > 0)
@@ -683,7 +683,7 @@ export default function VerserCapture({ base, onVerse }: {
                         const p = parCase.get(c);
                         const brut = l.cases[c] ?? "";
                         // Un nom se complète sur une ligne qui sera versée, ou déjà
-                        // relevée — il ira alors à la ligne en base. Sur une ligne
+                        // relevée – il ira alors à la ligne en base. Sur une ligne
                         // écartée, l'orange inviterait à un geste sans effet.
                         const estNom = (COLONNES_NOMS as readonly string[]).includes(c);
                         const coupe = nomsActifs(v) && estNom && estTronque(brut);
@@ -698,7 +698,7 @@ export default function VerserCapture({ base, onVerse }: {
                           <td key={c} style={{ padding: "3px 4px", borderTop: "1px solid var(--filet)", background: fond }}
                             title={p?.message ?? (c === "destination" && cachee
                               ? "La destination africaine est cachée chez fDi : l'ajouter sous la ligne" : coupe
-                              ? complete ? `Texte de fDi : « ${brut} » — nom complété` : "Nom coupé par fDi : cliquer pour le compléter"
+                              ? complete ? `Texte de fDi : « ${brut} » – nom complété` : "Nom coupé par fDi : cliquer pour le compléter"
                               : undefined)}>
                             <input value={saisi ?? brut} disabled={etat === "envoi"}
                               onChange={e => {
@@ -706,7 +706,7 @@ export default function VerserCapture({ base, onVerse }: {
                                 else corriger(l.rang, c, e.target.value);
                               }}
                               onKeyDown={e => {
-                                // Entrée confirme le nom tel qu'il est — y compris
+                                // Entrée confirme le nom tel qu'il est – y compris
                                 // la seule partie visible, quand on la juge suffisante.
                                 if (coupe && e.key === "Enter") {
                                   e.preventDefault();
@@ -849,7 +849,7 @@ export default function VerserCapture({ base, onVerse }: {
               style={{ ...btnPrincipal(true), opacity: etat === "envoi" || (aVerser.length === 0 && aCompleterDeja.length === 0) || aRevoir ? 0.5 : 1 }}>
               {etat === "envoi" ? "Versement…"
                 : nouvelles > 0
-                  ? `Verser ${nouvelles} ligne${nouvelles > 1 ? "s" : ""} — page ${deuxChiffres(page)}`
+                  ? `Verser ${nouvelles} ligne${nouvelles > 1 ? "s" : ""} – page ${deuxChiffres(page)}`
                     + (aRetablir ? ` · rétablir ${aRetablir}` : "")
                     + (aCompleterDeja.length ? ` · compléter ${aCompleterDeja.length} ${unite(aCompleterDeja.length)}` : "")
                 : aRetablir > 0

@@ -1,15 +1,15 @@
-// Investissements privés — repensé sur la grammaire des Échanges
+// Investissements privés – repensé sur la grammaire des Échanges
 // commerciaux : la barre du système (EnTetePage), trois familles en pastilles
 // (Investissements Directs Étrangers · Investissements projetés ·
 // Investissements nationaux), puis des SECTIONS vedettes empilées.
 //
-// L'onglet IDE se lit en trois sections — Flux & Stocks, Greenfield,
-// Fusion & Acquisition — chacune une carte vedette à curseur d'années.
+// L'onglet IDE se lit en trois sections – Flux & Stocks, Greenfield,
+// Fusion & Acquisition – chacune une carte vedette à curseur d'années.
 // L'analyse comparative a quitté l'app : un pays, une lecture au pouce.
 //
 // LES INVESTISSEMENTS PROJETÉS ONT LEUR PROPRE ONGLET, au même rang que les
-// deux autres. L'IDE dit ce que la CNUCED mesure — l'argent ENTRÉ ; les
-// projetés, ce que fDi Markets relève — les projets ANNONCÉS et les
+// deux autres. L'IDE dit ce que la CNUCED mesure – l'argent ENTRÉ ; les
+// projetés, ce que fDi Markets relève – les projets ANNONCÉS et les
 // intentions. Les deux ne se contredisent pas : ils regardent deux moments de
 // la même décision. L'onglet est un tableau de bord en trois sections, qui
 // mène aux listes et aux fiches (components/fdi/TableauProjetes).
@@ -46,7 +46,7 @@ export default function IdeEcran() {
   const cap = useCap();
   const [onglet, setOnglet] = useState("ide");
   const [sourceOuverte, setSourceOuverte] = useState(false);
-  // Le pays lu par les Investissements projetés — le Sénégal par défaut
+  // Le pays lu par les Investissements projetés – le Sénégal par défaut
   const [paysFdi, setPaysFdi] = useState(PAYS_REFERENCE);
   const projetes = onglet === "projetes";
   // Les pays proposés : ceux dont le relevé fDi est complet. La liste n'est
@@ -74,14 +74,14 @@ export default function IdeEcran() {
     id: i, nom: p.nom, code_iso3: p.code_iso3, continent: p.continent, region_geo: p.region_geo,
   })), [paysDispo]);
 
-  // Le référentiel de la cascade BDEF — les Investissements nationaux
+  // Le référentiel de la cascade BDEF – les Investissements nationaux
   const { data: refsBdef } = useQuery({
     queryKey: ["bdef-secteurs"], queryFn: () => getJson<any>("/bdef/secteurs"), staleTime: Infinity,
   });
 
-  // La source de lecture — un pays par défaut, le Sénégal
+  // La source de lecture – un pays par défaut, le Sénégal
   const [source, setSource] = useState<SourceIde>({ type: "pays", nom: "Sénégal" });
-  // La vue des Investissements nationaux — le global des secteurs par défaut
+  // La vue des Investissements nationaux – le global des secteurs par défaut
   const [selNat, setSelNat] = useState<SelNational>({ niveau: "global", cible_id: null, libelle: "Global des secteurs" });
   // Flux & Stocks n'existe pas en vue Secteurs (règle du site)
   const secteurVue = source.type === "secteur";
@@ -95,7 +95,7 @@ export default function IdeEcran() {
         vue restent sous le pouce, même au bas d'une page de trois sections.
         AUCUNE VUE AUTOUR DE LA LISTE : retoucher l'onglet remonte, sur iOS,
         la liste que le système trouve en suivant le premier enfant de
-        l'écran — elle doit être là, comme sur l'Accueil. */}
+        l'écran – elle doit être là, comme sur l'Accueil. */}
       <EnTetePage titre="Investissements privés" titreCourt="Investissements" bouton={boutonHero} />
       <ScrollView ref={defilement} style={{ flex: 1, backgroundColor: T.fond }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[{ paddingBottom: margeBas }, cap]}>
 
@@ -140,8 +140,8 @@ export default function IdeEcran() {
       <SourceNationalSheet refs={refsBdef} sel={selNat}
         onChoisir={setSelNat} onClose={() => setSourceOuverte(false)} />
     ) : projetes ? (
-      // Au tableau de bord, la maille est le PAYS : les trois questions —
-      // ce qu'il reçoit, qui le vise, qui y est venu — se posent à un pays
+      // Au tableau de bord, la maille est le PAYS : les trois questions –
+      // ce qu'il reçoit, qui le vise, qui y est venu – se posent à un pays
       <DestinationSheet pays={destinations?.pays ?? []} regionsPermises={false}
         valeur={{ echelle: "pays", pays: paysFdi, region: null }}
         onChoisir={d => setPaysFdi(d.pays)} onClose={() => setSourceOuverte(false)} />

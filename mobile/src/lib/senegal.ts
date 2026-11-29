@@ -1,8 +1,8 @@
-// Fond de carte du Sénégal — source unique pour toutes les vues cartographiques
+// Fond de carte du Sénégal – source unique pour toutes les vues cartographiques
 // de l'app : le même topojson que la vue territoriale du site (14 régions,
 // propriété `name`), embarqué dans l'app, aucune requête.
 //
-// cheminSeul(nom) : la région normalisée dans son propre carré unité — les
+// cheminSeul(nom) : la région normalisée dans son propre carré unité – les
 // silhouettes en tuile des pôles et des régions.
 // Décodage topojson et chemins Skia sont mémorisés au niveau du module : le
 // travail n'est fait qu'une fois par région, quel que soit le nombre de vues.

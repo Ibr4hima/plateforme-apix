@@ -1,6 +1,6 @@
 "use client";
 
-// Fiche Pays — page complète au format du rapport d'analyse : bandeau
+// Fiche Pays – page complète au format du rapport d'analyse : bandeau
 // exécutif avec les deux sélecteurs de pays intégrés (on change les pays
 // sans quitter la page), indicateurs comparés, contexte relationnel et
 // échanges bilatéraux. Remplace l'ancienne fiche en modal.
@@ -73,22 +73,22 @@ type Cellule = { valeur: number | null; annee?: number } | null;
 /** Les indicateurs dont on n'affiche pas l'année : ils ne varient pas. */
 const SANS_ANNEE = new Set(["superficie"]);
 
-/** Les indicateurs que la Fiche Pays n'affiche pas — ils restent sur la page
+/** Les indicateurs que la Fiche Pays n'affiche pas – ils restent sur la page
     Statistiques. La croissance du PIB est un taux d'une seule année, qui
     varie du simple au triple d'un millésime à l'autre (Mali 2020 : −1,2 %,
     2021 : +3,1 %) : placée à côté de grandeurs de stock, elle comparait deux
     conjonctures plutôt que deux pays. */
 const EXCLUS_FICHE = new Set(["croissance_pib"]);
 
-/** LE TABLEAU COMPARATIF — deux pays, ligne à ligne.
+/** LE TABLEAU COMPARATIF – deux pays, ligne à ligne.
 
     IL NE DONNAIT QUE DEUX NOMBRES PAR LIGNE, et c'était au lecteur de faire la
     comparaison : 18,2 M hab. contre 68,4 M hab., 1,6 Md $ contre 43 Md $. Or la
     question qu'on pose à une fiche comparative n'est pas seulement
     « combien », c'est « qui mène, et de combien ». Chaque ligne porte donc :
 
-      · LES DEUX VALEURS, chacune dans la teinte de son pays — bleu à gauche,
-        orange à droite, comme les sélecteurs du bandeau —, celle qui mène en
+      · LES DEUX VALEURS, chacune dans la teinte de son pays – bleu à gauche,
+        orange à droite, comme les sélecteurs du bandeau –, celle qui mène en
         gras et teintée ;
       · UNE BARRE EN PAPILLON qui part du centre vers chaque pays : la plus
         longue est celle du plus grand, et l'écart se voit avant de se lire.
@@ -104,7 +104,7 @@ const EXCLUS_FICHE = new Set(["croissance_pib"]);
     d'indicateurs : un indicateur ajouté demain la suit sans qu'on y touche.
 
     LE VERT ET LE ROUGE DISPARAISSENT. L'ancienne version colorait en vert la
-    plus grande population et en ROUGE les plus fortes importations — un
+    plus grande population et en ROUGE les plus fortes importations – un
     jugement de valeur que le tableau n'a pas à porter : importer n'est pas une
     faute, et un comité lit d'abord qui est devant. La teinte dit maintenant QUI,
     pas si c'est bien. */
@@ -121,8 +121,8 @@ function TableauComparatif({ cols, cats, parCat, getCell }: {
       {/* LA LIGNE SE DÉCRIT PAR ZONES NOMMÉES, et non par numéros de colonne :
           c'est ce qui lui permet de se replier sur deux étages en petit écran
           sans toucher au balisage. Sur un téléphone, le libellé monte au-
-          dessus, les deux valeurs se partagent la largeur, et la barre — qui
-          ne tiendrait plus lisiblement — s'efface. */}
+          dessus, les deux valeurs se partagent la largeur, et la barre – qui
+          ne tiendrait plus lisiblement – s'efface. */}
       <style>{`
         .fp-ligne { display: grid; align-items: center; column-gap: 18px;
           grid-template-columns: minmax(170px, 1.2fr) minmax(96px, 0.7fr) minmax(170px, 1.1fr) minmax(96px, 0.7fr);
@@ -140,7 +140,7 @@ function TableauComparatif({ cols, cats, parCat, getCell }: {
       `}</style>
 
       {/* EN-TÊTE : les deux pays sur les colonnes de leurs valeurs, chacun dans
-          sa teinte — la même que ses barres et que son sélecteur. */}
+          sa teinte – la même que ses barres et que son sélecteur. */}
       <div className="fp-ligne fp-entete" style={{ padding: "0 12px 12px", borderBottom: "2px solid var(--bleu-voile)" }}>
         <span className="fp-lib" style={{ fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)",
           textTransform: "uppercase", letterSpacing: "0.08em" }}>Indicateur</span>
@@ -209,7 +209,7 @@ function TableauComparatif({ cols, cats, parCat, getCell }: {
                   {valeur(va, ca, 0)}
                   {/* LE PAPILLON : deux barres qui partent du centre, chacune
                       mesurée au plus grand des deux. Rien quand la ligne ne
-                      s'y prête pas — la place reste, pour que les colonnes ne
+                      s'y prête pas – la place reste, pour que les colonnes ne
                       bougent pas d'une ligne à l'autre. */}
                   <span className="fp-barre" style={{ alignItems: "center", gap: 3, height: 10 }}>
                     {comparable && [va, vb].map((v, i) => (
@@ -239,13 +239,13 @@ const pct1 = (v: number) => `${(v * 100).toLocaleString("fr-FR", { minimumFracti
 
 const RESSOURCES_VISIBLES = 6;
 
-/** CE QU'UN PAYS VEND À L'AUTRE — une colonne par sens.
+/** CE QU'UN PAYS VEND À L'AUTRE – une colonne par sens.
 
     LA BARRE EST LINÉAIRE, en part du total du sens. L'ancienne version la
     tirait à la racine carrée du premier poste : un produit qui pesait 4 % de
     l'échange s'y dessinait au cinquième de la largeur, et l'œil lisait un
     poids que le chiffre démentait. Ici la longueur EST la part affichée.
-    Rien sous la barre : produit, montant, part — la ligne se lit d'un coup. */
+    Rien sous la barre : produit, montant, part – la ligne se lit d'un coup. */
 function ColonneRessources({ de, vers, col, total, res }: {
   de: any; vers: any; col: string; total: number; res: any[];
 }) {
@@ -292,7 +292,7 @@ function ColonneRessources({ de, vers, col, total, res }: {
   );
 }
 
-/** LES ÉCHANGES BILATÉRAUX — trois temps, du plus synthétique au plus fin.
+/** LES ÉCHANGES BILATÉRAUX – trois temps, du plus synthétique au plus fin.
 
     1. LE FACE-À-FACE. Les deux sens en vis-à-vis, chacun dans la teinte de
        son pays, et la balance AU MILIEU, là où elle se lit comme le solde des
@@ -353,7 +353,7 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
           padding: "12px 20px", borderRadius: 8, minWidth: 190,
           // NEUTRE, comme l'encadré de définition des signaux : fond gris
           // clair, filet discret. La teinte reste au MONTANT et au pays qui
-          // en profite — c'est là qu'elle dit quelque chose ; un cadre bleu
+          // en profite – c'est là qu'elle dit quelque chose ; un cadre bleu
           // autour d'un solde orange mêlait deux pays dans la même carte.
           background: "var(--carte-douce)", border: "1px solid var(--bordure)" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)",
@@ -375,7 +375,7 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
         <Sens de={b} vers={a} col={ORANGE} val={ba} dep={bilat.b_vers_a_dependance} droite />
       </div>
 
-      {/* 2 · Trajectoire — seulement si l'on a au moins deux années */}
+      {/* 2 · Trajectoire – seulement si l'on a au moins deux années */}
       {serie.length >= 2 && (
         <>
           <Rubrique Icone={TrendingUp} titre="Évolution annuelle">
@@ -453,7 +453,7 @@ function SelectPays({ valeur, pays, exclure, onChange }: {
   );
 }
 
-/** Le libellé d'un accord : « TBI · Sénégal × France » — le type, puis les
+/** Le libellé d'un accord : « TBI · Sénégal × France » – le type, puis les
     parties dans l'ordre de la fiche ; un accord international garde son titre. */
 type AccordLie = { id: number; titre?: string | null; reference?: string | null; type_accord?: string | null; date_signature?: string | null };
 const estTbi = (ac: AccordLie) => (ac.type_accord || "tbi") === "tbi";
@@ -467,7 +467,7 @@ const titreAccord = (ac: AccordLie) => {
  *  ILS TIENNENT SUR UNE LIGNE, TOUJOURS. Ils arrivent après les sélecteurs
  *  (c'est une autre requête), un bouton bordé par accord : dès qu'un duo en
  *  comptait plus de deux ou trois, ils passaient sur deux, trois lignes, le
- *  bandeau grandissait d'autant et toute la fiche — indicateurs, tableau —
+ *  bandeau grandissait d'autant et toute la fiche – indicateurs, tableau –
  *  descendait sous les yeux du lecteur. Les deux premiers s'affichent, un nom
  *  trop long se coupe proprement, et le reste se déplie sous « +N ». Au clic,
  *  la fiche de l'accord, comme sur la page Accords. */
@@ -570,8 +570,8 @@ function ContenuFichePays() {
   const ideFlux = ids ? (qIdeFlux.data ?? (qIdeFlux.isError ? {} : null)) : null;
   // LE STOCK À CÔTÉ DU FLUX. Le service savait le rendre depuis toujours
   // (`?indicateur=stock`), rien ne le demandait. Or les deux ne disent pas la
-  // même chose : le flux est ce qui est entré CETTE ANNÉE — il peut être
-  // négatif, et varie du simple au décuple d'un millésime à l'autre —, le
+  // même chose : le flux est ce qui est entré CETTE ANNÉE – il peut être
+  // négatif, et varie du simple au décuple d'un millésime à l'autre –, le
   // stock est tout ce qui a été accumulé. Comparer deux pays sur le seul flux,
   // c'est comparer deux années ; sur le stock, deux histoires.
   const qIdeStock = useDonnees<any>(ids ? `${API}/statistiques/ide_flux?pays=${ids.join(",")}&indicateur=stock` : null, { garder: true });
@@ -579,13 +579,13 @@ function ContenuFichePays() {
   const qBilat = useDonnees<any>(ids ? `${API}/statistiques/commerce/bilateral?pays_a=${ids[0]}&pays_b=${ids[1]}` : null, { garder: true });
   const bilat = ids ? qBilat.data ?? null : null;
   const autreId = ids && senId !== null && ids.includes(senId) ? ids.find(i => i !== senId) ?? null : null;
-  // fDi Markets : seulement pour une fiche « Sénégal × X » — voir fdi-senegal.
+  // fDi Markets : seulement pour une fiche « Sénégal × X » – voir fdi-senegal.
   const qFdi = useDonnees<any>(autreId != null ? `${API}/fdi/public/fiche-pays?partenaire_id=${autreId}` : null, { garder: true });
   const fdi = autreId != null ? qFdi.data ?? null : null;
 
   const cols = data?.pays || [];
-  // L'IDE OUVRE LE TABLEAU. C'est la matière de la plateforme — une agence de
-  // promotion des investissements compare d'abord ce que deux pays attirent —,
+  // L'IDE OUVRE LE TABLEAU. C'est la matière de la plateforme – une agence de
+  // promotion des investissements compare d'abord ce que deux pays attirent –,
   // et il fermait la liste, sous la superficie et la balance des services.
   const inds: Indicateur[] = [
     ...IDE_LIGNES,
@@ -608,31 +608,31 @@ function ContenuFichePays() {
   const totalBilat = (bilat?.a_vers_b || 0) + (bilat?.b_vers_a || 0);
   const periodeBilat = bilat?.annee_min ? `${bilat.annee_min}–${bilat.annee_max}` : "";
 
-  // TROIS KPI TIRÉS DE FDI MARKETS — les projets et les signaux du partenaire,
+  // TROIS KPI TIRÉS DE FDI MARKETS – les projets et les signaux du partenaire,
   // les mêmes que les tableaux juste en dessous : chaque chiffre du haut se
   // retrouve ligne à ligne dans la section. Hors d'une fiche « Sénégal × X », il n'y a
   // pas de relevé à lire, et la carte le dit au lieu d'afficher un zéro.
   const projetsFdi: any[] = fdi?.projets || [];
   const somme = (cle: string) => projetsFdi.reduce((t, p) => t + (p[cle] ?? 0), 0);
   const capexFdi = somme("capex_musd"), emploisFdi = somme("emplois");
-  // `null` : la valeur arrive — la carte montre alors une attente à sa place.
-  // Elle affichait « … » ou « — », deux textes provisoires que la valeur
+  // `null` : la valeur arrive – la carte montre alors une attente à sa place.
+  // Elle affichait « … » ou « – », deux textes provisoires que la valeur
   // remplaçait ensuite.
-  const attente: string | null = autreId === null || qFdi.isError ? "—" : null;
+  const attente: string | null = autreId === null || qFdi.isError ? "–" : null;
   const kpis = [
     { l: "Mont. des investissements",
-      txt: fdi ? (capexFdi > 0 ? fmtUSD(capexFdi * 1e6) : "—") : attente,
+      txt: fdi ? (capexFdi > 0 ? fmtUSD(capexFdi * 1e6) : "–") : attente,
       note: autreId !== null ? `${nomDe(autreId)} → Sénégal` : "réservé aux fiches incluant le Sénégal" },
     // Les accords ont quitté les KPI pour le bandeau (une pastille par accord).
     { l: "Signaux d'investissement",
-      txt: fdi ? (fdi.signaux?.length ? `${fdi.signaux.length.toLocaleString("fr-FR")}*` : "—") : attente,
+      txt: fdi ? (fdi.signaux?.length ? `${fdi.signaux.length.toLocaleString("fr-FR")}*` : "–") : attente,
       note: autreId !== null ? "* vers l'Afrique, l'Af. de l'ouest ou le Sénégal" : "réservé aux fiches incluant le Sénégal" },
     { l: "Emplois créés",
-      txt: fdi ? (emploisFdi > 0 ? Math.round(emploisFdi).toLocaleString("fr-FR") : "—") : attente,
+      txt: fdi ? (emploisFdi > 0 ? Math.round(emploisFdi).toLocaleString("fr-FR") : "–") : attente,
       // La même portée que le montant : les projets du partenaire au Sénégal.
       // La note « * Estimation du fDi Markets » est retirée, à la demande.
       note: autreId !== null ? `${nomDe(autreId)} → Sénégal` : "réservé aux fiches incluant le Sénégal" },
-    { l: "Échanges bilatéraux", txt: bilat ? (totalBilat > 0 ? fmtUSD(totalBilat) : "—") : qBilat.isError ? "—" : null,
+    { l: "Échanges bilatéraux", txt: bilat ? (totalBilat > 0 ? fmtUSD(totalBilat) : "–") : qBilat.isError ? "–" : null,
       note: periodeBilat ? `cumul ${periodeBilat}` : "cumul des flux connus" },
   ];
 
@@ -672,7 +672,7 @@ function ContenuFichePays() {
       {/* LE CORPS A LA LARGEUR DU BANDEAU, celle du tableau de bord (1 240 px).
           Il n'en avait que 1 040 : la page s'arrêtait à 1 120, et le
           préflight compte le rembourrage DANS la largeur maximale
-          (border-box) — le bandeau, lui, le porte sur un conteneur extérieur.
+          (border-box) – le bandeau, lui, le porte sur un conteneur extérieur.
           Le corps perdait ainsi 40 px de chaque côté sur son propre en-tête.
           En content-box, la marge s'ajoute à la largeur maximale comme dans
           le bandeau, et les deux bords tombent au pixel l'un sous l'autre. */}
@@ -726,7 +726,7 @@ function ContenuFichePays() {
         {/* ── Pied méthodologique ── */}
         <div style={{ marginTop: 22, padding: "14px 4px 0", borderTop: "1px solid var(--bleu-voile)", display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <p style={{ fontSize: 10.5, color: "var(--gris)", margin: 0, lineHeight: 1.6, maxWidth: 760 }}>
-            APIX S.A — DIPE, Direction de l&apos;Intelligence et des Perspectives Économiques.
+            APIX S.A – DIPE, Direction de l&apos;Intelligence et des Perspectives Économiques.
           </p>
           <p style={{ fontSize: 10.5, color: "var(--gris)", margin: 0, whiteSpace: "nowrap" }}>
             Mise à jour le {new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
@@ -742,7 +742,7 @@ function ContenuFichePays() {
 
 /** La page avant ses données : le bandeau, la place des sélecteurs, quatre
     indicateurs et le tableau. C'est ce que le site sert au chargement direct
-    (la fiche lit son duo dans l'adresse, elle ne se prérend donc pas) — il
+    (la fiche lit son duo dans l'adresse, elle ne se prérend donc pas) – il
     servait une page VIDE, et tout apparaissait d'un bloc. */
 function AttenteFichePays() {
   return (

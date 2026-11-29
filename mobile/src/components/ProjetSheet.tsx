@@ -1,7 +1,7 @@
-// Fiche projet — éditoriale, comme les autres fiches : identité (titre en
+// Fiche projet – éditoriale, comme les autres fiches : identité (titre en
 // grand, une ligne de méta territoriale pôle · région · département), une
-// rangée de faits Investissement | Début sous filets — les deux chiffres
-// qu'on vient chercher — puis des sections plates : description, thématiques
+// rangée de faits Investissement | Début sous filets – les deux chiffres
+// qu'on vient chercher – puis des sections plates : description, thématiques
 // NAEMA, porteurs et points focaux (téléphones et emails TAPPABLES : le
 // téléphone sait appeler), documents.
 import { StyleSheet, Text, View } from "react-native";
@@ -21,8 +21,8 @@ const DEVISE_SYM: Record<string, string> = { XOF: "FCFA", USD: "$", EUR: "€", 
 const devSym = (code?: string, sym?: string) => sym || (code ? DEVISE_SYM[code] || code : "");
 
 // Montant d'investissement : valeur unique ou intervalle, à l'échelle de sa
-// devise — « 45 Md FCFA », « 200 — 600 M FCFA ». Écrit en entier
-// (« 200 000 000 — 600 000 000 FCFA »), il ne tenait pas dans sa case et se
+// devise – « 45 Md FCFA », « 200 – 600 M FCFA ». Écrit en entier
+// (« 200 000 000 – 600 000 000 FCFA »), il ne tenait pas dans sa case et se
 // coupait au milieu du second montant.
 export function fmtInvest(p: any): string | null {
   const sym = devSym(p.devise_code, p.devise_symbole);
@@ -44,7 +44,7 @@ function Section({ titre, liste, children }: { titre: string; liste?: boolean; c
   return <View><EnTeteSection titre={titre} />{liste ? children : <Bloc>{children}</Bloc>}</View>;
 }
 
-// Carte contact (porteur ou point focal) — partagée avec la fiche prospect.
+// Carte contact (porteur ou point focal) – partagée avec la fiche prospect.
 // Un groupe par personne, comme une fiche Contacts : le nom, puis chaque
 // numéro et chaque adresse sur sa ligne, d'un toucher
 export function CarteContact({ nom, sous, telephones, mails }: { nom: string; sous?: string | null; telephones: string[]; mails: string[] }) {
@@ -86,7 +86,7 @@ export default function ProjetSheet({ projet: p, onClose }: { projet: any; onClo
           <View style={{ flex: 1.4, minWidth: 0 }}>
             <Text style={s.faitLabel}>INVESTISSEMENT</Text>
             <Text style={[s.faitVal, !invest && { color: T.grisClair }]} numberOfLines={1}
-              adjustsFontSizeToFit minimumFontScale={0.8}>{invest || "—"}</Text>
+              adjustsFontSizeToFit minimumFontScale={0.8}>{invest || "–"}</Text>
           </View>
           <View style={s.faitSep} />
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -94,7 +94,7 @@ export default function ProjetSheet({ projet: p, onClose }: { projet: any; onClo
             {/* « 15 septembre 2026 » se resserre au lieu d'être coupé */}
             <Text style={[s.faitVal, !p.date_debut && { color: T.grisClair }]} numberOfLines={1}
               adjustsFontSizeToFit minimumFontScale={0.75}>
-              {p.date_debut ? fmtDateLong(p.date_debut) : "—"}
+              {p.date_debut ? fmtDateLong(p.date_debut) : "–"}
             </Text>
           </View>
         </View>
@@ -107,19 +107,19 @@ export default function ProjetSheet({ projet: p, onClose }: { projet: any; onClo
         </Section>
       ) : null}
 
-      {/* ── Thématiques du projet — hiérarchie NAEMA partagée ── */}
+      {/* ── Thématiques du projet – hiérarchie NAEMA partagée ── */}
       {(secIds.length > 0 || braIds.length > 0) ? (
         <Section titre="Thématiques du projet">
           <ArbreNaema secIds={secIds} braIds={braIds} actIds={actIds} />
         </Section>
       ) : null}
 
-      {/* ── Porteurs — les personnes, avec leurs actions ── */}
+      {/* ── Porteurs – les personnes, avec leurs actions ── */}
       {porteurs.length > 0 ? (
         <Section titre={porteurs.length > 1 ? "Porteurs du projet" : "Porteur du projet"} liste>
           <View style={{ gap: 12 }}>
             {porteurs.map((por: any, i: number) => (
-              <CarteContact key={i} nom={por.nom || "—"}
+              <CarteContact key={i} nom={por.nom || "–"}
                 telephones={(por.telephones || []).filter(Boolean)} mails={(por.mails || []).filter(Boolean)} />
             ))}
           </View>

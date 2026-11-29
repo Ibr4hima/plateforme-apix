@@ -2,11 +2,11 @@
 
 // La carte KPI du tableau de bord : le libellé en petites capitales bleues, son
 // millésime en étiquette, la valeur, puis sa variation ou une légende. Partagée
-// avec l'accueil, qui en reprend deux — la même carte, pas une imitation.
+// avec l'accueil, qui en reprend deux – la même carte, pas une imitation.
 
 //
 // `chargement` : la valeur n'est pas encore arrivée. La carte tient alors SA
-// TAILLE FINALE — même boîte pour la valeur, même ligne dessous — avec deux
+// TAILLE FINALE – même boîte pour la valeur, même ligne dessous – avec deux
 // barres grises à la place des chiffres. Elle affichait un tiret, c'est-à-dire
 // « pas de donnée », le temps que la donnée arrive ; et la ligne du bas,
 // vide, était plus basse que remplie : la carte grandissait à l'arrivée.
@@ -24,7 +24,7 @@ export default function KpiCarte({ label, valeur, tag, delta, rouge, sousLabel, 
   return (
     <div className="ds-carte" style={{ padding: "18px 20px", minWidth: 0 }}>
       {/* 17 px : la hauteur de la ligne quand elle porte son millésime, qui
-          arrive avec les données — sans elle, la carte prenait deux pixels. */}
+          arrive avec les données – sans elle, la carte prenait deux pixels. */}
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10, minHeight: 17 }}>
         <p style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", color: "var(--bleu)", textTransform: "uppercase", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</p>
         {tag && <span style={{ fontSize: 8.5, fontWeight: 700, color: "var(--gris)", background: "var(--bleu-voile)", padding: "2px 7px", borderRadius: 4, whiteSpace: "nowrap", flexShrink: 0 }}>{tag}</span>}

@@ -1,4 +1,4 @@
-// Jetons côté JS — les noms de la plateforme, adossés aux variables CSS.
+// Jetons côté JS – les noms de la plateforme, adossés aux variables CSS.
 //
 // Ce module ne porte pas de valeurs : chaque entrée renvoie au jeton
 // correspondant de globals.css. Palette catégorielle CONTRÔLÉE : 4 teintes

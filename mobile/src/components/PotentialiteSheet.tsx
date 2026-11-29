@@ -1,4 +1,4 @@
-// Fiche potentialité — éditoriale, comme les autres fiches : identité (titre
+// Fiche potentialité – éditoriale, comme les autres fiches : identité (titre
 // en grand, méta « NIVEAU · zone » dans la couleur du niveau), puis des
 // sections plates : activités porteuses (arbre NAEMA), atouts groupés par
 // catégorie (chips colorées, à plat), description riche, documents.
@@ -73,14 +73,14 @@ export default function PotentialiteSheet({ pot: p, refAvantages, onClose }: { p
         </Text>
       ) : undefined}>
 
-      {/* ── Activités porteuses — hiérarchie NAEMA partagée ── */}
+      {/* ── Activités porteuses – hiérarchie NAEMA partagée ── */}
       {(secIds.length > 0 || braIds.length > 0) ? (
         <Section titre="Activités porteuses">
           <ArbreNaema secIds={secIds} braIds={braIds} actIds={actIds} />
         </Section>
       ) : null}
 
-      {/* ── Atouts par catégorie — chips colorées, à plat ── */}
+      {/* ── Atouts par catégorie – chips colorées, à plat ── */}
       {cats.length > 0 ? (
         <Section titre="Atouts et potentialités">
           <View style={{ gap: 14 }}>

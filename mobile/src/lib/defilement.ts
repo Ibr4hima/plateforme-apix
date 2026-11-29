@@ -1,11 +1,11 @@
-// Quand un titre a le droit de défiler — les conditions partagées par tous
+// Quand un titre a le droit de défiler – les conditions partagées par tous
 // les TexteDefilant de l'app. Un titre ne bouge que s'il est lu : son écran a
 // le focus, il est sur la couche du dessus (aucune feuille ne le recouvre) et
 // l'app est au premier plan. Hors de là, rien ne tourne : pas une image n'est
 // calculée pour un texte que personne ne voit.
 //
 // Et jamais plus de trois à la fois : une liste de dix noms trop longs ne
-// devient pas un tableau d'affichage — ils passent chacun leur tour.
+// devient pas un tableau d'affichage – ils passent chacun leur tour.
 import { NavigationContext } from "@react-navigation/native";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
@@ -25,7 +25,7 @@ const lireApp = () => appActive;
 // ── Les couches : l'écran, puis chaque feuille ouverte par-dessus ────────────
 // Une feuille (Feuille, Visionneuse) ouvre une couche et la transmet à son
 // contenu. La couche du dessus est la plus récente : son numéro, donné au
-// premier rendu, croît avec l'ordre d'ouverture — une feuille ouverte depuis
+// premier rendu, croît avec l'ordre d'ouverture – une feuille ouverte depuis
 // une autre la recouvre, même montées ensemble.
 let prochaineCouche = 1;
 const couchesOuvertes = new Set<number>();
@@ -38,7 +38,7 @@ const recalculer = () => {
 const abonnerCouches = (f: () => void) => { abonnesCouches.add(f); return () => { abonnesCouches.delete(f); }; };
 const lireCouche = () => coucheHaute;
 
-/** La couche d'un contenu — 0 pour l'écran lui-même. */
+/** La couche d'un contenu – 0 pour l'écran lui-même. */
 export const CoucheContexte = createContext(0);
 
 /** Ouvre une couche le temps que la feuille est montée ; à transmettre à son
@@ -80,7 +80,7 @@ export function useDefilementPermis(): boolean {
 // ── Trois titres au plus en mouvement ────────────────────────────────────────
 const MAX_EN_MOUVEMENT = 3;
 let enMouvement = 0;
-/** Un tour de défilement — faux si trois tournent déjà : réessayer plus tard. */
+/** Un tour de défilement – faux si trois tournent déjà : réessayer plus tard. */
 export const prendreTour = (): boolean => {
   if (enMouvement >= MAX_EN_MOUVEMENT) return false;
   enMouvement++;

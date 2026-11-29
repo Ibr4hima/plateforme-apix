@@ -25,7 +25,7 @@ import { API, sortContinents, BadgePeriode, GrapheMultiPays, type Indicateur, ty
 
 
 // Trois indicateurs en tête : population, PIB (prix courants), PIB par
-// habitant — chacun remplaçable au survol par un autre indicateur
+// habitant – chacun remplaçable au survol par un autre indicateur
 const MAX_KPI = 3;
 const KPI_DEFAUT = ["population", "pib", "pib_hab"];
 
@@ -107,9 +107,9 @@ function BtnAjoutPays({ pays, exclus, plein, onPick, onOpenChange }: {
 
 
 /**
- * La fiche d'un KPI — dans le dessin des autres fiches de la plateforme
+ * La fiche d'un KPI – dans le dessin des autres fiches de la plateforme
  * (FicheModal) : le pays en surtitre avec la famille de l'indicateur ; son
- * nom ; l'année. La valeur en grand, et ce qui la situe — son taux de
+ * nom ; l'année. La valeur en grand, et ce qui la situe – son taux de
  * variation annuel. Puis son évolution, année par année.
  *
  * Elle portait autrefois une définition, une phrase d'interprétation et des
@@ -133,8 +133,8 @@ function ecartAnnuel(prec: number, v: number, ind: Indicateur): string | null {
 function MiniModalKpi({ kpi, pays, onClose }: { kpi: { ind: Indicateur; valeur: number | null; annee: number; historique: { annee: number; v: number }[] } | null; pays: string; onClose: () => void }) {
   if (!kpi) return null;
   const { ind, valeur, annee, historique } = kpi;
-  // Les années connues, chacune avec son écart sur l'année d'avant — quand
-  // celle-ci est connue —, de la plus récente à la plus ancienne
+  // Les années connues, chacune avec son écart sur l'année d'avant – quand
+  // celle-ci est connue –, de la plus récente à la plus ancienne
   const serie = [...historique, ...(valeur !== null ? [{ annee, v: valeur }] : [])].sort((a, b) => a.annee - b.annee);
   const lignes = serie.map((p, i) => ({
     ...p, ecart: i > 0 && serie[i - 1].annee === p.annee - 1 ? ecartAnnuel(serie[i - 1].v, p.v, ind) : null,
@@ -166,7 +166,7 @@ function MiniModalKpi({ kpi, pays, onClose }: { kpi: { ind: Indicateur; valeur: 
                 <tr key={l.annee} className={l.annee === annee ? "est-courante" : undefined}>
                   <td>{l.annee}</td>
                   <td>{fmt(l.v, ind.unite, ind.code)}</td>
-                  {avecEcarts && <td className="est-secondaire">{l.ecart ?? "—"}</td>}
+                  {avecEcarts && <td className="est-secondaire">{l.ecart ?? "–"}</td>}
                 </tr>
               ))}
             </tbody>
@@ -219,7 +219,7 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                 <h2 style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--encre)", margin: 0, lineHeight: 1.35, flexShrink: 0 }}>Tableau de données</h2>
-                {annees.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", padding: "3px 10px", borderRadius: 999, background: "var(--fond-creux2)", border: "1px solid var(--bordure-forte)", fontSize: 10.5, fontWeight: 700, color: "var(--encre)", letterSpacing: "0.02em", flexShrink: 0 }}>{annees[0]} — {annees[annees.length - 1]}</span>}
+                {annees.length > 0 && <span style={{ display: "inline-flex", alignItems: "center", padding: "3px 10px", borderRadius: 999, background: "var(--fond-creux2)", border: "1px solid var(--bordure-forte)", fontSize: 10.5, fontWeight: 700, color: "var(--encre)", letterSpacing: "0.02em", flexShrink: 0 }}>{annees[0]} – {annees[annees.length - 1]}</span>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap", minWidth: 0 }}>
                 {paysSelectionnes.map(p => (
@@ -270,7 +270,7 @@ function ModalDonnees({ open, onClose, donnees, indicateurs, paysSelectionnes, a
                       </td>
                       {annees.map(a => {
                         const v = val(pays.id, ind.code, a);
-                        const display = v !== null && v !== undefined ? fmt(v, ind.unite, ind.code) : "—";
+                        const display = v !== null && v !== undefined ? fmt(v, ind.unite, ind.code) : "–";
                         const color = v === null || v === undefined ? "var(--gris)" : (ind.unite === "%" && v < 0) ? "var(--danger)" : "var(--texte)";
                         return (
                           <td key={a} style={{ padding: "13px 16px", textAlign: "right", fontSize: 12, color, fontWeight: v !== null && v !== undefined ? 600 : 400, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{display}</td>
@@ -340,8 +340,8 @@ export default function StatistiquesPage() {
   // Le pays de départ (le Sénégal), les indicateurs épinglés et les bornes de
   // la période étaient posés par trois effets, chacun après un affichage : la
   // page montrait donc d'abord quatre cases « Ajouter un indicateur », puis la
-  // période « 2019 — 2023 » et des graphes réduits à ces cinq années, puis
-  // enfin l'état juste — trois images fausses à chaque visite, même quand tout
+  // période « 2019 – 2023 » et des graphes réduits à ces cinq années, puis
+  // enfin l'état juste – trois images fausses à chaque visite, même quand tout
   // était déjà en mémoire. L'état ne garde plus que ce que le lecteur a CHOISI
   // (null tant qu'il n'a touché à rien) ; le reste se calcule pendant le rendu.
   const [selectionChoisie, setSelectionChoisie] = useState<number[] | null>(null);
@@ -371,7 +371,7 @@ export default function StatistiquesPage() {
   const [anneesSpec, setAnneesSpec] = useState<number[]>([]);
   const [, setPeriodeTouchee] = useState(false);
   // KPI (indicateurs épinglés) : ceux qu'on a choisis, sinon ceux par défaut
-  // (Population, PIB, PIB/hab — KPI_DEFAUT), déduits du référentiel.
+  // (Population, PIB, PIB/hab – KPI_DEFAUT), déduits du référentiel.
   const [kpisChoisis, setKpisChoisis] = useState<string[] | null>(null);
   const kpiDefautSet = useMemo(() => {
     const codes = indicateurs.map(i => i.code);
@@ -448,7 +448,7 @@ export default function StatistiquesPage() {
     donnees.find(d => d.pays_id === paysId && d.indicateur === code && d.annee === annee)?.valeur ?? null;
 
   // Les quatre années qui précèdent celle du KPI, pour la fiche détaillée. Les
-  // millésimes sans donnée sont écartés plutôt qu'affichés à « — » : une case
+  // millésimes sans donnée sont écartés plutôt qu'affichés à « – » : une case
   // vide n'apprend rien et déséquilibre la grille.
   const histo = (code: string) =>
     [refAnnee - 4, refAnnee - 3, refAnnee - 2, refAnnee - 1]
@@ -457,7 +457,7 @@ export default function StatistiquesPage() {
 
   // Les graphes, mémorisés. Leurs séries et leur format étaient recréés à
   // chaque rendu de la page, et chaque graphe, recalculé sur ces nouvelles
-  // références, se redessinait entièrement — deux fois : ouvrir ou fermer la
+  // références, se redessinait entièrement – deux fois : ouvrir ou fermer la
   // fiche d'un KPI, ouvrir un sélecteur redessinait toute la grille.
   // Jeu fixe, indépendant des KPIs épinglés : indicateurs par défaut (hors
   // superficie), puis la densité de population et les quatre flux de commerce
@@ -477,7 +477,7 @@ export default function StatistiquesPage() {
     return graphIndics.map(ind => {
       const series = selection.map(id => ({ nom: nomPays(id), couleur: couleurDe(id), data: anneesActives.map(a => ({ annee: a, valeur: val(id, ind.code, a) })) }));
       const format = (v: number | null) => fmt(v, ind.unite, ind.code);
-      // UN GRAPHE PAR LIGNE, PLEINE LARGEUR, SUR PLACE — comme dans
+      // UN GRAPHE PAR LIGNE, PLEINE LARGEUR, SUR PLACE – comme dans
       // Investissements privés. En demi-largeur, une série de soixante-dix ans
       // écrasait ses inflexions, et l'on cliquait pour l'agrandir : le graphe
       // est désormais à sa taille utile, le survol y donne l'année et la
@@ -512,7 +512,7 @@ export default function StatistiquesPage() {
 
   const LBL: any = { fontSize: 11, fontWeight: 700, color: "var(--gris)", textTransform: "uppercase", letterSpacing: "0.1em" };
 
-  // Le squelette a LA FORME de la page qu'il annonce — l'en-tête, la rangée des
+  // Le squelette a LA FORME de la page qu'il annonce – l'en-tête, la rangée des
   // indicateurs, un graphe par ligne : rien ne saute quand les données arrivent.
   const attente = (
     <div style={{ display: "grid", gap: 18 }}>
@@ -698,15 +698,15 @@ export default function StatistiquesPage() {
             <ErreurChargement onRetry={() => qDonnees.refetch()} />
           ) : qDonnees.isPending ? (
             // Le référentiel est là, pas encore les séries : la page rendait
-            // alors ses cartes sur des données vides — des tirets, une période
-            // « 0 — 0 », des graphes blancs — avant de se remplir.
+            // alors ses cartes sur des données vides – des tirets, une période
+            // « 0 – 0 », des graphes blancs – avant de se remplir.
             attente
           ) : (
             <div>
               {(() => {
                 const perLabel = modeAnnees === "specifiques" && anneesSpec.length > 0
-                  ? (anneesSpec.length === 1 ? `${anneesSpec[0]}` : `${anneesSpec[0]} — ${anneesSpec[anneesSpec.length - 1]}`)
-                  : `${anneeMin} — ${anneeMax}`;
+                  ? (anneesSpec.length === 1 ? `${anneesSpec[0]}` : `${anneesSpec[0]} – ${anneesSpec[anneesSpec.length - 1]}`)
+                  : `${anneeMin} – ${anneeMax}`;
                 return (
                 <>
                   {/* Header : pays (ou pastilles en comparatif) → « + » → période */}
@@ -734,9 +734,9 @@ export default function StatistiquesPage() {
                     <BoutonDonnees onClick={() => setShowTable(true)} dep={selection.join(",")} />
                   </div>
 
-                  {/* KPIs + graphes — floutés tant que le popover d'ajout de pays est ouvert */}
+                  {/* KPIs + graphes – floutés tant que le popover d'ajout de pays est ouvert */}
                   <div style={{ filter: popoverOpen ? "blur(4px)" : "none", opacity: popoverOpen ? 0.6 : 1, pointerEvents: popoverOpen ? "none" : "auto", transition: "filter 0.2s, opacity 0.2s" }}>
-                    {/* KPI cards — uniquement en vue pays (les KPIs ne concernent que le pays de référence),
+                    {/* KPI cards – uniquement en vue pays (les KPIs ne concernent que le pays de référence),
                         remplaçables via l'icône révélée au survol */}
                     {!estComparatif && (
                       <div style={{ display: "grid", gridTemplateColumns: `repeat(${MAX_KPI},1fr)`, gap: 10, marginBottom: 20 }}>
@@ -745,19 +745,19 @@ export default function StatistiquesPage() {
                           const v = valeur(selection[0], ind.code, refAnnee);
                           const prec = valeur(selection[0], ind.code, refAnnee - 1);
                           // La superficie est la seule grandeur sans dimension
-                          // temporelle — elle est stockée sans année, et une
+                          // temporelle – elle est stockée sans année, et une
                           // « variation » des frontières du pays n'aurait aucun
                           // sens. Partout ailleurs on compare à n−1.
                           const varPct = ind.code !== "superficie" && v !== null && prec !== null && prec !== 0
                             ? ((v - prec) / Math.abs(prec)) * 100 : null;
                           const pickerOuvert = pickerSlot === slot;
                           return (
-                            <div key={ind.code} className="kpi-card" {...carteCliquable(() => setKpiActif({ ind, valeur: v, annee: refAnnee, historique: histo(ind.code) }), `${ind.libelle} — voir la fiche`)}
+                            <div key={ind.code} className="kpi-card" {...carteCliquable(() => setKpiActif({ ind, valeur: v, annee: refAnnee, historique: histo(ind.code) }), `${ind.libelle} – voir la fiche`)}
                               style={{ position: "relative", background: "var(--carte)", borderRadius: 8, padding: "13px 14px", border: `1px solid ${pickerOuvert ? "rgb(var(--bleu-rgb) / 0.35)" : "rgb(var(--encre-rgb) / 0.12)"}`, cursor: "pointer", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow: "none", minWidth: 0, zIndex: pickerOuvert ? 5 : undefined }}
                               onMouseEnter={e => { e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.borderColor = "rgb(var(--bleu-rgb) / 0.35)"; }}
                               onMouseLeave={e => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.borderColor = pickerOuvert ? "rgb(var(--bleu-rgb) / 0.35)" : "rgb(var(--encre-rgb) / 0.12)"; }}>
                               <BtnSwapKpi ouvert={pickerOuvert} onClick={() => setPickerSlot(pickerOuvert ? -1 : slot)} />
-                              {/* Le millésime en pastille, sur la ligne du libellé — la
+                              {/* Le millésime en pastille, sur la ligne du libellé – la
                                   disposition commune à toutes les cartes KPI de la
                                   plateforme (IDE, monde, national). */}
                               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 7, flexWrap: "wrap", paddingRight: 26 }}>
@@ -797,7 +797,7 @@ export default function StatistiquesPage() {
                       </div>
                     )}
 
-                    {/* Graphes — floutés tant qu'un picker de remplacement de KPI est ouvert */}
+                    {/* Graphes – floutés tant qu'un picker de remplacement de KPI est ouvert */}
                     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14, filter: pickerSlot !== -1 ? "blur(4px)" : "none", opacity: pickerSlot !== -1 ? 0.6 : 1, pointerEvents: pickerSlot !== -1 ? "none" : "auto", transition: "filter 0.2s, opacity 0.2s" }}>
                       {grilleGraphes}
                     </div>

@@ -23,7 +23,7 @@ import PastilleRang from "@/components/shared/PastilleRang";
 // ── Panneau Flux bilatéraux (données commerciales) ────────────────────────────
 type OptionPaysCom = { id: number; nom: string; code_iso3: string | null; continent: string | null; region_geo: string | null };
 /** Une ligne du tableau partenaire × ressource. `rang` est le rang du
- *  partenaire dans le classement COMPLET, pas sa position dans la page — c'est
+ *  partenaire dans le classement COMPLET, pas sa position dans la page – c'est
  *  ce qui donne son sens à une recherche hors du top 10. */
 type PartenaireRessources = { nom: string; code_iso2?: string | null; rang?: number | null; total: number; valeurs: number[] };
 // ── Modal « Tableau de données » des flux bilatéraux ──────────────────────────
@@ -34,7 +34,7 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
   useEchap(open, onClose);
   const dialTable = useDialogue(open, "Tableau de données des flux");
   // L'année affichée : celle qu'on a choisie, sinon la dernière. Rouvrir la
-  // fenêtre revient à la dernière — décidé pendant le rendu, pas après.
+  // fenêtre revient à la dernière – décidé pendant le rendu, pas après.
   const [anneeChoisie, setAnnee] = useState<number | null>(null);
   const [ouvertVu, setOuvertVu] = useState(open);
   if (open !== ouvertVu) { setOuvertVu(open); if (open) setAnnee(null); }
@@ -87,7 +87,7 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
         const merges: any[] = [];
         let r = 1; const startExp = r;
         parts.forEach(p => {
-          const lignes = p.lignes.length ? p.lignes : [{ ressource: "—", valeur: 0 }];
+          const lignes = p.lignes.length ? p.lignes : [{ ressource: "–", valeur: 0 }];
           const startP = r;
           lignes.forEach((lg: any, li: number) => {
             aoa.push(["", li === 0 ? p.nom : "", lg.ressource, Math.round(lg.valeur)]);
@@ -122,7 +122,7 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
               <X size={15} color="var(--texte)" />
             </button>
           </div>
-          {/* Onglets années — défilement horizontal, onglet actif centré */}
+          {/* Onglets années – défilement horizontal, onglet actif centré */}
           <div ref={tabsRef} style={{ display: "flex", gap: 4, borderBottom: "1px solid var(--bordure)", overflowX: "auto", scrollbarWidth: "thin" }}>
             {anneesTabs.map(a => {
               const on = a === annee;
@@ -155,7 +155,7 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
                   const rows: any[] = [];
                   let firstOverall = true;
                   partenaires.forEach((p, pi) => {
-                    const lignes = p.lignes.length ? p.lignes : [{ ressource: "—", valeur: 0 }];
+                    const lignes = p.lignes.length ? p.lignes : [{ ressource: "–", valeur: 0 }];
                     const bg = pi % 2 === 0 ? "transparent" : "var(--zebre)";
                     lignes.forEach((lg, li) => {
                       rows.push(
@@ -178,7 +178,7 @@ function ModalDonneesCommerce({ open, onClose, selId, vue, nomPays, anneesTabs }
         <div style={{ padding: "14px 28px", borderTop: "1px solid var(--bordure)", background: "var(--carte-douce)", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, gap: 10 }}>
           <span style={{ fontSize: 11.5, color: "var(--gris)" }}>{partenaires.length} {colPart.toLowerCase()}s · total {fmtUSD(grand)} en {annee}</span>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {exportErr && <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--danger)" }}>Échec de l&apos;export — réessayez.</span>}
+            {exportErr && <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--danger)" }}>Échec de l&apos;export – réessayez.</span>}
             <button onClick={onClose} className="ds-bouton ds-bouton--secondaire">Fermer</button>
             <button onClick={exporterExcel} disabled={exporting} className="ds-bouton ds-bouton--primaire">
               {exporting ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <FileSpreadsheet size={13} />} Excel
@@ -205,7 +205,7 @@ function CommercePanel() {
   // Le référentiel des filtres (années, ressources, pays) vient du cache React
   // Query. LES ÉTATS NE GARDENT QUE LES CHOIX : pays, période et ressources
   // par défaut se DÉDUISENT du référentiel pendant le rendu. Ils y étaient
-  // recopiés par un effet, à partir de valeurs de départ inventées (2020 —
+  // recopiés par un effet, à partir de valeurs de départ inventées (2020 –
   // 2024, aucun pays) : la page demandait donc d'abord ces années-là, les
   // affichait, puis redemandait tout sur la vraie période.
   const qFiltres = useDonnees<{ annees: number[]; ressources: { nom_en: string; libelle: string }[]; pays: OptionPaysCom[] }>(`${API}/statistiques/commerce/filtres`);
@@ -235,7 +235,7 @@ function CommercePanel() {
   const anneeMinD = useDebounced(periode.choisieMin, 300);
   const anneeMaxD = useDebounced(periode.choisieMax, 300);
   const anneesSpecD = useDebounced(anneesSpec, 300);
-  // Ressources sélectionnées (nom_en) — null : toutes, le défaut.
+  // Ressources sélectionnées (nom_en) – null : toutes, le défaut.
   const [ressChoisies, setRessChoisies] = useState<string[] | null>(null);
   const toutesRess = useMemo(() => ressources.map(r => r.nom_en), [ressources]);
   const ressSel = ressChoisies ?? toutesRess;
@@ -280,8 +280,8 @@ function CommercePanel() {
   const balance = useMemo(() => (selId && Array.isArray(qBalance.data) ? qBalance.data : []) as { annee: number; exportations: number; importations: number; balance: number }[], [selId, qBalance.data]);
 
   // ── Les deux tableaux du bas : la dernière année, sauf réglage ───────────
-  // L'année par défaut est celle des indicateurs — la dernière de la
-  // sélection qui a des données — dès que leur réponse porte sur la sélection
+  // L'année par défaut est celle des indicateurs – la dernière de la
+  // sélection qui a des données – dès que leur réponse porte sur la sélection
   // affichée ; d'ici là, la dernière année de la sélection : la même dans
   // presque tous les cas, et les tableaux partent sans attendre les
   // indicateurs. En mode « Années » sans année cochée, la sélection est toute
@@ -315,13 +315,13 @@ function CommercePanel() {
   };
   // `garder` : pendant une recherche ou un autre filtre,
   // l'ancienne réponse reste en place. Une autre année repasse en revanche
-  // par le squelette — c'est le signal que le millésime a changé
+  // par le squelette – c'est le signal que le millésime a changé
   // (useReponseLue).
   const qPoids = useDonnees<TopsCom>(urlTableau(anneePoidsD, false), { garder: true });
   const qRepart = useDonnees<RepartCom>(urlTableau(anneeRepartD, true), { garder: true });
   const poidsLu = useReponseLue(qPoids, anneePoidsD);
   const repartLu = useReponseLue(qRepart, anneeRepartD);
-  // Ce que montre un tableau : la réponse de SON année — undefined tant
+  // Ce que montre un tableau : la réponse de SON année – undefined tant
   // qu'elle n'est pas arrivée (squelette), null si la requête a échoué.
   const poids = poidsLu && poidsLu.annee === anneePoids ? poidsLu.data : undefined;
   const repart = repartLu && repartLu.annee === anneeRepart ? repartLu.data : undefined;
@@ -355,8 +355,8 @@ function CommercePanel() {
   });
 
   const perLabel = modeAnnees === "specifiques" && anneesSpec.length > 0
-    ? (anneesSpec.length === 1 ? `${anneesSpec[0]}` : `${anneesSpec[0]} — ${anneesSpec[anneesSpec.length - 1]}`)
-    : `${anneeMin} — ${anneeMax}`;
+    ? (anneesSpec.length === 1 ? `${anneesSpec[0]}` : `${anneesSpec[0]} – ${anneesSpec[anneesSpec.length - 1]}`)
+    : `${anneeMin} – ${anneeMax}`;
   const paysChange = selId !== senId;
   const periodeChange = modeAnnees === "specifiques" ? anneesSpec.length > 0 : (anneeMin !== bornes[0] || anneeMax !== bornes[1]);
   const ressChange = ressources.length > 0 && ressSel.length !== ressources.length;
@@ -373,7 +373,7 @@ function CommercePanel() {
 
   // L'attente a LA FORME DE LA PAGE : la colonne de filtres à gauche, puis
   // l'en-tête, quatre indicateurs et deux graphes l'un sous l'autre. Elle
-  // montrait cinq cartes et deux graphes côte à côte, sans colonne — tout se
+  // montrait cinq cartes et deux graphes côte à côte, sans colonne – tout se
   // redisposait à l'arrivée des données.
   if (loading) return (
     <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
@@ -446,7 +446,7 @@ function CommercePanel() {
             <div style={{ height: 1, background: "var(--filet)", marginBottom: 8 }} />
             <div style={{ maxHeight: 220, overflowY: "auto" }}>
               {/* « Autre » ne figure pas dans le filtre : ce sont des agrégats,
-                  pas des pays de référence. Ils restent dans les données —
+                  pas des pays de référence. Ils restent dans les données –
                   « Bunkers » tient sa place dans les tableaux de destinations. */}
               {sortContinents(Object.keys(groupedPays), true).map(continent => {
                 const isOpen = continents.estOuvert(continent);
@@ -524,7 +524,7 @@ function CommercePanel() {
       </aside>
 
       {/* ── Zone principale ── */}
-      {/* L'accent suit le sens affiché — bleu à l'export, orange à l'import —
+      {/* L'accent suit le sens affiché – bleu à l'export, orange à l'import –
           comme dans le commerce extérieur : la couleur dit de quel flux on
           parle, sans qu'il faille relire la bascule. Le panneau de filtres
           reste bleu : il sélectionne, il ne montre pas de donnée. */}
@@ -533,7 +533,7 @@ function CommercePanel() {
         {/* Header : pays → bascule Exportations/Importations → période */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18, flexWrap: "wrap" }}>
           <div style={{ width: 10, height: 10, borderRadius: "50%", background: accent.trait, flexShrink: 0 }} />
-          <h2 style={{ fontWeight: 800, fontSize: "1.3rem", color: "var(--encre)", margin: 0 }}>{selPays?.nom || "—"}</h2>
+          <h2 style={{ fontWeight: 800, fontSize: "1.3rem", color: "var(--encre)", margin: 0 }}>{selPays?.nom || "–"}</h2>
           <div className="ds-segments" style={{ padding: 3, gap: 3, flexShrink: 0, background: "var(--fond-creux)", borderColor: "var(--bordure)" }}>
             {VUES_COM.map(o => {
               const actif = vue === o.v;
@@ -551,21 +551,21 @@ function CommercePanel() {
           </button>
         </div>
 
-        {/* KPI cards — valeurs de la dernière année sélectionnée (sauf « Année record ») */}
+        {/* KPI cards – valeurs de la dernière année sélectionnée (sauf « Année record ») */}
         {(() => {
           const expDir = vue === "exportateur";
           const ref = kpis?.annee_ref;
           // Le millésime est porté par une PASTILLE, comme sur toutes les cartes
-          // KPI de la plateforme — il sortait ici du libellé (« 1er client ·
+          // KPI de la plateforme – il sortait ici du libellé (« 1er client ·
           // 2023 ») et là d'un sous-titre, deux écritures pour la même chose.
           const cards = [
             { label: expDir ? "Total exportations" : "Total importations", annee: ref, sub: "", value: fmtUSD(kpis?.total ?? null), indicatif: "", text: false },
-            { label: expDir ? "1er client" : "1er fournisseur", annee: ref, sub: "", value: kpis?.top_partenaire?.nom || "—", indicatif: kpis?.top_partenaire ? fmtUSD(kpis.top_partenaire.valeur) : "", text: true },
-            { label: "1re ressource", annee: ref, sub: "", value: kpis?.top_ressource?.ressource || "—", indicatif: kpis?.top_ressource ? fmtUSD(kpis.top_ressource.valeur) : "", text: true },
-            { label: expDir ? "Part du 1er client" : "Part du 1er fournisseur", annee: ref, sub: "Concentration", value: kpis?.part_top_partenaire != null ? `${kpis.part_top_partenaire.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—", indicatif: kpis?.top_partenaire?.nom ? `${expDir ? "vers" : "depuis"} ${kpis.top_partenaire.nom}` : "", text: false },
+            { label: expDir ? "1er client" : "1er fournisseur", annee: ref, sub: "", value: kpis?.top_partenaire?.nom || "–", indicatif: kpis?.top_partenaire ? fmtUSD(kpis.top_partenaire.valeur) : "", text: true },
+            { label: "1re ressource", annee: ref, sub: "", value: kpis?.top_ressource?.ressource || "–", indicatif: kpis?.top_ressource ? fmtUSD(kpis.top_ressource.valeur) : "", text: true },
+            { label: expDir ? "Part du 1er client" : "Part du 1er fournisseur", annee: ref, sub: "Concentration", value: kpis?.part_top_partenaire != null ? `${kpis.part_top_partenaire.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–", indicatif: kpis?.top_partenaire?.nom ? `${expDir ? "vers" : "depuis"} ${kpis.top_partenaire.nom}` : "", text: false },
           ];
           // Avant la première réponse, les quatre places sont tenues : des
-          // cartes à « — » auraient dit qu'il n'y a rien, alors que ça arrive.
+          // cartes à « – » auraient dit qu'il n'y a rien, alors que ça arrive.
           if (!kpis && qKpis.isPending) return <div style={{ marginBottom: 20 }}><SkeletonKPIs n={4} height={HAUTEUR_KPI} /></div>;
           return (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 20, opacity: chargKpis ? 0.5 : 1, transition: "opacity 0.15s" }}>
@@ -588,14 +588,14 @@ function CommercePanel() {
           );
         })()}
 
-        {/* Graphes — leur place est tenue pendant la première réponse */}
+        {/* Graphes – leur place est tenue pendant la première réponse */}
         {qBalance.isPending && <div style={{ marginBottom: 20 }}><SkeletonChartGrid n={2} cols={1} height={HAUTEUR_GRAPHE} /></div>}
         {balance.length > 0 && (() => {
           const expDir = vue === "exportateur";
           const balSerie = [{ nom: "Balance commerciale", couleur: accent.trait, data: balance.map(b => ({ annee: b.annee, valeur: b.balance })) }];
           const fluxSerie = [{ nom: expDir ? "Exportations" : "Importations", couleur: accent.trait, data: balance.map(b => ({ annee: b.annee, valeur: expDir ? b.exportations : b.importations })) }];
           return (
-            // Un graphe par ligne, pleine largeur, sur place — comme dans
+            // Un graphe par ligne, pleine largeur, sur place – comme dans
             // Investissements privés : pas de vignette à agrandir d'un clic.
             <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14, marginBottom: 20 }}>
               {/* 1. Évolution du total exporté / importé */}
@@ -612,7 +612,7 @@ function CommercePanel() {
           );
         })()}
 
-        {/* 4 & 5. Poids des ressources & répartition — la dernière année,
+        {/* 4 & 5. Poids des ressources & répartition – la dernière année,
             une autre au curseur */}
         {(() => {
           const expDir = vue === "exportateur";
@@ -693,7 +693,7 @@ function CommercePanel() {
       </div>
       ); })()}
       <ModalDonneesCommerce open={showTable} onClose={() => setShowTable(false)} selId={selId} vue={vue}
-        nomPays={selPays?.nom || "—"} anneesTabs={anneesTabs} />
+        nomPays={selPays?.nom || "–"} anneesTabs={anneesTabs} />
     </div>
   );
 }
@@ -702,7 +702,7 @@ function CommercePanel() {
 // Le tableau montre les dix premiers partenaires. Au-delà, il fallait ouvrir le
 // tableau de données complet pour savoir ce que le Sénégal exporte vers la
 // Belgique. Le champ interroge le classement entier et ramène les lignes
-// correspondantes, rang réel compris — c'est le serveur qui cherche, la page
+// correspondantes, rang réel compris – c'est le serveur qui cherche, la page
 // n'a jamais que dix lignes en mémoire.
 function ChampRecherchePartenaire({ valeur, onChange }: {
   valeur: string; onChange: (v: string) => void;
@@ -724,10 +724,10 @@ function ChampRecherchePartenaire({ valeur, onChange }: {
 }
 
 // ── Curseur d'année des tableaux de flux ──────────────────────────────────────
-// Même curseur que le commerce extérieur — bornes, poignée, pastille — pour
+// Même curseur que le commerce extérieur – bornes, poignée, pastille – pour
 // qu'un seul geste se lise de la même façon d'un onglet à l'autre : les années
 // de la sélection, croissantes ; la lecture par défaut est la dernière. Il n'y
-// a plus de cumul de la période — un tableau se lit toujours sur une année.
+// a plus de cumul de la période – un tableau se lit toujours sur une année.
 function BarreAnnee({ annees, annee, onAnnee, accent }: {
   annees: number[]; annee: number | null; onAnnee: (a: number) => void; accent: AccentNace;
 }) {
@@ -839,7 +839,7 @@ function TableauPartenairesRessources({ partenaires, ressources, accent }: {
               {ressources.map((r, ri) => {
                 const v = p.valeurs[ri] ?? 0;
                 const dominante = v > 0 && v === vMax;
-                return <td key={r} style={{ padding: "7px 10px", fontSize: 11.5, fontWeight: dominante ? 800 : v > 0 ? 600 : 400, color: dominante ? "var(--vert)" : v > 0 ? "var(--encre)" : "var(--gris)", textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{v > 0 ? fmtUSD(v) : "—"}</td>;
+                return <td key={r} style={{ padding: "7px 10px", fontSize: 11.5, fontWeight: dominante ? 800 : v > 0 ? 600 : 400, color: dominante ? "var(--vert)" : v > 0 ? "var(--encre)" : "var(--gris)", textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{v > 0 ? fmtUSD(v) : "–"}</td>;
               })}
               <td style={{ padding: "7px 10px", fontSize: 12, fontWeight: 800, color: accent.trait, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{fmtUSD(p.total)}</td>
             </tr>

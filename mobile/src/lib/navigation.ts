@@ -1,4 +1,4 @@
-// Les options des piles de navigation — chaque onglet a la sienne.
+// Les options des piles de navigation – chaque onglet a la sienne.
 //
 // TOUS LES ÉCRANS VIVENT DANS LA PILE DE LEUR ONGLET : la barre d'onglets
 // reste donc visible partout, et l'on passe d'un onglet à l'autre sans
@@ -7,13 +7,13 @@
 // SUR LES DEUX SYSTÈMES, LA BARRE DU SYSTÈME : celle d'UIKit sur iOS, la
 // barre d'application de Material (la Toolbar d'Android) sur Android. Un
 // TITRE CENTRÉ, du même corps sur tous les écrans, dans une barre OPAQUE à la
-// couleur du fond, qui reste fixe en haut — le contenu défile dessous sans
+// couleur du fond, qui reste fixe en haut – le contenu défile dessous sans
 // jamais la traverser.
-//   · iOS — le chevron de retour seul (« minimal » : le titre de l'écran
+//   · iOS – le chevron de retour seul (« minimal » : le titre de l'écran
 //     précédent n'est pas toujours celui qu'on croit) et le balayage depuis le
 //     bord ; le titre en Google Sans demi-gras, la graisse qu'iOS donne aux
 //     siens.
-//   · Android — la flèche de retour du système et son geste ; le titre en
+//   · Android – la flèche de retour du système et son geste ; le titre en
 //     Google Sans régulier, 22 sp, celui des barres de Material 3 ; la
 //     transition d'Android 14 (fondu et glissé court), que react-native-screens
 //     reproduit par défaut.
@@ -30,7 +30,7 @@ export function useOptionsPile(): NativeStackNavigationOptions {
   return useMemo(() => ({
     headerBackButtonDisplayMode: "minimal",
     // Le retour et les boutons de la barre à l'ENCRE (noir le jour, blanc la
-    // nuit) — la teinte d'iOS 26, et celle des icônes d'une barre Material
+    // nuit) – la teinte d'iOS 26, et celle des icônes d'une barre Material
     headerTintColor: encre,
     headerShadowVisible: false,
     headerTransparent: false,
@@ -53,7 +53,7 @@ export const ecran = (titre: string): NativeStackNavigationOptions =>
 
 /** Les modules qui ont leur onglet. Ouverts depuis l'Accueil, ils ne
     s'empilent pas sur lui : on BASCULE vers leur onglet, et la barre du bas
-    dit où l'on est — Investissements, Économie. Les autres modules vivent
+    dit où l'on est – Investissements, Économie. Les autres modules vivent
     dans la pile de l'Accueil : Accueil reste allumé, comme le veulent iOS et
     Material (un onglet est toujours choisi, il dit la section), et le
     retoucher ramène à la page d'accueil. */

@@ -69,8 +69,8 @@ function ArticleEditor({ art, sections, onSave, onCancel, saving }: any) {
         <div>
           <label style={LS}>Section (optionnel)</label>
           <select value={secId} onChange={e=>setSecId(e.target.value)} style={IS}>
-            <option value="">— Directement sous le chapitre —</option>
-            {sections.map((s:any)=><option key={s.id} value={s.id}>Section {s.num_display} — {s.titre}</option>)}
+            <option value="">– Directement sous le chapitre –</option>
+            {sections.map((s:any)=><option key={s.id} value={s.id}>Section {s.num_display} – {s.titre}</option>)}
           </select>
         </div>
       </div>
@@ -265,7 +265,7 @@ export default function CodeInvestissementPage() {
           <div style={{ flex:1 }}>
             <div style={{ fontSize:13, fontWeight:700, color:"var(--encre)", marginBottom:a.contenu?4:0 }}>
               <span style={{ color:"var(--orange)" }}>Article {a.num_display}</span>
-              {a.titre && <span> — {a.titre}</span>}
+              {a.titre && <span> – {a.titre}</span>}
             </div>
             {a.contenu && (
               <div data-rte style={{ fontSize:12, color:"var(--texte)", lineHeight:1.6 }}
@@ -286,7 +286,7 @@ export default function CodeInvestissementPage() {
       <style>{`
         @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
         [data-rte] ul{padding-left:20px;list-style-type:disc}
-        [data-rte] ul.dash-list{list-style-type:"— ";padding-left:22px}
+        [data-rte] ul.dash-list{list-style-type:"– ";padding-left:22px}
         [data-rte] ol{padding-left:20px;list-style-type:decimal}
         [data-rte] li{margin-bottom:2px}
         [data-rte] p{margin:2px 0}
@@ -383,7 +383,7 @@ export default function CodeInvestissementPage() {
                   ) : (
                     <div style={{flex:1}}>
                       <div style={{ fontWeight:700, fontSize:14, color:"var(--encre)" }}>
-                        Chapitre {c.num_display} — {c.titre}
+                        Chapitre {c.num_display} – {c.titre}
                       </div>
                       <div style={{ fontSize:12, color:"var(--gris)", marginTop:2 }}>
                         {c.sections.length} section{c.sections.length>1?"s":""} · {allArts.length} article{allArts.length>1?"s":""}
@@ -415,7 +415,7 @@ export default function CodeInvestissementPage() {
                           ) : (
                             <>
                               <div style={{ flex:1, fontSize:13, fontWeight:700, color:"var(--bleu)" }}>
-                                Section {s.num_display} — {s.titre}
+                                Section {s.num_display} – {s.titre}
                               </div>
                               <button onClick={()=>setEditSec(s.id)} style={{background:"rgb(var(--bleu-rgb) / 0.08)",border:"none",cursor:"pointer",borderRadius:6,padding:"4px 7px"}}><Pencil size={11} style={{color:"var(--bleu)"}} /></button>
                               <button onClick={()=>delSec(s.id)} style={{background:"rgb(var(--danger-rgb) / 0.08)",border:"none",cursor:"pointer",borderRadius:6,padding:"4px 7px"}}><Trash2 size={11} style={{color:"var(--danger)"}} /></button>

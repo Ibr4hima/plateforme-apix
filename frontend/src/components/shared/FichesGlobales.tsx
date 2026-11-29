@@ -1,6 +1,6 @@
 "use client";
 
-// Hôte global des fiches — monté une fois dans Providers. La recherche
+// Hôte global des fiches – monté une fois dans Providers. La recherche
 // globale (⌘K) émet « apix:fiche-item » et la fiche s'ouvre directement
 // sur la page courante, sans navigation.
 

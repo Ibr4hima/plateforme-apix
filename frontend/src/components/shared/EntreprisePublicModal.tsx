@@ -1,12 +1,12 @@
 "use client";
 
-// Fiche entreprise — partagée entre la page Entreprises, les fiches de zone
+// Fiche entreprise – partagée entre la page Entreprises, les fiches de zone
 // (publique et admin) et l'administration. Bâtie sur la fiche modale commune
 // (FicheModal), dans le dessin des fiches Événements et Accords :
-//   en-tête   — la forme juridique en surtitre ; le nom ; depuis quand elle
+//   en-tête   – la forme juridique en surtitre ; le nom ; depuis quand elle
 //               existe, et son pôle territoire ;
-//   faits     — création, localisation, pays du siège, dans un aplat ;
-//   rubriques — secteurs d'activité, coordonnées, points focaux.
+//   faits     – création, localisation, pays du siège, dans un aplat ;
+//   rubriques – secteurs d'activité, coordonnées, points focaux.
 
 import { useNaema } from "@/lib/referentiels";
 import { dureeDepuis, estPassee, fmtDateLong } from "@/lib/format";
@@ -27,7 +27,7 @@ const lienSite = (s: string) => /^https?:\/\//i.test(s) ? s : `https://${s}`;
 const texteSite = (s: string) => s.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
 
 // `actions` : boutons du pied (ex. « Modifier » en admin).
-// `complet` : faux tant que la fiche n'a que les champs de sa carte — ce qui
+// `complet` : faux tant que la fiche n'a que les champs de sa carte – ce qui
 // manque arrive ensuite, à sa place. Non fourni, il se lit sur la fiche : la
 // fiche entière porte ses points focaux, la carte non.
 interface Props {
@@ -41,7 +41,7 @@ export default function EntreprisePublicModal({ entreprise: e, onClose, zIndex =
   if (!e) return null;
   const complet = completDonne ?? Array.isArray(e.points_focaux);
 
-  // Son âge — pas pour une date de création à venir (saisie erronée)
+  // Son âge – pas pour une date de création à venir (saisie erronée)
   const anciennete = e.date_creation && estPassee(e.date_creation) ? dureeDepuis(e.date_creation) : null;
   // L'API retourne `pays` comme libellé lisible, `siege_pays_nom` est souvent null
   const pays: string | null = e.siege_pays_nom || e.pays || null;

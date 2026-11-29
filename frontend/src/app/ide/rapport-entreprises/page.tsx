@@ -1,6 +1,6 @@
 "use client";
 
-// Rapport sur les investisseurs — la page qu'on imprime et qu'on pose sur une
+// Rapport sur les investisseurs – la page qu'on imprime et qu'on pose sur une
 // table avant un comité de prospection.
 //
 // CE QU'IL DIT, ET QUE LE RAPPORT DES PROJETS NE DIT PAS. Les deux lisent le
@@ -8,14 +8,14 @@
 // La différence n'est pas de présentation, elle change les réponses.
 // « Quarante-six pays d'origine » se lit pareil des deux côtés ; « les dix
 // premiers investisseurs portent 4 % des projets » n'a de sens que lorsque la
-// ligne est une entreprise — et c'est ce chiffre-là qui dit s'il faut démarcher
+// ligne est une entreprise – et c'est ce chiffre-là qui dit s'il faut démarcher
 // quelques grands groupes ou ratisser large.
 //
 // TROIS TEMPS :
 //
 //   1. QUATRE COMPTEURS. Combien d'investisseurs, d'où, à quelle cadence, et
 //      combien sont déjà venus au Sénégal.
-//   2. TROIS CLASSEMENTS — origines, secteurs, activités —, tous comptés en
+//   2. TROIS CLASSEMENTS – origines, secteurs, activités –, tous comptés en
 //      INVESTISSEURS et non en projets.
 //   3. LE CLASSEMENT NOMMÉ, avec une colonne qui dit pour chaque groupe s'il a
 //      déjà annoncé un projet au Sénégal. Un « non » en regard d'un grand
@@ -74,15 +74,15 @@ type Rapport = {
 
 /** Une part, écrite comme on la lit à voix haute. */
 const pct = (n: number, total: number) =>
-  total > 0 ? `${(n / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—";
+  total > 0 ? `${(n / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–";
 
 export default function RapportEntreprises() {
-  // Le rapport porte sur ce que le lecteur regardait — ses facettes comprises —
+  // Le rapport porte sur ce que le lecteur regardait – ses facettes comprises –
   // et le lien de retour le ramène EXACTEMENT à son écran. C'est l'onglet qui
   // écrit cet état dans son URL ; on ne fait que le transporter.
   // LUS AU PREMIER RENDU, dans l'adresse d'ouverture. Un effet les posait après
   // l'affichage : le rapport sortait d'abord sur TOUT le relevé, puis se
-  // refaisait sur la sélection — un document faux à l'écran, le temps d'une
+  // refaisait sur la sélection – un document faux à l'écran, le temps d'une
   // seconde requête.
   const adresse = useAdresseInitiale();
   const [{ retour, filtres }] = useState(() => {
@@ -93,8 +93,8 @@ export default function RapportEntreprises() {
     if (!brut) return { retour, filtres };
     setRetour(brut.startsWith("?") ? brut : `?${brut}`);
     // SEULES LES FACETTES DE LA VUE ENTREPRISES SONT TRANSMISES. L'URL de
-    // l'onglet porte aussi son état d'affichage — la vue ouverte, le pays
-    // épinglé — qui ne veut rien dire pour le service et ferait un filtre
+    // l'onglet porte aussi son état d'affichage – la vue ouverte, le pays
+    // épinglé – qui ne veut rien dire pour le service et ferait un filtre
     // fantôme s'il le recevait.
     // LES CLEFS DE L'ONGLET SONT PRÉFIXÉES « e_ », celles du service ne le sont
     // pas : la vue Entreprises partage son adresse avec les vues Projets et
@@ -110,7 +110,7 @@ export default function RapportEntreprises() {
       const v = p.get(source);
       if (v) g.set(cible, v);
     }
-    // LE SOUS-SECTEUR VOYAGE ACCOMPAGNÉ DE SON SECTEUR — « Secteur::Sous » —
+    // LE SOUS-SECTEUR VOYAGE ACCOMPAGNÉ DE SON SECTEUR – « Secteur::Sous » –
     // parce que deux secteurs peuvent porter un sous-secteur de même nom. Le
     // service, lui, n'attend que le nom : un secteur où l'on est descendu ne
     // part donc pas en entier, sinon le OU de la requête le ramènerait tout.
@@ -133,7 +133,7 @@ export default function RapportEntreprises() {
 
   const dateEdition = dateDuJour();
   const periode = d?.kpis?.annees?.[0] != null
-    ? `${d.kpis.annees[0]} — ${d.kpis.annees[1]}` : "";
+    ? `${d.kpis.annees[0]} – ${d.kpis.annees[1]}` : "";
 
   return (
     <main style={{ minHeight: "100vh", background: "var(--champ)", fontFamily: "var(--font-google-sans)" }}>
@@ -156,19 +156,19 @@ export default function RapportEntreprises() {
            titre, commandes). Le retour aux données rejoint les commandes, à
            droite, et disparaît avec elles à l'impression ; le logo, lui,
            s'imprime en tête du rapport. ── */}
-      <BandeauDocument titre={<>Investisseurs — {PERIMETRE}</>}
-        sousTitre={`Source fDi Markets — Mise à jour le ${dateEdition}`}
+      <BandeauDocument titre={<>Investisseurs – {PERIMETRE}</>}
+        sousTitre={`Source fDi Markets – Mise à jour le ${dateEdition}`}
         actions={<Link href={`/ide${retour}`} className="ds-bouton ds-bouton--secondaire" style={{ gap: 6 }}>
           <ArrowLeft size={14} /> Retour aux données
         </Link>} />
 
       {/* content-box : la marge s'ajoute à la largeur maximale au lieu d'y
-          être prise — le corps a ainsi, au pixel, la largeur du bandeau. */}
+          être prise – le corps a ainsi, au pixel, la largeur du bandeau. */}
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 40px 90px", boxSizing: "content-box" }}>
         {d && (
           <>
             {/* ── 1. QUI SONT-ILS ────────────────────────────────────────────
-                LES QUATRE COMPTEURS COMPTENT DES ENTREPRISES, pas des projets —
+                LES QUATRE COMPTEURS COMPTENT DES ENTREPRISES, pas des projets –
                 sauf le deuxième, qui donne le volume qu'elles portent. Le
                 troisième est le rapport des deux : il dit si un investisseur
                 revient ou s'il passe une fois. */}
@@ -184,8 +184,8 @@ export default function RapportEntreprises() {
                   ? `${d.origines[0].nom} en tête, ${fmtNombre(d.origines[0].investisseurs)} investisseurs`
                   : null} />
               {/* LA PART, ET NON LE NOMBRE. « 200 » ne dit rien sans son
-                  dénominateur : c'est 200 sur 7 245, et c'est la fraction —
-                  2,8 % — qui porte le constat. Le nombre passe en note, où il
+                  dénominateur : c'est 200 sur 7 245, et c'est la fraction –
+                  2,8 % – qui porte le constat. Le nombre passe en note, où il
                   sert de vérification plutôt que de titre. */}
               <ChiffreCle label={`Part du ${PAYS}`}
                 valeur={pct(d.kpis.au_senegal, d.kpis.investisseurs)} annee={periode}
@@ -203,7 +203,7 @@ export default function RapportEntreprises() {
 
                 « SECTEURS LES PLUS INVESTIS » EST RETIRÉ, et le sous-secteur le
                 remplace avantageusement : il dit la même chose en plus fin, et
-                il porte son secteur dans sa seconde colonne — « Services
+                il porte son secteur dans sa seconde colonne – « Services
                 financiers » s'y lit deux fois, « Logiciels et services
                 informatiques » aussi. Le classement des secteurs seuls était
                 donc contenu dans celui-ci, en moins précis. */}
@@ -233,8 +233,8 @@ export default function RapportEntreprises() {
                 phrase où l'œil doit retrouver la coupure à chaque ligne, et la
                 colonne se tronque au plus long des deux. Séparés, ils
                 s'alignent : on lit les sous-secteurs d'un côté, leurs secteurs
-                de l'autre, et les répétitions du second — trois lignes sous
-                « Services financiers » — sautent aux yeux. C'est ce qui vaut la
+                de l'autre, et les répétitions du second – trois lignes sous
+                « Services financiers » – sautent aux yeux. C'est ce qui vaut la
                 pleine largeur à cette carte. */}
             {/* LE SECTEUR AU-DESSUS DE SON SOUS-SECTEUR, et les deux : le
                 total d'un secteur ne s'additionne pas de tête à partir des
@@ -265,12 +265,12 @@ export default function RapportEntreprises() {
                 LE COMPTE N'EST PAS CELUI DU TABLEAU PRÉCÉDENT, et c'est tout
                 l'objet de celui-ci : il ne retient que les projets annoncés
                 ICI. Orange en compte soixante-douze sur le continent et cinq au
-                Sénégal — deux chiffres justes qui répondent à deux questions
+                Sénégal – deux chiffres justes qui répondent à deux questions
                 différentes, et qu'un seul tableau ferait confondre.
 
                 PAR MAISON MÈRE, comme partout sur cet écran. « MicroCred
                 Senegal » remonte sous MicroCred, et les trois enseignes de
-                Dubai World — Dubai World, DP World, Jafza International — ne
+                Dubai World – Dubai World, DP World, Jafza International – ne
                 font qu'un investisseur de six projets au lieu de trois lignes
                 de deux ou trois. C'est le groupe qu'on démarche, pas le bureau
                 qui signe. */}
@@ -285,10 +285,10 @@ export default function RapportEntreprises() {
                   <strong>{d.kpis.origines} pays</strong> ont annoncé{" "}
                   <strong>{fmtNombre(d.kpis.projets)} projets</strong> en {PERIMETRE}, soit{" "}
                   <strong>{d.kpis.projets_par_investisseur?.toLocaleString("fr-FR", { minimumFractionDigits: 2 })}</strong>{" "}
-                  projets par investisseur —{" "}
+                  projets par investisseur –{" "}
                   <strong>{pct(d.kpis.un_seul_projet, d.kpis.investisseurs)}</strong>{" "}
                   n&apos;en ont annoncé qu&apos;un seul.
-                  {" "}Enfin, <strong>{fmtNombre(d.kpis.au_senegal)}</strong> ont déjà annoncé un projet au {PAYS} —{" "}
+                  {" "}Enfin, <strong>{fmtNombre(d.kpis.au_senegal)}</strong> ont déjà annoncé un projet au {PAYS} –{" "}
                   <strong>{pct(d.kpis.au_senegal, d.kpis.investisseurs)}</strong> du relevé : les{" "}
                   <strong>{fmtNombre(d.kpis.investisseurs - d.kpis.au_senegal)}</strong>{" "}autres n&apos;y sont jamais venus.
                 </>
@@ -301,7 +301,7 @@ export default function RapportEntreprises() {
   );
 }
 
-/** Une ligne de classement agrégé — un pays d'origine, un sous-secteur, une
+/** Une ligne de classement agrégé – un pays d'origine, un sous-secteur, une
     activité. Les trois comptent les mêmes choses, dans des colonnes qui ne
     valent pas toutes pour les trois. */
 type LigneAgregee = {
@@ -311,7 +311,7 @@ type LigneAgregee = {
 
 /** UN CLASSEMENT AGRÉGÉ EN TABLEAU, trié par le lecteur.
 
-    TROIS CARTES DU DOCUMENT L'EMPLOIENT — pays d'origine, activités menées,
+    TROIS CARTES DU DOCUMENT L'EMPLOIENT – pays d'origine, activités menées,
     sous-secteurs. Elles étaient des listes à barres, qui ne portent qu'UN
     nombre : on y lisait le nombre d'investisseurs, et rien de ce qu'ils
     engagent. Or un sous-secteur à trois cents projets menés par des
@@ -398,7 +398,7 @@ function TableauAgrege({ titre, colonne, colonneDetail, lignes, periode, drapeau
                         </span>
                       ) : l.nom}
                     </td>
-                    {colonneDetail && <td style={CEL}>{l.detail ?? "—"}</td>}
+                    {colonneDetail && <td style={CEL}>{l.detail ?? "–"}</td>}
                     {colonnes.map(c => (
                       <td key={c.cle} style={chiffre(c.cle)}>
                         {c.cle === "capex" ? fmtVal(l.capex) : fmtNombre(l[c.cle] ?? null)}
@@ -418,7 +418,7 @@ function TableauAgrege({ titre, colonne, colonneDetail, lignes, periode, drapeau
 
 /** Les deux colonnes triables d'un classement d'investisseurs. Le montant
     d'abord : c'est par lui que le tableau s'ouvre, et le nombre de projets vient
-    qualifier ensuite — un groupe qui annonce souvent n'engage pas forcément
+    qualifier ensuite – un groupe qui annonce souvent n'engage pas forcément
     beaucoup. */
 const COLS_INVEST = [
   { cle: "capex", libelle: "Montant investi" },
@@ -430,7 +430,7 @@ const COLS_INVEST = [
 ] as const;
 type CleInvest = (typeof COLS_INVEST)[number]["cle"];
 
-/** Une liste nommée d'investisseurs — le cœur actionnable du document.
+/** Une liste nommée d'investisseurs – le cœur actionnable du document.
 
     POURQUOI UN TABLEAU ET NON UN CLASSEMENT EN BARRES. Ces listes ne se lisent
     pas par rang : on y cherche des NOMS à démarcher, et chaque ligne doit dire
@@ -440,13 +440,13 @@ type CleInvest = (typeof COLS_INVEST)[number]["cle"];
     ELLES S'OUVRENT SUR LE MONTANT INVESTI, décroissant. Le nombre de projets
     menait ces classements, et il répond à une autre question : celle de la
     fréquence, non celle de l'engagement. Un groupe qui annonce vingt petites
-    implantations remontait devant celui qui engage un milliard en une fois —
+    implantations remontait devant celui qui engage un milliard en une fois –
     or c'est le second qu'un comité veut voir en tête.
 
     LES COLONNES SE TRIENT, parce qu'aucune ne résume l'autre, et la liste
     est COMPLÈTE : le service ne la borne plus à vingt lignes. Dix s'affichent,
     « Afficher la suite » déplie TOUT le reste, et le tri porte sur le relevé
-    entier — aucun investisseur ne peut disparaître d'un retri. */
+    entier – aucun investisseur ne peut disparaître d'un retri. */
 function TableauInvestisseurs({ titre, aide, lignes, periode, colonneSenegal, colonnes }: {
   titre: string; aide?: string; lignes: Invest[]; periode: string;
   colonneSenegal?: boolean;
@@ -491,7 +491,7 @@ function TableauInvestisseurs({ titre, aide, lignes, periode, colonneSenegal, co
             <thead>
               <tr>
                 {/* LE RANG A SA COLONNE. Sans lui, « troisième du classement »
-                    se comptait de l'œil, ligne à ligne — et se recomptait à
+                    se comptait de l'œil, ligne à ligne – et se recomptait à
                     chaque fois qu'on revenait au tableau. */}
                 <th style={{ ...ENT_RAP, width: 34, textAlign: "left" as const }}>#</th>
                 {nommees.map(t => (
@@ -525,8 +525,8 @@ function TableauInvestisseurs({ titre, aide, lignes, periode, colonneSenegal, co
                     <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }} title={l.nom}>{l.nom}</td>
                     <td style={CEL}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-                        <DrapeauPays iso={l.iso} nom={l.origine ?? "—"} taille={14} sansIso="rien" />
-                        {l.origine ?? "—"}
+                        <DrapeauPays iso={l.iso} nom={l.origine ?? "–"} taille={14} sansIso="rien" />
+                        {l.origine ?? "–"}
                       </span>
                     </td>
                     <td style={chiffre("capex")}>{fmtVal(l.capex)}</td>
@@ -534,7 +534,7 @@ function TableauInvestisseurs({ titre, aide, lignes, periode, colonneSenegal, co
                     {!court && <>
                       <td style={chiffre("pays")}>{fmtNombre(l.pays)}</td>
                       <td style={{ ...CEL, textAlign: "right" as const, whiteSpace: "nowrap" as const, fontVariantNumeric: "tabular-nums" }}>
-                        {l.a0 === l.a1 ? l.a0 : `${l.a0} — ${l.a1}`}
+                        {l.a0 === l.a1 ? l.a0 : `${l.a0} – ${l.a1}`}
                       </td>
                     </>}
                     {colonneSenegal && (

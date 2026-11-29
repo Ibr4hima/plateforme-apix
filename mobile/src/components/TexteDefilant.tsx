@@ -1,4 +1,4 @@
-// TexteDefilant — un titre qui n'est jamais coupé. Quand il tient, c'est un
+// TexteDefilant – un titre qui n'est jamais coupé. Quand il tient, c'est un
 // Text d'une ligne comme un autre. Quand il déborde, il défile pour se lire en
 // entier, à la manière de chaque système :
 //   · iOS, comme Musique : il attend, glisse à vitesse constante, une copie
@@ -9,22 +9,22 @@
 //
 // IL NE CACHE JAMAIS LE TEXTE. Le Text d'origine reste dans le flux, à sa
 // place exacte : c'est lui qui donne l'encombrement, comme avant, et c'est lui
-// qu'on lit — avec ses points de suspension — tant que rien n'est mesuré avec
+// qu'on lit – avec ses points de suspension – tant que rien n'est mesuré avec
 // certitude. La copie qui défile ne se pose par-dessus que sur un débordement
 // constaté : la largeur naturelle du texte, mesurée hors de toute contrainte,
 // dépasse la place que le Text a réellement reçue. Une boîte mesurée à zéro
 // ne déclenche rien.
 //
 // ÉCONOME (lib/defilement) : il ne bouge que si l'écran a le focus, sur la
-// couche du dessus, app au premier plan, et visible à l'écran — vérifié à
+// couche du dessus, app au premier plan, et visible à l'écran – vérifié à
 // chaque tour ; trois titres au plus à la fois. Les pauses sont des
 // minuteries, pas des animations : aucune image n'est calculée pendant
 // qu'il se repose. Le mouvement passe par le fil UI (Reanimated).
-// FLUIDE : au repos, le titre masqué est figé en image sur iOS — la page
+// FLUIDE : au repos, le titre masqué est figé en image sur iOS – la page
 // défile sans recalculer son masque à chaque image ; Android garde le sien
 // dans une couche matérielle.
 // MOUVEMENT RÉDUIT (réglage d'accessibilité, suivi en direct) : rien ne
-// bouge, le titre se replie sur plusieurs lignes — entier quand même.
+// bouge, le titre se replie sur plusieurs lignes – entier quand même.
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
@@ -72,7 +72,7 @@ function repartir(style: StyleProp<TextStyle>): { dehors: ViewStyle; dedans: Tex
   return { dehors: dehors as ViewStyle, dedans: dedans as TextStyle };
 }
 
-// Le texte d'un nœud — de quoi savoir quand remesurer
+// Le texte d'un nœud – de quoi savoir quand remesurer
 function texteDe(n: ReactNode): string {
   if (n == null || typeof n === "boolean") return "";
   if (typeof n === "string" || typeof n === "number") return String(n);
@@ -97,7 +97,7 @@ export default function TexteDefilant({ style, children, onLayout, ...props }: P
   const [mesure, setMesure] = useState<{ signature: string; largeur: number } | null>(null);
   const aMesurer = mesure?.signature !== signature;
   const naturelle = aMesurer ? 0 : mesure!.largeur;
-  // Un vrai débordement, dans une vraie boîte — sinon c'est un Text ordinaire
+  // Un vrai débordement, dans une vraie boîte – sinon c'est un Text ordinaire
   const deborde = !reduit && boite >= 24 && naturelle > boite + 1;
   // Une marge d'un point de chaque côté : la copie ne s'abrège jamais
   const largeurTexte = Math.ceil(naturelle) + 2;
@@ -122,7 +122,7 @@ export default function TexteDefilant({ style, children, onLayout, ...props }: P
         </View>
       ) : null}
       {/* Le mécanisme du défilement ne se monte que sur un débordement : un
-          titre qui tient — le cas courant, dans chaque ligne de liste — ne
+          titre qui tient – le cas courant, dans chaque ligne de liste – ne
           paie ni les écouteurs de navigation, ni le fil UI */}
       {deborde ? (
         <Ruban cible={ref} dedans={dedans} echelle={echelle} largeurTexte={largeurTexte}>{children}</Ruban>
@@ -192,7 +192,7 @@ function Ruban({ cible, dedans, echelle, largeurTexte, children }: {
   }, [permis, course, tx, cible]);
 
   const styleRuban = useAnimatedStyle(() => ({ transform: [{ translateX: tx.value }] }));
-  // iOS : le bord de tête s'estompe en proportion du chemin parcouru — net au
+  // iOS : le bord de tête s'estompe en proportion du chemin parcouru – net au
   // repos, net quand la copie se pose
   const styleTeteNette = useAnimatedStyle(() => {
     const parcouru = -tx.value;
@@ -218,7 +218,7 @@ function Ruban({ cible, dedans, echelle, largeurTexte, children }: {
 }
 
 // Le masque : opaque là où le texte se lit, estompé aux bords. Sur Android, le
-// masque est une image recalculée à chaque changement : il reste donc fixe —
+// masque est une image recalculée à chaque changement : il reste donc fixe –
 // le seul bord de fin, comme au repos du marquee
 function Masque({ styleTete }: { styleTete: ReturnType<typeof useAnimatedStyle> }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-// fDi Markets dans la Fiche Pays — ce que le pays partenaire investit, ou
+// fDi Markets dans la Fiche Pays – ce que le pays partenaire investit, ou
 // compte investir, au Sénégal. Deux tableaux, repris des vues Projets et
 // Signaux de la page Investissements privés, au dessin des tableaux du
 // rapport : rang, colonnes triables, dix lignes puis « Afficher la suite ».
@@ -20,7 +20,7 @@ import { fmtUSD } from "@/lib/format";
 
 const BLEU = "var(--bleu)";
 
-/** Bandeau de rubrique — icône dans un carré voilé, capitales bleues, filet
+/** Bandeau de rubrique – icône dans un carré voilé, capitales bleues, filet
     jusqu'au bord. Le même que celui des rubriques du tableau comparatif et des
     échanges bilatéraux : toute la fiche se découpe de la même façon. */
 export function Rubrique({ Icone, titre, compte, children }: {
@@ -46,7 +46,7 @@ export function Rubrique({ Icone, titre, compte, children }: {
 type Sens = "asc" | "desc";
 
 /** Le tri des deux tableaux : clic sur une colonne = décroissant, second clic
-    = croissant. LES VALEURS MANQUANTES RESTENT EN QUEUE dans les deux sens —
+    = croissant. LES VALEURS MANQUANTES RESTENT EN QUEUE dans les deux sens –
     un signal dont on ignore le montant n'en annonce pas zéro. La période
     (« AAAA-MM ») se compare comme un texte, le reste comme des nombres. */
 function useTri<T, K extends keyof T>(rows: T[], defaut: K) {
@@ -68,7 +68,7 @@ function useTri<T, K extends keyof T>(rows: T[], defaut: K) {
   return { lignes, col, sens, trierPar };
 }
 
-/** Une ligne cliquable : elle ouvre la fiche du projet ou du signal — la même
+/** Une ligne cliquable : elle ouvre la fiche du projet ou du signal – la même
     que dans les vues de la page Investissements privés. */
 function survolLigne(ouvrir: () => void) {
   return {
@@ -89,7 +89,7 @@ const chiffre = (actif: boolean) => ({ ...CEL, textAlign: "right" as const, whit
 
 // Le NOM tient sur une ligne (coupé au besoin, entier dans l'infobulle) : c'est
 // par lui qu'on parcourt la colonne. Secteur et activité, eux, passent à la
-// ligne — les couper rendrait « Logistique, distribution et… » illisible, et
+// ligne – les couper rendrait « Logistique, distribution et… » illisible, et
 // les garder sur une ligne poussait la période hors du cadre.
 const NOM = { ...CEL, maxWidth: 190, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const };
 const TEXTE = { ...CEL, minWidth: 120, lineHeight: 1.35 };
@@ -127,11 +127,11 @@ function TableauProjets({ rows, onOuvrir }: { rows: Projet[]; onOuvrir: (p: Proj
                 {/* LE RANG SUIT LE TRI : il dit la place dans l'ordre qu'on a
                     sous les yeux. */}
                 <td style={{ ...CEL, padding: "8px 12px" }}><PastilleRang n={i + 1} /></td>
-                <td style={{ ...NOM, fontWeight: 600, color: "var(--encre)" }} title={p.entreprise ?? undefined}>{p.entreprise ?? "—"}</td>
-                <td style={TEXTE}>{p.secteur ?? "—"}</td>
-                <td style={TEXTE}>{p.activite ?? "—"}</td>
+                <td style={{ ...NOM, fontWeight: 600, color: "var(--encre)" }} title={p.entreprise ?? undefined}>{p.entreprise ?? "–"}</td>
+                <td style={TEXTE}>{p.secteur ?? "–"}</td>
+                <td style={TEXTE}>{p.activite ?? "–"}</td>
                 <td style={chiffre(col === "capex_musd")}>{fmtVal(p.capex_musd)}</td>
-                <td style={chiffre(col === "emplois")}>{p.emplois == null ? "—" : fmtNombre(p.emplois)}</td>
+                <td style={chiffre(col === "emplois")}>{p.emplois == null ? "–" : fmtNombre(p.emplois)}</td>
                 <td style={chiffre(col === "periode")}>{p.periode}</td>
               </tr>
             ))}
@@ -176,13 +176,13 @@ function TableauSignaux({ rows, onOuvrir }: { rows: Signal[]; onOuvrir: (s: Sign
               return (
                 <tr key={s.id} {...survolLigne(() => onOuvrir(s))}>
                   <td style={{ ...CEL, padding: "8px 12px" }}><PastilleRang n={i + 1} /></td>
-                  <td style={{ ...NOM, fontWeight: 600, color: "var(--encre)" }} title={s.entreprise ?? undefined}>{s.entreprise ?? "—"}</td>
-                  {/* LA DESTINATION LA PLUS PROCHE D'ABORD — le Sénégal, puis
+                  <td style={{ ...NOM, fontWeight: 600, color: "var(--encre)" }} title={s.entreprise ?? undefined}>{s.entreprise ?? "–"}</td>
+                  {/* LA DESTINATION LA PLUS PROCHE D'ABORD – le Sénégal, puis
                       l'Afrique de l'Ouest, puis le continent : le service les
                       range ainsi. Les autres restent comptées, et l'infobulle
                       les nomme toutes. */}
                   <td style={{ ...CEL, whiteSpace: "nowrap" }} title={dest.map(v => v.libelle).join(" · ")}>
-                    {dest.length === 0 ? "—" : (
+                    {dest.length === 0 ? "–" : (
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                         {dest[0].libelle}
                         {dest.length > 1 && (
@@ -194,8 +194,8 @@ function TableauSignaux({ rows, onOuvrir }: { rows: Signal[]; onOuvrir: (s: Sign
                       </span>
                     )}
                   </td>
-                  <td style={chiffre(col === "capex_musd")}>{s.capex_musd == null ? "—" : fmtVal(s.capex_musd)}</td>
-                  <td style={chiffre(col === "funding_musd")}>{s.funding_musd == null ? "—" : fmtVal(s.funding_musd)}</td>
+                  <td style={chiffre(col === "capex_musd")}>{s.capex_musd == null ? "–" : fmtVal(s.capex_musd)}</td>
+                  <td style={chiffre(col === "funding_musd")}>{s.funding_musd == null ? "–" : fmtVal(s.funding_musd)}</td>
                   <td style={chiffre(col === "periode")}>{s.periode}</td>
                 </tr>
               );

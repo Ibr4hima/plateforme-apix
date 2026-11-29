@@ -1,6 +1,6 @@
 "use client";
 
-// Admin — Lexique de l'investissement : liste éditable (ajout / modification /
+// Admin – Lexique de l'investissement : liste éditable (ajout / modification /
 // suppression). Alimente la page publique /lexique via l'API GET /lexique.
 
 import { useEffect, useMemo, useState } from "react";

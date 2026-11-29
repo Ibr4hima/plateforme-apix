@@ -182,7 +182,7 @@ function estFige(p:any) {
   return !!p?.issue;
 }
 
-// Statuts des cartes — mêmes jetons que la page publique : progression vert,
+// Statuts des cartes – mêmes jetons que la page publique : progression vert,
 // re-contact bleu, inactif rouge, décliné / en attente gris.
 const STATUT_BADGE: Record<string, React.CSSProperties> = {
   "En cours":             badge_vert,
@@ -379,7 +379,7 @@ function ProjetSelect({ value, onChange }: { value:number|null; onChange:(id:num
   }, []);
   return (
     <FSelect value={value??""} onChange={e=>onChange(e.target.value?Number(e.target.value):null)}>
-      <option value="">— Sélectionner un projet —</option>
+      <option value="">– Sélectionner un projet –</option>
       {projets.map((p:any)=><option key={p.id} value={p.id}>{p.titre_projet}</option>)}
     </FSelect>
   );
@@ -880,7 +880,7 @@ function EchangeModal({ open, onClose, prospect, edit, onSaved }: { open:boolean
               {estMorale && pointsFocaux.length > 0 ? (
                 <>
                   <FSelect value={form.point_focal_id} onChange={e=>{ upd("point_focal_id",e.target.value); if(e.target.value!=="__autre") upd("interlocuteur",""); }}>
-                    <option value="">— Sélectionner —</option>
+                    <option value="">– Sélectionner –</option>
                     {pointsFocaux.map((pf:any)=>(
                       <option key={pf.id} value={String(pf.id)}>{`${pf.prenom||""} ${pf.nom||""}`.trim()}</option>
                     ))}
@@ -908,7 +908,7 @@ function EchangeModal({ open, onClose, prospect, edit, onSaved }: { open:boolean
             <div>
               <FLabel>Canal utilisé</FLabel>
               <FSelect value={form.canal} onChange={e=>{ upd("canal",e.target.value); upd("canal_contact",""); setEmailError(""); }}>
-                <option value="">— Sélectionner —</option>
+                <option value="">– Sélectionner –</option>
                 {CANAUX.map(c=>(<option key={c} value={c}>{c}</option>))}
               </FSelect>
             </div>
@@ -951,7 +951,7 @@ function EchangeModal({ open, onClose, prospect, edit, onSaved }: { open:boolean
       <FSection title="Documents">
         <div style={{ display:"flex", flexDirection:"column" as const, gap:16 }}>
 
-          {/* Compte rendu (obligatoire — un seul) */}
+          {/* Compte rendu (obligatoire – un seul) */}
           <div>
             <FLabel>Compte rendu <span style={{ color:"var(--danger)" }}>*</span></FLabel>
             {crExistant && !compteRendu && (
@@ -986,7 +986,7 @@ function EchangeModal({ open, onClose, prospect, edit, onSaved }: { open:boolean
             )}
           </div>
 
-          {/* Autres documents (facultatif — un ou plusieurs) */}
+          {/* Autres documents (facultatif – un ou plusieurs) */}
           <div>
             <FLabel>Autres documents <span style={{ fontWeight:400, color:"var(--gris)" }}>(facultatif)</span></FLabel>
             {autresExistants.length > 0 && (
@@ -1041,7 +1041,7 @@ function EchangeModal({ open, onClose, prospect, edit, onSaved }: { open:boolean
             {localContraintes.map((c:any) => (
               <div key={c.id} style={{ display:"flex", alignItems:"flex-start", gap:10, background:"rgb(var(--danger-rgb) / 0.04)", border:"1px solid rgb(var(--danger-rgb) / 0.15)", borderRadius:8, padding:"9px 12px" }}>
                 <div style={{ flex:1, fontSize:12, color:"var(--encre)", lineHeight:1.5 }}>
-                  {c.description.replace(/<[^>]+>/g,"").trim() || "—"}
+                  {c.description.replace(/<[^>]+>/g,"").trim() || "–"}
                 </div>
                 <button type="button" onClick={()=>ouvrirContrainte(c)}
                   style={{ background:"none", border:"none", cursor:"pointer", padding:"2px 4px", flexShrink:0 }}>
@@ -1232,7 +1232,7 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
         {/* Corps */}
         <div ref={scrollContainerRef} style={{ padding:"22px 28px", overflowY:"auto" as const, flex:1 }}>
 
-          {/* Identité, contacts, activités, commentaires — masqués en readOnly et historiqueOnly */}
+          {/* Identité, contacts, activités, commentaires – masqués en readOnly et historiqueOnly */}
           {!historiqueOnly && !readOnly && <>
           {/* Contact */}
           {(p.telephones?.length > 0 || p.mails?.length > 0 || p.siteweb || p.linkedin) && (
@@ -1465,7 +1465,7 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
                 </>
               )}
 
-              {/* Contraintes exprimées — cycle de prospection courant uniquement */}
+              {/* Contraintes exprimées – cycle de prospection courant uniquement */}
               {showEchanges && contraintesCycleCourant(p).length > 0 && (()=>{ const hasEch = echangesDuCycle(p,null).length>0; return (
                 <div style={{ marginTop: hasEch ? 18 : 0, paddingTop: hasEch ? 16 : 0, borderTop: hasEch ? `1px solid ${DIV}` : "none" }}>
                   <SubLabel color="var(--bleu)">
@@ -1484,7 +1484,7 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
             </Section>
           )}
 
-          {/* Cycles de prospection — un bloc repliable par cycle.
+          {/* Cycles de prospection – un bloc repliable par cycle.
               En readOnly (onglet précédents), le cycle courant figé est aussi affiché en tête. */}
           {(p.cycles?.length > 0 || (readOnly && estFige(p))) && (
             <div style={{ marginTop:readOnly?0:22, display:"flex", flexDirection:"column" as const, gap:8 }}>
@@ -1502,7 +1502,7 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
                     <button onClick={()=>toggleCycle(synId)} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 16px", background: isOpen ? SURF : "var(--carte)", border:"none", cursor:"pointer", textAlign:"left" as const }}>
                       <div style={{ display:"flex", alignItems:"center", gap:8, flex:1, flexWrap:"wrap" as const }}>
                         <span style={{ fontSize:10, fontWeight:700, color:MUT, textTransform:"uppercase" as const, letterSpacing:"0.08em" }}>Cycle {currentNum}</span>
-                        <span style={{ fontSize:11, fontWeight:700, color:col }}>— {inst ? "Installation au Sénégal" : "Possibilité écartée"}</span>
+                        <span style={{ fontSize:11, fontWeight:700, color:col }}>– {inst ? "Installation au Sénégal" : "Possibilité écartée"}</span>
                         {p.issue_conclu_le && <span style={{ fontSize:11, color:MUT }}>· Conclu le {new Date(p.issue_conclu_le).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})}</span>}
                       </div>
                       {isOpen ? <ChevronUp size={14} style={{ color:MUT, flexShrink:0 }}/> : <ChevronDown size={14} style={{ color:MUT, flexShrink:0 }}/>}
@@ -1601,7 +1601,7 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
                     <button onClick={()=>toggleCycle(cy.id)} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 16px", background: isOpen ? SURF : "var(--carte)", border:"none", cursor:"pointer", textAlign:"left" as const }}>
                       <div style={{ display:"flex", alignItems:"center", gap:8, flex:1, flexWrap:"wrap" as const }}>
                         <span style={{ fontSize:10, fontWeight:700, color:MUT, textTransform:"uppercase" as const, letterSpacing:"0.08em" }}>Cycle {cy.cycle_num}</span>
-                        <span style={{ fontSize:11, fontWeight:700, color:col }}>— {inst ? "Installation au Sénégal" : "Possibilité écartée"}</span>
+                        <span style={{ fontSize:11, fontWeight:700, color:col }}>– {inst ? "Installation au Sénégal" : "Possibilité écartée"}</span>
                         {cy.conclu_le && <span style={{ fontSize:11, color:MUT }}>· Conclu le {new Date(cy.conclu_le).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})}</span>}
                       </div>
                       {isOpen ? <ChevronUp size={14} style={{ color:MUT, flexShrink:0 }}/> : <ChevronDown size={14} style={{ color:MUT, flexShrink:0 }}/>}
@@ -1746,7 +1746,7 @@ export default function ProspectsPage() {
   // depuis toujours à l'API (`/prospects?q=…`), mais aucune page ne pouvait le
   // renseigner : le module était le seul de l'administration où l'on ne pouvait
   // pas chercher, alors que le service savait répondre. On lui donne son champ,
-  // à la place où tous les autres modules ont le leur — sur la ligne du titre.
+  // à la place où tous les autres modules ont le leur – sur la ligne du titre.
   // `saisie` est ce qu'on tape, `q` ce qu'on interroge : sans ce délai, chaque
   // frappe déclencherait une requête de liste et trois requêtes de compteurs.
   const [saisie,       setSaisie]       = useState("");
@@ -1839,8 +1839,8 @@ export default function ProspectsPage() {
           L'EN-TÊTE COMMUN DE L'ADMINISTRATION. Le bandeau orange pleine
           largeur venait des pages publiques ; il a quitté les six autres
           modules pour la même raison qu'ici. Une page de prospection se
-          TRAVAILLE — on y revient chaque jour pour relancer, conclure,
-          consigner un échange — et un aplat saturé y reprenait le premier rang
+          TRAVAILLE – on y revient chaque jour pour relancer, conclure,
+          consigner un échange – et un aplat saturé y reprenait le premier rang
           de l'attention à chaque retour. L'en-tête est du papier, collé en
           haut : le titre, le compte, la recherche et « Nouveau prospect »
           restent à l'écran pendant qu'on fait défiler la liste.
@@ -1856,7 +1856,7 @@ export default function ProspectsPage() {
         {/* TROIS ÉTATS D'UNE MÊME RELATION, DONC UNE BASCULE : un investisseur
             ciblé qu'on n'a pas encore appelé, un investisseur avec qui l'on
             échange, un investisseur dont la prospection est close. Chacun
-            appelle des gestes différents — contacter, conclure, re-contacter —
+            appelle des gestes différents – contacter, conclure, re-contacter –
             ce qui justifie la seconde rangée de l'en-tête. */}
         <Segments value={onglet} onChange={v=>setOnglet(v)} options={([
           ["cibles","Investisseurs ciblés"],
@@ -1887,7 +1887,7 @@ export default function ProspectsPage() {
               ? "Les investisseurs ciblés sont les entreprises repérées mais pas encore approchées."
               : onglet==="historique"
               ? "Un investisseur rejoint cet onglet dès le premier échange enregistré."
-              : "Les prospections conclues — installation ou possibilité écartée — sont archivées ici."}
+              : "Les prospections conclues – installation ou possibilité écartée – sont archivées ici."}
             action={onglet!=="precedents" ? (
               <BoutonPrincipal onClick={()=>{ setEdit(null); setModal(true); }} icone={<Plus size={15}/>}>
                 Nouveau prospect
@@ -1899,7 +1899,7 @@ export default function ProspectsPage() {
         // `adm-grille` : le nombre de colonnes suit la largeur de la fenêtre,
         // comme sur les six autres modules. La grille imposait auparavant trois
         // colonnes quelle que soit la place, ce qui tronquait les dénominations
-        // sociales — celles-ci sont longues.
+        // sociales – celles-ci sont longues.
         <div className="charge-in adm-grille">
           {prospects.map(p=>{
             const activite = badgeProspect(p);
@@ -1941,7 +1941,7 @@ export default function ProspectsPage() {
                 // montre pas ailleurs : la date de ciblage sur le premier
                 // onglet, où les colonnes prennent le pays et le téléphone ; le
                 // PAYS sur les deux autres, où elles prennent l'e-mail et une
-                // date — sans quoi l'origine de l'investisseur disparaissait dès
+                // date – sans quoi l'origine de l'investisseur disparaissait dès
                 // le premier échange enregistré.
                 contexte={onglet==="cibles" ? <>
                   {p.nb_echanges>0 && (
@@ -1951,7 +1951,7 @@ export default function ProspectsPage() {
                 </> : (p.siege_nom ? <TexteContexte>{p.siege_nom}</TexteContexte> : null)}
                 // LE STATUT TIENT LE COIN DROIT : c'est la propriété que toutes
                 // les cartes de ces deux onglets portent. Sur « Investisseurs
-                // ciblés », personne n'a encore été contacté — il n'y a pas de
+                // ciblés », personne n'a encore été contacté – il n'y a pas de
                 // statut d'activité à montrer.
                 badge={onglet!=="cibles" && activite && badgeStatut ? (
                   <span style={{ ...badgeStatut, whiteSpace:"nowrap" as const, flexShrink:0 }}>{activite.label}</span>
@@ -1996,7 +1996,7 @@ export default function ProspectsPage() {
                     </>
                   ) : p.nb_echanges > 0 ? (
                     // Ciblé mais déjà approché : on peut corriger la fiche, pas
-                    // la supprimer ni la contacter d'ici — l'échange se consigne
+                    // la supprimer ni la contacter d'ici – l'échange se consigne
                     // depuis « Investisseurs en contact ».
                     <ActionCarte onClick={()=>{ setEdit(p); setModal(true); }} titre="Modifier"
                       teinte="var(--bleu)" icone={<Pencil size={13}/>}>Modifier</ActionCarte>

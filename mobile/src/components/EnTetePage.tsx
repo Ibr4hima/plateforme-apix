@@ -1,4 +1,4 @@
-// En-tête de page — LA BARRE DU SYSTÈME, sur iOS comme sur Android.
+// En-tête de page – LA BARRE DU SYSTÈME, sur iOS comme sur Android.
 //
 // Ce composant DÉCRIT la barre au navigateur (Stack.Screen), qui la fait
 // dessiner par le système : la barre de navigation d'UIKit sur iOS, la barre
@@ -16,7 +16,7 @@
 //
 // Chaque système garde ses gestes : sur iOS les boutons s'estompent au
 // toucher et la barre d'iOS 26 les pose dans sa capsule de verre ; sur
-// Android ils ondulent dans leur cercle de 40 dp, l'icône Material en 24 dp —
+// Android ils ondulent dans leur cercle de 40 dp, l'icône Material en 24 dp –
 // le bouton icône de Material 3. Le champ de recherche et les segments
 // prennent la forme de leur système (ListeIOS : la capsule d'iOS 26 ou la
 // barre de recherche de Material 3, la capsule de Podcasts ou les boutons
@@ -36,13 +36,13 @@ export type SegmentOption = { cle: string; label: string; compte?: number };
 
 type ProprietesEnTete = {
   titre: string;
-  /** Le titre de la barre quand le titre complet n'y tiendrait pas —
+  /** Le titre de la barre quand le titre complet n'y tiendrait pas –
       « Opportunités » pour « Opportunités d'investissement ». */
   titreCourt?: string;
-  /** `toujours` : le champ est là d'emblée, sans loupe — l'écran est une
+  /** `toujours` : le champ est là d'emblée, sans loupe – l'écran est une
       liste qu'on vient parcourir (les listes des Investissements projetés). */
   recherche?: { valeur: string; onChange: (v: string) => void; placeholder?: string; toujours?: boolean };
-  /** Le bouton du filtre, au bout de la barre — `libelle` dit ce qu'il fait
+  /** Le bouton du filtre, au bout de la barre – `libelle` dit ce qu'il fait
       (« Choisir le pays ») à VoiceOver et TalkBack ; « Filtres » par défaut. */
   bouton?: { onPress: () => void; badge?: number; libelle?: string };
   segments?: { options: readonly SegmentOption[]; valeur: string; onChange: (cle: string) => void };
@@ -81,7 +81,7 @@ export default function EnTetePage({ titre, titreCourt, recherche, bouton, segme
           <BoutonBarre sf="magnifyingglass" materiel="search" label="Rechercher" onPress={basculerRecherche} />
         )}
         {/* Le filtre : le symbole seul, et quand un filtre est appliqué, son
-            compte dans une pastille bleue sur l'épaule du bouton — le filtre
+            compte dans une pastille bleue sur l'épaule du bouton – le filtre
             de l'app Téléphone d'iOS 26. Ce qui est filtré ne s'affiche pas
             dans la page : il se lit dans la feuille des filtres. */}
         {avecBouton && (
@@ -115,7 +115,7 @@ export default function EnTetePage({ titre, titreCourt, recherche, bouton, segme
         </Reanime.View>
       )}
 
-      {/* Les segments, sous la barre — sans compteurs */}
+      {/* Les segments, sous la barre – sans compteurs */}
       {segments && (
         <View style={[s.segments, cap]}>
           <SegmentsCapsule options={segments.options} valeur={segments.valeur} onChange={segments.onChange} />
@@ -128,9 +128,9 @@ export default function EnTetePage({ titre, titreCourt, recherche, bouton, segme
 }
 
 /** Un bouton de la barre. iOS : un SF Symbol à l'encre, centré dans un carré
-    de 36 pt, qui s'estompe au toucher — sur iOS 26, la barre pose les boutons
+    de 36 pt, qui s'estompe au toucher – sur iOS 26, la barre pose les boutons
     voisins dans une même capsule de verre. Android : le bouton icône de
-    Material 3 — l'icône en 24 dp, une ondulation circulaire de 40 dp, une
+    Material 3 – l'icône en 24 dp, une ondulation circulaire de 40 dp, une
     cible de 48 dp. */
 function BoutonBarre({ sf, materiel, onPress, badge, label, taille }: NomsIcone & {
   onPress: () => void; badge?: number; label: string; taille?: number;

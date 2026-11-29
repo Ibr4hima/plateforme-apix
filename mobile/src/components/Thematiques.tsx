@@ -1,4 +1,4 @@
-// Hiérarchie thématique des fiches — LA version unique.
+// Hiérarchie thématique des fiches – LA version unique.
 //
 // Secteur pointé bleu, branches sur un rail fin, activités en texte simple :
 // la hiérarchie se lit par l'indentation, pas par un code couleur à mémoriser.

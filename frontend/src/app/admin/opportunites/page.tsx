@@ -28,7 +28,7 @@ async function lireAdmin<T>(url: string): Promise<T> {
   return r.json();
 }
 
-// Niveaux et secteurs — mêmes libellés et couleurs que la page publique
+// Niveaux et secteurs – mêmes libellés et couleurs que la page publique
 const NIVEAUX_POTS = [
   {key:"pole",           label:"Pôles territoires", unit:"pôle",           color:"var(--bleu)"},
   {key:"region",         label:"Régions",           unit:"région",         color:"var(--orange)"},
@@ -217,7 +217,7 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
         </FButton>
       </>}>
 
-      {/* Zone géographique — titre fixe en mode édition, sélection en mode création */}
+      {/* Zone géographique – titre fixe en mode édition, sélection en mode création */}
       {edit ? (
         <div style={{ padding:"14px 18px", background:"rgb(var(--bleu-rgb) / 0.05)", border:"1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius:8 }}>
           <div style={{ fontSize:10, fontWeight:700, color:"var(--bleu)", textTransform:"uppercase" as const, letterSpacing:"0.12em", marginBottom:6 }}>Fiche de potentialités</div>
@@ -235,14 +235,14 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
             // restent visibles dans les listes, grisées et non sélectionnables)
             const NoteDefinis = ({ n, libelle, fem }: { n:number; libelle:string; fem?:boolean }) => n>0 ? (
               <p style={{fontSize:11,color:"var(--gris)",marginTop:4}}>
-                {n} {libelle}{n>1?"s":""} déjà défini{fem?"e":""}{n>1?"s":""} — modifiable{n>1?"s":""} depuis la liste
+                {n} {libelle}{n>1?"s":""} déjà défini{fem?"e":""}{n>1?"s":""} – modifiable{n>1?"s":""} depuis la liste
               </p>
             ) : null;
             return (<>
           {form.niveau==="pole" && (
             <div>
               <FSelect value={form.pole_id||""} onChange={e=>upd("pole_id",e.target.value?parseInt(e.target.value):"")}>
-                <option value="">— Sélectionner un pôle —</option>
+                <option value="">– Sélectionner un pôle –</option>
                 {poles.map((p:any)=>{
                   const off = usedGeo.pole_ids.includes(p.id);
                   return <option key={p.id} value={p.id} disabled={off}>{p.pole_territoire}{off?" (déjà défini)":""}</option>;
@@ -594,7 +594,7 @@ function AvantageModal({ open, onClose, edit, onSaved }:
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// TextTicker — défilement uniquement si le texte dépasse, sans rebond
+// TextTicker – défilement uniquement si le texte dépasse, sans rebond
 // ══════════════════════════════════════════════════════════════════════════════
 function TextTicker({ text, speed=25, delay=2.5 }: {text:string; speed?:number; delay?:number}) {
   const cRef = useRef<HTMLDivElement>(null);
@@ -1014,7 +1014,7 @@ export default function OpportunitesAdminPage() {
   },[avgsQ, onglet]);
 
   // Modifier : le formulaire se remplit avec la fiche complète (description,
-  // texte des avantages…), relue au moment de modifier — la carte n'en porte
+  // texte des avantages…), relue au moment de modifier – la carte n'en porte
   // qu'une part
   const ouvrirModifPot = async (p:any) => {
     try { setPotEdit(await lireFrais<any>(`${API}/opportunites/potentialites/${p.id}`)); setPotModal(true); }
@@ -1074,7 +1074,7 @@ export default function OpportunitesAdminPage() {
   const openNewProjet = useRef<(() => void) | null>(null);
 
   // Affichage progressif des grilles : soixante cartes, puis soixante de plus
-  // à l'approche du bas — un niveau ou un secteur peut compter des milliers de
+  // à l'approche du bas – un niveau ou un secteur peut compter des milliers de
   // fiches. Un autre onglet, niveau ou secteur repart de soixante.
   const PAS = 60;
   const cleAffichage = [onglet, selectedNiveau ?? niveauDefaut, selectedSec ?? secteurDefaut, avgsQ].join("|");
@@ -1120,7 +1120,7 @@ export default function OpportunitesAdminPage() {
         action={<BoutonPrincipal onClick={actionOnglet.onClick} icone={<Plus size={15}/>}>
           {actionOnglet.label}
         </BoutonPrincipal>}>
-        {/* TROIS SOUS-MODULES, DONC UNE BASCULE — et non trois filtres. Chacun a
+        {/* TROIS SOUS-MODULES, DONC UNE BASCULE – et non trois filtres. Chacun a
             ses données, sa modale et son action de création : la page en réunit
             trois, elle ne les filtre pas. C'est le cas où la seconde rangée de
             l'en-tête se justifie. */}
@@ -1145,7 +1145,7 @@ export default function OpportunitesAdminPage() {
                 QUATRE GRANDES CARTES DEVENUES UNE BASCULE. Elles portaient
                 chacune un gros nombre, une barre de couverture et une phrase,
                 pour un geste unique : choisir un niveau. Et tant qu'on n'avait
-                pas choisi, la page ne montrait AUCUNE fiche — on ouvrait un
+                pas choisi, la page ne montrait AUCUNE fiche – on ouvrait un
                 module de gestion et l'on tombait sur quatre cartes de chiffres.
 
                 La couverture qu'elles disaient n'est pas perdue : elle tient en
@@ -1166,7 +1166,7 @@ export default function OpportunitesAdminPage() {
                 const pct = total>0 ? Math.round(count/total*100) : 0;
                 return (
                   <span style={{fontSize:12,color:"var(--gris)",whiteSpace:"nowrap" as const}}>
-                    {count} fiche{count>1?"s":""} sur {total || "—"} {n.unit}{total>1?"s":""}
+                    {count} fiche{count>1?"s":""} sur {total || "–"} {n.unit}{total>1?"s":""}
                     {total>0 ? ` · ${pct} %` : ""}
                   </span>
                 );
@@ -1178,14 +1178,14 @@ export default function OpportunitesAdminPage() {
                 étaient rendues en petites tuiles serrées à l'intérieur d'un
                 grand cadre blanc, lui-même précédé d'un bandeau de groupe : à
                 trois fiches, cela faisait un cadre presque vide, et l'objet le
-                plus important de la page — la fiche — y était l'élément le plus
+                plus important de la page – la fiche – y était l'élément le plus
                 petit. Une potentialité porte un titre, un territoire, un
                 rattachement et un nombre d'activités : c'est exactement ce que
                 la carte partagée sait montrer.
 
                 LE REGROUPEMENT PAR TERRITOIRE PARENT DISPARAÎT avec les
-                bandeaux. Il donnait une lecture — « ce pôle couvre trois
-                régions » — mais au prix d'un niveau d'emboîtement de plus sous
+                bandeaux. Il donnait une lecture – « ce pôle couvre trois
+                régions » – mais au prix d'un niveau d'emboîtement de plus sous
                 une bascule qui segmentait déjà. Le parent se lit maintenant sur
                 chaque carte, en colonne. */}
             {(() => {
@@ -1297,7 +1297,7 @@ export default function OpportunitesAdminPage() {
                 const pct = actCount>0 ? Math.round(count/actCount*100) : 0;
                 return (
                   <span style={{fontSize:12,color:"var(--gris)",whiteSpace:"nowrap" as const}}>
-                    {count} avantage{count>1?"s":""} sur {actCount || "—"} activité{actCount>1?"s":""}
+                    {count} avantage{count>1?"s":""} sur {actCount || "–"} activité{actCount>1?"s":""}
                     {actCount>0 ? ` · ${pct} %` : ""}
                   </span>
                 );
@@ -1343,7 +1343,7 @@ export default function OpportunitesAdminPage() {
                           <Donnee key="s" label="Secteur" valeur={a.secteur_nom||null} />,
                           // UN AVANTAGE SE DÉCRIT DE DEUX FAÇONS : par des
                           // types cochés au référentiel, ou par un texte libre.
-                          // La colonne dit celle qui est employée — compter les
+                          // La colonne dit celle qui est employée – compter les
                           // seules sélections affichait « Aucun » sur une fiche
                           // pourtant renseignée en toutes lettres.
                           <Donnee key="n" label={nbSel > 1 ? "Avantages" : "Avantage"}

@@ -1,7 +1,7 @@
 "use client";
 
 // Filtres latéraux partagés des pages publiques (entreprises, accords,
-// événements, prospects, opportunités) — remplace les copies locales.
+// événements, prospects, opportunités) – remplace les copies locales.
 //  - SideFilter : liste à cocher repliable (items string[] ou {value,label}[])
 //  - ThematiquesCascadeFilter : cascade Secteur → Branche → Activité
 //  - LocalisationFilter : cascade Région → Département → Arrondissement
@@ -83,7 +83,7 @@ export function SideFilter({ label, items, selected, onToggle, color, colorOf, s
   );
 }
 
-// Bouton « Effacer les filtres » des états vides — même bleu partout.
+// Bouton « Effacer les filtres » des états vides – même bleu partout.
 export function BoutonEffacerFiltres({ onClick }: { onClick: () => void }) {
   return (
     <button onClick={onClick} className="ds-bouton ds-bouton--primaire"

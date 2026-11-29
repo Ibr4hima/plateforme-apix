@@ -6,7 +6,7 @@ import { fmtCompact as fmtValGen } from "@/lib/format";
  * Symboles partagés par les trois onglets de la page Statistiques.
  * Chaque onglet vit dans son module (commerce-exterieur, flux-bilateraux,
  * page pour les indicateurs) ; ce fichier porte ce qu'ils partagent et rien
- * d'autre — un symbole utilisé par un seul onglet appartient à son module.
+ * d'autre – un symbole utilisé par un seul onglet appartient à son module.
  */
 
 // Couleurs du sens des échanges, communes aux onglets Commerce extérieur et
@@ -25,7 +25,7 @@ const CONT_ORDER = ["Afrique", "Amérique", "Asie", "Europe", "Océanie", "Autre
 /**
  * Les continents à présenter, dans l'ordre.
  *
- * `sansAutre` retire le groupe « Autre » de la liste — c'est le fourre-tout des
+ * `sansAutre` retire le groupe « Autre » de la liste – c'est le fourre-tout des
  * entrées sans continent renseigné, pour l'essentiel des agrégats de la CNUCED
  * (« Bunkers », zones économiques…) plutôt que des pays. Le masquer ne masque
  * QUE le filtre : ces entrées continuent d'alimenter les données, et

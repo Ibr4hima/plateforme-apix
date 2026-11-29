@@ -24,11 +24,11 @@ export { API };
 // significatifs, « Md $ / M $ / k $ »)
 export const fmtVal = fmtMillionsUSD;
 
-// ── Pastilles d'en-tête (période + séries) — styles badge_* de la plateforme ──
+// ── Pastilles d'en-tête (période + séries) – styles badge_* de la plateforme ──
 // Une pastille de série porte son nom à l'encre et sa couleur dans la clé : un
 // nom écrit dans la couleur de la série se lisait mal dès les teintes claires
 // (le jaune de la 4e série). La pastille sert de légende aux graphes de la page.
-/** L'attente d'une liste de cartes des investissements projetés — projets,
+/** L'attente d'une liste de cartes des investissements projetés – projets,
  *  signaux, entreprises : LA MÊME GRILLE que la liste, des cartes à sa
  *  hauteur, et la ligne d'en-tête quand la vue ne l'a pas encore posée. Deux
  *  grands cadres de graphe tenaient cette place : la liste arrivait sur trois
@@ -81,7 +81,7 @@ export const SERIES_TYPES: Record<string, { dir: string; ind: string; label: str
     { dir: "entrant", ind: "ma_nombre", label: "Nombre de rachats d'entreprises locales",  unite: "nombre" },
     { dir: "sortant", ind: "ma_nombre", label: "Nombre d'acquisitions à l'étranger",       unite: "nombre" },
   ],
-  // Vue Secteurs — greenfield sans direction (« total »), M&A ventes / achats
+  // Vue Secteurs – greenfield sans direction (« total »), M&A ventes / achats
   secteur_greenfield: [
     { dir: "total", ind: "greenfield_valeur", label: "Valeur des projets annoncés", unite: "musd" },
     { dir: "total", ind: "greenfield_nombre", label: "Nombre de projets annoncés",  unite: "nombre" },
@@ -104,7 +104,7 @@ const SOUS_TYPE_NAV = [
 ] as const;
 
 // ── Sélecteur VUE (Pays / Secteurs) + TYPE D'ANALYSE (barre de filtre) ────────
-/** La catégorie d'ouverture d'une vue — son premier onglet de contenu.
+/** La catégorie d'ouverture d'une vue – son premier onglet de contenu.
  *  Secteurs n'offre pas Flux & Stocks : elle ouvre sur Greenfield. */
 export const CATEGORIE_PREMIERE = { pays: "fluxstock", monde: "fluxstock", secteurs: "greenfield" } as const;
 
@@ -124,7 +124,7 @@ export function SelecteurVueAnalyse({ vueP, setVueP, typeAnalyse, setTypeAnalyse
     // Changer de vue ouvre son PREMIER onglet de contenu, toujours. La
     // catégorie est un état partagé par les trois vues : sans cette remise à
     // zéro, quitter Secteurs/Greenfield pour Pays y arrivait sur Greenfield
-    // au lieu de Flux & Stocks — un onglet hérité d'une vue qu'on vient de
+    // au lieu de Flux & Stocks – un onglet hérité d'une vue qu'on vient de
     // quitter, jamais celui qu'on attend en entrant.
     if (v !== vueActive) setSousType?.(CATEGORIE_PREMIERE[v]);
     if (v === "secteurs") { setVueP("secteurs"); return; }
@@ -332,7 +332,7 @@ export function SousTypeNav({ value, onChange, options }: { value: string; onCha
   );
 }
 
-// Bornes de période des séries CNUCED — valeurs de repli avant la réponse API
+// Bornes de période des séries CNUCED – valeurs de repli avant la réponse API
 export const ANNEE_MIN = 1990;
 export const ANNEE_MAX = 2025;
 
@@ -341,9 +341,9 @@ export const ANNEE_MAX = 2025;
 // sous-type actif, et s'étendent automatiquement à chaque nouvel import.
 //
 // PAR LE CACHE DES DONNÉES (React Query), et non par un état local : le hook
-// rendait toujours les bornes de repli à son premier rendu — même quand la
-// réponse était déjà connue — puis les vraies. Chaque ouverture d'onglet
-// affichait donc « 1990 — 2025 », lançait une requête sur ces années-là, puis
+// rendait toujours les bornes de repli à son premier rendu – même quand la
+// réponse était déjà connue – puis les vraies. Chaque ouverture d'onglet
+// affichait donc « 1990 – 2025 », lançait une requête sur ces années-là, puis
 // la refaisait sur les vraies bornes. La réponse en mémoire est maintenant
 // lue dès le premier rendu ; `connues` dit si les bornes rendues sont celles
 // des données ou encore celles de repli (première visite seulement).
@@ -369,9 +369,9 @@ export function GrapheMultiPays(props: {
   return <GrapheSignature {...props} fmt={props.fmt || fmtVal} />;
 }
 
-// ── Top 10 des années par flux entrants — barres classées ─────────────────────
+// ── Top 10 des années par flux entrants – barres classées ─────────────────────
 export function TopAnneesFlux({ rows, grand, accent = "var(--bleu)" }: { rows: { annee: number; valeur: number }[]; grand?: boolean;
-  /** Teinte du rang, des barres et des valeurs — orange pour les flux sortants,
+  /** Teinte du rang, des barres et des valeurs – orange pour les flux sortants,
       qui suivent ainsi la couleur de leur courbe. */
   accent?: string }) {
   const max = rows.length ? rows[0].valeur : 1;
@@ -403,14 +403,14 @@ export function TopAnneesFlux({ rows, grand, accent = "var(--bleu)" }: { rows: {
 //
 // Ce qui a été retiré, et pourquoi : le curseur d'exploration et l'épinglage
 // (avec son bilan de comparaison) demandaient trois gestes pour lire ce que le
-// tableau montre déjà — on vient ici compter des projets, pas instrumenter une
+// tableau montre déjà – on vient ici compter des projets, pas instrumenter une
 // série. La colonne « N-1 » donne la valeur de l'année précédente, et « vs
-// N-1 » l'écart en NOMBRE (+3, −6) — pas un pourcentage : sur des effectifs
+// N-1 » l'écart en NOMBRE (+3, −6) – pas un pourcentage : sur des effectifs
 // d'une dizaine, « +300 % » dit moins que « +3 », et lire les deux nombres
 // côte à côte dispense de tout calcul.
 //
 // L'année de pic porte un aplat bleu et une pastille PIC. S'il n'y a pas de
-// pic — une seule année, ou plusieurs ex æquo au sommet — ni l'un ni l'autre :
+// pic – une seule année, ou plusieurs ex æquo au sommet – ni l'un ni l'autre :
 // distinguer une ligne qui ne se distingue pas est un mensonge visuel.
 export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = fmtNombre,
   libelleValeur = "Nb", largeurValeur = 34, largeurEcart = 48, barre = true }: {
@@ -419,7 +419,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
    *
    *  IL ÉTAIT CODÉ EN DUR SUR `fmtNombre`, ce qui allait tant que le tableau ne
    *  comptait que des projets et des emplois. Un MONTANT passé tel quel s'y
-   *  serait lu « 2 300 » — deux mille trois cents quoi ? Le tableau des
+   *  serait lu « 2 300 » – deux mille trois cents quoi ? Le tableau des
    *  investissements annoncés écrit donc ses valeurs en millions de dollars,
    *  avec `fmtVal`, exactement comme les compteurs du haut de page. */
   fmt?: (v: number | null) => string;
@@ -461,7 +461,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
   })();
 
   // Le millésime valorisé qui PRÉCÈDE : sa valeur, et l'écart en nombre.
-  // « précède » au sens des données, pas de l'année civile — une année sans
+  // « précède » au sens des données, pas de l'année civile – une année sans
   // donnée ne coupe pas la comparaison, elle la reporte.
   const precedentDe = (annee: number): number | null => {
     const i = valides.findIndex(r => r.annee === annee);
@@ -476,7 +476,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
   const Ecart = ({ e }: { e: number | null }) => (
     <span style={{ fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap" as const, fontVariantNumeric: "tabular-nums",
       color: e === null ? "var(--gris)" : e > 0 ? "var(--vert)" : e < 0 ? "var(--danger)" : "var(--gris)" }}>
-      {e === null ? "—" : e === 0 ? "=" : `${e > 0 ? "+" : "−"}${fmt(Math.abs(e))}`}
+      {e === null ? "–" : e === 0 ? "=" : `${e > 0 ? "+" : "−"}${fmt(Math.abs(e))}`}
     </span>
   );
 
@@ -507,7 +507,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
                   <span style={{ width: largeurValeur, fontSize: 11.5, fontWeight: 800, color: accent, textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{fmt(r.valeur)}</span>
                   {(() => { const prec = precedentDe(r.annee); return (
                     <span style={{ width: largeurValeur, fontSize: 11, fontWeight: 600, color: "var(--gris-fort)", textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>
-                      {prec === null ? "—" : fmt(prec)}
+                      {prec === null ? "–" : fmt(prec)}
                     </span>
                   ); })()}
                   <span style={{ width: largeurEcart, textAlign: "right" as const, flexShrink: 0 }}><Ecart e={ecartDe(r.annee)} /></span>
@@ -546,7 +546,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
 // ── Card tableau comparatif des nombres de projets (vues comparatives) ────────
 // Une ligne par pays (pastille couleur · nombre · Δ vs N-1 · part · barre),
 // triées par valeur. Il s'ouvre sur la dernière année et le curseur parcourt
-// les années — sans requête, tout est déjà chargé. Il n'offre pas de cumul de
+// les années – sans requête, tout est déjà chargé. Il n'offre pas de cumul de
 // la période : la comparaison se lit sur une année.
 export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }: {
   titre: string;
@@ -559,7 +559,7 @@ export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }:
 
   const annees = [...new Set(series.flatMap(s => s.data.filter(d => d.valeur !== null).map(d => d.annee)))].sort((a, b) => a - b);
   const n = annees.length;
-  // L'année lue — null : aucune donnée.
+  // L'année lue – null : aucune donnée.
   const annee: number | null = choix !== null && annees.includes(choix) ? choix : (n ? annees[n - 1] : null);
   // Valeur d'un pays : sa valeur de l'année
   const valeurDe = (s: typeof series[number]): number | null =>
@@ -611,13 +611,13 @@ export function CarteTableauComparatif({ titre, series, libelleLigne = "Pays" }:
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: l.couleur, flexShrink: 0 }} />
                 <span title={l.nom} style={{ fontSize: 12, fontWeight: 700, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{l.nom}</span>
               </span>
-              <span style={{ width: 44, fontSize: 11.5, fontWeight: 800, color: l.valeur === null ? "var(--gris)" : "var(--bleu)", textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{l.valeur === null ? "—" : fmtNombre(l.valeur)}</span>
+              <span style={{ width: 44, fontSize: 11.5, fontWeight: 800, color: l.valeur === null ? "var(--gris)" : "var(--bleu)", textAlign: "right" as const, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{l.valeur === null ? "–" : fmtNombre(l.valeur)}</span>
               <span style={{ width: 56, fontSize: 9.5, fontWeight: 700, textAlign: "right" as const, flexShrink: 0, whiteSpace: "nowrap" as const,
                 color: l.delta === null ? "var(--gris)" : l.delta > 0 ? "var(--vert)" : l.delta < 0 ? "var(--danger)" : "var(--gris)" }}>
-                {l.delta === null ? "—" : `${l.delta > 0 ? "▲" : l.delta < 0 ? "▼" : "="} ${Math.abs(l.delta).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %`}
+                {l.delta === null ? "–" : `${l.delta > 0 ? "▲" : l.delta < 0 ? "▼" : "="} ${Math.abs(l.delta).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %`}
               </span>
               <span style={{ width: 44, fontSize: 10, fontWeight: 700, color: "var(--texte)", textAlign: "right" as const, flexShrink: 0 }}>
-                {l.valeur !== null && total > 0 ? `${(Math.max(0, l.valeur) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "—"}
+                {l.valeur !== null && total > 0 ? `${(Math.max(0, l.valeur) / total * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} %` : "–"}
               </span>
               <div style={{ width: "30%", height: 8, background: "var(--carte-douce)", borderRadius: 99, overflow: "hidden", flexShrink: 0 }}>
                 {l.valeur !== null && l.valeur > 0 && <div style={{ height: "100%", width: `${Math.max(2, l.valeur / max * 100)}%`, borderRadius: 99, background: l.couleur, opacity: 0.85 }} />}
@@ -695,7 +695,7 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
               <div style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
                 <h2 style={{ fontWeight:800, fontSize:"1.1rem", color:"var(--encre)", margin:0, lineHeight:1.35, flexShrink:0 }}>Tableau de données</h2>
                 {annees.length>0&&<span style={{ display:"inline-flex", alignItems:"center", padding:"3px 10px", borderRadius:999, background:"var(--fond-creux2)", border:"1px solid var(--bordure-forte)", fontSize:10.5, fontWeight:700, color:"var(--encre)", letterSpacing:"0.02em", flexShrink:0 }}>
-                  {annees[0]} — {annees[annees.length-1]}
+                  {annees[0]} – {annees[annees.length-1]}
                 </span>}
               </div>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:8, minWidth:0 }}>
@@ -762,7 +762,7 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
                       {annees.map(a=>{
                         const r = donnees.find((d:any)=>d.pays===pays.nom&&d.direction===s.dir&&d.indicateur===s.ind&&d.annee===a);
                         const v = r?.valeur;
-                        const display = v!==null&&v!==undefined ? (s.unite==="nombre" ? fmtNombre(v) : fmtVal(v)) : "—";
+                        const display = v!==null&&v!==undefined ? (s.unite==="nombre" ? fmtNombre(v) : fmtVal(v)) : "–";
                         const color = v===null||v===undefined ? "var(--gris)" : v<0 ? "var(--danger)" : "var(--texte)";
                         return (
                           <td key={a} style={{ padding:"13px 16px", textAlign:"right" as const, fontSize:12, color, fontWeight:v!==null&&v!==undefined?600:400, fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap" as const }}>
@@ -801,9 +801,9 @@ export function ModalDonnees({ open, onClose, donnees, paysSelectionnes, sousTyp
 // ── 25 KPIs fixes ─────────────────────────────────────────────────────────────
 // Les KPI proposés au remplacement dans les cartes de l'onglet Pays.
 //
-// Les indicateurs d'analyse de série — CAGR, momentum, tendance linéaire,
+// Les indicateurs d'analyse de série – CAGR, momentum, tendance linéaire,
 // accélération, taux moyens 5/10 ans, distance au pic, années de croissance,
-// streak en cours — ont été retirés de la liste : ils demandent une lecture
+// streak en cours – ont été retirés de la liste : ils demandent une lecture
 // de statisticien là où ces cartes servent à donner un ordre de grandeur.
 // Leur CALCUL reste dans lib/ideKpis (rien n'est perdu, la liste peut se
 // rouvrir), seule l'offre est resserrée.
@@ -820,42 +820,42 @@ function interpreterKpi(k: KpiResult, pays: string, couleur: string): string {
   const v = k.valeur;
   const fmt = fmtKpi(k);
   switch(k.id) {
-    case "fe_last": return v>0?`En ${k.annee}, ${pays} a attiré ${fmt} d'IDE entrants. ${v>1000?"C'est un niveau significatif, reflétant une attractivité forte pour les investisseurs étrangers.":v>100?"C'est un flux modéré, cohérent avec une économie en développement.":"Ce flux relativement faible peut refléter un manque d'attractivité ou des conditions conjoncturelles défavorables."}`:`En ${k.annee}, les flux entrants sont négatifs (${fmt}), ce qui signifie que les investisseurs étrangers ont rapatrié plus de capital qu'ils n'en ont investi — un signal de désinvestissement.`;
+    case "fe_last": return v>0?`En ${k.annee}, ${pays} a attiré ${fmt} d'IDE entrants. ${v>1000?"C'est un niveau significatif, reflétant une attractivité forte pour les investisseurs étrangers.":v>100?"C'est un flux modéré, cohérent avec une économie en développement.":"Ce flux relativement faible peut refléter un manque d'attractivité ou des conditions conjoncturelles défavorables."}`:`En ${k.annee}, les flux entrants sont négatifs (${fmt}), ce qui signifie que les investisseurs étrangers ont rapatrié plus de capital qu'ils n'en ont investi – un signal de désinvestissement.`;
     case "fs_last": return `En ${k.annee}, ${pays} a investi ${fmt} à l'étranger. ${v>0?v>500?"C'est un niveau élevé, indiquant que le pays est lui-même un exportateur significatif de capitaux.":"Cela reflète une capacité à investir au-delà des frontières, signe d'entreprises dynamiques.":"Un flux sortant négatif signifie un rapatriement de capitaux investis à l'étranger."}`;
     case "fn_last": return v>0?`Le flux net de ${fmt} est positif : ${pays} reçoit plus d'IDE qu'il n'en envoie. Le pays est en position d'attractivité nette.`:`Le flux net de ${fmt} est négatif : ${pays} exporte plus de capitaux qu'il n'en reçoit. Le pays investit davantage à l'étranger qu'il n'attire.`;
     case "se_last": return `Le stock d'IDE entrant est de ${fmt} en ${k.annee}. ${v>5000?"Ce stock élevé témoigne d'une présence importante et durable des investisseurs étrangers.":v>1000?"C'est un stock intermédiaire qui reflète une accumulation progressive des investissements étrangers.":"Ce stock encore limité indique que l'accumulation d'IDE reste à consolider."}`;
     case "ss_last": return `Le stock d'IDE sortant est de ${fmt} en ${k.annee}, représentant le cumul des investissements de ${pays} à l'étranger.`;
-    case "sn_last": return v>0?`Avec un stock net de ${fmt}, ${pays} est un récepteur net d'IDE : il accueille plus de capital étranger qu'il n'en détient à l'étranger.`:`Avec un stock net négatif de ${fmt}, ${pays} possède davantage d'actifs à l'étranger qu'il n'en reçoit — profil atypique pour un pays en développement.`;
+    case "sn_last": return v>0?`Avec un stock net de ${fmt}, ${pays} est un récepteur net d'IDE : il accueille plus de capital étranger qu'il n'en détient à l'étranger.`:`Avec un stock net négatif de ${fmt}, ${pays} possède davantage d'actifs à l'étranger qu'il n'en reçoit – profil atypique pour un pays en développement.`;
     case "g_fe": return v>0?`Les flux entrants ont augmenté de ${fmt} en ${k.annee} par rapport à l'année précédente. ${v>50?"Hausse très significative, probablement liée à un grand projet ou une réforme favorable.":v>20?"Croissance solide, signe d'une attractivité en amélioration.":"Légère progression positive."}`:`Les flux entrants ont baissé de ${fmt} en ${k.annee}. ${v<-50?"Chute sévère, probablement liée à une crise ou un retrait d'investisseurs majeurs.":v<-20?"Recul notable qui mérite attention.":"Légère contraction."}`;
     case "g_se": return v>0?`Le stock entrant a progressé de ${fmt}, confirmant l'accumulation continue d'IDE.`:`Le stock entrant a diminué de ${fmt}, ce qui peut indiquer des cessions ou dépréciations d'actifs étrangers.`;
     case "cagr_fe": return v>0?`Le CAGR de ${fmt} signifie qu'en moyenne, les flux entrants ont cru de ${fmt} par an sur la période. ${v>10?"C'est une croissance composée excellente.":v>5?"Croissance soutenue sur le long terme.":"Progression modeste mais régulière."}`:`Un CAGR négatif de ${fmt} indique une tendance à la baisse des flux entrants sur la période analysée.`;
     case "mom_fe": return v>0?`Sur les 5 dernières années, les flux entrants ont progressé de ${fmt}. La dynamique récente est positive.`:`Sur les 5 dernières années, les flux entrants ont reculé de ${fmt}. La tendance récente est préoccupante.`;
     case "moy_fe": return `La moyenne des flux entrants sur la période est de ${fmt} par an. C'est la valeur de référence pour évaluer si une année donnée est exceptionnelle ou en dessous de la normale.`;
-    case "med_fe": return `La médiane des flux entrants est de ${fmt}. Elle est moins sensible aux valeurs extrêmes que la moyenne — si médiane < moyenne, cela suggère quelques grandes années tirent la moyenne vers le haut.`;
+    case "med_fe": return `La médiane des flux entrants est de ${fmt}. Elle est moins sensible aux valeurs extrêmes que la moyenne – si médiane < moyenne, cela suggère quelques grandes années tirent la moyenne vers le haut.`;
     case "max_fe": return `Le pic historique des flux entrants est de ${fmt}, atteint en ${k.annee}. Toute valeur récente proche de ce niveau est remarquable.`;
     case "min_fe": return `Le minimum historique est de ${fmt} en ${k.annee}. ${v<0?"Ce minimum négatif représente une phase de désinvestissement.":"C'est le plancher de référence pour contextualiser les flux faibles."}`;
-    case "std_fe": return `L'écart-type de ${fmt} mesure la volatilité des flux entrants. ${v>500?"Forte variabilité — les flux sont très irréguliers d'une année à l'autre.":v>100?"Variabilité modérée.":"Flux relativement stables dans le temps."}`;
+    case "std_fe": return `L'écart-type de ${fmt} mesure la volatilité des flux entrants. ${v>500?"Forte variabilité – les flux sont très irréguliers d'une année à l'autre.":v>100?"Variabilité modérée.":"Flux relativement stables dans le temps."}`;
     case "trend_fe": return v>0?`La tendance linéaire de ${fmt}/an indique une progression structurelle des flux entrants sur la période. Le pays gagne en attractivité sur le long terme.`:`La tendance de ${fmt}/an révèle une érosion structurelle des flux entrants. Sans redressement, la trajectoire est préoccupante.`;
-    case "accel_fe": return v>0?`L'accélération positive (${fmt}) montre que la 2e moitié de la période a été meilleure que la 1ère — la dynamique s'améliore.`:`L'accélération négative (${fmt}) indique que la tendance ralentit — la 2e moitié est moins bonne que la 1ère.`;
-    case "tv5_fe": return v>0?`Sur 5 ans, le taux de croissance annuel des flux entrants est de ${fmt}. ${v>15?"Dynamique très forte.":v>5?"Croissance soutenue.":"Progression modeste."}`:`Taux de variation négatif sur 5 ans (${fmt}) — déclin récent des flux entrants.`;
+    case "accel_fe": return v>0?`L'accélération positive (${fmt}) montre que la 2e moitié de la période a été meilleure que la 1ère – la dynamique s'améliore.`:`L'accélération négative (${fmt}) indique que la tendance ralentit – la 2e moitié est moins bonne que la 1ère.`;
+    case "tv5_fe": return v>0?`Sur 5 ans, le taux de croissance annuel des flux entrants est de ${fmt}. ${v>15?"Dynamique très forte.":v>5?"Croissance soutenue.":"Progression modeste."}`:`Taux de variation négatif sur 5 ans (${fmt}) – déclin récent des flux entrants.`;
     case "tv10_fe": return v>0?`Sur 10 ans, le taux annuel moyen est de ${fmt}. Cela confirme une trajectoire de fond ${v>10?"très positive":"positive"}.`:`Sur 10 ans, tendance négative (${fmt}). Déclin structurel sur la décennie.`;
-    case "r_fe_fs": return v>1?`Avec un ratio de ${fmt}, ${pays} reçoit ${fmt} fois plus d'IDE qu'il n'en envoie. Position nette de récepteur.`:v<1?`Le ratio de ${fmt} indique que ${pays} investit davantage à l'étranger qu'il n'en reçoit — profil d'exportateur net de capitaux.`:`Équilibre parfait entre flux entrants et sortants.`;
-    case "dist_max_fe": return v>=0?`Les flux entrants actuels sont au niveau de leur pic historique — performance maximale.`:`${Math.abs(v).toLocaleString("fr-FR",{maximumFractionDigits:1})} % en dessous du pic historique. ${Math.abs(v)<20?"Proche du sommet.":Math.abs(v)<50?"Récupération partielle.":"Loin du pic — fort potentiel de rebond."}`;
-    case "regularite_fe": return `${fmt} des années ont connu des flux entrants positifs. ${v>80?"Très grande régularité — le pays attire des IDE de manière continue.":v>60?"Bonne régularité malgré quelques années de désinvestissement.":"Flux entrants irréguliers — forte dépendance à des cycles ou projets ponctuels."}`;
+    case "r_fe_fs": return v>1?`Avec un ratio de ${fmt}, ${pays} reçoit ${fmt} fois plus d'IDE qu'il n'en envoie. Position nette de récepteur.`:v<1?`Le ratio de ${fmt} indique que ${pays} investit davantage à l'étranger qu'il n'en reçoit – profil d'exportateur net de capitaux.`:`Équilibre parfait entre flux entrants et sortants.`;
+    case "dist_max_fe": return v>=0?`Les flux entrants actuels sont au niveau de leur pic historique – performance maximale.`:`${Math.abs(v).toLocaleString("fr-FR",{maximumFractionDigits:1})} % en dessous du pic historique. ${Math.abs(v)<20?"Proche du sommet.":Math.abs(v)<50?"Récupération partielle.":"Loin du pic – fort potentiel de rebond."}`;
+    case "regularite_fe": return `${fmt} des années ont connu des flux entrants positifs. ${v>80?"Très grande régularité – le pays attire des IDE de manière continue.":v>60?"Bonne régularité malgré quelques années de désinvestissement.":"Flux entrants irréguliers – forte dépendance à des cycles ou projets ponctuels."}`;
     case "vs_moy_fe": return v>0?`La dernière valeur est ${fmt} au-dessus de la moyenne historique. Performance récente supérieure à la norme.`:`La dernière valeur est ${fmt} en dessous de la moyenne historique. Performance récente inférieure à la normale.`;
-    case "n_pos_fe": return `Sur la période, ${fmt} années ont connu une croissance des flux entrants. ${+fmt>20?"Majorité d'années positives — trajectoire haussière dominante.":"Autant ou plus d'années de baisse que de hausse."}`;
-    case "cur_streak_fe": return +fmt>0?`${pays} enchaîne actuellement ${fmt} année${+fmt>1?"s":""} consécutive${+fmt>1?"s":""} de croissance des flux entrants. ${+fmt>=5?"Série impressionnante — momentum fort.":+fmt>=3?"Dynamique positive en cours.":"Début d'un cycle haussier."}`:(`${pays} n'est pas en série de croissance actuellement. La dernière année a vu les flux baisser.`);
+    case "n_pos_fe": return `Sur la période, ${fmt} années ont connu une croissance des flux entrants. ${+fmt>20?"Majorité d'années positives – trajectoire haussière dominante.":"Autant ou plus d'années de baisse que de hausse."}`;
+    case "cur_streak_fe": return +fmt>0?`${pays} enchaîne actuellement ${fmt} année${+fmt>1?"s":""} consécutive${+fmt>1?"s":""} de croissance des flux entrants. ${+fmt>=5?"Série impressionnante – momentum fort.":+fmt>=3?"Dynamique positive en cours.":"Début d'un cycle haussier."}`:(`${pays} n'est pas en série de croissance actuellement. La dernière année a vu les flux baisser.`);
     default: return `Cet indicateur mesure : ${k.description}`;
   }
 }
 
-// La période couverte par des séries — « 2004–2023 » : dans lib/format, pour
+// La période couverte par des séries – « 2004–2023 » : dans lib/format, pour
 // les autres pages qui l'emploient sans charger ce module.
 export { plageAnnees } from "@/lib/format";
 
 // ── Découpe du libellé KPI : titre principal + précision (« dernière année », « période »…)
 export function splitKpiTitre(label: string): { main: string; suffix: string | null } {
-  const dashMatch = label.match(/^(.+?)\s*—\s*(.+)$/);
+  const dashMatch = label.match(/^(.+?)\s*[–\u2014]\s*(.+)$/);
   if (dashMatch) return { main: dashMatch[1], suffix: dashMatch[2] };
   const parenMatch = label.match(/^(.+?)\s*\(([^)]+)\)$/);
   if (parenMatch) return { main: parenMatch[1], suffix: parenMatch[2] };
@@ -904,7 +904,7 @@ function ecartAnnuel(prec: number, v: number, k: KpiResult): string | null {
 }
 
 /** `definition` : quand elle est fournie, la dernière rubrique devient
-    « Définition » — ce que l'indicateur mesure — au lieu de l'interprétation
+    « Définition » – ce que l'indicateur mesure – au lieu de l'interprétation
     générée. Les KPIs greenfield / M&A l'utilisent : leur valeur est un montant
     brut publié par la CNUCED, qu'il faut définir plutôt que commenter.
     `famille` : Flux & Stocks, Greenfield ou Fusion & Acquisition. */
@@ -916,7 +916,7 @@ export function MiniModalKpi({ kpi, pays, famille, definition, onClose }: {
   if (!kpi) return null;
   const { main: titreMain, suffix } = splitKpiTitre(kpi.label);
   // « dernière année » ne dit rien que l'année ne dise déjà. Les autres
-  // précisions — « vs N-1 », « 5 ans » — portent du sens et restent.
+  // précisions – « vs N-1 », « 5 ans » – portent du sens et restent.
   const precision = suffix === "dernière année" ? null : suffix;
   const nature = natureEcart(kpi);
   // Les cinq dernières années connues jusqu'à celle du KPI, chacune avec son
@@ -956,7 +956,7 @@ export function MiniModalKpi({ kpi, pays, famille, definition, onClose }: {
                 <tr key={l.annee} className={l.annee === kpi.annee ? "est-courante" : undefined}>
                   <td>{l.annee}</td>
                   <td>{fmtKpi({ ...kpi, valeur: l.v })}</td>
-                  {nature && <td className="est-secondaire">{l.ecart ?? "—"}</td>}
+                  {nature && <td className="est-secondaire">{l.ecart ?? "–"}</td>}
                 </tr>
               ))}
             </tbody>
@@ -979,7 +979,7 @@ const CONT_ORDER = ["Afrique", "Amérique", "Asie", "Europe", "Océanie"];
  * Les continents à présenter, dans l'ordre.
  *
  * « Autre » est écarté : c'est le fourre-tout des entrées sans continent
- * renseigné — pour l'essentiel des agrégats de la CNUCED, pas des pays. Un
+ * renseigné – pour l'essentiel des agrégats de la CNUCED, pas des pays. Un
  * pays qui s'y trouverait deviendrait invisible dans la barre de filtres ;
  * c'est alors la donnée qu'il faut corriger, pas la liste.
  */
@@ -1006,9 +1006,9 @@ export function groupByContinent(pays: any[]): Record<string, Record<string, any
   return g;
 }
 
-// ── Onglet Pays — analyse individuelle ────────────────────────────────────────
+// ── Onglet Pays – analyse individuelle ────────────────────────────────────────
 export function splitKpiLabel(label: string, dernAnnee: number): { main: string; badge: string | null } {
-  const lastYearMatch = label.match(/^(.+?)\s*—\s*dernière année$/);
+  const lastYearMatch = label.match(/^(.+?)\s*[–\u2014]\s*dernière année$/);
   if (lastYearMatch) return { main: lastYearMatch[1], badge: String(dernAnnee) };
   const parenMatch = label.match(/^(.+?)\s*\(([^)]+)\)$/);
   if (parenMatch) return { main: parenMatch[1], badge: parenMatch[2] };
@@ -1091,7 +1091,7 @@ export const ETIQ = { fontSize: 9, fontWeight: 800, letterSpacing: "0.11em",
   textTransform: "uppercase" as const, color: "var(--gris)", lineHeight: 1.6 } as const;
 
 /** La marque de sélection des colonnes de filtres : un rond plein quand c'est
-    retenu, un anneau vide sinon. Une seule forme pour toutes les vues — deux
+    retenu, un anneau vide sinon. Une seule forme pour toutes les vues – deux
     marques différentes pour un même geste donneraient l'impression de deux
     produits. */
 export const Pastille = ({ coche, teinte = "var(--bleu)" }: { coche: boolean; teinte?: string }) => (
@@ -1120,8 +1120,8 @@ export const Filet = () =>
 
     Le compte n'est pas décoratif : il dit d'avance si le filtre laissera
     quelque chose, et évite de cliquer pour découvrir un écran vide. Il suit
-    les AUTRES filtres actifs — cocher un secteur restreint les activités
-    proposées — de sorte qu'une option affichée mène toujours à des projets.
+    les AUTRES filtres actifs – cocher un secteur restreint les activités
+    proposées – de sorte qu'une option affichée mène toujours à des projets.
 
     La liste défile plutôt que de se déplier : un « Voir les 30 » demandait un
     clic pour révéler une hauteur qu'on ne maîtrisait plus, et la colonne
@@ -1130,7 +1130,7 @@ export const Filet = () =>
 
     « EGYPTE », « egypte » et « Égypte » doivent se trouver l'un l'autre. Sans
     cela, il faut taper l'accent pour atteindre le Sénégal, les Émirats ou
-    l'Égypte — c'est-à-dire connaître l'orthographe exacte du libellé pour
+    l'Égypte – c'est-à-dire connaître l'orthographe exacte du libellé pour
     pouvoir le chercher, ce qui retire au champ à peu près tout son intérêt.
 
     PARTAGÉE PAR LES DEUX FACETTES. `FacetteUnique` l'avait, `Facette` non :
@@ -1147,14 +1147,14 @@ export function Facette({ titre, options, choix, setChoix, filtrable }: {
    *  RÉSERVÉ AUX FACETTES QUI SE COMPTENT PAR CENTAINES. Les secteurs sont
    *  quarante, les activités une vingtaine : on les parcourt. Les pays
    *  d'origine sont cent quarante-quatre, et la liste est rangée par nombre
-   *  d'investisseurs — l'ordre utile pour découvrir qui investit le plus, le
+   *  d'investisseurs – l'ordre utile pour découvrir qui investit le plus, le
    *  pire pour retrouver un pays qu'on a en tête. Sans ce champ il faudrait
    *  faire défiler cent quarante lignes non alphabétiques à la recherche du
    *  Sénégal. Les facettes courtes ne le reçoivent pas : un champ de recherche
    *  au-dessus de six lignes est un meuble de plus.
    *
    *  LE LIBELLÉ EST DEMANDÉ PLUTÔT QUE DÉDUIT parce qu'il doit NOMMER ce qu'on
-   *  cherche — « Rechercher un pays… » —, ce qu'un composant générique ne peut
+   *  cherche – « Rechercher un pays… » –, ce qu'un composant générique ne peut
    *  pas savoir. Un « Filtrer la liste » universel dirait le mécanisme et non
    *  la matière. */
   filtrable?: string;
@@ -1198,7 +1198,7 @@ export function Facette({ titre, options, choix, setChoix, filtrable }: {
       )}
       {/* LA MÊME HAUTEUR QUE `FacetteUnique`, à qui elle succède dans la même
           colonne : 220 px contre 208, douze pixels qui ne se voyaient qu'en
-          passant d'une vue à l'autre — et qui s'y voyaient. */}
+          passant d'une vue à l'autre – et qui s'y voyaient. */}
       <div style={{ maxHeight: 220, overflowY: "auto" as const, overscrollBehavior: "contain" as const,
         paddingRight: 2, marginBottom: 18 }}>
         {liste.length === 0 && (
@@ -1244,7 +1244,7 @@ export type ChoixSous = { secteur: string; nom: string };
     POURQUOI EMBOÎTÉS PLUTÔT QU'EN DEUX LISTES. Un sous-secteur ne se lit pas
     seul : « Other » revient sous vingt-quatre secteurs chez fDi, et une liste à
     plat obligerait à écrire le secteur à côté de chaque ligne pour dire
-    laquelle est laquelle. L'emboîtement le dit par la place — et il dit en plus
+    laquelle est laquelle. L'emboîtement le dit par la place – et il dit en plus
     ce qu'une liste à plat tait : que le second choix se fait DANS le premier.
 
     PARTAGÉE ENTRE LES VUES PROJETS ET ENTREPRISES. Elle a d'abord vécu dans la
@@ -1252,7 +1252,7 @@ export type ChoixSous = { secteur: string; nom: string };
     diverger, comme l'avaient déjà fait le sélecteur de vue et le bouton de
     pagination avant d'être remontés ici.
 
-    ELLE N'ÉMET QU'UN SEUL APPEL, portant LES DEUX listes — et non un appel par
+    ELLE N'ÉMET QU'UN SEUL APPEL, portant LES DEUX listes – et non un appel par
     liste, comme elle le faisait quand elle vivait dans la vue Projets. Là-bas
     les deux listes étaient deux `useState` indépendants et deux écritures
     successives passaient sans dommage ; ici la vue Entreprises tient ses
@@ -1262,8 +1262,8 @@ export type ChoixSous = { secteur: string; nom: string };
 export function FacetteSecteurs({ secteurs, sousSecteurs, choixSec, choixSous, onChange,
                                  titre = "Secteur" }: {
   /** L'intitulé de la facette. Les deux vues qui l'emploient ne nomment pas
-      tout à fait la même chose — la vue Projets qualifie des projets, la vue
-      Entreprises des investisseurs — et l'une peut vouloir l'écrire au long
+      tout à fait la même chose – la vue Projets qualifie des projets, la vue
+      Entreprises des investisseurs – et l'une peut vouloir l'écrire au long
       sans l'imposer à l'autre. Par défaut, le mot d'origine. */
   titre?: string;
   secteurs: { nom: string; nb: number }[];
@@ -1357,25 +1357,25 @@ export function FacetteSecteurs({ secteurs, sousSecteurs, choixSec, choixSous, o
 
     RIEN N'EST COCHÉ AU DÉPART, ET RIEN NE VAUT « TOUT ». Il n'y a pas de ligne
     « Tous les pays » en tête : une facette vide montre déjà tout, et proposer
-    un choix nommé « tout » ferait croire à un filtre là où il n'y en a pas —
+    un choix nommé « tout » ferait croire à un filtre là où il n'y en a pas –
     on coche alors « Tous les secteurs » en pensant avoir agi.
 
     D'où la contrepartie, qui n'est pas facultative : RECLIQUER SUR LA VALEUR
     RETENUE LA RETIRE. Sans ligne de retour et sans ce geste, un choix serait
-    définitif — on ne pourrait plus revenir à la liste entière sans recharger la
+    définitif – on ne pourrait plus revenir à la liste entière sans recharger la
     page.
 
     Le compte à droite n'est pas décoratif : il dit d'avance si le filtre
     laissera quelque chose, et évite de cliquer pour découvrir un écran vide.
 
     LE GROUPE, quand il est fourni, ne fait qu'un FILET entre deux familles de
-    valeurs — il ne se nomme pas. Les destinations réunissent les régions du
+    valeurs – il ne se nomme pas. Les destinations réunissent les régions du
     monde et les pays : ce sont deux référentiels, mais une seule question, et
     les coiffer chacun d'un titre ferait croire à deux filtres. Un trait suffit
     à dire que l'on change de nature de chose.
 
     ELLE NE SERT PAS AUX SECTEURS : un sous-secteur ne se lit pas seul, et le
-    couple secteur / sous-secteur se pose emboîté — voir `FacetteSecteurs`. */
+    couple secteur / sous-secteur se pose emboîté – voir `FacetteSecteurs`. */
 export type OptionFacette = {
   nom: string; nb: number; groupe?: string;
   /** Faux pour une valeur que la recherche ne doit PAS atteindre. Elle reste
@@ -1400,7 +1400,7 @@ export function FacetteUnique({ titre, options, valeur, onChange, chercher }: {
   // taper trois lettres ôterait au lecteur le seul moyen de la décocher.
   //
   // UNE VALEUR NON CHERCHABLE DISPARAÎT DÈS QU'ON TAPE. Les destinations mêlent
-  // les régions du monde et les pays ; on cherche un pays, jamais une région —
+  // les régions du monde et les pays ; on cherche un pays, jamais une région –
   // elles sont sept, en tête de liste, et se prennent du regard. Les laisser
   // répondre à la frappe ferait remonter « Afrique » sur « afr » au milieu des
   // pays africains, c'est-à-dire mettre en tête ce qu'on ne cherchait pas.
@@ -1436,11 +1436,11 @@ export function FacetteUnique({ titre, options, valeur, onChange, chercher }: {
             {filet && <div style={{ height: 1, background: "var(--bordure)",
               margin: "7px 8px" }} />}
             {/* UNE LIGNE À ZÉRO S'ATTÉNUE, mais ne disparaît pas. Elle dit ce
-                que la sélection écarte — et reste cliquable, puisque le clic
+                que la sélection écarte – et reste cliquable, puisque le clic
                 remplace le choix courant au lieu de s'y ajouter. */}
             <button onClick={() => onChange(sel ? "" : o.nom)}
               style={{ ...LIGNE_FACETTE, opacity: o.nb === 0 && !sel ? 0.45 : 1 }}
-              title={sel ? `${o.nom} — cliquer pour retirer ce filtre` : o.nom}
+              title={sel ? `${o.nom} – cliquer pour retirer ce filtre` : o.nom}
               onMouseEnter={e => { if (!sel) (e.currentTarget as HTMLElement).style.background = "var(--carte-douce)"; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
               <Pastille coche={sel} />
@@ -1462,8 +1462,8 @@ export function FacetteUnique({ titre, options, valeur, onChange, chercher }: {
 /** Une entrée du sélecteur de vue, dans la colonne de filtres.
 
     PARTAGÉE ENTRE LES DEUX ONGLETS. « Investissements réalisés » et
-    « Investissements projetés » posent la même question au même endroit — quelle
-    vue ouvrir — et l'onglet projetés avait fini par la poser plus légèrement :
+    « Investissements projetés » posent la même question au même endroit – quelle
+    vue ouvrir – et l'onglet projetés avait fini par la poser plus légèrement :
     poids 400 contre 500 au repos, corps 12,5 contre 12, fond de sélection plus
     soutenu. Rien qui se nomme, tout qui se voit quand on passe de l'un à
     l'autre. Une seule définition, donc, et plus de dérive possible. */
@@ -1475,7 +1475,7 @@ export const btnVue = (actif: boolean): React.CSSProperties => ({
   color: actif ? "var(--bleu)" : "var(--texte)", fontFamily: "var(--font-google-sans)",
 });
 
-/** Le bouton d'un SÉLECTEUR SEGMENTÉ de colonne de filtres — deux ou trois
+/** Le bouton d'un SÉLECTEUR SEGMENTÉ de colonne de filtres – deux ou trois
     options côte à côte, dont une seule vaut à la fois.
 
     À ne pas confondre avec `btnVue`, qui empile des destinations dans une
@@ -1499,8 +1499,8 @@ export const btnSegment = (actif: boolean): React.CSSProperties => ({
 
     Le contour virait au bleu quelle que soit la carte : une extension verte,
     un projet à l'étude vert, une levée de fonds violette prenaient tous le même
-    halo. La couleur du badge n'est pas décorative — elle porte le stade ou la
-    nature, c'est-à-dire ce qui décide du geste commercial — et le survol doit
+    halo. La couleur du badge n'est pas décorative – elle porte le stade ou la
+    nature, c'est-à-dire ce qui décide du geste commercial – et le survol doit
     la confirmer plutôt que la contredire.
 
     La teinte est un JETON de la charte (« vert », « violet », « orange »,
@@ -1531,7 +1531,7 @@ export const CARTE_CLIQUABLE: React.CSSProperties = {
   padding: "15px 17px 13px", cursor: "pointer",
   // Le soulèvement passe par `top`, pas par `transform` : une transition de
   // transform compose la carte à part, et le navigateur redécoupe en calques
-  // tout ce qui est peint après elle — à chaque survol, et à l'ouverture d'une
+  // tout ce qui est peint après elle – à chaque survol, et à l'ouverture d'une
   // fiche, quand le voile fait quitter le survol (mesuré sur les cartes KPI)
   position: "relative", top: 0,
   transition: "border-color 0.18s, box-shadow 0.18s, top 0.18s",
@@ -1541,7 +1541,7 @@ export const CARTE_CLIQUABLE: React.CSSProperties = {
 
 /** Un montant fDi dans les faits d'une fiche, selon la règle commune des
     montants (lib/format). La valeur seule : qu'elle soit déclarée ou estimée
-    par fDi, la fiche ne le signale plus — ni « ≈ » devant, ni note dessous —,
+    par fDi, la fiche ne le signale plus – ni « ≈ » devant, ni note dessous –,
     à la demande. */
 export function montantFdi(v: number | null, unite: "M$" | "postes"): string | null {
   if (v == null) return null;
@@ -1556,7 +1556,7 @@ export function montantFdi(v: number | null, unite: "M$" | "postes"): string | n
   return valeur;
 }
 
-/** Un mois en milieu de phrase — « Annoncé en août 2026 » : moisEnClair écrit
+/** Un mois en milieu de phrase – « Annoncé en août 2026 » : moisEnClair écrit
     le mois avec sa capitale, celle d'un début de ligne. */
 export const moisEnPhrase = (periode: string) => {
   const t = moisEnClair(periode);
@@ -1578,7 +1578,7 @@ export function PaysFdi({ nom, iso }: { nom: string | null; iso: string | null }
 /** Les pages à montrer autour de la page courante, avec des trous.
 
     CENT QUATRE-VINGT-HUIT PAGES NE S'ALIGNENT PAS. On garde la première et la
-    dernière — ce sont les deux seuls repères absolus —, la page courante et ses
+    dernière – ce sont les deux seuls repères absolus –, la page courante et ses
     voisines immédiates, et l'on marque les sauts. Le lecteur sait toujours où
     il est, combien il en reste, et peut atteindre un bord en un clic.
 
@@ -1602,16 +1602,16 @@ function fenetrePages(courante: number, pages: number): (number | null)[] {
   return out;
 }
 
-/** La pagination des vues à cartes — Signaux d'investissement et Entreprises.
+/** La pagination des vues à cartes – Signaux d'investissement et Entreprises.
 
     POURQUOI UNE BANDE DE NUMÉROS PLUTÔT QUE DEUX FLÈCHES. « Page 1 sur 188 »
     entre deux boutons ne dit pas où l'on est : il faut cliquer cent quatre-
     vingt-sept fois pour voir la fin, et rien ne permet de revenir au début. La
     bande donne les deux bords, le voisinage immédiat, et le champ de saut fait
-    le reste — on tape un numéro, on valide, on y est.
+    le reste – on tape un numéro, on valide, on y est.
 
-    Elle est PARTAGÉE par les deux vues : elles paginent la même chose — des
-    cartes — et deux paginations différentes dans le même écran donneraient
+    Elle est PARTAGÉE par les deux vues : elles paginent la même chose – des
+    cartes – et deux paginations différentes dans le même écran donneraient
     l'impression de deux produits. */
 export function Pagination({ courante, pages, onPage, nom = "page" }: {
   courante: number; pages: number; onPage: (n: number) => void;
@@ -1645,7 +1645,7 @@ export function Pagination({ courante, pages, onPage, nom = "page" }: {
       style={{ display: "flex", flexDirection: "column", alignItems: "center",
         gap: 10, marginTop: 34 }}>
 
-      {/* La barre : les deux flèches encadrent la bande, séparées d'un filet —
+      {/* La barre : les deux flèches encadrent la bande, séparées d'un filet –
           leur geste n'est pas le même que celui d'un numéro. */}
       <div style={{ display: "inline-flex", alignItems: "center", gap: 2,
         padding: 4, borderRadius: 10, background: "var(--carte)",
@@ -1730,7 +1730,7 @@ export function dateDuJour(): string {
 export const CEL = { fontSize: 12, color: "var(--texte)", padding: "12px 12px" } as const;
 
 /** L'en-tête de colonne des tableaux de rapport. LES DEUX RAPPORTS L'EMPLOIENT
-    — projets et signaux —, et leurs tableaux se suivent d'un document à
+    – projets et signaux –, et leurs tableaux se suivent d'un document à
     l'autre : deux définitions auraient divergé d'un demi-point de corps. */
 export const ENT_RAP = { fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)",
   letterSpacing: "0.12em", textTransform: "uppercase" as const, padding: "10px 12px",
@@ -1749,14 +1749,14 @@ export { PastilleRang };
 /** L'en-tête cliquable d'une colonne triable.
 
     TOUTES LES COLONNES TRIABLES PORTENT UNE FLÈCHE, et c'est la seule façon
-    d'annoncer qu'elles se trient. N'en mettre que sur la colonne active — ce
+    d'annoncer qu'elles se trient. N'en mettre que sur la colonne active – ce
     qu'on avait fait d'abord, pour ne pas donner à lire plusieurs tris à la fois
-    — laissait les autres indevinables : un tableau dont il faut savoir d'avance
+    – laissait les autres indevinables : un tableau dont il faut savoir d'avance
     qu'il se trie ne se trie pour personne.
 
     LES DEUX ÉTATS SE DISTINGUENT PAR LA FORME, non par la seule couleur. La
-    colonne inactive porte une double flèche grise — « ceci se trie, dans un
-    sens ou dans l'autre » — et la colonne active un chevron unique, bleu, qui
+    colonne inactive porte une double flèche grise – « ceci se trie, dans un
+    sens ou dans l'autre » – et la colonne active un chevron unique, bleu, qui
     pointe le sens en vigueur. La différence tient donc aussi à l'impression et
     pour qui distingue mal les teintes.
 
@@ -1770,7 +1770,7 @@ export function EnteteTri({ libelle, actif, sens, onClick }: {
       aria-sort={actif ? (sens === "asc" ? "ascending" : "descending") : "none"}>
       <button onClick={onClick}
         title={actif
-          ? `Trier par ${libelle.replace("*", "")} — ordre ${sens === "desc" ? "croissant" : "décroissant"}`
+          ? `Trier par ${libelle.replace("*", "")} – ordre ${sens === "desc" ? "croissant" : "décroissant"}`
           : `Trier par ${libelle.replace("*", "")}`}
         style={{ display: "inline-flex", alignItems: "center", justifyContent: "flex-end", gap: 4,
           width: "100%", padding: "10px 12px", border: "none", background: "transparent",
@@ -1793,7 +1793,7 @@ export function EnteteTri({ libelle, actif, sens, onClick }: {
 /** Le bouton « Afficher la suite » d'un tableau de rapport, et son retour.
     Celui des séries annuelles, au pixel près : plusieurs cartes d'une même page
     en portent un, et un second dessin se lirait comme un autre geste. Il ne
-    s'imprime pas — sur papier, plus rien ne se clique. */
+    s'imprime pas – sur papier, plus rien ne se clique. */
 export function BoutonSuite({ reste, tout, onBasculer }: {
   reste: number; tout: boolean; onBasculer: () => void;
 }) {
@@ -1867,14 +1867,14 @@ export function CarteRapport({ titre, tag, children }: { titre: string; tag?: st
 // ─── Classements de rapport, au dessin du tableau de bord ─────────────────────
 // POURQUOI REPRENDRE CE DESSIN PLUTÔT QU'UN GRAPHE EN BARRES. Les rapports
 // portaient des barres horizontales dessinées en d3 ; le tableau de bord, lui,
-// range ses classements en LIGNES — rang, drapeau, nom, valeur, barre — et
+// range ses classements en LIGNES – rang, drapeau, nom, valeur, barre – et
 // c'est le dessin que la maison connaît. Trois gains, au-delà de l'unité :
 //
 //   * la ligne tient dans un tiers de page là où la barre demandait une moitié,
 //     donc trois classements s'alignent sans laisser de colonne vide ;
 //   * le rang se lit comme un rang, chiffré, au lieu de se déduire d'une pile ;
 //   * plus de d3 à charger pour un classement, donc rien à attendre à
-//     l'impression — une barre en <div> s'imprime, un SVG monté après coup non.
+//     l'impression – une barre en <div> s'imprime, un SVG monté après coup non.
 
 /** `rang` est le rang RÉEL au classement, qui ne coïncide pas toujours avec la
  *  position dans la liste : une ligne épinglée venue du fond garde le sien. */
@@ -1883,7 +1883,7 @@ export type RangClasse = { nom: string; nb: number; iso?: string | null; rang?: 
    *  en déclare une. Sert au sous-secteur, qui ne se lit pas sans son secteur. */
   detail?: string | null };
 
-/** Bascule segmentée — le choix exclusif de la charte (`ds-segments`), posé sur
+/** Bascule segmentée – le choix exclusif de la charte (`ds-segments`), posé sur
     le fond : l'option choisie est une plaque blanche, le mot en bleu. */
 export function SegmentRapport<T extends string>({ valeur, options, onChange }: {
   valeur: T; options: { v: T; l: string; titre?: string }[]; onChange: (v: T) => void;
@@ -1923,8 +1923,8 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
   /** L'intitulé d'une SECONDE colonne de texte, à droite du nom.
    *
    *  DEUX COLONNES, ET NON DEUX MOTS COLLÉS. Le sous-secteur ne se lit pas sans
-   *  son secteur, mais les écrire à la suite — « Banque de détail · Services
-   *  financiers » — donne une phrase où l'œil doit retrouver la coupure à
+   *  son secteur, mais les écrire à la suite – « Banque de détail · Services
+   *  financiers » – donne une phrase où l'œil doit retrouver la coupure à
    *  chaque ligne, et la colonne se tronque au plus long des deux. Séparés, ils
    *  s'alignent : on lit la liste des sous-secteurs d'un côté, celle de leurs
    *  secteurs de l'autre, et les répétitions du second sautent aux yeux.
@@ -1945,12 +1945,12 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
    *  plus long libellé qui tient d'un trait, et seuls ceux qui la dépassent
    *  se replient. */
   retourLigne?: boolean;
-  /** Le nom de la ligne à mettre en évidence — le Sénégal, sur un rapport lu
+  /** Le nom de la ligne à mettre en évidence – le Sénégal, sur un rapport lu
    *  depuis Dakar.
    *
    *  Elle est soulignée : pastille de rang pleine, nom en bleu, cadre léger.
-   *  Quand elle vient du fond — le service l'ajoute alors à la liste, hors
-   *  des dix premiers — un filet pointillé marque en plus la coupure ; son
+   *  Quand elle vient du fond – le service l'ajoute alors à la liste, hors
+   *  des dix premiers – un filet pointillé marque en plus la coupure ; son
    *  rang se lit dans sa pastille, comme sur toutes les lignes, sans être
    *  répété en toutes lettres à côté du nom. */
   epingle?: string;
@@ -1959,7 +1959,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
    *  IL ÉTAIT ÉCRIT « SIGNAUX » EN DUR, le composant n'ayant d'abord servi
    *  qu'au rapport des signaux. Le rapport des projets annoncés classe des
    *  PROJETS : garder « Signaux » au-dessus de ses nombres y aurait désigné
-   *  l'autre relevé de la plateforme — celui des intentions — et fait lire
+   *  l'autre relevé de la plateforme – celui des intentions – et fait lire
    *  56 intentions françaises là où il y a 56 projets annoncés. */
   libelleValeur?: string;
   drapeaux?: boolean; max?: number;
@@ -1972,7 +1972,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
   // donnait onze lignes là où les cartes voisines en ont dix, et la seule à
   // porter une épingle dépassait les autres d'une ligne dans la grille. Elle
   // montre donc les NEUF premiers, puis l'épinglé : dix lignes comme partout,
-  // et c'est le dixième du classement qui cède sa place — celui dont l'absence
+  // et c'est le dixième du classement qui cède sa place – celui dont l'absence
   // se remarque le moins.
   const dansHaut = epingle != null && rows.slice(0, max).some(r => r.nom === epingle);
   const epingleHorsHaut = epingle != null && !dansHaut
@@ -2052,7 +2052,7 @@ export function ClassementRapport({ titre, tag, rows, accent = "var(--bleu)",
                   ...(retourLigne
                     ? { lineHeight: 1.35 }
                     : { overflow: "hidden", textOverflow: "ellipsis",
-                        whiteSpace: "nowrap" as const }) }}>{r.detail ?? "—"}</span>
+                        whiteSpace: "nowrap" as const }) }}>{r.detail ?? "–"}</span>
               )}
               <span style={{ width: 40, fontSize: 11.5, fontWeight: 800, color: accent,
                 textAlign: "right" as const, flexShrink: 0,

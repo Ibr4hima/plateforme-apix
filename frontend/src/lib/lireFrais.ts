@@ -1,5 +1,5 @@
 /**
- * Lire sur le serveur, sans aucun cache — ni celui du navigateur, ni celui de
+ * Lire sur le serveur, sans aucun cache – ni celui du navigateur, ni celui de
  * l'API (en-tête `Cache-Control: no-cache`, cf. backend/app/core/cache.py).
  *
  * Pour l'administration, qui modifie : les listes y sont légères (les champs

@@ -1,18 +1,18 @@
-// Fiche Pays — la comparaison de deux pays, dans l'ordre des rubriques de la
+// Fiche Pays – la comparaison de deux pays, dans l'ordre des rubriques de la
 // plateforme (frontend/src/app/fiche-pays) :
 //
-//   · LES ACCORDS signés entre les deux pays, en pastilles — la fiche de
+//   · LES ACCORDS signés entre les deux pays, en pastilles – la fiche de
 //     l'accord au toucher ;
 //   · QUATRE CHIFFRES : ce que le partenaire investit au Sénégal, ses
-//     signaux, les emplois de ses projets — fDi Markets, pour une fiche
-//     « Sénégal × X » seulement —, et le cumul des échanges ;
+//     signaux, les emplois de ses projets – fDi Markets, pour une fiche
+//     « Sénégal × X » seulement –, et le cumul des échanges ;
 //   · LES INDICATEURS SOCIO-ÉCONOMIQUES, l'IDE en tête ;
 //   · LES ÉCHANGES BILATÉRAUX : le face-à-face des deux sens et leur balance,
 //     puis la composition ;
 //   · LES INVESTISSEMENTS AU SÉNÉGAL (FdiSenegal).
 //
 // CHAQUE PAYS A SA TEINTE, partout : le bleu pour le premier, l'orange pour
-// le second — celles de leurs pastilles en tête de page, qui servent de
+// le second – celles de leurs pastilles en tête de page, qui servent de
 // légende à tout l'écran. La teinte dit QUI, pas si c'est bien : ni vert ni
 // rouge, importer n'est pas une faute.
 //
@@ -44,7 +44,7 @@ type Ressource = { ressource: string; valeur: number };
 // ── LES QUATRE LIGNES DE L'IDE ──────────────────────────────────────────────
 // Flux et stock, entrant et sortant. Elles ne viennent pas du référentiel des
 // indicateurs mais de la CNUCED, par un service à part : on les déclare ici,
-// avec la rubrique qui les regroupe — et qui OUVRE le tableau : une agence de
+// avec la rubrique qui les regroupe – et qui OUVRE le tableau : une agence de
 // promotion des investissements compare d'abord ce que deux pays attirent.
 const CAT_IDE = "Investissements directs étrangers";
 const IDE_LIGNES: Indicateur[] = [
@@ -69,7 +69,7 @@ const SANS_ANNEE = new Set(["superficie"]);
 
 /** Ce que la Fiche Pays n'affiche pas. Comme le site, la croissance du PIB :
     le taux d'une seule année, qui varie du simple au triple d'un millésime à
-    l'autre — à côté de grandeurs de stock, il comparait deux conjonctures
+    l'autre – à côté de grandeurs de stock, il comparait deux conjonctures
     plutôt que deux pays. Et, sur un téléphone, les deux balances
     commerciales : elles se déduisent des importations et des exportations
     juste au-dessus. */
@@ -80,7 +80,7 @@ const RESSOURCES_VISIBLES = 5;
 
 // ── Les accords ─────────────────────────────────────────────────────────────
 
-/** Une pastille par accord — « TBI · Sénégal × France » : le type, puis les
+/** Une pastille par accord – « TBI · Sénégal × France » : le type, puis les
     parties dans l'ordre de la fiche ; un traité garde son titre. */
 function Accords({ accords, a, b, onOuvrir }: {
   accords: any[]; a: PaysFiche; b: PaysFiche; onOuvrir: (ac: any) => void;
@@ -126,7 +126,7 @@ function Kpis({ kpis }: { kpis: Kpi[] }) {
                   restent alignés), davantage s'il le faut */}
               <Text style={s.kpiLabel} maxFontSizeMultiplier={ECHELLE.compact}>{k.label.toUpperCase()}</Text>
               {k.valeur == null ? <Os style={s.kpiOs} /> : (
-                <ChiffreAnime texte={k.valeur} style={[s.kpiValeur, k.valeur === "—" && { color: T.grisClair }]} />
+                <ChiffreAnime texte={k.valeur} style={[s.kpiValeur, k.valeur === "–" && { color: T.grisClair }]} />
               )}
               <Text style={s.kpiNote} maxFontSizeMultiplier={ECHELLE.compact}>{k.note}</Text>
             </View>
@@ -142,7 +142,7 @@ function Kpis({ kpis }: { kpis: Kpi[] }) {
 /** Une ligne du tableau comparatif. LA QUESTION N'EST PAS SEULEMENT
     « COMBIEN », C'EST « QUI MÈNE, ET DE COMBIEN » : les deux valeurs, chacune
     dans la teinte de son pays, celle qui mène en gras ; entre elles, la barre
-    en papillon qui part du centre vers chaque pays — la plus longue est celle
+    en papillon qui part du centre vers chaque pays – la plus longue est celle
     du plus grand, et l'écart se voit avant de se lire. */
 function LigneIndicateur({ ind, ca, cb, noms, premier }: {
   ind: Indicateur; ca: Cellule; cb: Cellule; noms: [string, string]; premier: boolean;
@@ -150,7 +150,7 @@ function LigneIndicateur({ ind, ca, cb, noms, premier }: {
   const va = ca?.valeur ?? null, vb = cb?.valeur ?? null;
   const deux = va !== null && vb !== null;
   // LA BARRE NE S'AFFICHE QUE LÀ OÙ ELLE A UN SENS : une longueur suppose deux
-  // grandeurs positives d'une même nature — ni un taux, ni une valeur
+  // grandeurs positives d'une même nature – ni un taux, ni une valeur
   // négative (un désinvestissement, une balance déficitaire). La règle est
   // tirée des valeurs elles-mêmes, non d'une liste d'indicateurs.
   const comparable = deux && ind.unite !== "%" && va >= 0 && vb >= 0 && (va > 0 || vb > 0);
@@ -160,7 +160,7 @@ function LigneIndicateur({ ind, ca, cb, noms, premier }: {
   const largeur = (v: number) => `${Math.max((v / max) * 100, v > 0 ? 2 : 0)}%` as const;
   // LE MILLÉSIME SE DIT UNE FOIS, au bout du libellé : le même pour les deux
   // pays le plus souvent, les deux dans l'ordre des pays sinon. Aucun pour une
-  // grandeur qui ne bouge pas — sous 196 722 km², une année laissait croire
+  // grandeur qui ne bouge pas – sous 196 722 km², une année laissait croire
   // qu'elle changerait.
   const anA = ca?.annee, anB = cb?.annee;
   const annee = SANS_ANNEE.has(ind.code) ? null
@@ -182,7 +182,7 @@ function LigneIndicateur({ ind, ca, cb, noms, premier }: {
       </View>
       <View style={s.indicValeurs}>
         {valeur(va, 0)}
-        {/* Le papillon. Rien quand la ligne ne s'y prête pas — la place reste,
+        {/* Le papillon. Rien quand la ligne ne s'y prête pas – la place reste,
             pour que les colonnes ne bougent pas d'une ligne à l'autre */}
         <View style={s.papillon}>
           {comparable && [va, vb].map((v, i) => (
@@ -200,7 +200,7 @@ function LigneIndicateur({ ind, ca, cb, noms, premier }: {
 
 // ── Les échanges bilatéraux ─────────────────────────────────────────────────
 
-/** Un sens de l'échange : de qui vers qui, et combien — le montant seul,
+/** Un sens de l'échange : de qui vers qui, et combien – le montant seul,
     l'étiquette dit déjà le sens. Les pays s'y nomment par leur code ISO3
     (SEN → ZAF) : l'étiquette tient sur une ligne, les pastilles du haut
     disent déjà qui ils sont. */
@@ -265,7 +265,7 @@ function Composition({ de, vers, couleur, voile, total, ressources }: {
 }
 
 /** LES ÉCHANGES, du plus synthétique au plus fin : le face-à-face des deux
-    sens, la balance au pied — le solde des deux —, puis la composition. */
+    sens, la balance au pied – le solde des deux –, puis la composition. */
 function Echanges({ a, b, bilat }: { a: PaysFiche; b: PaysFiche; bilat: any }) {
   const ab: number = bilat.a_vers_b || 0, ba: number = bilat.b_vers_a || 0;
   const diff = ab - ba;
@@ -284,7 +284,7 @@ function Echanges({ a, b, bilat }: { a: PaysFiche; b: PaysFiche; bilat: any }) {
           <Sens de={b} vers={a} couleur={T.orange} valeur={ba} droite />
         </View>
         {/* La balance, NEUTRE : la teinte reste au montant et au pays qui en
-            profite — c'est là qu'elle dit quelque chose */}
+            profite – c'est là qu'elle dit quelque chose */}
         <View style={s.balance} accessible
           accessibilityLabel={diff === 0 ? "Balance équilibrée"
             : `Balance : ${fmtUSD(Math.abs(diff))} en faveur ${dePays(gagnant.nom)}`}>
@@ -328,8 +328,8 @@ export default function FichePaysContenu({ a, b, senId }: { a: PaysFiche; b: Pay
     queryKey: ["fiche-pays", "comparaison", ids],
     queryFn: () => getJson<any>(`/statistiques/comparaison?pays=${ids}`),
   });
-  // LE STOCK À CÔTÉ DU FLUX : le flux est ce qui est entré une année — il
-  // peut être négatif, et varie du simple au décuple —, le stock tout ce qui
+  // LE STOCK À CÔTÉ DU FLUX : le flux est ce qui est entré une année – il
+  // peut être négatif, et varie du simple au décuple –, le stock tout ce qui
   // a été accumulé. Sur le seul flux, on comparait deux années ; sur le
   // stock, deux histoires.
   const qFlux = useQuery({
@@ -367,25 +367,25 @@ export default function FichePaysContenu({ a, b, senId }: { a: PaysFiche; b: Pay
   const signaux = qFdi.data?.signaux ?? [];
   const capex = projets.reduce((t, p) => t + (p.capex_musd ?? 0), 0);
   const emplois = projets.reduce((t, p) => t + (p.emplois ?? 0), 0);
-  // Une réponse qui attend laisse son chiffre en squelette — jamais un « — »
+  // Une réponse qui attend laisse son chiffre en squelette – jamais un « – »
   // qui dirait, à tort, qu'il n'y a rien
   const fdiPret = !enAttente(qFdi);
   const kpiEchanges: Kpi = {
     cle: "echanges", label: "Échanges bilatéraux",
-    valeur: enAttente(qBilat) ? null : avecEchanges ? fmtUSD(totalEchanges) : "—",
+    valeur: enAttente(qBilat) ? null : avecEchanges ? fmtUSD(totalEchanges) : "–",
     note: periode ? `cumul ${periode}` : "cumul des flux connus",
   };
   const kpis: Kpi[] = partenaire ? [
     { cle: "capex", label: "Montant des investissements",
-      valeur: fdiPret ? (capex > 0 ? fmtUSD(capex * 1e6) : "—") : null,
+      valeur: fdiPret ? (capex > 0 ? fmtUSD(capex * 1e6) : "–") : null,
       note: `${partenaire.nom} → ${senegal!.nom}` },
     // Le Sénégal, l'Afrique de l'Ouest ou le continent : une note d'une ligne
-    // les dit ensemble — le détail est dans la fiche de chaque signal
+    // les dit ensemble – le détail est dans la fiche de chaque signal
     { cle: "signaux", label: "Signaux d'investissement",
-      valeur: fdiPret ? (signaux.length ? fmtEntier(signaux.length) : "—") : null,
+      valeur: fdiPret ? (signaux.length ? fmtEntier(signaux.length) : "–") : null,
       note: `${partenaire.nom} → Afrique` },
     { cle: "emplois", label: "Emplois créés",
-      valeur: fdiPret ? (emplois > 0 ? fmtEntier(emplois) : "—") : null,
+      valeur: fdiPret ? (emplois > 0 ? fmtEntier(emplois) : "–") : null,
       note: projets.length ? `${fmtEntier(projets.length)} ${projets.length > 1 ? "projets" : "projet"}` : "projets annoncés" },
     kpiEchanges,
   ] : [kpiEchanges];
@@ -414,7 +414,7 @@ export default function FichePaysContenu({ a, b, senId }: { a: PaysFiche; b: Pay
     parCat[c].push(ind);
   });
   // Les trois sources arrivent ensemble, pour que les lignes de l'IDE ne
-  // s'insèrent pas en tête après coup — sauf hors ligne : ce qui est en cache
+  // s'insèrent pas en tête après coup – sauf hors ligne : ce qui est en cache
   // se montre sans attendre le reste
   const indicateursEnAttente = [qComp, qFlux, qStock].some(q => enAttente(q) && !horsLigne(q));
 
@@ -479,7 +479,7 @@ const s = creerStyles(() => ({
   // Les squelettes portent leurs propres marges d'écran
   squelette: { marginHorizontal: -16 },
 
-  // Les accords — les pastilles du bandeau du site, posées sur la page
+  // Les accords – les pastilles du bandeau du site, posées sur la page
   accords: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   accord: {
     flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%",
@@ -492,7 +492,7 @@ const s = creerStyles(() => ({
   accordPoint: { fontSize: 12.5, ...FONTE.normal, color: T.grisClair },
   accordTexte: { flexShrink: 1, fontSize: 12.5, ...FONTE.demi, color: T.encre },
 
-  // Les chiffres de tête — le gabarit des cartes de l'app
+  // Les chiffres de tête – le gabarit des cartes de l'app
   kpis: { gap: 10 },
   kpisRangee: { flexDirection: "row", gap: 10 },
   kpi: {

@@ -1,4 +1,4 @@
-// La section « Documents » d'une fiche — accords, événements : la liste du
+// La section « Documents » d'une fiche – accords, événements : la liste du
 // système (l'icône du document, son nom ; le chevron sur iOS). Un toucher
 // ouvre le document : la fiche passe son `ouvrir` (useVisionneuse) et
 // l'adresse de chaque fichier.
