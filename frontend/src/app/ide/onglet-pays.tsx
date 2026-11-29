@@ -16,6 +16,7 @@ import { API, fmtVal, BadgePeriode, BadgeSerie, SERIES_TYPES, fmtNombre, Selecte
 import { useDonnees } from "@/lib/donnees";
 import { useContinentsOuverts } from "@/lib/useContinentsOuverts";
 import Variation from "@/components/shared/Variation";
+import BoutonRetirer from "@/components/shared/BoutonRetirer";
 
 
 // La fiche d'un KPI, dans son propre hôte (lib/magasinFiche) : l'onglet
@@ -405,19 +406,13 @@ function OngletPays({ paysDispo, paysEnAttente = false, showTable, setShowTable,
                     setPaysComp(prev => prev.filter(n => n !== nom));
                   }
                 };
-                const BoutonX = ({ nom }: { nom: string }) => (
-                  <button onClick={()=>retirer(nom)} aria-label={`Retirer ${nom}`}
-                    style={{ background:"none", border:"none", cursor:"pointer", padding:0, display:"flex", color:"inherit" }}>
-                    <X size={11}/>
-                  </button>
-                );
                 return estComparatif ? (
                   <>
                     {/* Tous les pays en pastilles badge, référence comprise */}
                     {paysAvecCouleur.map((p, i) => (
                       <BadgeSerie key={p.nom} i={i} couleur={p.couleur}>
                         {p.nom}
-                        <BoutonX nom={p.nom}/>
+                        <BoutonRetirer nom={p.nom} onClick={()=>retirer(p.nom)}/>
                       </BadgeSerie>
                     ))}
                   </>

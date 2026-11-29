@@ -4,7 +4,7 @@ import { useDialogue } from "@/lib/dialogue";
 import GrapheSignature from "@/components/shared/GrapheMultiPays";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { voile } from "@/lib/couleurs";
+import { texteSerie, voile } from "@/lib/couleurs";
 import { X, Plus, Table, ChevronDown, ChevronsUpDown, ChevronUp, FileSpreadsheet, Search } from "lucide-react";
 import { fmtKpi, type KpiResult } from "@/lib/ideKpis";
 import { fmtMillionsUSD, fmtMillionsUSDParts } from "@/lib/format";
@@ -59,10 +59,12 @@ export function AttenteCartes({ entete = false, hauteur }: { entete?: boolean; h
 export function BadgePeriode({ children }: { children: React.ReactNode }) {
   return <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: "var(--ardoise)" }}>{children}</span>;
 }
+// L'étiquette d'une série comparée : le nom dans la couleur de sa série (sa
+// version « texte », lisible sur blanc – texteSerie), sans le trait de couleur
+// qui le précédait.
 export function BadgeSerie({ couleur, title, children }: { i?: number; couleur: string; title?: string; children: React.ReactNode }) {
   return (
-    <span title={title} className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-      <span style={{ width: 12, height: 3, borderRadius: 2, background: couleur, display: "inline-block", flexShrink: 0 }} />
+    <span title={title} className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", color: texteSerie(couleur), fontWeight: 650 }}>
       {children}
     </span>
   );

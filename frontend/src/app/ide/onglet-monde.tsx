@@ -16,6 +16,7 @@ import { API, fmtVal, BadgePeriode, BadgeSerie, SERIES_TYPES, fmtNombre, Selecte
 import { useDonnees } from "@/lib/donnees";
 import Variation from "@/components/shared/Variation";
 import PastilleRang from "@/components/shared/PastilleRang";
+import BoutonRetirer from "@/components/shared/BoutonRetirer";
 
 
 // ── Onglet Monde ──────────────────────────────────────────────────────────────
@@ -624,10 +625,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
               grpAvecCouleur.map((g,i)=>(
                 <BadgeSerie key={g.nom} i={i} couleur={g.couleur} title={g.label}>
                   {g.abrege}
-                  <button onClick={()=>setGrpSelec(p=>p.filter(c=>c!==g.nom))} aria-label={`Retirer ${g.label}`}
-                    style={{ background:"none", border:"none", cursor:"pointer", padding:0, display:"flex", color:"inherit" }}>
-                    <X size={11}/>
-                  </button>
+                  <BoutonRetirer nom={g.label} onClick={()=>setGrpSelec(p=>p.filter(c=>c!==g.nom))}/>
                 </BadgeSerie>
               ))
             ) : (

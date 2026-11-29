@@ -19,6 +19,7 @@ import { PALETTE_COMPARAISON, voile } from "@/lib/couleurs";
 import { echelleFCFA, fmtFCFA, nf, nfEchelle } from "@/lib/format";
 import FicheModal, { FicheRubrique } from "@/components/shared/FicheModal";
 import { creerMagasinFiche, useFicheOuverte, type MagasinFiche } from "@/lib/magasinFiche";
+import BoutonRetirer from "@/components/shared/BoutonRetirer";
 
 
 // ── BDEF (Investissements nationaux) ──────────────────────────────────────────
@@ -777,6 +778,7 @@ function OngletNational() {
                   return (
                     <BadgeSerie key={id} i={ci} couleur={col} title={node?.libelle}>
                       <span style={{ maxWidth:260, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{node?.libelle}</span>
+                      <BoutonRetirer nom={node?.libelle ?? "cette sélection"} onClick={()=>toggleComp(id)}/>
                     </BadgeSerie>
                   );
                 })}

@@ -64,6 +64,14 @@
   --serie-6: #d6336c;
   --serie-7: #2a8fb0;
   --serie-8: #7b3294;
+  --serie-1-texte: #05549a;
+  --serie-2-texte: #b4561a;
+  --serie-3-texte: #147d5e;
+  --serie-4-texte: #8f6e05;
+  --serie-5-texte: #3b4cc0;
+  --serie-6-texte: #d6336c;
+  --serie-7-texte: #22799a;
+  --serie-8-texte: #7b3294;
   --cyan-fonce: #0e7490;
   --rose: #be185d;
   --rose-voile: #FCE7F3;
@@ -412,6 +420,17 @@ textarea.ds-champ { height: auto; min-height: 96px; padding: 10px 12px; }
 }
 .filtres-effacer:hover, .filtres-effacer:focus-visible { color: var(--bleu); }
 .filtres-effacer:focus-visible { outline: 2px solid rgb(var(--bleu-rgb) / 0.35); outline-offset: 2px; border-radius: 6px; }
+
+/* La croix d'une étiquette de sélection (BoutonRetirer) : sans fond ni bord,
+   gris neutre, encre au survol et au clavier. Le retrait négatif agrandit la
+   zone cliquable sans écarter la croix du nom. */
+.bouton-retirer {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: none; border: none; margin: -4px -6px -4px -2px; padding: 4px 6px 4px 2px; cursor: pointer;
+  color: var(--gris-fort); transition: color 0.15s;
+}
+.bouton-retirer:hover, .bouton-retirer:focus-visible { color: var(--encre); }
+.bouton-retirer:focus-visible { outline: 2px solid rgb(var(--bleu-rgb) / 0.35); outline-offset: -1px; border-radius: 6px; }
 
 /* ── Tableaux : un seul dessin de lignes ──────────────────────────────────────
    Les lignes alternent blanc et gris très clair (--zebre), sans filet entre
