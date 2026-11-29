@@ -4,7 +4,7 @@ import { useDialogue } from "@/lib/dialogue";
 import NavActions from "@/components/layout/NavActions";
 import BarreTitre, { BarreTitreSegment } from "@/components/shared/BarreTitre";
 import { Skeleton, SkeletonKPIs, SkeletonChartGrid, SkeletonContinents } from "@/components/shared/Skeleton";
-import { PALETTE_COMPARAISON as PALETTE, voile } from "@/lib/couleurs";
+import { PALETTE_COMPARAISON as PALETTE, texteSerie, voile } from "@/lib/couleurs";
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import { fmtUnite as fmt, plageAnnees } from "@/lib/format";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import FicheModal, { FicheRubrique } from "@/components/shared/FicheModal";
 import CommerceExterieurPanel from "./commerce-exterieur";
 import CommercePanel from "./flux-bilateraux";
 import { API, sortContinents, BadgePeriode, GrapheMultiPays, type Indicateur, type Pays, type Donnee } from "./partage";
+import BoutonRetirer from "@/components/shared/BoutonRetirer";
 
 
 // Trois indicateurs en tête : population, PIB (prix courants), PIB par
@@ -30,10 +31,10 @@ const MAX_KPI = 3;
 const KPI_DEFAUT = ["population", "pib", "pib_hab"];
 
 // Le dessin des étiquettes des fiches (classe fiche-puce), comme la période.
+// Le nom dans la couleur de sa série (texteSerie), sans trait de couleur.
 function BadgeSerie({ couleur, children }: { couleur: string; children: React.ReactNode }) {
   return (
-    <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-      <span style={{ width: 12, height: 3, borderRadius: 2, background: couleur, display: "inline-block", flexShrink: 0 }} />
+    <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", color: texteSerie(couleur), fontWeight: 650 }}>
       {children}
     </span>
   );
@@ -717,10 +718,7 @@ export default function StatistiquesPage() {
                         selection.map(id => (
                           <BadgeSerie key={id} couleur={couleurPays(id)}>
                             {paysNom(id)}
-                            <button onClick={() => retirerPays(id)} aria-label={`Retirer ${paysNom(id)}`}
-                              style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", color: "inherit" }}>
-                              <X size={11} />
-                            </button>
+                            <BoutonRetirer nom={paysNom(id)} onClick={() => retirerPays(id)} />
                           </BadgeSerie>
                         ))
                       ) : (

@@ -11,6 +11,7 @@ import { CurseurPlageNace } from "@/components/shared/CurseurNace";
 import { API, fmtVal, BadgePeriode, BadgeSerie, SERIES_TYPES, fmtNombre, SelecteurVueAnalyse, SousTypeNav, ANNEE_MIN, ANNEE_MAX, GrapheMultiPays, CarteTableauAnnees, CarteTableauComparatif, ModalDonnees, BoutonDonnees, BdefRow, plageAnnees, usePeriodeChoisie } from "./partage";
 import { useDonnees } from "@/lib/donnees";
 import Variation from "@/components/shared/Variation";
+import BoutonRetirer from "@/components/shared/BoutonRetirer";
 
 
 // ── Vue Secteurs (analyse sectorielle CNUCED) ─────────────────────────────────
@@ -383,7 +384,10 @@ function OngletSecteurs({ showTable, setShowTable, ancreDonnees, sousType, setSo
                 {qRef.isPending
                   ? <Skeleton w={280} h={22} r={6}/>
                   : selecIds.map((id, i) => (
-                  <BadgeSerie key={id} i={i} couleur={couleurDe(i)}>{nomById.get(id)}</BadgeSerie>
+                  <BadgeSerie key={id} i={i} couleur={couleurDe(i)}>
+                    {nomById.get(id)}
+                    <BoutonRetirer nom={nomById.get(id) ?? "cette sélection"} onClick={()=>toggleSecteur(id)}/>
+                  </BadgeSerie>
                 ))}
                 {selecIds.length===0&&<span style={{ fontSize:12, color:"var(--gris)" }}>Sélectionnez jusqu&apos;à 4 {compNiveau==="secteur"?"secteurs":"branches"} dans le filtre</span>}
               </div>

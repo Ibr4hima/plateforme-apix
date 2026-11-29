@@ -32,6 +32,14 @@ const rapport = (a, b) => {
 
 // [encre, fond, seuil, description]
 const PAIRES = [
+  ["serie-1-texte", "carte", 4.5, "nom de la série 1 sur carte"],
+  ["serie-2-texte", "carte", 4.5, "nom de la série 2 sur carte"],
+  ["serie-3-texte", "carte", 4.5, "nom de la série 3 sur carte"],
+  ["serie-4-texte", "carte", 4.5, "nom de la série 4 sur carte"],
+  ["serie-5-texte", "carte", 4.5, "nom de la série 5 sur carte"],
+  ["serie-6-texte", "carte", 4.5, "nom de la série 6 sur carte"],
+  ["serie-7-texte", "carte", 4.5, "nom de la série 7 sur carte"],
+  ["serie-8-texte", "carte", 4.5, "nom de la série 8 sur carte"],
   // ── Textes sur les surfaces ──
   ["encre", "carte", 4.5, "titre sur carte"],
   ["encre", "fond", 4.5, "titre sur page"],

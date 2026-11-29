@@ -131,6 +131,19 @@ export const JETONS = {
   "serie-6":    "#d6336c",
   "serie-7":    "#2a8fb0",
   "serie-8":    "#7b3294",
+  // Le NOM d'une série écrit dans sa couleur (étiquettes des vues comparées) :
+  // la même teinte, assez foncée pour se lire en 13 px sur blanc (4,5:1).
+  // Quatre séries passent telles quelles ; l'orange, le vert, le doré et le
+  // bleu clair, trop pâles pour du texte (de 2,2 à 4:1), y prennent un ton
+  // plus profond de la même couleur.
+  "serie-1-texte": "#05549a",
+  "serie-2-texte": "#b4561a",
+  "serie-3-texte": "#147d5e",
+  "serie-4-texte": "#8f6e05",
+  "serie-5-texte": "#3b4cc0",
+  "serie-6-texte": "#d6336c",
+  "serie-7-texte": "#22799a",
+  "serie-8-texte": "#7b3294",
   cyanFonce:    "#0e7490",
   rose:         "#be185d",
   roseVoile:    "#FCE7F3",

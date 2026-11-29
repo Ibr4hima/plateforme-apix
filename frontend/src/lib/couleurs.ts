@@ -21,6 +21,14 @@ import type { CSSProperties } from "react";
 // jamais son rang – et une 9e série ne recycle pas la 1re couleur.
 export const PALETTE_COMPARAISON = ["var(--serie-1)", "var(--serie-2)", "var(--serie-3)", "var(--serie-4)", "var(--serie-5)", "var(--serie-6)", "var(--serie-7)", "var(--serie-8)"] as const;
 
+/** La couleur du NOM d'une série (étiquettes des vues comparées) : sa version
+ *  « texte », assez foncée pour se lire sur blanc (jetons --serie-N-texte).
+ *  Une couleur hors palette est foncée d'un quart vers l'encre. */
+export function texteSerie(couleur: string): string {
+  const m = /^var\(--serie-(\d)\)$/.exec(couleur.trim());
+  return m ? `var(--serie-${m[1]}-texte)` : `color-mix(in srgb, ${couleur} 75%, var(--encre))`;
+}
+
 // Sous-ensemble 4 séries (cas courant : IDE, BDEF, opportunités…)
 export const COMP_PALETTE: readonly string[] = PALETTE_COMPARAISON.slice(0, 4);
 
