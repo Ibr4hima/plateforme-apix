@@ -1836,12 +1836,12 @@ export function ChiffreCle({ label, valeur, note, annee }: {
   );
 }
 
-/** La lecture, en toutes lettres. Le fond bleu très pâle la distingue des
-    chiffres : c'est une interprétation, pas une mesure. */
+/** La lecture, en toutes lettres. LE BLOC DES CHIFFRES DES FICHES (classe
+    fiche-chiffre) : fond gris très clair, sans filet, coins à 6 px. Il avait
+    un fond bleuté et un filet, un dessin à part. */
 export function ARetenir({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--bleu-voile)", border: "1px solid rgb(var(--bleu-rgb) / 0.22)",
-      borderRadius: 6, padding: "14px 17px", marginTop: 16 }}>
+    <div className="fiche-chiffre" style={{ marginTop: 16 }}>
       <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase" as const,
         color: "var(--bleu)", marginBottom: 7 }}>À retenir</p>
       <p style={{ fontSize: 13, color: "var(--texte)", lineHeight: 1.75 }}>{children}</p>

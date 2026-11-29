@@ -1497,11 +1497,10 @@ function CommerceExterieurPanel() {
         ))}
       </div>
 
-      {/* À retenir : ce que l'année dit, en quelques phrases */}
+      {/* À retenir : ce que l'année dit, en quelques phrases – dans le bloc
+          des chiffres des fiches (fiche-chiffre), comme les autres « À retenir ». */}
       {aRetenir.length > 0 && (
-        <div className="ds-carte" style={{ padding: "18px 22px", marginBottom: 18,
-          background: "rgb(var(--bleu-rgb) / 0.04)",
-          border: "1px solid rgb(var(--bleu-rgb) / 0.14)" }}>
+        <div className="fiche-chiffre" style={{ marginBottom: 18 }}>
           <p style={{ fontSize: 10.5, fontWeight: 800, color: "var(--bleu)", letterSpacing: "0.12em",
             textTransform: "uppercase", margin: "0 0 12px" }}>À retenir</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))", gap: "9px 28px" }}>

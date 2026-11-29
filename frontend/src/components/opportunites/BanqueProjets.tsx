@@ -528,7 +528,7 @@ function ProjetVueModal({ projet: p, secteurs, branches, activites, onClose, onE
     <p style={{fontSize:10.5,fontWeight:700,color:"var(--bleu)",letterSpacing:"0.14em",textTransform:"uppercase" as const,marginBottom:10}}>{children}</p>
   );
   const Bloc = ({label,children}:{label:string;children:React.ReactNode}) => (
-    <div style={{background:"rgb(var(--bleu-rgb) / 0.04)",border:"1px solid rgb(var(--bleu-rgb) / 0.10)",borderRadius:6,padding:"9px 12px",minWidth:0}}>
+    <div style={{background:"var(--carte-douce)",borderRadius:6,padding:"9px 12px",minWidth:0}}>
       <p style={{fontSize:9,fontWeight:800,letterSpacing:"0.1em",color:"var(--bleu)",textTransform:"uppercase" as const,marginBottom:3}}>{label}</p>
       {children}
     </div>
