@@ -171,8 +171,8 @@ def test_composer_fdi_les_plus_recents():
     """Deux parties : les projets annoncés, puis les signaux, les plus récents
     d'abord, numérotées après les échanges commerciaux (03)."""
     projets, signaux = composer(brut(), date(2026, 11, 29))["fdi"]
-    assert (projets["numero"], projets["titre"]) == ("04", "Projets annoncés")
-    assert (signaux["numero"], signaux["titre"]) == ("05", "Signaux d'investissement")
+    assert (projets["numero"], projets["titre"]) == ("04", "Projets annoncés au Sénégal")
+    assert (signaux["numero"], signaux["titre"]) == ("05", "Signaux d'investissement vers l'Afrique")
     assert [l["entreprise"] for l in projets["lignes"]] == ["Inconnu", "Petit", "Grand"]
     # Les montants en millions de dollars, sans unité : l'intitulé la porte
     assert [l["montant"] for l in projets["lignes"]] == ["–", "5", "206"]
@@ -199,7 +199,7 @@ def test_composer_fdi_partie_vide_absente():
     b = brut()
     b["fdi"]["signaux"] = []
     parties = composer(b, date(2026, 11, 29))["fdi"]
-    assert [p["titre"] for p in parties] == ["Projets annoncés"]
+    assert [p["titre"] for p in parties] == ["Projets annoncés au Sénégal"]
 
 
 def test_composer_sans_senegal():
@@ -246,7 +246,8 @@ def test_signets():
     pdf = rendre(composer(brut(), date(2026, 11, 29)))
     assert b"/Outlines" in pdf
     titres = {t.replace("’", "'") for t in _titres(pdf)}
-    for signet in ("01 Synthèse", "04 Projets annoncés", "05 Signaux d'investissement", "Sources et notes"):
+    for signet in ("01 Synthèse", "04 Projets annoncés au Sénégal", "05 Signaux d'investissement vers l'Afrique",
+                   "Sources et notes"):
         assert signet in titres, (signet, titres)
 
 
