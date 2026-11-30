@@ -362,7 +362,7 @@ def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -
     commun = {"partenaire": partenaire, "senegal": senegal, "origine": origine}
     if projets:
         vus = _plus_recents(projets, PROJETS_MONTRES)
-        parties.append({**commun, "genre": "projets", "titre": "Projets annoncés", "portee": "",
+        parties.append({**commun, "genre": "projets", "titre": f"Projets annoncés au {senegal}", "portee": "",
                         "compte": _compte(len(vus), len(projets), "projet", "projets"),
                         "lignes": [{"rang": i + 1, "entreprise": p.get("entreprise") or "–",
                                     "secteur": p.get("secteur") or "–", "activite": p.get("activite") or "–",
@@ -372,7 +372,7 @@ def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -
                                    for i, p in enumerate(vus)]})
     if signaux:
         vus = _plus_recents(signaux, SIGNAUX_MONTRES)
-        parties.append({**commun, "genre": "signaux", "titre": "Signaux d'investissement",
+        parties.append({**commun, "genre": "signaux", "titre": "Signaux d'investissement vers l'Afrique",
                         "portee": ", Afrique de l'Ouest ou Afrique",
                         "compte": _compte(len(vus), len(signaux), "signal", "signaux"),
                         "lignes": [{"rang": i + 1, "entreprise": s.get("entreprise") or "–",
