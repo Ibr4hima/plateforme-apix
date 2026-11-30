@@ -206,7 +206,7 @@
     inset: (x: 0pt, y: 4.4pt),
     align: (left + horizon, right + horizon, left + horizon, right + horizon, left + horizon, right + horizon, left),
     table.header(
-      table.hline(stroke: trait-fort),
+      table.hline(stroke: trait-cadre),
       table.cell(align: left + bottom, inset: haut, intitule-colonne("Indicateur")),
       entete-pays(A, 0), entete-pays(B, 1),
       table.cell(align: right + bottom, inset: haut, intitule-colonne("Année")),
@@ -216,7 +216,7 @@
       table.hline(start: 3, end: 5, stroke: 1.5pt + orange),
     ),
     ..corps,
-    table.hline(stroke: trait-fort),
+    table.hline(stroke: trait-cadre),
   )
 }
 
@@ -304,7 +304,7 @@
         columns: (1fr,) + (50pt,) * n, column-gutter: 8pt, stroke: none, inset: (x: 0pt, y: 5pt),
         align: (left + horizon,) + (right + horizon,) * n,
         table.header(
-          table.hline(stroke: trait-fort),
+          table.hline(stroke: trait-cadre),
           table.cell(align: left + bottom, inset: haut, intitule-colonne("En millions de dollars")),
           ..R.annees.map(a => table.cell(align: right + bottom, inset: haut, intitule-colonne(a))),
           table.hline(stroke: trait-intitules),
@@ -314,7 +314,7 @@
         table.hline(stroke: trait-ligne),
         text(weight: 600, size: 8.2pt, fill: teinte-texte.at(1))[#B.nom → #A.nom],
         ..R.ba.map(x => text(size: 8.6pt, weight: 500, fill: encre, x)),
-        table.hline(stroke: trait-fort),
+        table.hline(stroke: trait-cadre),
       )
     }
   }
@@ -385,7 +385,7 @@
         stroke: none, inset: (x: 0pt, y: 4.6pt),
         align: (left + horizon, right + horizon, right + horizon, left, left + horizon, right + horizon, right + horizon),
         table.header(
-          filet(0, trait-fort), filet(1, trait-fort),
+          filet(0, trait-cadre), filet(1, trait-cadre),
           ..range(2).map(c => {
             let (de, vers) = if c == 0 { (A, B) } else { (B, A) }
             (table.cell(align: left + bottom, inset: haut,
@@ -396,7 +396,7 @@
           filet(0, 1.5pt + teinte-trace.at(0)), filet(1, 1.5pt + teinte-trace.at(1)),
         ),
         ..corps,
-        filet(0, trait-fort), filet(1, trait-fort),
+        filet(0, trait-cadre), filet(1, trait-cadre),
       )
     })
   }
@@ -421,12 +421,12 @@
     columns: colonnes.map(c => c.at(1)), column-gutter: 8pt, stroke: none, inset: (x: 0pt, y: 5pt),
     align: colonnes.map(c => c.at(2) + horizon),
     table.header(
-      table.hline(stroke: trait-fort),
+      table.hline(stroke: trait-cadre),
       ..colonnes.map(c => table.cell(align: c.at(2) + bottom, inset: haut, intitule-colonne(c.at(0)))),
       table.hline(stroke: trait-intitules),
     ),
     ..corps,
-    table.hline(stroke: trait-fort),
+    table.hline(stroke: trait-cadre),
   )
 }
 
