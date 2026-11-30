@@ -180,16 +180,15 @@
 
 // ── Les titres ───────────────────────────────────────────────────────────────
 /// La source d'une partie, écrite sous son titre : « Source : fDi Markets ».
-/// Le gris des notes, au corps du texte courant ; le site de la source, quand
-/// elle en a un, est un lien du PDF. `source` : (nom: …, site: …) ou none.
+/// Le gris des notes, au corps du texte courant ; une source qui a un lien
+/// (le site d'une base) est cliquable dans le PDF.
+/// `source` : (nom: …, lien: … facultatif) ou none.
 #let ligne-de-source(source) = {
   if source == none { return none }
+  let lien = source.at("lien", default: none)
   // Graisse normale, explicitement : sous un titre, le texte hériterait du gras.
-  text(size: 8pt, weight: 400, fill: ardoise, {
-    [Source : #source.nom]
-    let site = source.at("site", default: none)
-    if site != none { [, #link("https://" + site, site)] }
-  })
+  text(size: 8pt, weight: 400, fill: ardoise,
+    [Source : #if lien != none { link(lien, source.nom) } else { source.nom }])
 }
 
 /// Le titre d'une partie : son numéro en orange, son nom en bleu, en Anton,
