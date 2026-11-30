@@ -8,7 +8,8 @@
 // Une couverture au modèle de la « page de garde document » de la charte, puis
 // les parties : la synthèse, les indicateurs comparés, les échanges
 // commerciaux, et pour les fiches « Sénégal × X » les projets annoncés et les
-// signaux d'investissement les plus récents ; les sources pour finir.
+// signaux d'investissement les plus récents. Chaque partie porte sa source
+// sous son titre.
 // =============================================================================
 #import "charte.typ": *
 
@@ -162,7 +163,7 @@
 }
 
 // ── 02 · Indicateurs socio-économiques ───────────────────────────────────────
-#titre-de-partie("02", "Indicateurs socio-économiques")
+#titre-de-partie("02", "Indicateurs socio-économiques", source: D.sources.indicateurs)
 
 // LE TABLEAU COMPARATIF, À LA FAÇON D'UN RAPPORT IMPRIMÉ. Six colonnes :
 // l'indicateur ; pour chaque pays, le nombre (aligné à droite, en chiffres
@@ -181,7 +182,7 @@
   let entete-pays(p, i) = table.cell(colspan: 2, align: center + bottom, inset: haut, pays(p, i))
   let corps = ()
   for cat in D.indicateurs {
-    corps.push(table.header(level: 2, table.cell(colspan: 7, inset: (top: 12pt, bottom: 5pt),
+    corps.push(table.header(level: 2, table.cell(colspan: 7, inset: (top: 10pt, bottom: 4.5pt),
       text(weight: 700, size: 6.9pt, tracking: 0.12em, fill: bleu, upper(cat.nom)))))
     for (j, l) in cat.lignes.enumerate() {
       if j > 0 { corps.push(table.hline(stroke: trait-ligne)) }
@@ -202,7 +203,7 @@
     columns: (1fr, 54pt, 44pt, 54pt, 44pt, 50pt, 0pt),
     column-gutter: (12pt, 3.5pt, 18pt, 3.5pt, 14pt, 0pt),
     stroke: none,
-    inset: (x: 0pt, y: 4.7pt),
+    inset: (x: 0pt, y: 4.4pt),
     align: (left + horizon, right + horizon, left + horizon, right + horizon, left + horizon, right + horizon, left),
     table.header(
       table.hline(stroke: trait-fort),
@@ -222,7 +223,7 @@
 // ── 03 · Échanges commerciaux ────────────────────────────────────────────────
 #if D.echanges != none {
   let E = D.echanges
-  titre-de-partie("03", "Échanges commerciaux")
+  titre-de-partie("03", "Échanges commerciaux", source: D.sources.echanges)
 
   // Le face-à-face : les deux sens en vis-à-vis, la balance au milieu.
   let sens(de, vers, i, s, droite) = align(if droite { right } else { left }, stack(dir: ttb, spacing: 7pt,
@@ -436,7 +437,7 @@
 // lignes au plus, elles tiennent toujours sur une page, et une liste coupée
 // après sa première ligne se lisait mal de part et d'autre de la coupure.
 #for P in D.fdi { block(breakable: false, width: 100%, above: 26pt, {
-  titre-de-partie(P.numero, P.titre)
+  titre-de-partie(P.numero, P.titre, source: D.sources.fdi)
   // Le sens de lecture, chaque pays dans sa teinte, et ce que la liste montre.
   block(below: 9pt, text(size: 8.6pt, {
     text(weight: 700, fill: teinte-texte.at(P.origine), P.partenaire)
@@ -470,13 +471,3 @@
             text(size: 7.6pt, fill: ardoise, l.periode)))
   }
 }) }
-
-// ── Sources ──────────────────────────────────────────────────────────────────
-#block(above: 26pt, breakable: false, {
-  titre-annexe("Sources et notes")
-  v(4pt)
-  set par(justify: true, leading: 0.55em, spacing: 0.75em)
-  for s in D.sources {
-    par(text(size: 7.2pt, fill: anthracite)[#text(weight: 700, s.theme) #h(2pt) #s.texte])
-  }
-})

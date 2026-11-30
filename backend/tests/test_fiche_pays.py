@@ -246,9 +246,21 @@ def test_signets():
     pdf = rendre(composer(brut(), date(2026, 11, 29)))
     assert b"/Outlines" in pdf
     titres = {t.replace("’", "'") for t in _titres(pdf)}
-    for signet in ("01 Synthèse", "04 Projets annoncés au Sénégal", "05 Signaux d'investissement vers l'Afrique",
-                   "Sources et notes"):
+    for signet in ("01 Synthèse", "04 Projets annoncés au Sénégal", "05 Signaux d'investissement vers l'Afrique"):
         assert signet in titres, (signet, titres)
+    # Plus de partie « Sources et notes » : chaque partie porte sa source
+    assert "Sources et notes" not in titres
+
+
+def test_sources_sous_les_titres():
+    """Chaque partie porte sa source sous son titre ; le site de la base des
+    échanges est un lien du PDF."""
+    d = composer(brut(), date(2026, 11, 29))
+    assert d["sources"]["indicateurs"]["nom"].startswith("CNUCED, Conférence des Nations Unies")
+    assert d["sources"]["echanges"] == {"nom": "Chatham House Resource Trade Database (CHRTD)",
+                                        "site": "resourcetrade.earth"}
+    assert d["sources"]["fdi"] == {"nom": "fDi Markets"}
+    assert b"https://resourcetrade.earth" in rendre(d)
 
 
 def test_route(monkeypatch):

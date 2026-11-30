@@ -179,30 +179,38 @@
 }
 
 // ── Les titres ───────────────────────────────────────────────────────────────
-/// Le titre d'une partie : son numéro en orange, son nom en bleu, en Anton,
-/// sur un filet de toute la largeur. Il part toujours avec ce qui le suit.
-/// C'est un vrai titre (`heading`) : il devient un signet du PDF, et le
-/// lecteur navigue de partie en partie depuis le panneau latéral.
-#let titre-de-partie(numero, nom) = {
-  show heading.where(level: 1): it => block(above: 26pt, below: 13pt, sticky: true, breakable: false, {
-    grid(columns: (auto, 1fr), column-gutter: 9pt, align: bottom,
-      text(font: titre, size: 17pt, weight: 400, fill: orange, numero),
-      text(font: titre, size: 17pt, weight: 400, fill: bleu, tracking: 0.01em, upper(nom)),
-    )
-    v(5pt)
-    line(length: 100%, stroke: 0.5pt + filet)
+/// La source d'une partie, écrite sous son titre : « Source : fDi Markets ».
+/// Le gris des notes, au corps du texte courant ; le site de la source, quand
+/// elle en a un, est un lien du PDF. `source` : (nom: …, site: …) ou none.
+#let ligne-de-source(source) = {
+  if source == none { return none }
+  // Graisse normale, explicitement : sous un titre, le texte hériterait du gras.
+  text(size: 8pt, weight: 400, fill: ardoise, {
+    [Source : #source.nom]
+    let site = source.at("site", default: none)
+    if site != none { [, #link("https://" + site, site)] }
   })
-  heading(level: 1, numbering: none)[#numero #nom]
 }
 
-/// Le titre d'une annexe (les sources) : en Anton, plus petit, sur un filet
-/// qui court jusqu'au bord ; un signet du PDF lui aussi.
-#let titre-annexe(nom) = {
-  show heading.where(level: 1): it => block(above: 0pt, below: 4pt, sticky: true, breakable: false,
-    grid(columns: (auto, 1fr), column-gutter: 8pt, align: horizon,
-      text(font: titre, size: 11pt, weight: 400, fill: bleu, upper(nom)),
-      line(length: 100%, stroke: 0.5pt + filet)))
-  heading(level: 1, numbering: none, nom)
+/// Le titre d'une partie : son numéro en orange, son nom en bleu, en Anton,
+/// sur un filet de toute la largeur ; sa source dessous, alignée sur le nom,
+/// avant le filet. Il part toujours avec ce qui le suit.
+/// C'est un vrai titre (`heading`) : il devient un signet du PDF, et le
+/// lecteur navigue de partie en partie depuis le panneau latéral.
+#let titre-de-partie(numero, nom, source: none) = {
+  // Une pile aux écarts comptés, de ligne de base à ligne de base : le filet
+  // tombe à 20 points sous le titre, que la partie ait une source ou non —
+  // la source occupe le blanc qui séparait le titre de son filet.
+  show heading.where(level: 1): it => block(above: 26pt, below: 13pt, sticky: true, breakable: false,
+    stack(dir: ttb, spacing: if source != none { 8pt } else { 20pt },
+      grid(columns: (auto, 1fr), column-gutter: 9pt, row-gutter: 4pt, align: bottom,
+        text(font: titre, size: 17pt, weight: 400, fill: orange, bottom-edge: "baseline", numero),
+        text(font: titre, size: 17pt, weight: 400, fill: bleu, tracking: 0.01em, bottom-edge: "baseline", upper(nom)),
+        ..if source != none { ([], text(bottom-edge: "baseline", ligne-de-source(source))) },
+      ),
+      line(length: 100%, stroke: 0.5pt + filet),
+    ))
+  heading(level: 1, numbering: none)[#numero #nom]
 }
 
 /// Le titre d'une rubrique, dans une partie : petites capitales bleues, un
