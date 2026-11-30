@@ -46,6 +46,9 @@ EXCLUS = {"croissance_pib"}
 SANS_ANNEE = {"superficie"}
 
 PRODUITS_PAR_SENS = 8
+# Le relevé fDi : la fiche cite les plus récents, la plateforme garde le reste.
+PROJETS_MONTRES = 10
+SIGNAUX_MONTRES = 5
 ANNEES_RECENTES = 6
 # La hauteur du graphique du gabarit, en points, et l'écart minimal entre les
 # deux étiquettes de fin de courbe.
@@ -289,58 +292,68 @@ def _echanges(bilat: dict, noms: tuple[str, str]) -> dict | None:
     }
 
 
-def _par_montant(lignes: list[dict], cle: str) -> list[dict]:
-    """Du plus gros montant au plus petit, un montant inconnu en queue ; à
-    montant égal, le plus récent d'abord (le tri de Python est stable)."""
-    recents = sorted(lignes, key=lambda l: l.get("periode") or "", reverse=True)
-    return sorted(recents, key=lambda l: (l.get(cle) is None, -(l.get(cle) or 0)))
+def _date_d_annonce(ligne: dict) -> tuple[int, int]:
+    """La date d'annonce d'une ligne fDi (« 2024-03 », ou l'année seule), pour
+    trier : (année, mois), le mois inconnu avant les mois connus de l'année."""
+    annee, _, mois = (ligne.get("periode") or "").partition("-")
+    return (int(annee) if annee.isdigit() else 0, int(mois) if mois.isdigit() else 0)
 
 
-def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, numero: str) -> dict | None:
+def _plus_recents(lignes: list[dict], nombre: int) -> list[dict]:
+    """Les `nombre` lignes les plus récentes, de la plus récente à la plus
+    ancienne ; à date égale, le plus gros montant d'abord."""
+    par_montant = sorted(lignes, key=lambda l: -(l.get("capex_musd") or 0))
+    return sorted(par_montant, key=_date_d_annonce, reverse=True)[:nombre]
+
+
+def _compte(vus: int, total: int, singulier: str, pluriel: str) -> str:
+    """« les 10 plus récents sur 56 », ou « 7 projets » quand tout est montré."""
+    if total > vus:
+        return f"les {vus} plus récents sur {total}"
+    return f"{total} {singulier if total == 1 else pluriel}"
+
+
+def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -> list[dict]:
+    """Les parties du relevé fDi : les projets annoncés au Sénégal, puis les
+    signaux d'investissement, les plus récents seulement — la fiche les cite,
+    la plateforme en garde la liste entière. Une partie sans ligne n'existe
+    pas ; les numéros suivent ceux des parties qui précèdent."""
     projets, signaux = fdi.get("projets") or [], fdi.get("signaux") or []
-    if not projets and not signaux:
-        return None
-    capex = sum(p.get("capex_musd") or 0 for p in projets)
-    emplois = sum(p.get("emplois") or 0 for p in projets)
-    resume = [f"{partenaire} → {senegal}", f"{len(projets)} projet{'s' if len(projets) > 1 else ''}"]
-    if capex > 0:
-        resume.append(f.millions_usd(capex))
-    if emplois > 0:
-        resume.append(f"{f.entier(emplois)} emplois")
 
     def destination(s):
         d = s.get("destinations") or []
         if not d:
             return "–"
-        return d[0].get("libelle") or "–" if len(d) == 1 else f"{d[0].get('libelle') or '–'} (+{len(d) - 1})"
+        premiere = d[0].get("libelle") or "–"
+        return premiere if len(d) == 1 else f"{premiere} (+{len(d) - 1})"
 
-    return {
-        "numero": numero,
-        # `origine` : la place du partenaire dans le duo, qui donne sa teinte.
-        "partenaire": partenaire, "senegal": senegal, "origine": origine,
-        "introduction": (
-            f"Les projets d'investissement annoncés au {senegal}, puis les signaux d'intention "
-            f"d'investissement qui visent le {senegal}, l'Afrique de l'Ouest ou l'Afrique. Montants en "
-            "dollars courants, à la date d'annonce ; chaque liste va du plus important au plus modeste."),
-        "projets": {
-            "resume": " · ".join(resume),
-            "lignes": [{"rang": i + 1, "entreprise": p.get("entreprise") or "–",
-                        "secteur": p.get("secteur") or "–", "activite": p.get("activite") or "–",
-                        "montant": f.millions_usd(p.get("capex_musd")),
-                        "emplois": f.entier(p.get("emplois")),
-                        "periode": f.periode(p.get("periode"))}
-                       for i, p in enumerate(_par_montant(projets, "capex_musd"))],
-        },
-        "signaux": {
-            "resume": f"{len(signaux)} signa{'ux' if len(signaux) > 1 else 'l'} · {senegal}, Afrique de l'Ouest ou Afrique",
-            "lignes": [{"rang": i + 1, "entreprise": s.get("entreprise") or "–",
-                        "destination": destination(s),
-                        "investissement": f.millions_usd(s.get("capex_musd")),
-                        "fonds": f.millions_usd(s.get("funding_musd")),
-                        "periode": f.periode(s.get("periode"))}
-                       for i, s in enumerate(_par_montant(signaux, "capex_musd"))],
-        },
-    }
+    parties = []
+    # `origine` : la place du partenaire dans le duo, qui donne sa teinte.
+    commun = {"partenaire": partenaire, "senegal": senegal, "origine": origine}
+    if projets:
+        vus = _plus_recents(projets, PROJETS_MONTRES)
+        parties.append({**commun, "genre": "projets", "titre": "Projets annoncés", "portee": "",
+                        "compte": _compte(len(vus), len(projets), "projet", "projets"),
+                        "lignes": [{"rang": i + 1, "entreprise": p.get("entreprise") or "–",
+                                    "secteur": p.get("secteur") or "–", "activite": p.get("activite") or "–",
+                                    "montant": f.millions_usd(p.get("capex_musd")),
+                                    "emplois": f.entier(p.get("emplois")),
+                                    "periode": f.periode(p.get("periode"))}
+                                   for i, p in enumerate(vus)]})
+    if signaux:
+        vus = _plus_recents(signaux, SIGNAUX_MONTRES)
+        parties.append({**commun, "genre": "signaux", "titre": "Signaux d'investissement",
+                        "portee": ", Afrique de l'Ouest ou Afrique",
+                        "compte": _compte(len(vus), len(signaux), "signal", "signaux"),
+                        "lignes": [{"rang": i + 1, "entreprise": s.get("entreprise") or "–",
+                                    "destination": destination(s),
+                                    "investissement": f.millions_usd(s.get("capex_musd")),
+                                    "fonds": f.millions_usd(s.get("funding_musd")),
+                                    "periode": f.periode(s.get("periode"))}
+                                   for i, s in enumerate(vus)]})
+    for k, partie in enumerate(parties):
+        partie["numero"] = f"{premier + k:02d}"
+    return parties
 
 
 def composer(brut: dict, jour: date) -> dict:
@@ -357,11 +370,11 @@ def composer(brut: dict, jour: date) -> dict:
     echanges = _echanges(bilat, noms)
 
     sen = brut.get("senegal_id")
-    fdi = None
+    fdi = []
     if sen in ids and brut.get("fdi"):
         partenaire = noms[1] if ids[0] == sen else noms[0]
         senegal = noms[0] if ids[0] == sen else noms[1]
-        fdi = _fdi(brut["fdi"], partenaire, senegal, 1 if ids[0] == sen else 0, "04" if echanges else "03")
+        fdi = _fdi(brut["fdi"], partenaire, senegal, 1 if ids[0] == sen else 0, 4 if echanges else 3)
 
     total = (bilat.get("a_vers_b") or 0) + (bilat.get("b_vers_a") or 0)
     periode = echanges["periode"] if echanges else ""
@@ -415,8 +428,9 @@ def composer(brut: dict, jour: date) -> dict:
                                  "totales de ce dernier."})
     if fdi:
         sources.append({"theme": "Investissements.",
-                        "texte": "fDi Markets (Financial Times), projets annoncés et signaux d'intention ; montants "
-                                 "et emplois publiés ou estimés par la source."})
+                        "texte": f"fDi Markets (Financial Times), les {PROJETS_MONTRES} projets annoncés et les "
+                                 f"{SIGNAUX_MONTRES} signaux d'investissement les plus récents ; montants et emplois "
+                                 "publiés ou estimés par la source, en dollars courants."})
     sources.append({"theme": "Édition.",
                     "texte": f"Établi le {f.date_longue(jour)} à partir de la plateforme de l'APIX ; les chiffres "
                              "suivent les mises à jour de leurs sources."})

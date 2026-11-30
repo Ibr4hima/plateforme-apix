@@ -140,18 +140,44 @@ def test_composer_echanges():
     assert graduations[0] == {"y": 0, "texte": "0"} and graduations[-1]["y"] == pytest.approx(1)
 
 
-def test_composer_fdi_trie_par_montant():
-    fdi = composer(brut(), date(2026, 11, 29))["fdi"]
-    assert [l["entreprise"] for l in fdi["projets"]["lignes"]] == ["Grand", "Petit", "Inconnu"]
-    assert fdi["signaux"]["lignes"][0]["destination"] == "Afrique (+1)"
-    assert fdi["origine"] == 1   # la France est le second pays du duo, en orange
+def test_composer_fdi_les_plus_recents():
+    """Deux parties : les projets annoncés, puis les signaux, les plus récents
+    d'abord, numérotées après les échanges commerciaux (03)."""
+    projets, signaux = composer(brut(), date(2026, 11, 29))["fdi"]
+    assert (projets["numero"], projets["titre"]) == ("04", "Projets annoncés")
+    assert (signaux["numero"], signaux["titre"]) == ("05", "Signaux d'investissement")
+    assert [l["entreprise"] for l in projets["lignes"]] == ["Inconnu", "Petit", "Grand"]
+    assert projets["compte"] == "3 projets"
+    assert signaux["lignes"][0]["destination"] == "Afrique (+1)"
+    assert projets["origine"] == 1   # la France est le second pays du duo, en orange
+
+
+def test_composer_fdi_dix_projets_cinq_signaux():
+    b = brut()
+    b["fdi"]["projets"] = [{"entreprise": f"P{i}", "capex_musd": float(i), "periode": f"20{10 + i}-0{1 + i % 9}"}
+                           for i in range(14)]
+    b["fdi"]["signaux"] = [{"entreprise": f"S{i}", "periode": str(2010 + i)} for i in range(8)]
+    projets, signaux = composer(b, date(2026, 11, 29))["fdi"]
+    assert [l["entreprise"] for l in projets["lignes"]] == [f"P{i}" for i in range(13, 3, -1)]
+    assert projets["compte"] == "les 10 plus récents sur 14"
+    assert [l["entreprise"] for l in signaux["lignes"]] == ["S7", "S6", "S5", "S4", "S3"]
+    assert signaux["compte"] == "les 5 plus récents sur 8"
+    # Les chiffres clés restent ceux de tout le relevé
+    assert composer(b, date(2026, 11, 29))["chiffres"][1]["valeur"] == "8"
+
+
+def test_composer_fdi_partie_vide_absente():
+    b = brut()
+    b["fdi"]["signaux"] = []
+    parties = composer(b, date(2026, 11, 29))["fdi"]
+    assert [p["titre"] for p in parties] == ["Projets annoncés"]
 
 
 def test_composer_sans_senegal():
     b = brut(fdi=False)
     b["senegal_id"] = 999
     d = composer(b, date(2026, 11, 29))
-    assert d["fdi"] is None
+    assert d["fdi"] == []
     assert d["chiffres"][0]["libelle"] == "Échanges bilatéraux"
 
 
@@ -170,14 +196,29 @@ def test_seules_les_polices_de_la_charte():
     import re
     pdf = rendre(composer(brut(), date(2026, 11, 29)))
     polices = {p.decode() for p in re.findall(rb"/BaseFont\s*/[A-Z]{6}\+([A-Za-z-]+)", pdf)}
-    assert polices and all(p.startswith(("Raleway-", "Anton-", "Exo-")) for p in polices), polices
+    assert polices and all(p.startswith(("GoogleSans-", "Anton-", "Exo-")) for p in polices), polices
+
+
+def _titres(pdf: bytes) -> set[str]:
+    """Les titres (/Title) écrits dans le PDF, chaînes littérales ou UTF-16."""
+    import re
+    titres = set()
+    for brut in re.findall(rb"/Title\s*(\((?:[^)\\]|\\.)*\)|<[0-9A-Fa-f]+>)", pdf):
+        if brut.startswith(b"<"):
+            octets = bytes.fromhex(brut[1:-1].decode())
+            titres.add(octets[2:].decode("utf-16-be") if octets[:2] == b"\xfe\xff" else octets.decode("latin-1"))
+        else:
+            titres.add(brut[1:-1].decode("latin-1"))
+    return titres
 
 
 def test_signets():
     """Chaque partie est un signet du PDF."""
     pdf = rendre(composer(brut(), date(2026, 11, 29)))
     assert b"/Outlines" in pdf
-    assert "01 Synthèse".encode("utf-16-be").hex().upper().encode() in pdf.upper()
+    titres = {t.replace("’", "'") for t in _titres(pdf)}
+    for signet in ("01 Synthèse", "04 Projets annoncés", "05 Signaux d'investissement", "Sources et notes"):
+        assert signet in titres, (signet, titres)
 
 
 def test_route(monkeypatch):
