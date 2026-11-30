@@ -318,38 +318,85 @@
     }
   }
 
-  // La composition : ce que chacun vend à l'autre, côte à côte.
+  // LA COMPOSITION, EN UN TABLEAU À DEUX MOITIÉS : ce que chaque pays vend à
+  // l'autre, au dessin des autres tableaux. Chaque moitié a son sens en tête,
+  // dans la couleur du pays qui vend et souligné d'elle ; les principaux
+  // produits, le reste en une ligne, puis le total ; montants en millions de
+  // dollars et parts en pour cent, les unités dans les intitulés.
+  //
+  // UN SEUL TABLEAU, ET NON DEUX : les rangs se font face ligne à ligne — le
+  // premier produit de chaque sens sur la même ligne —, et un nom sur deux
+  // lignes d'un côté ne décale plus l'autre ; les totaux tombent en face.
+  // Une colonne vide sépare les deux moitiés, que les filets ne traversent pas.
   if E.composition != none {
     let K = E.composition
     rubrique("Composition des échanges", resume: [Principaux produits, cumul #E.periode])
-    let colonne(de, vers, i, c) = {
-      block(width: 100%, inset: (bottom: 6pt), below: 4pt, stroke: (bottom: 0.6pt + filet),
-        grid(columns: (1fr, auto), align: bottom,
-          text(weight: 700, size: 8pt, fill: teinte-texte.at(i))[#de.nom → #vers.nom],
-          text(weight: 700, size: 8pt, fill: encre, c.total)))
-      if c.lignes.len() == 0 {
-        text(size: 7.6pt, fill: ardoise)[Aucun échange enregistré dans ce sens.]
+    let cotes = (K.ab, K.ba)
+    let moitie(c) = if c == 0 { (start: 0, end: 3) } else { (start: 4, end: 7) }
+    let filet(c, trait) = table.hline(..moitie(c), stroke: trait)
+    let valeur(x, gras: false, couleur: encre) = text(size: 8.2pt, weight: if gras { 700 } else { 500 }, fill: couleur, x)
+    let vide = ([], [], [])
+    let haut = (top: 7pt, bottom: 6pt)
+    let corps = ()
+    let n = calc.max(K.ab.lignes.len(), K.ba.lignes.len(), 1)
+    for k in range(n) {
+      for c in range(2) {
+        let lignes = cotes.at(c).lignes
+        if k > 0 and k < lignes.len() { corps.push(filet(c, trait-ligne)) }
       }
-      for l in c.lignes {
-        block(breakable: false, above: 8pt, below: 0pt, stack(dir: ttb, spacing: 4pt,
-          grid(columns: (1fr, auto, 34pt), column-gutter: 6pt, align: (left + bottom, right + bottom, right + bottom),
-            text(size: 7.6pt, fill: encre, l.ressource),
-            text(weight: 600, size: 7.6pt, fill: encre, l.montant),
-            text(weight: 700, size: 7.6pt, fill: teinte-texte.at(i), l.part_texte)),
-          // La barre part de la gauche et suit sa piste, arrondie aux deux bouts.
-          box(width: 100%, height: 3.4pt, fill: piste, radius: 1.7pt,
-            align(left, box(width: calc.max(l.part, 0.012) * 100%, height: 3.4pt, fill: teinte-trace.at(i),
-              radius: (right: 1.7pt, left: 1.7pt))))))
-      }
-      if c.reste != none {
-        block(above: 7pt, text(size: 7pt, fill: ardoise, c.reste))
+      for c in range(2) {
+        let lignes = cotes.at(c).lignes
+        if k < lignes.len() {
+          let l = lignes.at(k)
+          corps += (text(size: 7.8pt, fill: encre, l.ressource), valeur(l.montant), valeur(l.part))
+        } else if k == 0 {
+          corps.push(table.cell(colspan: 3, text(size: 7.8pt, fill: ardoise)[Aucun échange enregistré dans ce sens.]))
+        } else {
+          corps += vide
+        }
+        if c == 0 { corps.push([]) }
       }
     }
-    // D'un seul tenant : coupées en bas de page, les deux listes perdaient
-    // leur titre et se lisaient à moitié de chaque côté de la page.
+    if K.ab.reste != none or K.ba.reste != none {
+      for c in range(2) { if cotes.at(c).reste != none { corps.push(filet(c, trait-ligne)) } }
+      for c in range(2) {
+        let r = cotes.at(c).reste
+        if r != none {
+          corps += (text(size: 7.8pt, fill: ardoise, r.libelle), valeur(r.montant, couleur: ardoise),
+                    valeur(r.part, couleur: ardoise))
+        } else { corps += vide }
+        if c == 0 { corps.push([]) }
+      }
+    }
+    for c in range(2) { if cotes.at(c).lignes.len() > 0 { corps.push(filet(c, trait-intitules)) } }
+    for c in range(2) {
+      if cotes.at(c).lignes.len() > 0 {
+        corps += (text(size: 7.8pt, weight: 700, fill: encre, "Total"), valeur(cotes.at(c).total, gras: true),
+                  valeur("100,0", gras: true))
+      } else { corps += vide }
+      if c == 0 { corps.push([]) }
+    }
+    // D'un seul tenant : coupé en bas de page, le tableau perdait son en-tête.
     block(breakable: false, above: 0pt, {
       set text(number-width: "tabular")
-      grid(columns: (1fr, 1fr), column-gutter: 22pt, colonne(A, B, 0, K.ab), colonne(B, A, 1, K.ba))
+      table(
+        columns: (1fr, 44pt, 32pt, 22pt, 1fr, 44pt, 32pt), column-gutter: (8pt, 8pt, 0pt, 0pt, 8pt, 8pt),
+        stroke: none, inset: (x: 0pt, y: 4.6pt),
+        align: (left + horizon, right + horizon, right + horizon, left, left + horizon, right + horizon, right + horizon),
+        table.header(
+          filet(0, trait-fort), filet(1, trait-fort),
+          ..range(2).map(c => {
+            let (de, vers) = if c == 0 { (A, B) } else { (B, A) }
+            (table.cell(align: left + bottom, inset: haut,
+               text(weight: 700, size: 8.2pt, fill: teinte-texte.at(c))[#de.nom → #vers.nom]),
+             table.cell(align: right + bottom, inset: haut, intitule-colonne("M $")),
+             table.cell(align: right + bottom, inset: haut, intitule-colonne("Part (%)"))) + if c == 0 { ([],) } else { () }
+          }).flatten(),
+          filet(0, 1.5pt + teinte-trace.at(0)), filet(1, 1.5pt + teinte-trace.at(1)),
+        ),
+        ..corps,
+        filet(0, trait-fort), filet(1, trait-fort),
+      )
     })
   }
 }

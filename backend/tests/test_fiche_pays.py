@@ -155,9 +155,13 @@ def test_composer_echanges():
     # Les dernières années, en millions de dollars (l'unité est dans l'intitulé)
     assert e["recentes"]["ab"] == ["90", "100", "110"]
     assert e["balance"]["faveur"] == 1 and e["balance"]["montant"] == f"+1{INS}Md{INS}$"
-    # Huit produits, puis le reste en une ligne
-    assert len(e["composition"]["ab"]["lignes"]) == 8
-    assert e["composition"]["ab"]["reste"].startswith("et 2 autres produits")
+    # Huit produits, puis le reste en une ligne, et le total ; en millions de
+    # dollars et en pour cent, les unités dans les intitulés
+    ab = e["composition"]["ab"]
+    assert len(ab["lignes"]) == 8
+    assert ab["lignes"][0] == {"ressource": "Produit 0", "montant": "30", "part": "10,0"}
+    assert ab["reste"] == {"libelle": "2 autres produits", "montant": "60", "part": "20,0"}
+    assert ab["total"] == "300"
     # La courbe : graduations rondes, de 0 au sommet
     graduations = e["courbe"]["graduations"]
     assert graduations[0] == {"y": 0, "texte": "0"} and graduations[-1]["y"] == pytest.approx(1)
