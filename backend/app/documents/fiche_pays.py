@@ -137,10 +137,25 @@ def _accords(accords: list[dict], duo: str, jour: date) -> list[dict]:
 
 
 def _cellule(c: dict | None, unite: str, code: str) -> dict:
-    v = (c or {}).get("valeur")
-    annee = (c or {}).get("annee")
-    return {"valeur": f.selon_unite(v, unite, code),
-            "annee": str(annee) if annee and v is not None and code not in SANS_ANNEE else None}
+    """Une valeur du tableau comparatif, en deux morceaux : le tableau aligne
+    les nombres d'un côté, les unités de l'autre."""
+    nombre, unite_ = f.selon_unite_parties((c or {}).get("valeur"), unite, code)
+    return {"nombre": nombre, "unite": unite_}
+
+
+def _annee(ca: dict | None, cb: dict | None, code: str) -> str:
+    """Le millésime d'une ligne, écrit une fois : « 2024 » ; « 2023 · 2024 »
+    quand les deux pays n'en sont pas au même (dans l'ordre des colonnes) ;
+    rien pour une grandeur qui ne bouge pas (la superficie)."""
+    if code in SANS_ANNEE:
+        return ""
+    annees = [c.get("annee") if c and c.get("valeur") is not None else None for c in (ca, cb)]
+    connues = [a for a in annees if a]
+    if not connues:
+        return ""
+    if len(connues) == 2 and connues[0] != connues[1]:
+        return f"{connues[0]} · {connues[1]}"
+    return str(connues[0])
 
 
 def _indicateurs(comp: dict, flux: dict, stock: dict, ids: tuple[int, int]) -> list[dict]:
@@ -157,21 +172,11 @@ def _indicateurs(comp: dict, flux: dict, stock: dict, ids: tuple[int, int]) -> l
     rubriques: dict[str, list] = {}
     for l in lignes:
         ca, cb = l["cellules"]
-        va = (ca or {}).get("valeur")
-        vb = (cb or {}).get("valeur")
-        deux = va is not None and vb is not None
-        # Une barre de LONGUEUR suppose deux grandeurs positives d'une même
-        # nature : ni un taux, ni une valeur négative.
-        barre = None
-        if deux and l["unite"] != "%" and va >= 0 and vb >= 0 and (va > 0 or vb > 0):
-            m = max(va, vb)
-            barre = [va / m, vb / m]
-        mene = (0 if va > vb else 1) if deux and va != vb else None
         rubriques.setdefault(l.get("categorie") or "Autres", []).append({
             "libelle": l["libelle"],
             "a": _cellule(ca, l["unite"], l["code"]),
             "b": _cellule(cb, l["unite"], l["code"]),
-            "barre": barre, "mene": mene,
+            "annee": _annee(ca, cb, l["code"]),
         })
     return [{"nom": nom, "lignes": ls} for nom, ls in rubriques.items()]
 
@@ -250,6 +255,12 @@ def _composition(ressources: list[dict], total: float) -> dict:
     return sortie
 
 
+def _millions(v: float | None) -> str:
+    """Un montant en dollars, écrit en millions sans unité (« 1 040 », « 0,64 ») :
+    pour une colonne dont l'intitulé porte l'unité. « – » pour rien."""
+    return f.nombre_sig(v / 1e6) if v else "–"
+
+
 def _echanges(bilat: dict, noms: tuple[str, str]) -> dict | None:
     ab, ba = bilat.get("a_vers_b") or 0, bilat.get("b_vers_a") or 0
     if ab <= 0 and ba <= 0:
@@ -272,10 +283,12 @@ def _echanges(bilat: dict, noms: tuple[str, str]) -> dict | None:
     serie = [p for p in (bilat.get("par_annee") or []) if p.get("annee") is not None]
     recentes = None
     if serie:
+        # En millions de dollars, l'unité écrite une fois dans l'intitulé : la
+        # rangée se lit comme une suite de nombres, alignés d'une année à l'autre.
         dernieres = serie[-ANNEES_RECENTES:]
         recentes = {"annees": [str(p["annee"]) for p in dernieres],
-                    "ab": [f.usd(p["a_vers_b"]) if p["a_vers_b"] else "–" for p in dernieres],
-                    "ba": [f.usd(p["b_vers_a"]) if p["b_vers_a"] else "–" for p in dernieres]}
+                    "ab": [_millions(p["a_vers_b"]) for p in dernieres],
+                    "ba": [_millions(p["b_vers_a"]) for p in dernieres]}
 
     compo = None
     if bilat.get("a_vers_b_ressources") or bilat.get("b_vers_a_ressources"):
@@ -290,6 +303,11 @@ def _echanges(bilat: dict, noms: tuple[str, str]) -> dict | None:
         "recentes": recentes,
         "composition": compo,
     }
+
+
+def _millions_fdi(v: float | None) -> str:
+    """Un montant fDi, déjà en millions de dollars, sans unité : « 27,8 », « 0,93 »."""
+    return f.nombre_sig(v) if v is not None else "–"
 
 
 def _date_d_annonce(ligne: dict) -> tuple[int, int]:
@@ -336,7 +354,7 @@ def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -
                         "compte": _compte(len(vus), len(projets), "projet", "projets"),
                         "lignes": [{"rang": i + 1, "entreprise": p.get("entreprise") or "–",
                                     "secteur": p.get("secteur") or "–", "activite": p.get("activite") or "–",
-                                    "montant": f.millions_usd(p.get("capex_musd")),
+                                    "montant": _millions_fdi(p.get("capex_musd")),
                                     "emplois": f.entier(p.get("emplois")),
                                     "periode": f.periode(p.get("periode"))}
                                    for i, p in enumerate(vus)]})
@@ -347,8 +365,8 @@ def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -
                         "compte": _compte(len(vus), len(signaux), "signal", "signaux"),
                         "lignes": [{"rang": i + 1, "entreprise": s.get("entreprise") or "–",
                                     "destination": destination(s),
-                                    "investissement": f.millions_usd(s.get("capex_musd")),
-                                    "fonds": f.millions_usd(s.get("funding_musd")),
+                                    "investissement": _millions_fdi(s.get("capex_musd")),
+                                    "fonds": _millions_fdi(s.get("funding_musd")),
                                     "periode": f.periode(s.get("periode"))}
                                    for i, s in enumerate(vus)]})
     for k, partie in enumerate(parties):

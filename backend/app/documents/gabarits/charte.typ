@@ -243,15 +243,16 @@
       block(height: haut-note, spacing: 0pt, note(c))))))
 })
 
-// ── La pastille de rang ──────────────────────────────────────────────────────
-/// La même que dans les tableaux de la plateforme : pleine pour le podium,
-/// bleu très pâle au-delà ; ses coins à l'échelle de la page (3 points pour
-/// les 6 pixels de l'écran).
-#let pastille-rang(n) = {
-  let plein = n <= 3
-  // Carrée jusqu'à 9, elle s'allonge au-delà, comme sur l'écran.
-  box(height: 11pt, width: if n < 10 { 11pt } else { auto }, inset: (x: 3pt), radius: 3pt,
-      fill: if plein { bleu } else { fond-bleu },
-      align(center + horizon, text(size: 6.4pt, weight: 700,
-        fill: if plein { white } else { anthracite }, str(n))))
-}
+// ── Les tableaux ─────────────────────────────────────────────────────────────
+// CEUX D'UN RAPPORT IMPRIMÉ, NON CEUX D'UN ÉCRAN : un filet fort au-dessus et
+// au-dessous du tableau, un filet fin sous les intitulés, un filet très fin
+// entre deux lignes, qui guide l'œil d'une colonne à l'autre sur toute la
+// largeur. Ni fond alterné, ni cadre, ni couleur sur les valeurs : la couleur
+// d'un pays ne marque que son intitulé. Les nombres sont en chiffres
+// tabulaires, alignés à droite ; leur unité, à part, en gris.
+#let trait-fort = 1pt + bleu
+#let trait-intitules = 0.5pt + rgb("#A9B8C6")
+#let trait-ligne = 0.4pt + rgb("#E1E7ED")
+
+/// L'intitulé d'une colonne : petites capitales grises.
+#let intitule-colonne(mots) = capitales(mots, taille: 6.2pt)

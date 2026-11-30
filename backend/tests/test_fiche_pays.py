@@ -41,6 +41,12 @@ def test_pourcentage(part, attendu):
     assert f.pourcentage(part) == attendu
 
 
+def test_selon_unite_parties():
+    assert f.selon_unite_parties(2.64e9, "USD") == ("2,64", f"Md{INS}$")
+    assert f.selon_unite_parties(18_501_984, "habitants") == ("18,5", f"M{INS}hab.")
+    assert f.selon_unite_parties(None, "USD") == ("–", "")
+
+
 def test_selon_unite():
     assert f.selon_unite(18_501_984, "habitants") == f"18,5{INS}M{INS}hab."
     assert f.selon_unite(196_722, "km²") == f"196{FINE}722{INS}km²"
@@ -118,19 +124,36 @@ def test_composer_senegal_x_partenaire():
     # L'IDE ouvre le tableau ; la croissance du PIB n'y figure pas
     assert [c["nom"] for c in d["indicateurs"]] == [
         "Investissements directs étrangers", "Démographie", "Commerce extérieur"]
+    # Le nombre et son unité à part, l'année une fois par ligne
     flux = d["indicateurs"][0]["lignes"][0]
-    assert flux["mene"] == 1 and flux["barre"] == pytest.approx([2.64 / 18.4, 1.0])
-    # Pas de barre de longueur pour une valeur négative
-    assert d["indicateurs"][2]["lignes"][0]["barre"] is None
+    assert flux["a"] == {"nombre": "2,64", "unite": f"Md{INS}$"}
+    assert flux["b"] == {"nombre": "18,4", "unite": f"Md{INS}$"}
+    assert flux["annee"] == "2024"
+    balance = d["indicateurs"][2]["lignes"][0]
+    assert balance["a"] == {"nombre": "−1,41", "unite": f"Md{INS}$"} and balance["annee"] == "2023"
     # Les accords, avec leur statut du jour
     assert d["accords"][0]["statut"] == "en_vigueur"
     assert d["accords"][0]["titre"] == "Traité bilatéral d'investissement · Sénégal × France"
+
+
+def test_annee_ecrite_une_fois():
+    """Deux millésimes différents s'écrivent dans l'ordre des colonnes ; une
+    valeur manquante n'en donne pas."""
+    b = brut()
+    b["comparaison"]["valeurs"][str(FRA)]["population"]["annee"] = 2023
+    population = composer(b, date(2026, 11, 29))["indicateurs"][1]["lignes"][0]
+    assert population["annee"] == "2024 · 2023"
+    b["comparaison"]["valeurs"][str(FRA)].pop("population")
+    population = composer(b, date(2026, 11, 29))["indicateurs"][1]["lignes"][0]
+    assert population["annee"] == "2024" and population["b"] == {"nombre": "–", "unite": ""}
 
 
 def test_composer_echanges():
     e = composer(brut(), date(2026, 11, 29))["echanges"]
     assert e["periode"] == "2022–2024"
     assert e["ab"]["note"] == f"Part de marché : 0,03{FINE}%"
+    # Les dernières années, en millions de dollars (l'unité est dans l'intitulé)
+    assert e["recentes"]["ab"] == ["90", "100", "110"]
     assert e["balance"]["faveur"] == 1 and e["balance"]["montant"] == f"+1{INS}Md{INS}$"
     # Huit produits, puis le reste en une ligne
     assert len(e["composition"]["ab"]["lignes"]) == 8
@@ -147,6 +170,8 @@ def test_composer_fdi_les_plus_recents():
     assert (projets["numero"], projets["titre"]) == ("04", "Projets annoncés")
     assert (signaux["numero"], signaux["titre"]) == ("05", "Signaux d'investissement")
     assert [l["entreprise"] for l in projets["lignes"]] == ["Inconnu", "Petit", "Grand"]
+    # Les montants en millions de dollars, sans unité : l'intitulé la porte
+    assert [l["montant"] for l in projets["lignes"]] == ["–", "5", "206"]
     assert projets["compte"] == "3 projets"
     assert signaux["lignes"][0]["destination"] == "Afrique (+1)"
     assert projets["origine"] == 1   # la France est le second pays du duo, en orange

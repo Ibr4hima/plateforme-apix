@@ -22,8 +22,8 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 import math
 
-FINE = " "
-INSECABLE = " "
+FINE = "\u202f"
+INSECABLE = "\u00a0"
 
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre")
@@ -68,23 +68,38 @@ def nombre_sig(v: float) -> str:
 
 
 PALIER = 999.5
-PALIERS_USD = (("Md $", 1e9), ("M $", 1e6), ("k $", 1e3))
+PALIERS_USD = ((f"Md{INSECABLE}$", 1e9), (f"M{INSECABLE}$", 1e6), (f"k{INSECABLE}$", 1e3))
 PALIERS_COMPACTS = (("Md", 1e9), ("M", 1e6), ("k", 1e3))
 
 
-def _echelonne(v: float, paliers, base: str) -> str:
+def _echelonne_parties(v: float, paliers, base: str) -> tuple[str, str]:
+    """Le nombre et son unité, à la plus grande unité où il vaut au moins 1."""
     a = abs(v)
     for unite, facteur in paliers:
         if a >= PALIER * facteur / 1000:
-            return f"{nombre_sig(v / facteur)}{INSECABLE}{unite}"
-    return f"{nombre_sig(v)}{INSECABLE}{base}" if base else nombre_sig(v)
+            return nombre_sig(v / facteur), unite
+    return nombre_sig(v), base
+
+
+def _joindre(parties: tuple[str, str]) -> str:
+    """« 1,93 » et « Md $ » → « 1,93 Md $ », lié par une insécable ; « % »
+    par une espace fine."""
+    nombre_, unite = parties
+    if not unite:
+        return nombre_
+    return f"{nombre_}{FINE if unite == '%' else INSECABLE}{unite}"
+
+
+def usd_parties(v: float | None) -> tuple[str, str]:
+    """Un montant en dollars, en deux morceaux : (« 2,94 », « Md $ »)."""
+    if not _valide(v):
+        return "–", ""
+    return _echelonne_parties(v, PALIERS_USD, "$")
 
 
 def usd(v: float | None) -> str:
     """Un montant en dollars : « 2,94 Md $ », « 640 k $ »."""
-    if not _valide(v):
-        return "–"
-    return _echelonne(v, PALIERS_USD, "$")
+    return _joindre(usd_parties(v))
 
 
 def millions_usd(v: float | None) -> str:
@@ -96,7 +111,7 @@ def compact(v: float | None) -> str:
     """Une grandeur sans devise, aux mêmes paliers : « 2,94 Md », « 640 k »."""
     if not _valide(v):
         return "–"
-    return _echelonne(v, PALIERS_COMPACTS, "")
+    return _joindre(_echelonne_parties(v, PALIERS_COMPACTS, ""))
 
 
 def pourcentage(part: float | None) -> str:
@@ -116,27 +131,34 @@ def pourcentage(part: float | None) -> str:
 PAR_HABITANT = {"pib_hab"}
 
 
-def selon_unite(v: float | None, unite: str, code: str | None = None) -> str:
-    """Une valeur d'indicateur avec son unité, comme fmtUnite de l'écran."""
+def selon_unite_parties(v: float | None, unite: str, code: str | None = None) -> tuple[str, str]:
+    """Une valeur d'indicateur en deux morceaux, le nombre et son unité, aux
+    règles de l'écran (fmtUnite) : un tableau aligne les nombres d'un côté,
+    les unités de l'autre."""
     if not _valide(v):
-        return "–"
+        return "–", ""
     if unite == "%":
-        return f"{'+' if v > 0 else ''}{nombre(v, 1, 1)}{FINE}%"
+        return f"{'+' if v > 0 else ''}{nombre(v, 1, 1)}", "%"
     if unite == "USD":
         if code in PAR_HABITANT:
-            return f"{nombre(v, 2)}{INSECABLE}$"
-        return usd(v)
+            return nombre(v, 2), "$"
+        return usd_parties(v)
     if unite == "Md USD":
-        return usd(v * 1e9)
+        return usd_parties(v * 1e9)
     if unite == "hab/km²":
-        return f"{nombre(v, 1)}{INSECABLE}hab/km²"
+        return nombre(v, 1), "hab/km²"
     if unite == "km²":
-        return f"{nombre(v, 0)}{INSECABLE}km²"
+        return nombre(v, 0), "km²"
     if unite == "habitants":
         if v >= 1_000_000:
-            return f"{nombre(v / 1_000_000, 2)}{INSECABLE}M{INSECABLE}hab."
-        return f"{nombre(v, 0)}{INSECABLE}hab."
-    return nombre(v, 2)
+            return nombre(v / 1_000_000, 2), f"M{INSECABLE}hab."
+        return nombre(v, 0), "hab."
+    return nombre(v, 2), ""
+
+
+def selon_unite(v: float | None, unite: str, code: str | None = None) -> str:
+    """Une valeur d'indicateur avec son unité, comme fmtUnite de l'écran."""
+    return _joindre(selon_unite_parties(v, unite, code))
 
 
 def entier(v: float | None) -> str:
