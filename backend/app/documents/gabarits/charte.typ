@@ -251,16 +251,16 @@
 })
 
 // ── Les tableaux ─────────────────────────────────────────────────────────────
-// CEUX D'UN RAPPORT IMPRIMÉ, NON CEUX D'UN ÉCRAN : un filet fort au-dessus et
-// au-dessous du tableau, un filet fin sous les intitulés, un filet très fin
-// entre deux lignes, qui guide l'œil d'une colonne à l'autre sur toute la
-// largeur. Ni fond alterné, ni cadre, ni couleur sur les valeurs : la couleur
-// d'un pays ne marque que son intitulé. Les nombres sont en chiffres
-// tabulaires, alignés à droite ; leur unité, à part, en gris. Les filets qui
-// encadrent le tableau sont en anthracite (#383838), le gris foncé de la
-// charte, et non en bleu : le bleu reste aux titres et aux pays.
-#let trait-fort = 1pt + anthracite
+// CEUX D'UN RAPPORT IMPRIMÉ, NON CEUX D'UN ÉCRAN : un filet au-dessus et
+// au-dessous du tableau et sous ses intitulés, tous trois du même trait fin
+// gris bleuté ; un filet très fin entre deux lignes, qui guide l'œil d'une
+// colonne à l'autre sur toute la largeur. Ni fond alterné, ni cadre, ni
+// couleur sur les valeurs : la couleur d'un pays ne marque que son intitulé.
+// Les nombres sont en chiffres tabulaires, alignés à droite ; leur unité, à
+// part, en gris.
 #let trait-intitules = 0.5pt + rgb("#A9B8C6")
+// Le cadre du tableau, en haut et en bas : le trait des intitulés, exactement.
+#let trait-cadre = trait-intitules
 #let trait-ligne = 0.4pt + rgb("#E1E7ED")
 
 /// L'intitulé d'une colonne : petites capitales grises.
