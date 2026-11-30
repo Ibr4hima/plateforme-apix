@@ -233,25 +233,37 @@ def _courbe(par_annee: list[dict]) -> dict | None:
     }
 
 
+def _part(valeur: float, total: float) -> str:
+    """Une part du total, en pour cent sans le signe (l'intitulé le porte) :
+    « 34,0 » ; « < 0,1 » pour une part qui s'arrondirait à zéro."""
+    if total <= 0:
+        return "–"
+    p = valeur / total * 100
+    return f"<{f.INSECABLE}0,1" if 0 < p < 0.05 else f.nombre(p, 1, 1)
+
+
 def _composition(ressources: list[dict], total: float) -> dict:
+    """Ce qu'un pays vend à l'autre, en tableau : les principaux produits, le
+    reste en une ligne, puis le total ; montants en millions de dollars et
+    parts en pour cent, les unités dans les intitulés."""
     lignes = sorted(ressources or [], key=lambda r: r.get("valeur") or 0, reverse=True)
     vues, reste = lignes[:PRODUITS_PAR_SENS], lignes[PRODUITS_PAR_SENS:]
+
     def nom(r):
         n = (r.get("ressource") or "–").strip()
         return n if len(n) <= 70 else n[:68].rstrip(" ,;–-") + "…"
+
     sortie = {
-        "total": f.usd(total),
-        "lignes": [{"ressource": nom(r), "montant": f.usd(r["valeur"]),
-                    "part": (r["valeur"] / total) if total > 0 else 0,
-                    "part_texte": f.pourcentage((r["valeur"] / total) if total > 0 else None)}
+        "total": _millions(total),
+        "lignes": [{"ressource": nom(r), "montant": _millions(r["valeur"]), "part": _part(r["valeur"], total)}
                    for r in vues],
         "reste": None,
     }
     if reste:
         somme = sum(r.get("valeur") or 0 for r in reste)
         n = len(reste)
-        sortie["reste"] = (f"et {n} autre{'s' if n > 1 else ''} produit{'s' if n > 1 else ''} : "
-                           f"{f.usd(somme)}, soit {f.pourcentage(somme / total if total > 0 else None)}")
+        sortie["reste"] = {"libelle": f"{n} autre{'s' if n > 1 else ''} produit{'s' if n > 1 else ''}",
+                           "montant": _millions(somme), "part": _part(somme, total)}
     return sortie
 
 
