@@ -125,19 +125,6 @@
   if p.drapeau == none { n } else if drapeau-apres { n; h(5pt); box(baseline: 1pt, d) } else { box(baseline: 1pt, d); h(5pt); n }
 }
 
-/// Une rangée de tableau : une grille aux colonnes du tableau, sur fond gris
-/// une ligne sur deux, aux coins arrondis comme les tableaux de la plateforme.
-/// Ses chiffres sont TABULAIRES (de même chasse) : d'une ligne à l'autre, les
-/// unités et les virgules tombent d'aplomb. Le texte courant et les grands
-/// chiffres gardent les chiffres proportionnels, plus serrés.
-#let rangee(colonnes, cellules, alterne: false, inset: (x: 6pt, y: 5.2pt), alignements: none,
-            chiffres: "tabular") = block(
-  width: 100%, fill: if alterne { fond } else { none }, radius: 3pt, inset: inset, spacing: 0pt, breakable: false, {
-    set text(number-width: chiffres)
-    grid(columns: colonnes, column-gutter: 8pt, align: if alignements == none { horizon } else { alignements },
-      ..cellules)
-  })
-
 // ── 01 · Synthèse ────────────────────────────────────────────────────────────
 #titre-de-partie("01", "Synthèse")
 
@@ -152,7 +139,11 @@
   )
   for (i, ac) in D.accords.enumerate() {
     let (encre-statut, fond-statut) = tons.at(ac.statut, default: (ardoise, fond))
-    rangee((62pt, 1fr), alterne: calc.odd(i), alignements: (left + top, left + top), chiffres: "proportional", (
+    // Un accord par ligne, séparés d'un filet très fin comme les lignes des
+    // tableaux : le statut à gauche, le titre et les dates à droite.
+    if i > 0 { line(length: 100%, stroke: trait-ligne) }
+    block(breakable: false, spacing: 0pt, inset: (y: 6pt), grid(columns: (62pt, 1fr), column-gutter: 8pt,
+      align: left + top,
       if ac.statut_libelle != none {
         box(inset: (x: 5pt, y: 3pt), radius: 3pt, fill: fond-statut,
           text(weight: 700, size: 6pt, tracking: 0.08em, fill: encre-statut, upper(ac.statut_libelle)))
@@ -173,62 +164,60 @@
 // ── 02 · Indicateurs socio-économiques ───────────────────────────────────────
 #titre-de-partie("02", "Indicateurs socio-économiques")
 
-#let COLS-IND = (1fr, 86pt, 120pt, 86pt)
-
-/// La barre en papillon : deux barres qui partent du centre, chacune mesurée
-/// au plus grand des deux ; la plus longue pleine, l'autre plus claire.
-#let papillon(barre, mene) = {
-  if barre == none { return none }
-  let demi = 58pt
-  let moitie(i) = {
-    let part = barre.at(i)
-    let l = calc.max(part * demi, if part > 0 { 1.5pt } else { 0pt })
-    let c = teinte-trace.at(i)
-    let teinte = if mene == i { c } else { c.transparentize(55%) }
-    // Arrondie au bout de la donnée, droite au centre, d'où elle part.
-    let r = if i == 0 { (left: 3pt) } else { (right: 3pt) }
-    box(width: demi, height: 6pt, fill: piste, radius: r,
-      align(if i == 0 { right } else { left }, box(width: l, height: 6pt, fill: teinte, radius: r)))
-  }
-  grid(columns: (demi, demi), column-gutter: 4pt, moitie(0), moitie(1))
-}
-
-/// Une valeur et son millésime dessous.
-#let valeur-annee(cellule, i, mene) = {
-  let fort = mene == i
-  let v = text(weight: if fort { 700 } else { 500 }, size: 8.4pt,
-    fill: if cellule.valeur == "–" { ardoise } else if fort { teinte-texte.at(i) } else { encre }, cellule.valeur)
-  if cellule.annee == none { v } else {
-    stack(dir: ttb, spacing: 2.6pt, v, text(size: 6.4pt, fill: ardoise, cellule.annee))
-  }
-}
-
-// UN TABLEAU, ET NON UNE SUITE DE BLOCS : son en-tête (les deux pays) se
-// répète en haut de la page où il se poursuit, et chaque rubrique y est une
-// rangée insécable — une rubrique ne se coupe jamais en deux.
-#table(columns: 1fr, stroke: none, inset: 0pt,
-  table.header(block(width: 100%, stroke: (bottom: 0.8pt + filet), below: 0pt,
-    rangee(COLS-IND, inset: (x: 6pt, top: 2pt, bottom: 6pt), (
-      capitales("Indicateur"),
-      align(right, pays(A, 0, drapeau-apres: true)),
-      [],
-      align(left, pays(B, 1)),
-    )))),
-  ..D.indicateurs.map(cat => block(breakable: false, width: 100%, inset: (top: 11pt), {
-    block(above: 0pt, below: 5pt, {
-      grid(columns: (auto, 1fr), column-gutter: 8pt, align: horizon,
-        text(weight: 700, size: 7pt, tracking: 0.12em, fill: bleu, upper(cat.nom)),
-        line(length: 100%, stroke: 0.5pt + filet-doux))
-    })
+// LE TABLEAU COMPARATIF, À LA FAÇON D'UN RAPPORT IMPRIMÉ. Six colonnes :
+// l'indicateur ; pour chaque pays, le nombre (aligné à droite, en chiffres
+// tabulaires) et son unité (à gauche, en gris) — les chiffres des deux pays
+// tombent d'aplomb d'une ligne à l'autre, quelle que soit l'unité ; l'année,
+// écrite une fois. Chaque pays est souligné de sa couleur, celle de ses
+// courbes et de ses barres dans le reste du document.
+//
+// Les rubriques sont des intitulés de second rang du tableau : jamais seules
+// en bas de page, et répétées en haut de la suivante avec l'en-tête des pays
+// quand une rubrique s'y poursuit.
+#{
+  let nombre(c) = text(size: 8.8pt, weight: 500, fill: if c.nombre == "–" { ardoise } else { encre }, c.nombre)
+  let unite(c) = text(size: 7.2pt, fill: ardoise, c.unite)
+  let haut = (top: 9pt, bottom: 7pt)
+  let entete-pays(p, i) = table.cell(colspan: 2, align: center + bottom, inset: haut, pays(p, i))
+  let corps = ()
+  for cat in D.indicateurs {
+    corps.push(table.header(level: 2, table.cell(colspan: 7, inset: (top: 12pt, bottom: 5pt),
+      text(weight: 700, size: 6.9pt, tracking: 0.12em, fill: bleu, upper(cat.nom)))))
     for (j, l) in cat.lignes.enumerate() {
-      rangee(COLS-IND, alterne: calc.odd(j), inset: (x: 6pt, y: 4.6pt), (
-        text(weight: 600, size: 8.4pt, fill: encre, l.libelle),
-        align(right, valeur-annee(l.a, 0, l.mene)),
-        align(center, papillon(l.barre, l.mene)),
-        align(left, valeur-annee(l.b, 1, l.mene)),
-      ))
+      if j > 0 { corps.push(table.hline(stroke: trait-ligne)) }
+      corps += (
+        text(size: 8.6pt, fill: encre, l.libelle),
+        nombre(l.a), unite(l.a), nombre(l.b), unite(l.b),
+        text(size: 7.2pt, fill: ardoise, l.annee),
+      )
+      // UNE RUBRIQUE NE SE COUPE JAMAIS : une cellule invisible, dans une
+      // colonne de largeur nulle, couvre toutes ses lignes et les déclare
+      // insécables. La rubrique passe entière à la page suivante plutôt que
+      // d'y laisser une ligne seule sous l'en-tête répété.
+      if j == 0 { corps.push(table.cell(rowspan: cat.lignes.len(), breakable: false, [])) }
     }
-  })))
+  }
+  set text(number-width: "tabular")
+  table(
+    columns: (1fr, 54pt, 44pt, 54pt, 44pt, 50pt, 0pt),
+    column-gutter: (12pt, 3.5pt, 18pt, 3.5pt, 14pt, 0pt),
+    stroke: none,
+    inset: (x: 0pt, y: 4.7pt),
+    align: (left + horizon, right + horizon, left + horizon, right + horizon, left + horizon, right + horizon, left),
+    table.header(
+      table.hline(stroke: trait-fort),
+      table.cell(align: left + bottom, inset: haut, intitule-colonne("Indicateur")),
+      entete-pays(A, 0), entete-pays(B, 1),
+      table.cell(align: right + bottom, inset: haut, intitule-colonne("Année")),
+      [],
+      table.hline(stroke: trait-intitules),
+      table.hline(start: 1, end: 3, stroke: 1.5pt + bleu-trace),
+      table.hline(start: 3, end: 5, stroke: 1.5pt + orange),
+    ),
+    ..corps,
+    table.hline(stroke: trait-fort),
+  )
+}
 
 // ── 03 · Échanges commerciaux ────────────────────────────────────────────────
 #if D.echanges != none {
@@ -301,18 +290,31 @@
       }
     }))
 
-    // Les dernières années en chiffres, sous la courbe.
+    // Les dernières années en chiffres, sous la courbe : un petit tableau au
+    // dessin des autres, en millions de dollars (l'unité une fois, en tête).
+    // Chaque sens porte la couleur de sa courbe.
     if E.recentes != none {
       let R = E.recentes
-      v(8pt)
-      let cols = (1fr,) + (54pt,) * R.annees.len()
-      rangee(cols, inset: (x: 6pt, top: 0pt, bottom: 5pt), (capitales("Dernières années"),
-        ..R.annees.map(a => align(right, text(weight: 700, size: 7pt, fill: ardoise, a)))))
-      for (i, (de, vers, vals)) in ((A, B, R.ab), (B, A, R.ba)).enumerate() {
-        rangee(cols, alterne: i == 0, inset: (x: 6pt, y: 4.4pt), (
-          text(weight: 600, size: 8pt, fill: teinte-texte.at(i))[#de.nom → #vers.nom],
-          ..vals.map(v => align(right, text(size: 8pt, fill: encre, v)))))
-      }
+      let n = R.annees.len()
+      let haut = (top: 7pt, bottom: 6pt)
+      v(10pt)
+      set text(number-width: "tabular")
+      table(
+        columns: (1fr,) + (50pt,) * n, column-gutter: 8pt, stroke: none, inset: (x: 0pt, y: 5pt),
+        align: (left + horizon,) + (right + horizon,) * n,
+        table.header(
+          table.hline(stroke: trait-fort),
+          table.cell(align: left + bottom, inset: haut, intitule-colonne("En millions de dollars")),
+          ..R.annees.map(a => table.cell(align: right + bottom, inset: haut, intitule-colonne(a))),
+          table.hline(stroke: trait-intitules),
+        ),
+        text(weight: 600, size: 8.2pt, fill: teinte-texte.at(0))[#A.nom → #B.nom],
+        ..R.ab.map(x => text(size: 8.6pt, weight: 500, fill: encre, x)),
+        table.hline(stroke: trait-ligne),
+        text(weight: 600, size: 8.2pt, fill: teinte-texte.at(1))[#B.nom → #A.nom],
+        ..R.ba.map(x => text(size: 8.6pt, weight: 500, fill: encre, x)),
+        table.hline(stroke: trait-fort),
+      )
     }
   }
 
@@ -356,18 +358,32 @@
 // Fiches « Sénégal × X » seulement. Les plus récents de chaque liste : la fiche
 // les cite, la plateforme garde le reste.
 
-/// Un tableau du relevé : chaque colonne déclare son titre, sa largeur et son
-/// alignement ; l'en-tête se répète si le tableau passe à la page suivante.
+/// Un tableau du relevé, au dessin des autres : chaque colonne déclare son
+/// intitulé, sa largeur et son alignement ; les montants sont en millions de
+/// dollars, l'unité dans l'intitulé.
 #let tableau(colonnes, lignes, cellules) = {
-  let largeurs = colonnes.map(c => c.at(1))
-  let alignements = colonnes.map(c => c.at(2) + horizon)
-  table(columns: 1fr, stroke: none, inset: 0pt,
-    table.header(block(width: 100%, stroke: (bottom: 0.8pt + filet), below: 0pt,
-      rangee(largeurs, inset: (x: 6pt, top: 4pt, bottom: 5pt), alignements: alignements,
-        colonnes.map(c => capitales(c.at(0), taille: 6.1pt))))),
-    ..lignes.enumerate().map(((k, l)) => rangee(largeurs, alterne: calc.odd(k),
-      inset: (x: 6pt, y: 4.4pt), alignements: alignements, cellules(l))))
+  let haut = (top: 7pt, bottom: 6pt)
+  let corps = ()
+  for (k, l) in lignes.enumerate() {
+    if k > 0 { corps.push(table.hline(stroke: trait-ligne)) }
+    corps += cellules(l)
+  }
+  set text(number-width: "tabular")
+  table(
+    columns: colonnes.map(c => c.at(1)), column-gutter: 8pt, stroke: none, inset: (x: 0pt, y: 5pt),
+    align: colonnes.map(c => c.at(2) + horizon),
+    table.header(
+      table.hline(stroke: trait-fort),
+      ..colonnes.map(c => table.cell(align: c.at(2) + bottom, inset: haut, intitule-colonne(c.at(0)))),
+      table.hline(stroke: trait-intitules),
+    ),
+    ..corps,
+    table.hline(stroke: trait-fort),
+  )
 }
+
+/// Le rang d'une ligne : un simple numéro, en gris.
+#let rang(n) = text(size: 7pt, fill: ardoise, str(n))
 
 // Chaque partie d'un seul tenant — titre, ligne de lecture, tableau : dix
 // lignes au plus, elles tiennent toujours sur une page, et une liste coupée
@@ -384,26 +400,27 @@
   }))
   if P.genre == "projets" {
     tableau((
-        ("#", 16pt, left), ("Entreprise", 1.35fr, left), ("Secteur", 1.1fr, left),
-        ("Activité", 1.15fr, left), ("Montant", 50pt, right), ("Emplois", 38pt, right),
-        ("Annonce", 58pt, right)),
+        ("N°", 12pt, right), ("Entreprise", 1fr, left), ("Secteur", 1fr, left),
+        ("Activité", 1fr, left), ("Montant (M $)", 58pt, right), ("Emplois", 34pt, right),
+        ("Annonce", 54pt, right)),
       P.lignes,
-      l => (pastille-rang(l.rang),
-            text(weight: 600, size: 7.8pt, fill: encre, l.entreprise),
-            text(size: 7.5pt, l.secteur), text(size: 7.5pt, l.activite),
-            text(size: 7.8pt, fill: encre, l.montant), text(size: 7.8pt, fill: encre, l.emplois),
-            text(size: 7.5pt, fill: ardoise, l.periode)))
+      l => (rang(l.rang),
+            text(weight: 600, size: 7.9pt, fill: encre, l.entreprise),
+            text(size: 7.4pt, l.secteur), text(size: 7.4pt, l.activite),
+            text(size: 8.2pt, weight: 500, fill: encre, l.montant),
+            text(size: 8.2pt, weight: 500, fill: encre, l.emplois),
+            text(size: 7.6pt, fill: ardoise, l.periode)))
   } else {
     tableau((
-        ("#", 16pt, left), ("Entreprise", 1.5fr, left), ("Destination visée", 1.2fr, left),
-        ("Investissement", 64pt, right), ("Fonds levés", 54pt, right), ("Annonce", 58pt, right)),
+        ("N°", 14pt, right), ("Entreprise", 1.5fr, left), ("Destination visée", 1.15fr, left),
+        ("Investissement (M $)", 86pt, right), ("Fonds levés (M $)", 74pt, right), ("Annonce", 58pt, right)),
       P.lignes,
-      l => (pastille-rang(l.rang),
-            text(weight: 600, size: 7.8pt, fill: encre, l.entreprise),
-            text(size: 7.5pt, l.destination),
-            text(size: 7.8pt, fill: encre, l.investissement),
-            text(size: 7.8pt, fill: encre, l.fonds),
-            text(size: 7.5pt, fill: ardoise, l.periode)))
+      l => (rang(l.rang),
+            text(weight: 600, size: 7.9pt, fill: encre, l.entreprise),
+            text(size: 7.6pt, l.destination),
+            text(size: 8.2pt, weight: 500, fill: encre, l.investissement),
+            text(size: 8.2pt, weight: 500, fill: encre, l.fonds),
+            text(size: 7.6pt, fill: ardoise, l.periode)))
   }
 }) }
 
