@@ -250,9 +250,9 @@
 // largeur. Ni fond alterné, ni cadre, ni couleur sur les valeurs : la couleur
 // d'un pays ne marque que son intitulé. Les nombres sont en chiffres
 // tabulaires, alignés à droite ; leur unité, à part, en gris. Les filets qui
-// encadrent le tableau sont en gris ardoise (#546775), le gris de la charte,
-// et non en bleu : le bleu reste aux titres et aux pays.
-#let trait-fort = 1pt + ardoise
+// encadrent le tableau sont en anthracite (#383838), le gris foncé de la
+// charte, et non en bleu : le bleu reste aux titres et aux pays.
+#let trait-fort = 1pt + anthracite
 #let trait-intitules = 0.5pt + rgb("#A9B8C6")
 #let trait-ligne = 0.4pt + rgb("#E1E7ED")
 
