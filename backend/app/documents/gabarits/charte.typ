@@ -13,9 +13,11 @@
 // référence en capitales bleues, le numéro en orange contre un filet bleu qui
 // descend jusqu'au bord de la feuille, comme sur chaque page de la charte.
 //
-// Polices de la charte, libres (OFL) : Anton pour les titres et les grands
-// chiffres, Raleway pour le texte (avec ses chiffres alignés, `lnum` : ses
-// chiffres par défaut sont à l'ancienne), Exo pour les mentions et le pied.
+// Polices libres (OFL) : Anton, la police de titre de la charte, pour les
+// titres et les grands chiffres ; Google Sans, la police du site, pour le
+// texte — les mêmes lettres à l'écran et sur papier, et de vrais chiffres
+// tabulaires pour les colonnes de nombres ; Exo, celle de la charte, pour les
+// mentions et le pied de page.
 // =============================================================================
 
 // ── Couleurs ─────────────────────────────────────────────────────────────────
@@ -43,31 +45,15 @@
 #let encre = rgb("#1F2933")
 
 // ── Polices ──────────────────────────────────────────────────────────────────
-#let texte = "Raleway"
+#let texte = "Google Sans"
 #let titre = "Anton"
 #let mention = "Exo"
 
-// ── Les signes que les polices de la charte n'ont pas ────────────────────────
+// ── Le signe que les polices n'ont pas ───────────────────────────────────────
 // L'espace fine insécable (U+202F), qui sépare les milliers et précède « % » :
-// dessinée à sa chasse, un peu plus de la moitié d'une espace de Raleway.
+// aucune des trois polices ne l'a. Elle est dessinée à sa chasse, un peu plus
+// de la moitié d'une espace de Google Sans (0,256 em).
 #let espace-fine = box(width: 0.16em)
-
-// La flèche « → », qui manque aux trois polices : tracée, à la couleur et au
-// corps du texte qui l'entoure, à mi-hauteur des minuscules.
-#let fleche = context {
-  let c = text.fill
-  let h = 0.52em
-  box(width: 0.92em, height: h, inset: (x: 0.06em), {
-    place(curve(
-      stroke: (paint: c, thickness: 0.075em, cap: "round", join: "round"),
-      curve.move((0em, h / 2)),
-      curve.line((0.78em, h / 2)),
-      curve.move((0.52em, h / 2 - 0.2em)),
-      curve.line((0.79em, h / 2)),
-      curve.line((0.52em, h / 2 + 0.2em)),
-    ))
-  })
-}
 
 /// Le signe « × » des titres en Anton : celui de la police est petit et bas
 /// (0,30 em, centré à 0,30 em quand ses capitales montent à 0,86 em). Il est
@@ -91,7 +77,6 @@
            number-type: "lining", hyphenate: auto)
   set par(justify: false, leading: 0.62em, spacing: 1.1em)
   show "\u{202F}": espace-fine
-  show "→": fleche
   // « 1er » s'écrit avec son ordinal en exposant, à la française.
   show "1er": [1#super[er]]
   corps
@@ -122,10 +107,12 @@
   droite-du-logo: 544.5pt,
   hauteur-du-logo: 50pt,
 )
-// Le bloc de la République : texte, graisse, corps, ligne de base.
+// Le bloc de la République : texte, graisse, corps, ligne de base. La devise,
+// en Light sur la maquette, prend le Regular : Google Sans ne descend pas
+// sous la graisse 400.
 #let LIGNES-DU-BLOC = (
   ("REPUBLIQUE DU SENEGAL", 600, 9.12pt, 68.82pt),
-  ("UN PEUPLE – UN BUT – UNE FOI", 300, 6.31pt, 75.99pt),
+  ("UN PEUPLE – UN BUT – UNE FOI", 400, 6.31pt, 75.99pt),
   ("*****", 400, 6.31pt, 83.15pt),
   ("PRESIDENCE DE LA REPUBLIQUE", 600, 8.33pt, 92.7pt),
   ("*****", 400, 6.31pt, 100.11pt),

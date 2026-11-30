@@ -1,22 +1,23 @@
 # Ressources des documents PDF
 
 Servies au générateur des documents (`app/documents/`), jamais au site. Les documents suivent la charte graphique
-de l'APIX (V1, septembre 2026) : papier à en-tête (drapeau, bloc de la République, logo), titres en Anton, texte en
-Raleway, mentions et pied de page en Exo, le bleu #004F91 et l'orange #CA631F.
+de l'APIX (V1, septembre 2026) : papier à en-tête (drapeau, bloc de la République, logo), titres en Anton, mentions et
+pied de page en Exo, le bleu #004F91 et l'orange #CA631F ; le texte est en Google Sans, la police du site.
 
 ## `polices/`
 
-Les trois polices de la charte, en TTF, libres (SIL Open Font License, la licence voyage avec chaque famille) —
-les mêmes fichiers que les documents du SaaS RH de l'APIX :
+Trois polices libres (SIL Open Font License, la licence voyage avec chaque famille) :
 
-- Anton, pour les titres et les grands chiffres ;
-- Raleway (Light, Regular, Medium, SemiBold, Bold), pour le texte. Ses chiffres par défaut sont à
-  l'ancienne : les gabarits demandent ses chiffres alignés (`number-type: "lining"`) ;
-- Exo, pour les mentions et le pied de page.
+- Anton, la police de titre de la charte, pour les titres et les grands chiffres ;
+- Google Sans, la police du site, pour le texte : les mêmes lettres à l'écran et sur papier. Regular, Medium,
+  SemiBold et Bold sont tirées de sa police variable (google/fonts) à la petite taille optique, celle du texte à
+  l'écran, et réduites au latin par `scripts/polices_documents.py`, qui les régénère. Ses chiffres tabulaires
+  alignent les colonnes de nombres ;
+- Exo, la police de mentions de la charte, pour le pied de page et les coordonnées.
 
 Aucune autre police n'est chargée (`ignore_system_fonts`) : un PDF s'écrit partout avec les mêmes lettres. Un test
-vérifie qu'aucune police de secours n'y entre (`tests/test_fiche_pays.py`). Les signes absents des trois polices
-sont composés par le gabarit : l'espace fine insécable (U+202F) et la flèche « → » (`gabarits/charte.typ`).
+vérifie qu'aucune police de secours n'y entre (`tests/test_fiche_pays.py`). Le seul signe absent des trois polices,
+l'espace fine insécable (U+202F) des milliers, est composé par le gabarit (`gabarits/charte.typ`).
 
 ## `images/`
 

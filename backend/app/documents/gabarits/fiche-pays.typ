@@ -6,9 +6,9 @@
 // française, aux mêmes arrondis que l'écran.
 //
 // Une couverture au modèle de la « page de garde document » de la charte, puis
-// quatre parties : la synthèse, les indicateurs comparés, les échanges
-// commerciaux, les investissements au Sénégal (fiches « Sénégal × X »
-// seulement) ; les sources pour finir.
+// les parties : la synthèse, les indicateurs comparés, les échanges
+// commerciaux, et pour les fiches « Sénégal × X » les projets annoncés et les
+// signaux d'investissement les plus récents ; les sources pour finir.
 // =============================================================================
 #import "charte.typ": *
 
@@ -105,7 +105,7 @@
 
   // En bas : l'édition, qui l'a préparée, et comment joindre l'APIX — la
   // première chose qu'un investisseur cherche sur un document qu'on lui remet.
-  ligne(HAUTEUR - 112pt, text(weight: 600, size: 9pt, fill: white, [Édition du #D.edition]))
+  ligne(HAUTEUR - 112pt, text(weight: 600, size: 9pt, fill: white, D.edition))
   ligne(HAUTEUR - 98pt, text(size: 8pt, fill: blanc-doux,
     [Direction de l'Intelligence et des Perspectives Économiques]))
   ligne(HAUTEUR - 66pt, text(font: mention, size: 7.6pt, fill: blanc-doux, D.contacts.at(0)))
@@ -127,10 +127,16 @@
 
 /// Une rangée de tableau : une grille aux colonnes du tableau, sur fond gris
 /// une ligne sur deux, aux coins arrondis comme les tableaux de la plateforme.
-#let rangee(colonnes, cellules, alterne: false, inset: (x: 6pt, y: 5.2pt), alignements: none) = block(
-  width: 100%, fill: if alterne { fond } else { none }, radius: 3pt, inset: inset, spacing: 0pt, breakable: false,
-  grid(columns: colonnes, column-gutter: 8pt, align: if alignements == none { horizon } else { alignements },
-    ..cellules))
+/// Ses chiffres sont TABULAIRES (de même chasse) : d'une ligne à l'autre, les
+/// unités et les virgules tombent d'aplomb. Le texte courant et les grands
+/// chiffres gardent les chiffres proportionnels, plus serrés.
+#let rangee(colonnes, cellules, alterne: false, inset: (x: 6pt, y: 5.2pt), alignements: none,
+            chiffres: "tabular") = block(
+  width: 100%, fill: if alterne { fond } else { none }, radius: 3pt, inset: inset, spacing: 0pt, breakable: false, {
+    set text(number-width: chiffres)
+    grid(columns: colonnes, column-gutter: 8pt, align: if alignements == none { horizon } else { alignements },
+      ..cellules)
+  })
 
 // ── 01 · Synthèse ────────────────────────────────────────────────────────────
 #titre-de-partie("01", "Synthèse")
@@ -146,7 +152,7 @@
   )
   for (i, ac) in D.accords.enumerate() {
     let (encre-statut, fond-statut) = tons.at(ac.statut, default: (ardoise, fond))
-    rangee((62pt, 1fr), alterne: calc.odd(i), alignements: (left + top, left + top), (
+    rangee((62pt, 1fr), alterne: calc.odd(i), alignements: (left + top, left + top), chiffres: "proportional", (
       if ac.statut_libelle != none {
         box(inset: (x: 5pt, y: 3pt), radius: 3pt, fill: fond-statut,
           text(weight: 700, size: 6pt, tracking: 0.08em, fill: encre-statut, upper(ac.statut_libelle)))
@@ -224,9 +230,6 @@
     }
   })))
 
-#v(6pt)
-#text(size: 7pt, fill: ardoise)[Dernière année disponible pour chaque indicateur, indiquée sous la valeur. La barre compare les deux pays sur les grandeurs positives ; la valeur la plus élevée est en gras.]
-
 // ── 03 · Échanges commerciaux ────────────────────────────────────────────────
 #if D.echanges != none {
   let E = D.echanges
@@ -263,6 +266,7 @@
     let G = 40pt   // la colonne des graduations
     let Dr = 58pt  // la place des étiquettes de fin de courbe
     block(breakable: false, width: 100%, height: H + 16pt, layout(taille => {
+      set text(number-width: "tabular")
       let L = taille.width - G - Dr
       let px(x) = G + x * L
       let py(y) = H - y * H
@@ -341,66 +345,67 @@
     }
     // D'un seul tenant : coupées en bas de page, les deux listes perdaient
     // leur titre et se lisaient à moitié de chaque côté de la page.
-    block(breakable: false, above: 0pt, grid(columns: (1fr, 1fr), column-gutter: 22pt,
-      colonne(A, B, 0, K.ab), colonne(B, A, 1, K.ba)))
+    block(breakable: false, above: 0pt, {
+      set text(number-width: "tabular")
+      grid(columns: (1fr, 1fr), column-gutter: 22pt, colonne(A, B, 0, K.ab), colonne(B, A, 1, K.ba))
+    })
   }
 }
 
-// ── 04 · Investissements au Sénégal (fDi Markets) ────────────────────────────
-#if D.fdi != none {
-  let F = D.fdi
-  titre-de-partie(F.numero, "Investissements au Sénégal")
-  // Le sens de lecture d'abord, chaque pays dans sa teinte, puis ce que
-  // contiennent les deux tableaux.
-  block(below: 6pt, text(weight: 700, size: 9pt, {
-    text(fill: teinte-texte.at(F.origine), F.partenaire)
-    [ → ]
-    text(fill: teinte-texte.at(1 - F.origine), F.senegal)
-    text(weight: 500, fill: ardoise)[ #h(3pt)·#h(3pt) relevé fDi Markets]
+// ── 04 · Projets annoncés, 05 · Signaux d'investissement (fDi Markets) ──────
+// Fiches « Sénégal × X » seulement. Les plus récents de chaque liste : la fiche
+// les cite, la plateforme garde le reste.
+
+/// Un tableau du relevé : chaque colonne déclare son titre, sa largeur et son
+/// alignement ; l'en-tête se répète si le tableau passe à la page suivante.
+#let tableau(colonnes, lignes, cellules) = {
+  let largeurs = colonnes.map(c => c.at(1))
+  let alignements = colonnes.map(c => c.at(2) + horizon)
+  table(columns: 1fr, stroke: none, inset: 0pt,
+    table.header(block(width: 100%, stroke: (bottom: 0.8pt + filet), below: 0pt,
+      rangee(largeurs, inset: (x: 6pt, top: 4pt, bottom: 5pt), alignements: alignements,
+        colonnes.map(c => capitales(c.at(0), taille: 6.1pt))))),
+    ..lignes.enumerate().map(((k, l)) => rangee(largeurs, alterne: calc.odd(k),
+      inset: (x: 6pt, y: 4.4pt), alignements: alignements, cellules(l))))
+}
+
+// Chaque partie d'un seul tenant — titre, ligne de lecture, tableau : dix
+// lignes au plus, elles tiennent toujours sur une page, et une liste coupée
+// après sa première ligne se lisait mal de part et d'autre de la coupure.
+#for P in D.fdi { block(breakable: false, width: 100%, above: 26pt, {
+  titre-de-partie(P.numero, P.titre)
+  // Le sens de lecture, chaque pays dans sa teinte, et ce que la liste montre.
+  block(below: 9pt, text(size: 8.6pt, {
+    text(weight: 700, fill: teinte-texte.at(P.origine), P.partenaire)
+    text(weight: 700)[ → ]
+    text(weight: 700, fill: teinte-texte.at(1 - P.origine), P.senegal)
+    text(weight: 700, fill: encre, P.portee)
+    text(fill: ardoise)[#h(3pt)·#h(3pt)#P.compte]
   }))
-  par(justify: true, text(size: 8.4pt, F.introduction))
-
-  /// Un tableau du relevé : chaque colonne déclare son titre, sa largeur et
-  /// son alignement ; l'en-tête se répète en haut de chaque page.
-  let tableau(colonnes, lignes, cellules) = {
-    let largeurs = colonnes.map(c => c.at(1))
-    let alignements = colonnes.map(c => c.at(2) + horizon)
-    table(columns: 1fr, stroke: none, inset: 0pt,
-      table.header(block(width: 100%, stroke: (bottom: 0.8pt + filet), below: 0pt,
-        rangee(largeurs, inset: (x: 6pt, top: 4pt, bottom: 5pt), alignements: alignements,
-          colonnes.map(c => capitales(c.at(0), taille: 6.1pt))))),
-      ..lignes.enumerate().map(((k, l)) => rangee(largeurs, alterne: calc.odd(k),
-        inset: (x: 6pt, y: 4.2pt), alignements: alignements, cellules(l))))
-  }
-
-  if F.projets.lignes.len() > 0 {
-    rubrique("Projets d'investissement", resume: F.projets.resume)
+  if P.genre == "projets" {
     tableau((
         ("#", 16pt, left), ("Entreprise", 1.35fr, left), ("Secteur", 1.1fr, left),
         ("Activité", 1.15fr, left), ("Montant", 50pt, right), ("Emplois", 38pt, right),
-        ("Annonce", 56pt, right)),
-      F.projets.lignes,
+        ("Annonce", 58pt, right)),
+      P.lignes,
       l => (pastille-rang(l.rang),
-            text(weight: 600, size: 7.6pt, fill: encre, l.entreprise),
-            text(size: 7.3pt, l.secteur), text(size: 7.3pt, l.activite),
-            text(size: 7.6pt, fill: encre, l.montant), text(size: 7.6pt, fill: encre, l.emplois),
-            text(size: 7.3pt, fill: ardoise, l.periode)))
-  }
-
-  if F.signaux.lignes.len() > 0 {
-    rubrique("Signaux d'investissement", resume: F.signaux.resume)
+            text(weight: 600, size: 7.8pt, fill: encre, l.entreprise),
+            text(size: 7.5pt, l.secteur), text(size: 7.5pt, l.activite),
+            text(size: 7.8pt, fill: encre, l.montant), text(size: 7.8pt, fill: encre, l.emplois),
+            text(size: 7.5pt, fill: ardoise, l.periode)))
+  } else {
     tableau((
         ("#", 16pt, left), ("Entreprise", 1.5fr, left), ("Destination visée", 1.2fr, left),
-        ("Investissement", 62pt, right), ("Fonds levés", 54pt, right), ("Annonce", 56pt, right)),
-      F.signaux.lignes,
+        ("Investissement", 64pt, right), ("Fonds levés", 54pt, right), ("Annonce", 58pt, right)),
+      P.lignes,
       l => (pastille-rang(l.rang),
-            text(weight: 600, size: 7.6pt, fill: encre, l.entreprise),
-            text(size: 7.3pt, l.destination),
-            text(size: 7.6pt, fill: encre, l.investissement),
-            text(size: 7.6pt, fill: encre, l.fonds),
-            text(size: 7.3pt, fill: ardoise, l.periode)))
+            text(weight: 600, size: 7.8pt, fill: encre, l.entreprise),
+            text(size: 7.5pt, l.destination),
+            text(size: 7.8pt, fill: encre, l.investissement),
+            text(size: 7.8pt, fill: encre, l.fonds),
+            text(size: 7.5pt, fill: ardoise, l.periode)))
   }
-}
+}) }
 
 // ── Sources ──────────────────────────────────────────────────────────────────
 #block(above: 26pt, breakable: false, {
