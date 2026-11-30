@@ -55,6 +55,14 @@ ANNEES_RECENTES = 6
 HAUTEUR_COURBE = 150.0
 ECART_ETIQUETTES = 10.0
 
+# LA SOURCE DE CHAQUE PARTIE, écrite sous son titre : le nom de l'organisme ou
+# de la base, et son site quand il se consulte librement (un lien du PDF).
+SOURCES = {
+    "indicateurs": {"nom": "CNUCED, Conférence des Nations Unies sur le commerce et le développement"},
+    "echanges": {"nom": "Chatham House Resource Trade Database (CHRTD)", "site": "resourcetrade.earth"},
+    "fdi": {"nom": "fDi Markets"},
+}
+
 CONTACTS = (
     "52-54, rue Mohamed V · BP 430 - CP 18524 Dakar, Sénégal",
     "Tél. (+221) 33 849 05 55",
@@ -443,28 +451,6 @@ def composer(brut: dict, jour: date) -> dict:
     if fdi:
         themes.append("Investissements")
 
-    # Une phrase par source : ce qu'elle mesure, et comment le lire.
-    sources = [
-        {"theme": "Investissements directs étrangers.",
-         "texte": "CNUCED (UNCTADstat), flux et stocks entrants et sortants en dollars courants, dernière année publiée."},
-        {"theme": "Indicateurs socio-économiques.",
-         "texte": "Base statistique de la plateforme de l'APIX, dernière année disponible ; densité et PIB par "
-                  "habitant calculés."},
-    ]
-    if echanges:
-        sources.append({"theme": "Échanges commerciaux.",
-                        "texte": f"Flux bilatéraux de marchandises enregistrés sur la plateforme, cumul {periode} ; "
-                                 "la part de marché rapporte les exportations d'un pays vers l'autre aux importations "
-                                 "totales de ce dernier."})
-    if fdi:
-        sources.append({"theme": "Investissements.",
-                        "texte": f"fDi Markets (Financial Times), les {PROJETS_MONTRES} projets annoncés et les "
-                                 f"{SIGNAUX_MONTRES} signaux d'investissement les plus récents ; montants et emplois "
-                                 "publiés ou estimés par la source, en dollars courants."})
-    sources.append({"theme": "Édition.",
-                    "texte": f"Établi le {f.date_longue(jour)} à partir de la plateforme de l'APIX ; les chiffres "
-                             "suivent les mises à jour de leurs sources."})
-
     return {
         "titre": f"Fiche pays – {duo}",
         "duo": duo,
@@ -478,7 +464,7 @@ def composer(brut: dict, jour: date) -> dict:
         "indicateurs": _indicateurs(comp, brut.get("flux") or {}, brut.get("stock") or {}, ids),
         "echanges": echanges,
         "fdi": fdi,
-        "sources": sources,
+        "sources": SOURCES,
         "contacts": list(CONTACTS),
     }
 
