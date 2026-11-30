@@ -256,9 +256,8 @@ def test_sources_sous_les_titres():
     """Chaque partie porte sa source sous son titre ; le site de la base des
     échanges est un lien du PDF."""
     d = composer(brut(), date(2026, 11, 29))
-    assert d["sources"]["indicateurs"]["nom"].startswith("CNUCED, Conférence des Nations Unies")
-    assert d["sources"]["echanges"] == {"nom": "Chatham House Resource Trade Database (CHRTD)",
-                                        "site": "resourcetrade.earth"}
+    assert d["sources"]["indicateurs"] == {"nom": "CNUCED"}
+    assert d["sources"]["echanges"] == {"nom": "resourcetrade.earth", "lien": "https://resourcetrade.earth"}
     assert d["sources"]["fdi"] == {"nom": "fDi Markets"}
     assert b"https://resourcetrade.earth" in rendre(d)
 

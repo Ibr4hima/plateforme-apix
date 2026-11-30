@@ -55,11 +55,11 @@ ANNEES_RECENTES = 6
 HAUTEUR_COURBE = 150.0
 ECART_ETIQUETTES = 10.0
 
-# LA SOURCE DE CHAQUE PARTIE, écrite sous son titre : le nom de l'organisme ou
-# de la base, et son site quand il se consulte librement (un lien du PDF).
+# LA SOURCE DE CHAQUE PARTIE, écrite sous son titre, au plus court : le sigle
+# de l'organisme, ou le site de la base, qui est alors un lien du PDF.
 SOURCES = {
-    "indicateurs": {"nom": "CNUCED, Conférence des Nations Unies sur le commerce et le développement"},
-    "echanges": {"nom": "Chatham House Resource Trade Database (CHRTD)", "site": "resourcetrade.earth"},
+    "indicateurs": {"nom": "CNUCED"},
+    "echanges": {"nom": "resourcetrade.earth", "lien": "https://resourcetrade.earth"},
     "fdi": {"nom": "fDi Markets"},
 }
 
