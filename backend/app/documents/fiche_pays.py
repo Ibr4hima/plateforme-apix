@@ -403,7 +403,9 @@ def composer(brut: dict, jour: date) -> dict:
     a, b = pays[0], pays[1]
     ids = (a["id"], b["id"])
     noms = (a["nom"], b["nom"])
-    duo = f"{noms[0]} × {noms[1]}"
+    # « Sénégal – France » : le tiret demi-cadratin, partout dans le document
+    # (couverture, en-tête et pied des pages, accords).
+    duo = f"{noms[0]} – {noms[1]}"
     bilat = brut.get("bilateral") or {}
     echanges = _echanges(bilat, noms)
 
@@ -452,7 +454,7 @@ def composer(brut: dict, jour: date) -> dict:
         themes.append("Investissements")
 
     return {
-        "titre": f"Fiche pays – {duo}",
+        "titre": f"Fiche pays · {duo}",
         "duo": duo,
         "edition": f.date_longue(jour),
         "sous_titre": " · ".join(themes),

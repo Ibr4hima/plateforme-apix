@@ -55,21 +55,30 @@
 // de la moitié d'une espace de Google Sans (0,256 em).
 #let espace-fine = box(width: 0.16em)
 
-/// Le signe « × » des titres en Anton : celui de la police est petit et bas
-/// (0,30 em, centré à 0,30 em quand ses capitales montent à 0,86 em). Il est
-/// tracé ici, centré sur la hauteur des capitales, au trait du texte.
-#let croix-titre = context {
+/// Le tiret des titres en Anton, entre les deux pays : celui de la police est
+/// le trait d'union, court et bas (0,25 em, centré à 0,31 em quand les
+/// capitales montent à 0,86 em) — entre deux noms en capitales, il paraît
+/// tombé. Il est tracé ici, centré sur la hauteur des capitales, d'une
+/// demi-capitale de long. Sur un titre en dégradé, il prend la teinte du
+/// milieu des lettres, à la hauteur où il se trouve.
+#let tiret-titre = context {
   let c = text.fill
-  let cote = 0.34em
+  let couleur = if type(c) == gradient { c.sample(50%) } else { c }
+  let long = 0.44em
+  let epais = 0.09em
   let haut = 0.859em
-  box(width: cote + 0.06em, height: haut, place(top + left, dx: 0.03em, dy: (haut - cote) / 2,
-    curve(stroke: (paint: c, thickness: 0.07em, cap: "round"),
-      curve.move((0pt, 0pt)), curve.line((cote, cote)),
-      curve.move((cote, 0pt)), curve.line((0pt, cote)))))
+  box(width: long + 0.04em, height: haut, place(top + left, dx: 0.02em, dy: haut / 2 - epais / 2,
+    rect(width: long, height: epais, fill: couleur)))
 }
 
-/// Deux pays face à face, en Anton : « SÉNÉGAL × FRANCE ».
-#let duo-titre(mots) = upper(mots).split(" × ").join([#h(0.26em)#croix-titre#h(0.26em)])
+/// Deux pays face à face, en Anton : « SÉNÉGAL – FRANCE ».
+#let duo-titre(mots) = upper(mots).split(" – ").join([#h(0.28em)#tiret-titre#h(0.28em)])
+
+/// L'orange de la charte en léger dégradé, pour les grands titres sur le bleu :
+/// plus clair en haut des lettres, l'orange de l'APIX (#CA631F) en bas. En
+/// aplat, cet orange ne contraste qu'à 2,1:1 sur le bleu de la charte ; le
+/// haut éclairci le porte au-delà de 3:1, et le titre se lit de loin.
+#let orange-degrade = gradient.linear(rgb("#F29A4F"), orange, angle: 90deg)
 
 // Les règles de composition de tout document à la charte.
 #let composition(corps) = {
@@ -157,7 +166,7 @@
   place(top + left, dx: marge, dy: 40pt, text(font: texte, weight: 500, size: 7.2pt,
     tracking: 0.14em, fill: anthracite, top-edge: "baseline", bottom-edge: "baseline", upper(genre)))
   // Le sujet est posé par le haut de ses capitales (0,859 em en Anton), et non
-  // par sa ligne de base : le « × » tracé qu'il contient monte à cette
+  // par sa ligne de base : le tiret tracé qu'il contient monte à cette
   // hauteur, et une ligne posée sur sa base descendrait d'autant.
   place(top + right, dx: -marge, dy: 41.5pt - 0.859 * 12.5pt, text(font: titre, size: 12.5pt,
     tracking: 0.02em, fill: bleu, top-edge: "cap-height", bottom-edge: "baseline", sujet))
