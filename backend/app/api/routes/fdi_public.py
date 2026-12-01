@@ -475,7 +475,8 @@ async def projets(
     `rapport=1` ajoute `investissements` : TOUS les projets du filtre, du plus
     gros au plus petit — le classement complet que le rapport déplie. La vue
     Projets ne le demande pas : elle n'en a pas l'usage, et la liste se
-    compte en milliers sur une région.
+    compte en milliers sur une région. Il ajoute aussi le classement des
+    sous-secteurs (`tops.sous_secteurs`), que seul le rapport montre.
 
     LA PAGINATION NE PORTE QUE SUR LA LISTE. Compteurs, séries annuelles et
     classements restent calculés sur TOUT le filtre — c'est la règle de cet
@@ -519,7 +520,8 @@ async def projets(
                sum(p.capex_musd) AS capex, sum(p.emplois) AS emplois
         {base} GROUP BY p.annee ORDER BY p.annee"""), params)).fetchall()
 
-    async def classement(expr: str, iso: str | None = None, limite: int | None = 12):
+    async def classement(expr: str, iso: str | None = None, limite: int | None = 12,
+                         secteur: str | None = None):
         """Un classement, et pour les PAYS le code ISO qui porte leur drapeau.
 
         `min()` sur le code, et non le code lui-même : on groupe sur le NOM du
@@ -529,8 +531,14 @@ async def projets(
         connu plutôt que de faire éclater le pays en deux entrées. Il reste nul
         quand aucune ligne n'a été rapprochée : le drapeau disparaît, le nom
         reste.
+
+        `secteur`, pour les SOUS-SECTEURS : le secteur de chaque ligne entre
+        dans le regroupement et voyage avec elle (voir le classement des
+        sous-secteurs, plus bas).
         """
         col_iso = f", min({iso}) AS iso" if iso else ""
+        col_secteur = f", {secteur} AS secteur" if secteur else ""
+        groupe = "1, 2" if secteur else "1"
         # `limite=None` REND LA LISTE ENTIÈRE. Un classement qu'on peut retrier
         # à l'écran ne doit pas être tronqué ici : trier par montant douze
         # lignes choisies sur le NOMBRE de projets ferait remonter la treizième
@@ -538,17 +546,18 @@ async def projets(
         # classements qui gardent l'ordre du serveur peuvent être coupés.
         borne = f"\n            LIMIT {limite}" if limite is not None else ""
         return (await db.execute(text(f"""
-            SELECT {expr} AS nom, count(*) AS nb, sum(p.capex_musd) AS capex,
+            SELECT {expr} AS nom{col_secteur}, count(*) AS nb, sum(p.capex_musd) AS capex,
                    sum(p.emplois) AS emplois{col_iso}
             {base} AND {expr} IS NOT NULL
-            GROUP BY 1 ORDER BY count(*) DESC, sum(p.capex_musd) DESC NULLS LAST, 1{borne}"""),
+            GROUP BY {groupe}
+            ORDER BY count(*) DESC, sum(p.capex_musd) DESC NULLS LAST, {groupe}{borne}"""),
             params)).fetchall()
 
-    # LES TROIS CLASSEMENTS DU RAPPORT SONT RENDUS EN ENTIER — pays d'origine,
-    # secteurs, activités. Le lecteur les retrie et les déplie, et une liste
-    # tronquée sur le NOMBRE de projets puis retriée sur le MONTANT aurait
-    # perdu des lignes en silence. Les deux autres gardent leur borne : rien ne
-    # les retrie, ils gardent l'ordre du serveur.
+    # LES CLASSEMENTS DU RAPPORT SONT RENDUS EN ENTIER — pays d'origine,
+    # secteurs, sous-secteurs, activités. Le lecteur les retrie et les déplie,
+    # et une liste tronquée sur le NOMBRE de projets puis retriée sur le
+    # MONTANT aurait perdu des lignes en silence. Les deux autres gardent leur
+    # borne : rien ne les retrie, ils gardent l'ordre du serveur.
     tops = {
         "partenaires": await classement(f"COALESCE(rp.nom_fr, p.{partenaire}_brut)",
                                         "rp.code_iso2", limite=None),
@@ -557,6 +566,20 @@ async def projets(
         "entreprises": await classement("COALESCE(e.nom, p.entreprise_brut)"),
         "types":       await classement("COALESCE(t.libelle_fr, p.type_brut)"),
     }
+
+    # LES SOUS-SECTEURS, POUR LE SEUL RAPPORT : la vue Projets ne les classe
+    # pas, et la requête se rejouerait à chaque changement de filtre.
+    #
+    # LE REGROUPEMENT SE FAIT SUR LE COUPLE (SOUS-SECTEUR, SECTEUR). Les
+    # libellés du référentiel sont uniques — le français reprend la parenthèse
+    # de fDi : « Autres (Aéronautique) » —, mais un libellé BRUT, non rapproché,
+    # ne l'est pas : « Other » vit sous vingt-quatre secteurs chez fDi. Groupés
+    # sur le seul nom, ces homonymes feraient une ligne qui additionne des
+    # secteurs sans rapport ; le secteur les sépare, et l'écran le nomme quand
+    # deux lignes portent le même libellé.
+    if rapport:
+        tops["sous_secteurs"] = await classement(FACETTES["sous_secteurs"], limite=None,
+                                                 secteur=FACETTES["secteurs"])
 
     # Le nombre de pages se déduit du compteur, déjà calculé sur tout le filtre :
     # une requête de comptage de plus ne dirait rien que celui-ci ne dise.
@@ -650,10 +673,12 @@ async def projets(
         },
         "par_annee": [{"annee": r.annee, "nb": r.nb, "capex_musd": _nb(r.capex),
                        "emplois": r.emplois} for r in par_annee],
-        # `iso` n'accompagne que le classement des PAYS ; les autres l'ignorent.
+        # `iso` n'accompagne que le classement des PAYS, `secteur` que celui des
+        # SOUS-SECTEURS ; les autres les ignorent.
         "tops": {
             nom: [{"nom": r.nom, "nb": r.nb, "capex_musd": _nb(r.capex), "emplois": r.emplois,
-                   **({"iso": (r.iso or "").strip() or None} if hasattr(r, "iso") else {})}
+                   **({"iso": (r.iso or "").strip() or None} if hasattr(r, "iso") else {}),
+                   **({"secteur": r.secteur} if hasattr(r, "secteur") else {})}
                   for r in rows]
             for nom, rows in tops.items()
         },
