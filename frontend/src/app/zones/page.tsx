@@ -44,8 +44,8 @@ type Famille = { type: string; meta: ZoneTypeMeta; zones: ZoneCarte[]; entrepris
 //
 // LES FAMILLES SONT DES ONGLETS. L'une est toujours ouverte – la première au
 // départ, celle de l'adresse ensuite (« ?famille=ZAI ») : on arrive sur des
-// zones, pas sur un menu. Chaque tuile dit ce que la famille pèse, en deux
-// chiffres de même dessin : zones et entreprises. Les hectares, qu'elle
+// zones, pas sur un menu. Chaque tuile donne son sigle, son nom, et au pied
+// ce que la famille compte : zones et entreprises. Les hectares, qu'elle
 // additionnait, sont retirés à la demande : la superficie se lit zone par
 // zone, sur les cartes. La tuile ouverte prend sa couleur – fond voilé,
 // bordure teintée – ; le liseré qui coiffait chaque tuile est retiré, à la
@@ -53,61 +53,15 @@ type Famille = { type: string; meta: ZoneTypeMeta; zones: ZoneCarte[]; entrepris
 //
 // LES ZONES SE LISENT DU GÉNÉRAL AU PARTICULIER : le pôle, en petites
 // capitales dans sa couleur ; le nom ; le lieu ; puis, au pied, les deux
-// chiffres d'une zone – sa superficie, ses entreprises. Ce pied est celui des
-// autres cartes de la plateforme (accords, signaux) : un filet fin dans la
-// marge de la carte, deux colonnes séparées d'un trait clair. Il courait
-// d'un bord à l'autre, coupé d'un filet sur toute sa hauteur : des lignes
-// plus lourdes que partout ailleurs.
+// chiffres d'une zone – sa superficie, ses entreprises.
+//
+// TUILES ET CARTES ONT LE MÊME PIED (PiedDeCarte), celui des autres cartes de
+// la plateforme : un filet fin dans la marge, puis deux colonnes égales qui
+// occupent toute la largeur, séparées d'un trait vertical fin. Les chiffres
+// des tuiles se serraient à gauche, sans filet ; le trait vertical des cartes
+// était si pâle qu'on ne le voyait pas – il a la couleur du filet.
 
-/** Un chiffre et son intitulé, en petites capitales dessous. */
-function Chiffre({ valeur, libelle, vide }: { valeur: string; libelle: string; vide?: boolean }) {
-  return (
-    <div style={{ minWidth: 0 }}>
-      <p style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.01em",
-        color: vide ? "var(--gris)" : "var(--encre)", fontVariantNumeric: "tabular-nums", margin: 0 }}>{valeur}</p>
-      <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase" as const,
-        color: "var(--gris)", margin: "6px 0 0" }}>{libelle}</p>
-    </div>
-  );
-}
-
-/** Une famille, en tuile-onglet. */
-function TuileFamille({ f, ouverte, onOuvrir }: { f: Famille; ouverte: boolean; onOuvrir: () => void }) {
-  const c = f.meta.color;
-  const n = f.zones.length;
-  return (
-    <div {...carteCliquable(onOuvrir)} role="tab" aria-selected={ouverte}
-      style={{ minWidth: 0, borderRadius: 6,
-        padding: "22px 22px 20px", cursor: ouverte ? "default" : "pointer",
-        background: ouverte ? voile(c, 4) : "var(--carte)",
-        border: `1px solid ${ouverte ? voile(c, 42) : "var(--filet-carte)"}`,
-        boxShadow: "var(--ombre-1)", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s, background 0.18s" }}
-      onMouseEnter={e => { if (ouverte) return;
-        e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)";
-        e.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }}
-      onMouseLeave={e => {
-        e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none";
-        e.currentTarget.style.borderColor = ouverte ? voile(c, 42) : "var(--filet-carte)"; }}>
-      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", color: c, margin: 0 }}>{f.type}</p>
-      <p style={{ fontSize: 15.5, fontWeight: 700, lineHeight: 1.3, color: "var(--encre)", margin: "7px 0 20px",
-        letterSpacing: "-0.005em" }}>{f.meta.label}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, auto))", justifyContent: "start", columnGap: 34 }}>
-        <Chiffre valeur={nombre(n)} libelle={n > 1 ? "Zones" : "Zone"} />
-        <Chiffre valeur={nombre(f.entreprises)} libelle={f.entreprises > 1 ? "Entreprises" : "Entreprise"} vide={!f.entreprises} />
-      </div>
-    </div>
-  );
-}
-
-/** La couleur d'un pôle, pour l'écrire : celle de la vue territoriale, à
-    défaut un gris lisible – le gris des filets ne se lit pas en texte. */
-const couleurPole = (nom: string) => {
-  const c = poleAccent(nom);
-  return c === "var(--bordure-forte)" ? "var(--gris)" : c;
-};
-
-/** Une case du pied de carte, au dessin des cartes d'accords : l'intitulé,
-    puis la valeur. */
+/** Une case du pied : l'intitulé en petites capitales, puis la valeur. */
 function Case({ libelle, valeur, vide }: { libelle: string; valeur: string; vide?: boolean }) {
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
@@ -118,6 +72,55 @@ function Case({ libelle, valeur, vide }: { libelle: string; valeur: string; vide
     </div>
   );
 }
+
+/** Le pied commun des tuiles et des cartes : filet fin dans la marge, deux
+    cases égales, un trait vertical fin entre elles – de la couleur du filet,
+    visible sur le fond voilé d'une tuile ouverte comme sur le blanc. */
+function PiedDeCarte({ gauche, droite }: { gauche: React.ReactNode; droite: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", borderTop: "1px solid var(--bordure)", paddingTop: 13, marginTop: "auto" }}>
+      {gauche}
+      <div aria-hidden style={{ width: 1, alignSelf: "stretch", background: "var(--bordure)", margin: "0 18px" }} />
+      {droite}
+    </div>
+  );
+}
+
+/** Une famille, en tuile-onglet. */
+function TuileFamille({ f, ouverte, onOuvrir }: { f: Famille; ouverte: boolean; onOuvrir: () => void }) {
+  const c = f.meta.color;
+  const n = f.zones.length;
+  return (
+    <div {...carteCliquable(onOuvrir)} role="tab" aria-selected={ouverte}
+      style={{ display: "flex", flexDirection: "column" as const, gap: 13, minWidth: 0, borderRadius: 6,
+        padding: "18px 20px 16px", cursor: ouverte ? "default" : "pointer",
+        background: ouverte ? voile(c, 4) : "var(--carte)",
+        border: `1px solid ${ouverte ? voile(c, 42) : "var(--filet-carte)"}`,
+        boxShadow: "var(--ombre-1)", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s, background 0.18s" }}
+      onMouseEnter={e => { if (ouverte) return;
+        e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)";
+        e.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }}
+      onMouseLeave={e => {
+        e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none";
+        e.currentTarget.style.borderColor = ouverte ? voile(c, 42) : "var(--filet-carte)"; }}>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", color: c, margin: 0 }}>{f.type}</p>
+        <p style={{ fontSize: 15.5, fontWeight: 700, lineHeight: 1.3, color: "var(--encre)", margin: "7px 0 0",
+          letterSpacing: "-0.005em" }}>{f.meta.label}</p>
+      </div>
+      <PiedDeCarte
+        gauche={<Case libelle={n > 1 ? "Zones" : "Zone"} valeur={nombre(n)} />}
+        droite={<Case libelle={f.entreprises > 1 ? "Entreprises" : "Entreprise"} valeur={nombre(f.entreprises)} vide={!f.entreprises} />} />
+    </div>
+  );
+}
+
+/** La couleur d'un pôle, pour l'écrire : celle de la vue territoriale, à
+    défaut un gris lisible – le gris des filets ne se lit pas en texte. */
+const couleurPole = (nom: string) => {
+  const c = poleAccent(nom);
+  return c === "var(--bordure-forte)" ? "var(--gris)" : c;
+};
 
 /** Une zone, en carte : un clic ouvre sa fiche. */
 function CarteZone({ zone, onOuvrir, onSurvol }: { zone: ZoneCarte; onOuvrir: () => void; onSurvol: () => void }) {
@@ -150,11 +153,9 @@ function CarteZone({ zone, onOuvrir, onSurvol }: { zone: ZoneCarte; onOuvrir: ()
           {lieu || "Localisation non renseignée"}
         </p>
       </div>
-      <div style={{ display: "flex", alignItems: "center", borderTop: "1px solid var(--bordure)", paddingTop: 13, marginTop: "auto" }}>
-        <Case libelle="Superficie" valeur={superficie ? `${nombre(superficie)}\u00a0ha` : "–"} vide={!superficie} />
-        <div aria-hidden style={{ width: 1, alignSelf: "stretch", background: "var(--carte-douce)", margin: "0 18px" }} />
-        <Case libelle={entreprises > 1 ? "Entreprises" : "Entreprise"} valeur={nombre(entreprises)} vide={!entreprises} />
-      </div>
+      <PiedDeCarte
+        gauche={<Case libelle="Superficie" valeur={superficie ? `${nombre(superficie)}\u00a0ha` : "–"} vide={!superficie} />}
+        droite={<Case libelle={entreprises > 1 ? "Entreprises" : "Entreprise"} valeur={nombre(entreprises)} vide={!entreprises} />} />
     </div>
   );
 }
