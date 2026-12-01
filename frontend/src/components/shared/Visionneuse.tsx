@@ -46,6 +46,14 @@ const abonnes = new Set<() => void>();
 const publier = () => abonnes.forEach(f => f());
 export function ouvrirDocument(d: DocumentAOuvrir) { ouvert = d; publier(); }
 function fermerDocument() { ouvert = null; publier(); }
+
+/** pdf.js, chargé d'avance – au survol du bouton qui ouvrira un document que
+    le serveur compose à la demande (la fiche pays) : la visionneuse le
+    chargeait au clic, et l'attente du module s'ajoutait à celle du document.
+    Le module n'est chargé qu'une fois ; un échec ici se rejouera au clic. */
+export function prechargerVisionneuse() {
+  import("pdfjs-dist/legacy/build/pdf.mjs").catch(() => {});
+}
 const sAbonner = (f: () => void) => { abonnes.add(f); return () => { abonnes.delete(f); }; };
 
 // ── Le lien d'un document ─────────────────────────────────────────────────────

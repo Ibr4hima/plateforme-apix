@@ -17,6 +17,7 @@ import BandeauDocument from "@/components/shared/BandeauDocument";
 import { Skeleton, SkeletonKPIs, SkeletonRows } from "@/components/shared/Skeleton";
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import AccordVueModal from "@/components/shared/AccordVueModal";
+import { ouvrirDocument, prechargerVisionneuse } from "@/components/shared/Visionneuse";
 import { fmtUnite as fmt, fmtUSD } from "@/lib/format";
 import { drapeauEmoji } from "@/lib/drapeaux";
 import DrapeauPays from "@/components/shared/DrapeauPays";
@@ -410,37 +411,33 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
 
 /** LA FICHE EN PDF – le document à emporter en mission, composé par le
     serveur aux couleurs de la charte de l'APIX (couverture, synthèse,
-    indicateurs, échanges, investissements, sources). Les mêmes données que la
-    page, arrondies de la même façon.
+    indicateurs, échanges, investissements). Les mêmes données que la page,
+    arrondies de la même façon.
 
-    Le fichier arrive en une à deux secondes : le bouton le dit pendant ce
-    temps (« Préparation… »), à largeur fixe pour que le bandeau ne bouge pas,
-    puis le navigateur l'enregistre sous le nom des deux pays. */
+    IL S'OUVRE D'ABORD EN APERÇU, dans la visionneuse des documents de la
+    plateforme – celle des traités : on le feuillette avant de l'emporter, et
+    l'on ne télécharge pas pour découvrir ce qu'on a téléchargé. Le serveur le
+    compose à l'ouverture, en une à deux secondes, et la visionneuse en dit
+    l'attente. « Télécharger » enregistre ensuite les octets déjà reçus, sous
+    le nom des deux pays, sans faire recomposer le document.
+
+    pdf.js, que la visionneuse charge à sa première ouverture, part dès le
+    survol du bouton : le clic n'attend plus que le document. */
 function BoutonPdf({ ids, nomA, nomB }: { ids: [number, number] | null; nomA: string; nomB: string }) {
-  const [etat, setEtat] = useState<"repos" | "prepare" | "echec">("repos");
-  const telecharger = async () => {
-    if (!ids || etat === "prepare") return;
-    setEtat("prepare");
-    try {
-      const r = await fetch(`${API}/documents/fiche-pays?pays=${ids.join(",")}`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const lien = URL.createObjectURL(await r.blob());
-      const a = document.createElement("a");
-      a.href = lien;
-      a.download = `Fiche pays ${nomA} - ${nomB}.pdf`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(lien), 10_000);
-      setEtat("repos");
-    } catch {
-      setEtat("echec");
-    }
+  const ouvrir = () => {
+    if (!ids) return;
+    ouvrirDocument({
+      url: `${API}/documents/fiche-pays?pays=${ids.join(",")}`,
+      titre: `Fiche pays ${nomA} - ${nomB}`,
+      contexte: `${nomA} × ${nomB}`,
+    });
   };
   return (
-    <button type="button" onClick={telecharger} disabled={!ids} aria-busy={etat === "prepare"}
-      title={etat === "echec" ? "Le PDF n'a pas pu être préparé : réessayer" : `Fiche pays ${nomA} × ${nomB}, en PDF`}
-      className="ds-bouton ds-bouton--primaire"
-      style={{ minWidth: 172, justifyContent: "center", cursor: etat === "prepare" ? "progress" : undefined }}>
-      {etat === "prepare" ? "Préparation…" : etat === "echec" ? "Échec, réessayer" : "Télécharger le PDF"}
+    <button type="button" onClick={ouvrir} disabled={!ids}
+      onPointerEnter={prechargerVisionneuse} onFocus={prechargerVisionneuse}
+      title={`Fiche pays ${nomA} × ${nomB}, en PDF`}
+      className="ds-bouton ds-bouton--primaire" style={{ minWidth: 172, justifyContent: "center" }}>
+      Télécharger le PDF
     </button>
   );
 }
