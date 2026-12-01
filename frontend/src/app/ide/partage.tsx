@@ -1174,8 +1174,14 @@ export const Filet = () =>
 const sansAccent = (v: string) =>
   v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function Facette({ titre, options, choix, setChoix, filtrable }: {
+export function Facette({ titre, options, choix, setChoix, filtrable, filet = true }: {
   titre: string; options: { nom: string; nb: number }[]; choix: string[]; setChoix: (v: string[]) => void;
+  /** Le filet qui ferme la facette. Faux dans une colonne dont les facettes
+   *  ne se séparent que par l'espace – celle des signaux, faite de facettes à
+   *  choix unique (`FacetteUnique`), qui n'en tracent pas : un trait sous la
+   *  seule facette multiple de la colonne la ferait lire comme une section à
+   *  part. */
+  filet?: boolean;
   /** Le libellé d'appel d'un champ de recherche ouvert au-dessus de la liste.
    *  Absent, il n'y a pas de champ.
    *
@@ -1256,7 +1262,7 @@ export function Facette({ titre, options, choix, setChoix, filtrable }: {
           );
         })}
       </div>
-      <Filet />
+      {filet && <Filet />}
     </div>
   );
 }
