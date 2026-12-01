@@ -298,7 +298,14 @@ function Visionneuse({ doc, onClose }: { doc: DocumentAOuvrir; onClose: () => vo
 
   const pret = etat === "pret";
   return (
-    <div className="fiche-cadre" style={{ zIndex: 700 }}
+    // AU-DESSUS DE TOUTE FICHE, puisqu'elle s'ouvre DEPUIS une fiche. Elle était
+    // au niveau 700 : sous la fiche d'un accord ouverte depuis la fiche pays,
+    // ou depuis l'accueil (FichesGlobales), toutes deux au niveau 800 – le
+    // traité s'ouvrait derrière la fiche qui l'avait appelé. 960 la met au-
+    // dessus des fiches (400 à 800) et des fenêtres d'administration (jusqu'à
+    // 950), sous les confirmations (1000) et l'infobulle des graphes. Échap,
+    // lui, suit l'ordre d'ouverture (lib/dialogue) : il la referme d'abord.
+    <div className="fiche-cadre" style={{ zIndex: 960 }}
       onMouseDown={e => { downSurFond.current = e.target === e.currentTarget || e.target === voile.current; }}
       onClick={e => { if (downSurFond.current && (e.target === e.currentTarget || e.target === voile.current)) onClose(); }}>
       <div ref={voile} aria-hidden className="fiche-voile" />
