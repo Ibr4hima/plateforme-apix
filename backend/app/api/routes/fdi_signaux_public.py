@@ -65,10 +65,16 @@ def _filtres(destination: str | None, annee_min: int | None, annee_max: int | No
     # autres facettes : c'est ce que la colonne affiche, et c'est donc ce que le
     # lien renvoie. Un signal dont le pays n'a pas été rattaché n'apparaît sous
     # aucun choix — il n'a pas de nom français à proposer.
-    if origine and sauf != "origine":
+    #
+    # PLUSIEURS PAYS SE SÉPARENT D'UNE BARRE VERTICALE, comme les autres
+    # facettes à choix multiple : un signal est retenu dès qu'il part de l'un
+    # d'eux. Un seul nom reste une liste d'un pays — les liens d'avant, qui
+    # n'en portaient qu'un, se lisent toujours.
+    noms = [v.strip() for v in (origine or "").split("|") if v.strip()]
+    if noms and sauf != "origine":
         where.append("EXISTS (SELECT 1 FROM ref_pays po"
-                     "         WHERE po.id = s.pays_source_id AND po.nom_fr = :origine)")
-        params["origine"] = origine
+                     "         WHERE po.id = s.pays_source_id AND po.nom_fr = ANY(:origines))")
+        params["origines"] = noms
 
     if destination and sauf != "destination":
         # UNE DESTINATION EST UN PAYS OU UNE RÉGION DU MONDE. On interroge les

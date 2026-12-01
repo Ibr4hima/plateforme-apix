@@ -23,6 +23,10 @@ export default function IdePage() {
   // La vue ouverte dans l'onglet fDi. Elle vit là-bas – c'est lui qui la pilote
   // et l'écrit dans l'URL – mais la page en a besoin pour le bouton « Rapport ».
   const [vueFdi, setVueFdi] = useState<"projets"|"signaux"|"entreprises">("projets");
+  // Si la sélection de cette vue peut faire un rapport : l'onglet le dit, pour
+  // la même raison (voir `onRapport`). Faux sur les signaux de plusieurs pays
+  // d'origine.
+  const [rapportPossible, setRapportPossible] = useState(true);
   const [sousOnglet, setSousOnglet] = useEtatUrl<"pays"|"comparative"|"monde">("analyse", "pays", ["pays","comparative","monde"]);
   const [vueP, setVueP] = useEtatUrl<"pays"|"secteurs">("vue", "pays", ["pays","secteurs"]);
   const [typeSecteurs, setTypeSecteurs] = useEtatUrl<"secteur"|"comparative">("typesec", "secteur", ["secteur","comparative"]);
@@ -101,7 +105,13 @@ export default function IdePage() {
                 investissent en Afrique sans jamais être venus ici. */}
             {/* Le rapport est une destination, pas une option : le bouton plein,
                 seul de la barre, lui donne le poids qu'a l'onglet en cours. */}
-            {section === "projetes" && (vueFdi === "projets" || vueFdi === "signaux" || vueFdi === "entreprises") && (
+            {/* LE BOUTON DISPARAÎT, IL NE SE GRISE PAS, quand la sélection ne
+                fait pas de rapport – les signaux de plusieurs pays d'origine.
+                Un bouton éteint demanderait pourquoi ; son absence dit que
+                cette lecture-là se fait à l'écran. Il revient dès qu'il ne
+                reste qu'un pays coché. */}
+            {section === "projetes" && rapportPossible
+              && (vueFdi === "projets" || vueFdi === "signaux" || vueFdi === "entreprises") && (
               <div style={{ display:"inline-flex" }}>
                 {/* L'adresse est lue AU CLIC, pas au rendu : les filtres de
                     l'onglet s'écrivent dans l'URL au fil des choix, et un href
@@ -145,7 +155,7 @@ export default function IdePage() {
             <OngletSecteurs showTable={showTable} setShowTable={setShowTable} ancreDonnees={ancreDonnees} sousType={sousType} setSousType={setSousType} vueP={vueP} setVueP={setVueP} typeAnalyse={typeSecteurs} setTypeAnalyse={setTypeSecteurs} setSousOnglet={setSousOnglet}/>
           )}
           {/* Investissements projetés (fDi Markets) */}
-          {section === "projetes" && <OngletFdi onVue={setVueFdi} />}
+          {section === "projetes" && <OngletFdi onVue={setVueFdi} onRapport={setRapportPossible} />}
         </>
       )}
 
