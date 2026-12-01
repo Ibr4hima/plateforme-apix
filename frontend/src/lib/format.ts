@@ -270,3 +270,15 @@ export function plageAnnees<S extends { data?: readonly { annee: number; valeur:
   const mn = Math.min(...ys), mx = Math.max(...ys);
   return mn === mx ? String(mn) : `${mn}–${mx}`;
 }
+
+/** UN TITRE D'ACCORD, TEL QUE LE PUBLIC LE LIT : « Sénégal x Canada » s'écrit
+    « Sénégal – Canada ». Les titres sont saisis avec un « x » ; l'écran les
+    écrit avec le tiret demi-cadratin de la fiche pays en PDF, sans toucher à la
+    donnée – l'administration édite le titre tel qu'il est enregistré.
+    Seul un « x » (ou « × ») isolé entre deux espaces est remplacé : un x dans
+    un mot (« Exxon ») ne l'est pas. L'espace qui précède le tiret est
+    insécable : une ligne ne commence jamais par lui. Écrit une fois pour les
+    cartes, la fiche de l'accord, l'aperçu de ses documents et la recherche. */
+export function titreAvecTiret(titre: string | null | undefined): string {
+  return (titre ?? "").replace(/\s+[x×]\s+/gi, "\u00a0– ");
+}

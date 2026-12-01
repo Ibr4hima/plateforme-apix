@@ -18,7 +18,7 @@ import { Skeleton, SkeletonKPIs, SkeletonRows } from "@/components/shared/Skelet
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import AccordVueModal from "@/components/shared/AccordVueModal";
 import { ouvrirDocument, prechargerVisionneuse } from "@/components/shared/Visionneuse";
-import { fmtUnite as fmt, fmtUSD } from "@/lib/format";
+import { fmtUnite as fmt, fmtUSD, titreAvecTiret } from "@/lib/format";
 import { drapeauEmoji } from "@/lib/drapeaux";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 
@@ -409,6 +409,11 @@ function EchangesBilateraux({ a, b, bilat, periode }: { a: any; b: any; bilat: a
   );
 }
 
+/** LE DUO, ÉCRIT « Sénégal – France » : le tiret demi-cadratin du PDF de la
+    fiche et des cartes d'accords, à la place du « × ». L'espace qui précède
+    le tiret est insécable : une ligne ne commence jamais par lui. */
+const duoDe = (a: string, b: string) => `${a}\u00a0– ${b}`;
+
 /** LA FICHE EN PDF – le document à emporter en mission, composé par le
     serveur aux couleurs de la charte de l'APIX (couverture, synthèse,
     indicateurs, échanges, investissements). Les mêmes données que la page,
@@ -429,13 +434,13 @@ function BoutonPdf({ ids, nomA, nomB }: { ids: [number, number] | null; nomA: st
     ouvrirDocument({
       url: `${API}/documents/fiche-pays?pays=${ids.join(",")}`,
       titre: `Fiche pays ${nomA} - ${nomB}`,
-      contexte: `${nomA} × ${nomB}`,
+      contexte: duoDe(nomA, nomB),
     });
   };
   return (
     <button type="button" onClick={ouvrir} disabled={!ids}
       onPointerEnter={prechargerVisionneuse} onFocus={prechargerVisionneuse}
-      title={`Fiche pays ${nomA} × ${nomB}, en PDF`}
+      title={`Fiche pays ${duoDe(nomA, nomB)}, en PDF`}
       className="ds-bouton ds-bouton--primaire" style={{ minWidth: 172, justifyContent: "center" }}>
       Télécharger le PDF
     </button>
@@ -487,13 +492,32 @@ function SelectPays({ valeur, pays, exclure, onChange }: {
   );
 }
 
-/** Le libellé d'un accord : « TBI · Sénégal × France » – le type, puis les
+/** LE SÉNÉGAL, À LA PLACE DU PREMIER SÉLECTEUR : une étiquette, pas une liste.
+    Même hauteur et mêmes coins que le sélecteur voisin, pour que la ligne
+    reste d'un seul tenant ; fond adouci, filet plus léger et pas de chevron,
+    pour qu'on ne cherche pas à l'ouvrir. Le drapeau est celui du tableau, en
+    image, et non l'émoji des listes – qui ne s'affiche pas partout. */
+function PaysFixe({ pays }: { pays?: Pays }) {
+  if (!pays) return null;
+  return (
+    <span title="La fiche pays compare toujours le Sénégal à un autre pays"
+      style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 36, padding: "0 14px 0 12px",
+        borderRadius: 6, border: "1px solid var(--bordure)", background: "var(--carte-douce)",
+        color: "var(--encre)", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-google-sans)",
+        whiteSpace: "nowrap", boxSizing: "border-box" }}>
+      <Drapeau iso={pays.code_iso2} nom={pays.nom} taille={15} />
+      {pays.nom}
+    </span>
+  );
+}
+
+/** Le libellé d'un accord : « TBI · Sénégal – France » – le type, puis les
     parties dans l'ordre de la fiche ; un accord international garde son titre. */
 type AccordLie = { id: number; titre?: string | null; reference?: string | null; type_accord?: string | null; date_signature?: string | null };
 const estTbi = (ac: AccordLie) => (ac.type_accord || "tbi") === "tbi";
 const titreAccord = (ac: AccordLie) => {
   const annee = ac.date_signature ? ac.date_signature.slice(0, 4) : null;
-  return [ac.titre, ac.reference, annee ? `signé en ${annee}` : null].filter(Boolean).join(" · ");
+  return [ac.titre ? titreAvecTiret(ac.titre) : null, ac.reference, annee ? `signé en ${annee}` : null].filter(Boolean).join(" · ");
 };
 
 /** Les accords signés entre les deux pays, sur la ligne des sélecteurs.
@@ -526,7 +550,7 @@ function AccordsBandeau({ accords, duo, onOuvrir }: {
   const libelle = (ac: AccordLie) => <>
     <span style={{ fontWeight: 800, letterSpacing: "0.04em", color: "var(--bleu)", flexShrink: 0 }}>{estTbi(ac) ? "TBI" : "Traité"}</span>
     <span style={{ color: "var(--gris)", flexShrink: 0 }}>·</span>
-    <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{estTbi(ac) ? duo : ac.titre}</span>
+    <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{estTbi(ac) ? duo : titreAvecTiret(ac.titre)}</span>
   </>;
   return (
     // « 1 1 260px » : la ligne des sélecteurs tant qu'il reste 260 px à leur
@@ -567,9 +591,9 @@ function AccordsBandeau({ accords, duo, onOuvrir }: {
 }
 
 function ContenuFichePays() {
-  // Le duo de pays vit dans l'adresse (« ?pays=12,34 ») : F5 et lien partagé
-  // rouvrent le même, et le sélecteur du menu peut en ouvrir un autre sans
-  // quitter la page.
+  // Le duo de pays vit dans l'adresse (« ?pays=157,64 », le Sénégal d'abord) :
+  // F5 et lien partagé rouvrent le même, et le sélecteur du menu peut en
+  // ouvrir un autre sans quitter la page.
   const [brut, setBrut] = useEtatUrl<string>("pays", "");
   const [accordOuvert, setAccordOuvert] = useState<any>(null);
 
@@ -584,12 +608,17 @@ function ContenuFichePays() {
   // LE DUO SE DÉDUIT de l'adresse et de la liste des pays, pendant le rendu.
   // Un effet le posait après l'affichage : même liste en mémoire, la fiche
   // s'ouvrait une image sur son squelette avant de demander ses données.
+  //
+  // LE SÉNÉGAL D'ABORD, TOUJOURS. Une fiche pays compare le Sénégal à un autre
+  // pays, et à rien d'autre : le premier ne se choisit pas. Le partenaire est
+  // le premier pays de l'adresse qui n'est pas le Sénégal – « ?pays=157,64 »
+  // comme « ?pays=64,157 » –, à défaut le premier de la liste. Une adresse
+  // d'avant qui comparait deux autres pays garde le premier des deux.
   const ids = useMemo<[number, number] | null>(() => {
     if (!pays.length) return null;
-    const lus = brut.split(",").map(Number).filter(n => pays.some(p => p.id === n));
-    if (lus.length >= 2 && lus[0] !== lus[1]) return [lus[0], lus[1]];
     const sen = pays.find(p => p.code_iso3 === "SEN")?.id ?? pays[0].id;
-    const autre = lus.length === 1 && lus[0] !== sen ? lus[0] : (pays.find(p => p.id !== sen)?.id ?? sen);
+    const lus = brut.split(",").map(Number).filter(n => pays.some(p => p.id === n));
+    const autre = lus.find(n => n !== sen) ?? pays.find(p => p.id !== sen)?.id ?? sen;
     return [sen, autre];
   }, [brut, pays]);
   // L'adresse est remise au propre quand elle ne dit pas exactement le duo
@@ -679,29 +708,34 @@ function ContenuFichePays() {
            Dessous, LA LIGNE DES SÉLECTEURS : les deux pays à gauche, leurs
            accords à droite. En petit écran, les accords passent à la ligne. ── */}
       <BandeauDocument largeur={1240}
-        titre={ids ? `${nomDe(ids[0])} × ${nomDe(ids[1])}` : "Fiche Pays"}
+        titre={ids ? duoDe(nomDe(ids[0]), nomDe(ids[1])) : "Fiche Pays"}
         sousTitre="Analyse comparative · Indicateurs économiques · Échanges bilatéraux"
         actions={<BoutonPdf ids={ids} nomA={ids ? nomDe(ids[0]) : ""} nomB={ids ? nomDe(ids[1]) : ""} />}
         outils={ids && pays.length > 0 ? <>
-          {/* Sélecteurs : changer les deux pays sans quitter la page */}
+          {/* LE SÉNÉGAL EST FIXE, LE PARTENAIRE SE CHOISIT. Les deux pays
+              avaient chacun leur liste ; une fiche pays compare pourtant le
+              Sénégal à un autre pays, jamais deux autres pays entre eux. Le
+              premier n'est donc plus une liste mais une étiquette – même
+              hauteur, même pastille bleue qui le désigne dans le tableau –,
+              sur un fond adouci et sans chevron : elle se lit comme une
+              donnée, pas comme une commande. */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            {[0, 1].map(pos => (
-              <span key={pos} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <span style={{ width: 9, height: 9, borderRadius: 6, background: pos === 0 ? "var(--bleu-action)" : "var(--orange-action)", flexShrink: 0 }} />
-                <SelectPays valeur={ids[pos]} pays={pays} exclure={ids[1 - pos]}
-                  onChange={id => {
-                    const n: [number, number] = [...ids] as [number, number];
-                    n[pos] = id; setBrut(n.join(","));
-                  }} />
-              </span>
-            ))}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 6, background: "var(--bleu-action)", flexShrink: 0 }} />
+              <PaysFixe pays={pays.find(p => p.id === ids[0])} />
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 6, background: "var(--orange-action)", flexShrink: 0 }} />
+              <SelectPays valeur={ids[1]} pays={pays} exclure={ids[0]}
+                onChange={id => setBrut(`${ids[0]},${id}`)} />
+            </span>
           </div>
           {/* LES ACCORDS SIGNÉS, DANS LE BANDEAU. Ils avaient leur bloc sous
               les KPI, pour une ou deux étiquettes : c'est un attribut de la
               RELATION entre les deux pays, et il se lit avec leurs noms :
               sur la ligne des sélecteurs, calé à droite sous les boutons
               de navigation (AccordsBandeau). */}
-          <AccordsBandeau accords={accs} duo={`${nomDe(ids[0])} × ${nomDe(ids[1])}`} onOuvrir={setAccordOuvert} />
+          <AccordsBandeau accords={accs} duo={duoDe(nomDe(ids[0]), nomDe(ids[1]))} onOuvrir={setAccordOuvert} />
         </> : ATTENTE_OUTILS} />
 
       {/* LE CORPS A LA LARGEUR DU BANDEAU, celle du tableau de bord (1 240 px).

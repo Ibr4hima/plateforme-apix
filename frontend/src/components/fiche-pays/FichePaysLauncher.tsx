@@ -1,8 +1,10 @@
 "use client";
 
-// Lanceur « Fiche Pays » (navbar) : ouvre un modal de sélection de DEUX pays
-// (Sénégal épinglé en référence), puis « Générer la fiche » navigue vers la
-// page /fiche-pays où l'on peut ensuite changer les pays sans quitter.
+// Lanceur « Fiche Pays » (navbar) : ouvre un modal où l'on choisit le pays à
+// comparer au Sénégal – retenu d'office, il ne se décoche pas : une fiche pays
+// compare le Sénégal à un autre pays, et à rien d'autre. « Générer la fiche »
+// navigue ensuite vers /fiche-pays, où l'on peut changer de partenaire sans
+// quitter la page.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -56,9 +58,14 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
   }, [pays, search]);
 
   const toggleCont = continents.basculer;
-  const clickPays = (id: number) => setSel(prev => prev.includes(id)
-    ? (prev.length > 1 ? prev.filter(x => x !== id) : prev)
-    : (prev.length >= MAX ? prev : [...prev, id]));
+  // UN SEUL PARTENAIRE. Cliquer un pays le prend à la place du précédent –
+  // il fallait d'abord décocher l'ancien, la liste refusant un troisième
+  // pays –, recliquer le partenaire le retire. Le Sénégal reste.
+  const clickPays = (id: number) => {
+    if (id === senId) return;
+    const reference = senId !== null ? [senId] : [];
+    setSel(prev => (prev.includes(id) ? reference : [...reference, id]));
+  };
 
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgb(var(--encre-rgb) / 0.45)", backdropFilter: "blur(8px)", zIndex: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
@@ -83,24 +90,19 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
           </div>
         </div>
         <div style={{ overflowY: "auto", flex: 1, padding: "12px 18px" }}>
-          {/* Sénégal épinglé (référence) */}
-          {senId !== null && (() => {
-            const on = sel.includes(senId);
-            const col = on ? couleur(senId) : "var(--bordure-forte)";
-            const removable = on && sel.length > 1;
-            const canAdd = !on && sel.length < MAX;
-            return (
-              <div style={{ marginBottom: 8, marginLeft: 6 }}>
-                <button onClick={() => { if (removable) setSel(prev => prev.filter(x => x !== senId)); else if (canAdd) setSel(prev => [...prev, senId]); }}
-                  style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
-                  onMouseEnter={e => { e.currentTarget.style.background = "var(--carte-douce)"; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                  <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: on ? 700 : 400 }}>Sénégal</span>
-                  <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 6 }}>Réf.</span>
-                </button>
+          {/* LE SÉNÉGAL, RETENU D'OFFICE : une ligne, plus un bouton. Il se
+              décochait, et l'on pouvait comparer deux autres pays entre eux –
+              ce qu'une fiche pays ne fait pas. */}
+          {senId !== null && (
+            <div style={{ marginBottom: 8, marginLeft: 6 }}>
+              <div title="La fiche pays compare toujours le Sénégal à un autre pays"
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, width: "100%" }}>
+                <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${couleur(senId)}`, background: couleur(senId), flexShrink: 0 }} />
+                <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: 700 }}>Sénégal</span>
+                <span style={{ marginLeft: "auto", fontSize: 9, color: "var(--gris)", fontWeight: 600, background: "var(--carte-douce)", padding: "1px 5px", borderRadius: 6 }}>Réf.</span>
               </div>
-            );
-          })()}
+            </div>
+          )}
           <div style={{ height: 1, background: "var(--filet)", marginBottom: 8 }} />
           {sortContinents(Object.keys(grouped)).map(continent => {
             const isOpen = continents.estOuvert(continent);
@@ -118,7 +120,6 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
                     {paysInZone.map(p => {
                       const on = sel.includes(p.id);
                       const col = on ? couleur(p.id) : "var(--gris)";
-                      const disabled = !on && sel.length >= MAX;
                       if (p.id === senId) return (
                         <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, width: "100%", opacity: 0.35, cursor: "not-allowed" }}>
                           <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
@@ -128,8 +129,8 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
                       );
                       return (
                         <button key={p.id} onClick={() => clickPays(p.id)}
-                          style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: disabled ? "not-allowed" : "pointer", background: "transparent", textAlign: "left", width: "100%", opacity: disabled ? 0.4 : 1 }}
-                          onMouseEnter={e => { if (!disabled && !on) e.currentTarget.style.background = "var(--carte-douce)"; }}
+                          style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6, border: "none", cursor: "pointer", background: "transparent", textAlign: "left", width: "100%" }}
+                          onMouseEnter={e => { if (!on) e.currentTarget.style.background = "var(--carte-douce)"; }}
                           onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
                           <div style={{ width: 9, height: 9, borderRadius: "6px", border: `2px solid ${on ? col : "var(--bordure-forte)"}`, background: on ? col : "transparent", flexShrink: 0 }} />
                           <span style={{ fontSize: 12, color: "var(--texte)", fontWeight: on ? 700 : 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nom}</span>
@@ -145,19 +146,23 @@ function FichePaysPicker({ pays, senId, initial, onClose, onGenerer }: {
         </div>
         <div style={{ padding: "14px 22px", borderTop: "1px solid var(--bordure)", background: "var(--carte-douce)", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, gap: 10 }}>
           <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-            {sel.map(id => { const p = pays.find(x => x.id === id); const canRemove = sel.length > 1; return p ? (
-              <span key={id} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: couleur(id), background: `${voile(couleur(id), 7)}`, padding: "3px 5px 3px 9px", borderRadius: 6 }}>
+            {/* Le Sénégal n'a pas de croix : il ne se retire pas. Le
+                partenaire garde la sienne. */}
+            {sel.map(id => { const p = pays.find(x => x.id === id); const canRemove = id !== senId; return p ? (
+              <span key={id} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 10.5, fontWeight: 700, color: couleur(id), background: `${voile(couleur(id), 7)}`, padding: canRemove ? "3px 5px 3px 9px" : "3px 9px", borderRadius: 6 }}>
                 {p.nom}
-                <button onClick={() => canRemove && setSel(prev => prev.filter(x => x !== id))} disabled={!canRemove} title={canRemove ? `Retirer ${p.nom}` : "Au moins un pays requis"}
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: "6px", border: "none", padding: 0, background: "transparent", color: couleur(id), cursor: canRemove ? "pointer" : "not-allowed", opacity: canRemove ? 1 : 0.35 }}
-                  onMouseEnter={e => { if (canRemove) e.currentTarget.style.background = `${voile(couleur(id), 13)}`; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
-                  <X size={10} strokeWidth={2.6} />
-                </button>
+                {canRemove && (
+                  <button onClick={() => setSel(prev => prev.filter(x => x !== id))} title={`Retirer ${p.nom}`}
+                    style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: "6px", border: "none", padding: 0, background: "transparent", color: couleur(id), cursor: "pointer" }}
+                    onMouseEnter={e => { e.currentTarget.style.background = `${voile(couleur(id), 13)}`; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
+                    <X size={10} strokeWidth={2.6} />
+                  </button>
+                )}
               </span>
             ) : null; })}
           </div>
           <button onClick={() => sel.length === MAX && onGenerer(sel)} disabled={sel.length !== MAX}
-            title={sel.length !== MAX ? "Sélectionnez deux pays" : undefined}
+            title={sel.length !== MAX ? "Choisissez le pays à comparer au Sénégal" : undefined}
             className="ds-bouton ds-bouton--primaire" style={{ height: 36, padding: "0 16px", fontSize: 13, flexShrink: 0, cursor: sel.length === MAX ? "pointer" : "not-allowed", opacity: sel.length === MAX ? 1 : 0.45, pointerEvents: "auto" }}>
             Générer la fiche
           </button>
