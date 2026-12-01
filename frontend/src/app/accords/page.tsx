@@ -40,7 +40,7 @@ const VIDE: Record<Onglet, string> = {
     Seul un « x » (ou « × ») isolé entre deux espaces est remplacé : un x dans un
     mot ne l'est pas. L'espace qui précède le tiret est insécable, pour qu'une
     ligne ne commence jamais par lui. */
-const titreDeCarte = (titre: string) => titre.replace(/\s+[x×]\s+/gi, " – ");
+const titreDeCarte = (titre: string) => titre.replace(/\s+[x×]\s+/gi, "\u00a0– ");
 
 // ── Page principale ───────────────────────────────────────────────────────────
 export default function AccordsPage() {
