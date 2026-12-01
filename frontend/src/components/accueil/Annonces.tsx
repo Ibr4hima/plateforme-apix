@@ -6,21 +6,37 @@
 // investissements annoncés (les dix plus récents). Une seule requête nourrit
 // les deux cartes ; en-têtes et lignes y ont la même hauteur, si bien que les
 // deux tableaux finissent à la même ligne.
+//
+// UN CLIC SUR UN PROJET OUVRE SA FICHE, SUR PLACE, comme les signaux vers
+// l'Afrique occidentale à côté. Chaque ligne menait à la page des projets, où
+// il fallait retrouver celui qu'on venait de lire. Elle ouvre désormais sa
+// fiche par-dessus l'accueil – la même que dans la vue Projets et la fiche
+// pays : la liste porte déjà toutes ses valeurs, rien n'est retéléchargé.
+// « Tous les projets », lui, mène toujours à la page.
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { API_BASE as API } from "@/lib/api";
 import { useDonnees } from "@/lib/donnees";
 import { fmtMillionsUSD } from "@/lib/format";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import { Skeleton } from "@/components/shared/Skeleton";
+import type { Projet } from "@/app/ide/onglet-fdi";
 
-type ProjetFdi = { id: number; periode: string; entreprise: string | null; partenaire: string | null;
-  partenaire_iso: string | null; capex_musd: number | null; capex_estime: boolean | null };
+/** La fiche d'un projet, celle de la vue Projets. Son module porte toute la
+    vue (filtres, cartes, entreprises) : il n'entre pas dans l'accueil, il est
+    chargé au premier survol d'une ligne – la fiche s'ouvre ainsi sans attente
+    au clic. */
+const chargerFiche = () => import("@/app/ide/onglet-fdi");
+const FicheProjet = lazy(() => chargerFiche().then(m => ({ default: m.FicheProjet })));
+
 type Rang = { nom: string; nb: number; capex_musd: number | null; iso?: string | null };
 type ReponseProjets = {
-  projets?: ProjetFdi[];
+  // Les projets arrivent sérialisés comme dans la vue Projets : la fiche y
+  // trouve tous ses champs.
+  projets?: Projet[];
   tops?: { partenaires?: Rang[] };
 };
 type Mesure = "nb" | "capex";
@@ -126,8 +142,10 @@ function Origines({ tous, chargement, erreur }: { tous?: Rang[]; chargement: boo
 }
 
 /** L'historique des investissements annoncés au Sénégal : les dix plus
-    récents. */
-function DerniersProjets({ projets = [], chargement, erreur }: { projets?: ProjetFdi[]; chargement: boolean; erreur: boolean }) {
+    récents. Un clic sur une ligne ouvre la fiche du projet. */
+function DerniersProjets({ projets = [], chargement, erreur }: { projets?: Projet[]; chargement: boolean; erreur: boolean }) {
+  // Le projet dont la fiche est ouverte, par-dessus l'accueil.
+  const [ouvert, setOuvert] = useState<Projet | null>(null);
   return (
     <div className="ds-carte" style={{ padding: 0, minWidth: 0 }}>
       <EnteteCarte titre="Historique des investissements annoncés" />
@@ -136,8 +154,13 @@ function DerniersProjets({ projets = [], chargement, erreur }: { projets?: Proje
           <EtatListe chargement={chargement}
             message={erreur ? "Les projets n'ont pas pu être chargés." : "Aucun projet relevé pour le moment."} />
         ) : projets.slice(0, NB).map((p, i) => (
-          <Link key={p.id} href="/ide?section=projetes" className="acc-annonces-ligne acc-projet"
-            style={{ borderTop: i ? "1px solid var(--filet)" : "none" }}>
+          <button key={p.id} type="button" className="acc-annonces-ligne acc-projet" onClick={() => setOuvert(p)}
+            onPointerEnter={chargerFiche} onFocus={chargerFiche}
+            aria-label={`Ouvrir la fiche du projet ${p.entreprise ?? ""}`.trim()}
+            // La remise à zéro du bouton D'ABORD, le filet ensuite : posé après
+            // `borderTop`, le raccourci `border` effacerait le filet.
+            style={{ border: "none", borderTop: i ? "1px solid var(--filet)" : "none", width: "100%",
+              background: "none", textAlign: "left", font: "inherit", cursor: "pointer", color: "inherit" }}>
             <span style={{ fontSize: 12, fontWeight: 600, color: "var(--gris)", fontVariantNumeric: "tabular-nums" }}>{moisEnClair(p.periode)}</span>
             <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--encre)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {p.entreprise ?? "–"}
@@ -149,9 +172,14 @@ function DerniersProjets({ projets = [], chargement, erreur }: { projets?: Proje
             <span style={{ fontSize: 13.5, fontWeight: 800, color: "var(--encre)", textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
               {p.capex_musd == null ? "–" : fmtMillionsUSD(p.capex_musd)}
             </span>
-          </Link>
+          </button>
         ))}
       </div>
+      {/* Montée dans le <body> : sous un bloc animé de l'accueil, une position
+          fixe se rapporte à ce bloc, et la fiche s'y trouvait enfermée. */}
+      {ouvert && createPortal(
+        <Suspense fallback={null}><FicheProjet p={ouvert} onClose={() => setOuvert(null)} /></Suspense>,
+        document.body)}
     </div>
   );
 }
