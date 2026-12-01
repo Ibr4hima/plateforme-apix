@@ -1116,14 +1116,13 @@ export default function OpportunitesAdminPage() {
       <style>{STYLE_GRILLE}</style>
 
       <EnteteAdmin titre="Opportunités d'investissement"
-        compteur={onglet==="projets" ? projetsCount : onglet==="potentialites" ? totalPots : avgsTotal}
         action={<BoutonPrincipal onClick={actionOnglet.onClick}>
           {actionOnglet.label}
         </BoutonPrincipal>}>
         {/* TROIS SOUS-MODULES, DONC UNE BASCULE – et non trois filtres. Chacun a
             ses données, sa modale et son action de création : la page en réunit
-            trois, elle ne les filtre pas. C'est le cas où la seconde rangée de
-            l'en-tête se justifie. */}
+            trois, elle ne les filtre pas. Chaque onglet porte son compte, comme
+            sur les pages publiques – le titre n'en porte pas. */}
         <Segments value={onglet} onChange={v=>setOnglet(v)} options={TABS.map(t=>({
           v: t.key,
           l: t.label,

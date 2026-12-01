@@ -4,11 +4,11 @@
 // Présente en permanence sur toutes les pages admin : la destination courante
 // est toujours visible, et changer de module ne demande plus d'ouvrir un menu.
 //
-// ── À MÊME LE FOND, COMME DANS E-VOTING ──────────────────────────────────────
-// Ni bandeau, ni colonne peinte : le menu s'écrit sur le fond de la page, comme
-// le titre de l'écran. Seuls les blocs et les tableaux sont blancs – ce qui se
-// lit – et la coquille, elle, se tait. En tête, le logo de l'APIX dans ses
-// couleurs ; puis les pages, par familles ; au pied, le compte.
+// ── À MÊME LE FOND, SOUS LA BARRE DU HAUT ───────────────────────────────────
+// Ni bandeau, ni colonne peinte : le menu s'écrit sur le fond de la page. Il
+// commence sous la barre blanche de la coquille (AdminChrome), qui porte le
+// logo comme sur les pages publiques ; puis les pages, par familles ; au pied,
+// le compte.
 //
 // Une rangée survolée prend un voile d'encre. La page ouverte prend le bleu
 // pâle de la charte, le mot en bleu et son icône dans un rond plein : elle se
@@ -19,12 +19,12 @@
 // comme le badge « Admin » à côté du logo, et le cadenas des pages hors
 // d'accès, que leur grisé suffit à dire (leur infobulle donne la raison).
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { AUTH_ENFORCED, nomAffiche, pageAdminAccessible, ROLE_LABELS } from "@/lib/authGate";
 import { MODULES_ADMIN, IS_DEPLOYED } from "@/components/admin/navAdmin";
+import { HAUTEUR_BARRE_ADMIN } from "@/components/admin/barreAdmin";
 
 // 288 et non 264 : en gras – la page ouverte –, « Pôles & Zones
 // d'investissement » et « Opportunités d'investissement » se tronquaient,
@@ -74,20 +74,13 @@ export default function Sidebar() {
 
   return (
     <aside aria-label="Navigation de l'administration"
-      style={{ width: LARGEUR, flexShrink: 0, height: "100vh", position: "sticky", top: 0, zIndex: 40,
+      style={{ width: LARGEUR, flexShrink: 0, height: `calc(100vh - ${HAUTEUR_BARRE_ADMIN}px)`,
+        position: "sticky", top: HAUTEUR_BARRE_ADMIN, zIndex: 40,
         display: "flex", flexDirection: "column", fontFamily: "var(--font-google-sans)" }}>
       <style>{STYLE}</style>
 
-      {/* ── En-tête : le logo de l'APIX, à la hauteur du titre de l'écran ── */}
-      <div style={{ height: 76, flexShrink: 0, display: "flex", alignItems: "center", padding: "0 12px 0 24px" }}>
-        {/* 120 × 68 : les proportions de l'image (595 × 337), comme dans les
-            barres de titre : sa place est juste avant même qu'elle n'arrive. */}
-        <Image src="/logo_apix.png" alt="APIX" width={120} height={68}
-          style={{ height: 40, width: "auto", objectFit: "contain", flexShrink: 0 }} />
-      </div>
-
       {/* ── Navigation ── */}
-      <nav style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "4px 12px 12px" }}>
+      <nav style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "20px 12px 12px" }}>
         {MODULES_ADMIN.map((item, i) => {
           if (item.type === "section") {
             return (

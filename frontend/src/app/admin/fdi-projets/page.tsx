@@ -38,7 +38,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Pencil, X } fro
 import { API_BASE } from "@/lib/api";
 import { authHeaders } from "@/lib/authHeaders";
 import { Avis, Carte, ChampRecherche, Compteur, Segments, btnPrincipal, btnSecondaire, IS, TH, TD } from "@/components/admin/UIAdmin";
-import { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
+import EnteteAdmin, { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
 import VueSignaux from "./vue-signaux";
 import VerserCapture from "./capture";
 import NomModifiable, { messageNom } from "./nom-modifiable";
@@ -830,13 +830,10 @@ export default function AdminFdiProjets() {
 
   return (
     <div style={{ padding: "32px 40px", maxWidth: 1280, margin: "0 auto", fontFamily: "var(--font-google-sans)" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--encre)", marginBottom: 18 }}>
-        fDi Markets
-      </h1>
-
-      {/* Les trois bases du fournisseur, sous leur nom d'origine : c'est celui
-          que les analystes lisent dans fDi, et le traduire ferait chercher. */}
-      <div style={{ marginBottom: 18 }}>
+      {/* Les trois bases du fournisseur, sous leur nom d'origine – c'est celui
+          que les analystes lisent dans fDi, et le traduire ferait chercher –,
+          en onglets de la barre du haut, juste après le titre. */}
+      <EnteteAdmin titre="Bases fDi Markets">
         <Segments
           options={[
             { v: "projets" as const,     l: "Project database" },
@@ -845,7 +842,7 @@ export default function AdminFdiProjets() {
           ]}
           value={base} onChange={setBase}
         />
-      </div>
+      </EnteteAdmin>
 
       {base === "signaux" ? (
         <>

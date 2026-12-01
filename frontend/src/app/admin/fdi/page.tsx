@@ -22,6 +22,7 @@ import { Check, ChevronDown, ChevronRight, Loader2, Pencil, Plus, X } from "luci
 import { API_BASE } from "@/lib/api";
 import { authHeaders } from "@/lib/authHeaders";
 import { Avis, Carte, ChampRecherche, Compteur, Segments, btnPrincipal, btnSecondaire, IS } from "@/components/admin/UIAdmin";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
 
 type Origine = "depot" | "admin";
 type SousSecteur = {
@@ -259,9 +260,8 @@ export default function AdminFdiClassification() {
 
   return (
     <div style={{ padding: "32px 40px", maxWidth: 1180, margin: "0 auto", fontFamily: "var(--font-google-sans)" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--encre)", marginBottom: 4 }}>
-        Classification fDi Markets
-      </h1>
+      {/* Le titre est dans la barre du haut, comme sur les pages publiques. */}
+      <EnteteAdmin titre="Classification fDi Markets" />
       <p style={{ fontSize: 13, color: "var(--gris)", lineHeight: 1.6, marginBottom: 18 }}>
         La nomenclature sectorielle du Financial Times, en anglais et en français.
         Elle sert à rattacher chaque projet d&apos;investissement annoncé.

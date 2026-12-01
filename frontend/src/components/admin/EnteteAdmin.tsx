@@ -2,37 +2,25 @@
 
 // En-tête de page de l'espace d'administration – le gabarit commun.
 //
-// POURQUOI IL A REMPLACÉ L'APLAT PLEINE LARGEUR. Le bandeau dégradé venait des
-// pages PUBLIQUES, où il ouvre un document : on arrive, il annonce le sujet, on
-// descend. Une page d'administration ne se lit pas, elle se TRAVAILLE – on y
-// revient vingt fois par jour, on y cherche une ligne, on la corrige. Un aplat
-// saturé sur toute la largeur y prenait le premier rang de l'attention à chaque
-// retour, pour redire un titre qu'on connaît déjà.
+// IL REMPLIT LA BARRE DU HAUT, celle des pages publiques (voir AdminChrome) :
+// son titre et son compte, ses onglets juste après, puis à droite ses outils
+// – la loupe et le « + ». C'est exactement la barre publique (BarreTitre) :
+// blanche, sur toute la largeur, le logo et un filet avant le titre, les
+// onglets à sa suite ; seules les commandes de droite changent, « accueil » et
+// « menu » y cédant la place aux outils.
 //
-// L'en-tête est donc écrit À MÊME LE FOND de la page, comme dans e-Voting : ni
-// bandeau, ni carte. Ce qui le distingue n'est pas la couleur mais la POSITION :
-// il reste collé en haut quand la liste défile, si bien que le titre, la
-// recherche et l'action principale ne quittent jamais l'écran.
+// Il est rendu dans la page et fixé sur la barre par la coquille (classe
+// `entete-page`) : servi avec la page, il est là dès le premier affichage. Il
+// ne quitte jamais l'écran quand la liste défile.
 //
-// ── LE BLEU, PAS L'ORANGE ────────────────────────────────────────────────────
-// L'orange a été essayé ici, et retiré. Il signe l'espace d'administration, et
-// la barre latérale le fait déjà – cartouche « Admin », liseré de la page
-// courante, avatar. Le répéter sur la tuile, sur la pastille de compte et sur le
-// bouton d'action en faisait la couleur DOMINANTE d'un écran de travail, alors
-// qu'il n'a qu'un rôle de repère. Le bleu est la couleur de la plateforme : il
-// porte les actions ici comme partout ailleurs, et l'orange redevient ce qu'il
-// doit être – une signature, à un seul endroit.
-//
-// TOUT TIENT SUR UNE LIGNE : le titre, son compte, la recherche, l'action. La
-// recherche y prend la hauteur et les coins du bouton qu'elle voisine. Une
-// deuxième rangée de contrôles sous le titre en faisait un premier bloc de
-// contenu, et la page commençait par un encadré avant de commencer par des
-// données.
+// LE BLEU, PAS L'ORANGE : le bleu est la couleur de la plateforme, il porte
+// les actions ici comme partout ailleurs.
 
 import React from "react";
 import { usePathname } from "next/navigation";
 import { MODULES_ADMIN } from "@/components/admin/navAdmin";
 import { IconeMaterial } from "@/components/admin/UIAdmin";
+import { TITRE_BARRE } from "@/components/admin/barreAdmin";
 
 /** Le pictogramme du module courant – CELUI DE LA BARRE LATÉRALE, pris à la
  *  même source.
@@ -62,58 +50,40 @@ export function IconeModule({ taille = 20 }: { taille?: number }) {
   );
 }
 
+/** Le compte du module, contre le titre : la pastille des onglets publics
+    (BarreTitreSegment), dans son ton actif. */
+const PASTILLE_TITRE: React.CSSProperties = {
+  fontSize: 10.5, fontWeight: 700, lineHeight: 1, padding: "2px 7px", borderRadius: 6,
+  fontVariantNumeric: "tabular-nums", background: "var(--bleu-voile)", color: "var(--bleu)", flexShrink: 0,
+};
+
 export default function EnteteAdmin({ titre, compteur, recherche, action, children }: {
   titre: string;
   /** Le nombre d'éléments du module. Affiché en pastille contre le titre. */
   compteur?: number | null;
-  /** Le champ de recherche, sur la ligne du titre. */
+  /** Le champ de recherche, à droite – replié en loupe (ChampRecherche « arrondi »). */
   recherche?: React.ReactNode;
-  /** L'action principale, à droite. Une seule : les autres vivent sur les lignes. */
+  /** L'action principale, à droite : le « + » (BoutonPrincipal). Une seule. */
   action?: React.ReactNode;
-  /** Une barre d'outils supplémentaire, sous le titre, séparée d'un filet.
-      Réservée aux modules qui ne peuvent pas s'en passer. */
+  /** Les onglets de la page, juste après le titre, comme sur les pages publiques. */
   children?: React.ReactNode;
 }) {
   return (
-    // 76 px, la hauteur de l'en-tête de la barre latérale : le titre de l'écran
-    // se lit sur la même ligne que le logo, comme dans e-Voting.
-    <header style={{ position: "sticky", top: 0, zIndex: 30, background: "var(--fond)",
-      fontFamily: "var(--font-google-sans)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap",
-        minHeight: 76, padding: children ? "14px 32px 12px" : "14px 32px" }}>
-
-        {/* LE TITRE EST SEUL SUR SA LIGNE, sans ligne de contexte sous lui. Les
-            sous-titres essayés y redisaient ce que la grille montre déjà –
-            « 7 événements », « Zones Économiques Spéciales · 2 entreprises
-            installées » – et faisaient du titre un bloc de deux étages là où une
-            page d'administration n'a qu'à se nommer. Le compte tient dans la
-            pastille, le reste se lit sur les cartes. */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "var(--encre)",
-            letterSpacing: "-0.02em", lineHeight: 1.25, whiteSpace: "nowrap" }}>{titre}</h1>
-          {compteur != null && (
-            <span style={{ display: "inline-flex", alignItems: "center", height: 22, fontSize: 11.5,
-              fontWeight: 700, color: "var(--bleu)", background: "var(--carte)",
-              border: "1px solid rgb(var(--bleu-rgb) / 0.35)", padding: "0 9px", borderRadius: 6,
-              fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{compteur}</span>
-          )}
-        </div>
-
-        {/* La recherche est poussée à droite avec l'action : ensemble elles
-            forment le groupe des OUTILS, distinct du groupe qui NOMME la page. */}
-        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10,
-          flexWrap: "wrap" }}>
+    <div className="entete-page">
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minWidth: 0, flexShrink: 0 }}>
+        <h1 style={TITRE_BARRE}>{titre}</h1>
+        {compteur != null && <span style={PASTILLE_TITRE}>{compteur}</span>}
+      </span>
+      {children}
+      {(recherche || action) && (
+        // `line-height: 0`, comme les commandes publiques (NavActions) : la
+        // rangée ne garde pas la demi-ligne de texte de ses boutons.
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8, flexShrink: 0, lineHeight: 0 }}>
           {recherche}
           {action}
         </div>
-      </div>
-
-      {children && (
-        <div style={{ padding: "0 32px 14px" }}>
-          {children}
-        </div>
       )}
-    </header>
+    </div>
   );
 }
 

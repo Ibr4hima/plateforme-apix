@@ -8,6 +8,7 @@ import { voile } from "@/lib/couleurs";
 import { fmtCompact, nf } from "@/lib/format";
 
 import { API_BASE as API } from "@/lib/api";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
 
 const SEC: any = { fontSize: 11, fontWeight: 700, color: "var(--bleu)", letterSpacing: "0.12em", textTransform: "uppercase" as const, marginBottom: 12, paddingBottom: 8, borderBottom: "1px solid var(--bordure-forte)" };
 const IS: any  = { background: "var(--carte)", border: "1px solid var(--bordure-forte)", borderRadius: 6, padding: "9px 12px", fontSize: 13, color: "var(--encre)", outline: "none", width: "100%", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
@@ -330,9 +331,9 @@ export default function AdminBdefPage() {
   (valeurs?.indicateurs || []).forEach(i => { (parCategorie[i.categorie] ||= []).push(i); });
 
   return (
-    <div style={{ padding: "32px 40px", maxWidth: 1180, margin: "0 auto", fontFamily: "var(--font-google-sans)" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--encre)", marginBottom: 4 }}>Données BDEF</h1>
-      <p style={{ fontSize: 13, color: "var(--gris-fort)", marginBottom: 32 }}>
+    <div style={{ padding: "20px 32px 80px", maxWidth: 1180, margin: "0 auto", fontFamily: "var(--font-google-sans)" }}>
+      <EnteteAdmin titre="Données BDEF" />
+      <p style={{ fontSize: 13, color: "var(--gris-fort)", margin: "0 0 24px" }}>
         Importez les fichiers Excel de la Base de Données Économiques et Financières (ANSD). Les secteurs sont reconnus automatiquement ;
         les cas incertains sont soumis à validation avant tout enregistrement.
       </p>

@@ -6,6 +6,9 @@ import { authHeaders } from "@/lib/authHeaders";
 import { voile } from "@/lib/couleurs";
 
 import { API_BASE as API } from "@/lib/api";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
+import { Segments } from "@/components/admin/UIAdmin";
+import { HAUTEUR_BARRE_ADMIN } from "@/components/admin/barreAdmin";
 
 // ─── Hook : charger activités NAEMA enrichies (code S1-B1-A1) ────────────────
 function useActivitesNAEMA() {
@@ -318,28 +321,18 @@ export default function AdminClassifications() {
   const [onglet, setOnglet] = useState<"citi" | "nace">("citi");
 
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column", fontFamily: "var(--font-google-sans)", background: "var(--champ)" }}>
+    // La hauteur de la fenêtre moins la barre du haut : les deux colonnes de
+    // l'onglet défilent chacune dans leur cadre.
+    <div style={{ height: `calc(100vh - ${HAUTEUR_BARRE_ADMIN}px)`, display: "flex", flexDirection: "column", fontFamily: "var(--font-google-sans)", background: "var(--champ)" }}>
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
 
-      {/* Header */}
-      <div style={{ padding: "20px 32px 0", background: "var(--carte)", borderBottom: "1px solid var(--bordure-forte)" }}>
-        <p style={{ fontSize: 11, fontWeight: 700, color: "var(--orange)", letterSpacing: "0.15em", textTransform: "uppercase" as const, marginBottom: 4 }}>Administration · Classifications</p>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <h1 style={{ fontWeight: 800, fontSize: "1.4rem", color: "var(--encre)" }}>Correspondances ↔ NAEMA</h1>
-        </div>
-        {/* Onglets */}
-        <div style={{ display: "flex", marginTop: 16 }}>
-          {([
-            { key: "citi", label: "CITI Rév.4 ↔ NAEMA", color: "var(--bleu)" },
-            { key: "nace", label: "NACE Rév.2.1 ↔ NAEMA", color: "var(--violet)" },
-          ] as const).map(t => (
-            <button key={t.key} onClick={() => setOnglet(t.key)}
-              style={{ padding: "12px 22px", border: "none", background: "transparent", cursor: "pointer", fontFamily: "var(--font-google-sans)", fontSize: 13, fontWeight: 700, color: onglet === t.key ? t.color : "var(--gris)", borderBottom: `3px solid ${onglet === t.key ? t.color : "transparent"}`, transition: "all 0.15s", marginBottom: -1 }}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Le titre et les onglets sont dans la barre du haut. */}
+      <EnteteAdmin titre="Tableaux de correspondance">
+        <Segments value={onglet} onChange={setOnglet} options={[
+          { v: "citi", l: "CITI Rév.4 ↔ NAEMA" },
+          { v: "nace", l: "NACE Rév.2.1 ↔ NAEMA" },
+        ] as const} />
+      </EnteteAdmin>
 
       {/* Contenu de l'onglet sélectionné */}
       <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>

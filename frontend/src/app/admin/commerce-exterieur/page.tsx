@@ -5,6 +5,7 @@ import { AlertTriangle, ChevronDown, ChevronRight, FileText, Loader2, ShieldChec
 import { authHeaders } from "@/lib/authHeaders";
 
 import { API_BASE as API } from "@/lib/api";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
 
 const SEC: any = { fontSize: 11, fontWeight: 700, color: "var(--bleu)", letterSpacing: "0.12em", textTransform: "uppercase" as const, marginBottom: 12, paddingBottom: 8, borderBottom: "1px solid var(--bordure-forte)" };
 
@@ -98,7 +99,8 @@ export default function AdminCommerceExterieurPage() {
 
   return (
     <div style={{ padding: "32px 40px", maxWidth: 1180, margin: "0 auto", fontFamily: "var(--font-google-sans)" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--encre)", marginBottom: 4 }}>Commerce extérieur</h1>
+      {/* Le titre est dans la barre du haut, comme sur les pages publiques. */}
+      <EnteteAdmin titre="Commerce extérieur" />
       <p style={{ fontSize: 13, color: "var(--gris-fort)", marginBottom: 32 }}>
         Importez le Bulletin Mensuel des Statistiques du Commerce Extérieur (ANSD). Les flux mensuels bruts sont
         extraits du PDF ; les cumuls, variations et parts sont recalculés à la volée selon les règles ANSD.

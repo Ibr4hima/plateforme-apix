@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle, Globe2, Link2, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
 import { confirmer } from "@/components/shared/Confirmation";
-import BarreTitre from "@/components/shared/BarreTitre";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
 import { SkeletonRows } from "@/components/shared/Skeleton";
 import {
   Avis, Carte, Case, ChampRecherche, Compteur, FileZone, Ligne, LigneVide, Segments, Tableau,
@@ -253,8 +253,8 @@ export default function AdminIdePage() {
     <div style={{ fontFamily: "var(--font-google-sans)" }}>
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
 
-      {/* ── Barre de titre (espace d'administration), posée sur le fond ── */}
-      <BarreTitre titre="Données IDE" compact ton="orange" pleineLargeur />
+      {/* Le titre est dans la barre du haut, comme sur les pages publiques. */}
+      <EnteteAdmin titre="Données IDE" />
 
       <div style={{ padding: "28px 40px 80px", maxWidth: 1400, display: "flex", flexDirection: "column", gap: 18 }}>
 

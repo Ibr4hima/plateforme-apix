@@ -4,11 +4,13 @@
 // suppression). Alimente la page publique /lexique via l'API GET /lexique.
 
 import { useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
 import { type Terme } from "@/lib/lexique";
 
 import { API_BASE as API } from "@/lib/api";
+import EnteteAdmin, { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
+import { ChampRecherche } from "@/components/admin/UIAdmin";
 const BLEU = "var(--bleu)", ENCRE = "var(--encre)";
 
 const IS: React.CSSProperties = { width: "100%", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--bordure-forte)", background: "var(--carte)", fontSize: 13.5, color: ENCRE, outline: "none", boxSizing: "border-box", fontFamily: "var(--font-google-sans)" };
@@ -125,25 +127,11 @@ export default function AdminLexiquePage() {
 
   return (
     <div style={{ padding: "32px 40px 80px", maxWidth: 1100, margin: "0 auto", fontFamily: "var(--font-google-sans)" }}>
-      {/* En-tête */}
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
-        <div>
-          <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--gris)", margin: "0 0 6px" }}>Référentiels</p>
-          <h1 style={{ margin: 0, fontSize: "1.7rem", fontWeight: 800, color: ENCRE }}>Lexique de l&apos;investissement</h1>
-          <p style={{ fontSize: 13, color: "var(--gris-fort)", margin: "6px 0 0" }}>{termes.length} terme{termes.length > 1 ? "s" : ""} · alimente la page publique <b>/lexique</b></p>
-        </div>
-        <button onClick={() => { setEdit(null); setModal(true); }} className="ds-bouton ds-bouton--primaire">
-          <Plus size={16} /> Nouveau terme
-        </button>
-      </div>
-
-      {/* Recherche */}
-      <div style={{ marginBottom: 16 }}>
-        <div style={{ position: "relative", width: "min(340px, 100%)" }}>
-          <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--gris)" }} />
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un terme…" style={{ ...IS, paddingLeft: 34 }} />
-        </div>
-      </div>
+      {/* Le titre, le compte, la loupe et le « + » sont dans la barre du haut,
+          comme sur les autres modules. */}
+      <EnteteAdmin titre="Lexique" compteur={termes.length}
+        recherche={<ChampRecherche value={q} onChange={setQ} arrondi placeholder="Rechercher un terme…" style={{ width: 238 }} />}
+        action={<BoutonPrincipal onClick={() => { setEdit(null); setModal(true); }}>Nouveau terme</BoutonPrincipal>} />
 
       {/* Tableau */}
       <div className="ds-carte" style={{ overflow: "hidden", border: "1px solid rgb(var(--encre-rgb) / 0.10)" }}>

@@ -7,6 +7,7 @@ import { confirmer } from "@/components/shared/Confirmation";
 import { voile } from "@/lib/couleurs";
 
 import { API_BASE } from "@/lib/api";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
 
 export default function AdminNaema() {
   const [secteurs,       setSecteurs]       = useState<any[]>([]);
@@ -125,20 +126,13 @@ export default function AdminNaema() {
   );
 
   return (
-    <div style={{ padding: "36px 40px 80px" }}>
+    <div style={{ padding: "20px 32px 80px" }}>
 
-      {/* Header */}
-      <div style={{ marginBottom: 32 }}>
-        <p style={{ fontSize: 11, fontWeight: 700, color: "var(--orange)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 4 }}>
-          Administration
-        </p>
-        <h1 style={{ fontFamily: "var(--font-google-sans)", fontWeight: 800, fontSize: "1.75rem", color: "var(--encre)" }}>
-          Classification NAEMA
-        </h1>
-        <p style={{ color: "var(--gris)", fontSize: 13, marginTop: 4 }}>
-          {secteurs.length} secteurs · {branches.length} branches · {activites.length} activités
-        </p>
-      </div>
+      {/* Le titre est dans la barre du haut ; ici, le compte. */}
+      <EnteteAdmin titre="Classification NAEMA" />
+      <p style={{ color: "var(--gris)", fontSize: 13, margin: "0 0 20px" }}>
+        {secteurs.length} secteurs · {branches.length} branches · {activites.length} activités
+      </p>
 
       {/* Secteurs */}
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
