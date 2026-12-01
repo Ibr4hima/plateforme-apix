@@ -178,7 +178,8 @@ def test_composer_fdi_les_plus_recents():
     # Les montants en millions de dollars, sans unité : l'intitulé la porte
     assert [l["montant"] for l in projets["lignes"]] == ["–", "5", "206"]
     assert projets["compte"] == "3 projets"
-    assert signaux["lignes"][0]["destination"] == "Afrique (+1)"
+    # Toutes les destinations visées, dans leur ordre – plus de « Afrique (+1) »
+    assert signaux["lignes"][0]["destinations"] == ["Afrique", "Nigeria"]
     assert projets["origine"] == 1   # la France est le second pays du duo, en orange
 
 
