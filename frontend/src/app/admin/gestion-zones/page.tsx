@@ -60,6 +60,9 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
   const [depId,         setDepId]         = useState<number | null>(null);
   const [poles,         setPoles]         = useState<any[]>([]);
   const [poleRegionIds, setPoleRegionIds] = useState<number[]>([]);   // ← NOUVEAU
+  // Le type de la zone : celui de la zone modifiée, ou à choisir pour une
+  // nouvelle – la page montre toutes les zones, aucun type n'y est retenu.
+  const [type,          setType]          = useState(typeZone);
 
   // Charger les pôles une fois
   useEffect(() => {
@@ -70,6 +73,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
   useEffect(() => {
     if (!open) return;
     setSaveOk(false); setError(""); setPdfQueue([]);
+    setType(editZone ? editZone.type_zone : typeZone);
     if (editZone) {
       setForm({
         nom_zone:          editZone.nom_zone          || "",
@@ -132,6 +136,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
   };
 
   const handleSave = async () => {
+    if (!editZone && !type) { setError("Le type de zone est obligatoire"); return; }
     if (!form.nom_zone.trim()) { setError("La dénomination est obligatoire"); return; }
     setSaving(true); setError("");
     try {
@@ -164,7 +169,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
       } else {
         const fd = new FormData();
         fd.append("nom_zone",        form.nom_zone);
-        fd.append("type_zone",       typeZone);
+        fd.append("type_zone",       type);
         fd.append("pole_id",         form.pole_id        ? String(form.pole_id)        : "0");
         fd.append("description",     form.description    ?? "");
         fd.append("date_creation",   form.date_creation  ?? "");
@@ -202,13 +207,13 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
     setFichiers(prev => prev.filter((f: any) => f.id !== fichId));
   };
 
-  const t = TYPE_ZONES.find(tz => tz.key === typeZone)!;
+  const t = TYPE_ZONES.find(tz => tz.key === type);
   const localisationBloquee = !form.pole_id;
 
   return (
     <FModal open={open} onClose={onClose} maxWidth={680}
-      title={editZone ? "Modifier la zone" : `Nouvelle zone ${typeZone}`}
-      subtitle={t.label}
+      title={editZone ? "Modifier la zone" : "Nouvelle zone"}
+      subtitle={t?.label}
       footer={<>
         <FButtonGhost onClick={onClose}>Annuler</FButtonGhost>
         <FButton onClick={handleSave} disabled={saving || saveOk} loading={saving} success={saveOk}>
@@ -218,10 +223,19 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
 
       {/* Identification */}
       <FSection title="Identification">
+        {!editZone && (
+          <div style={{ marginBottom: 14 }}>
+            <FLabel>Type de zone *</FLabel>
+            <FSelect value={type} onChange={e => setType(e.target.value)}>
+              <option value="">– Sélectionner un type –</option>
+              {TYPE_ZONES.map(x => <option key={x.key} value={x.key}>{x.code} – {x.label}</option>)}
+            </FSelect>
+          </div>
+        )}
         <FGrid cols="1fr 1fr">
           <div>
             <FLabel>Dénomination *</FLabel>
-            <FInput value={form.nom_zone} onChange={e => update("nom_zone", e.target.value)} placeholder={`Ex : ${typeZone} de Diamniadio`} />
+            <FInput value={form.nom_zone} onChange={e => update("nom_zone", e.target.value)} placeholder={`Ex : ${type || "ZES"} de Diamniadio`} />
           </div>
           <div>
             <FLabel>Pôle territorial *</FLabel>
@@ -906,25 +920,13 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
 // ═══════════════════════════════════════════════════════════════════════════
 // LA PAGE – dessin seulement. Mêmes appels, mêmes modales, mêmes actions.
 //
-// CE QUI DISPARAÎT, ET POURQUOI C'EST LE PLUS GROS GAIN DE CETTE PAGE :
-//
-//   * LES TROIS GRANDES CARTES DE TYPE. Chacune portait un bandeau dégradé, un
-//     point qui pulse, un titre, deux encadrés de compteurs et une rangée
-//     d'action – soit une hauteur d'écran entière AVANT la première zone. Or
-//     elles ne servaient qu'à DEUX choses : choisir un type et en créer une.
-//     Choisir un type, c'est une bascule ; créer, c'est le bouton d'action de
-//     la page. Ni l'un ni l'autre ne demande une carte.
-//
-//   * L'ÉTAT « RIEN DE SÉLECTIONNÉ ». Tant qu'on n'avait pas cliqué un type, la
-//     page ne montrait aucune zone : on arrivait sur un écran de trois cartes
-//     décoratives. Un type est désormais toujours retenu – celui qui porte des
-//     zones, à défaut le premier – et la grille est là dès l'arrivée.
-//
-//   * LE BANDEAU DU TYPE SÉLECTIONNÉ, qui répétait sous les cartes ce que la
-//     carte cliquée venait de dire, avec son pastillage et son compte.
-//
-// Les compteurs qu'ils portaient ne sont pas perdus : le nombre de zones est
-// dans la bascule, celui des entreprises dans la ligne de contexte du titre.
+// TOUTES LES ZONES, GROUPÉES PAR TYPE. Il y eut trois grandes cartes de type,
+// puis une bascule ZES / ZAI / ZFI dans la barre : l'une et l'autre faisaient
+// choisir un type avant de montrer ses zones, et la bascule ajoutait à la
+// barre un second groupe d'onglets. Les zones se lisent désormais d'un seul
+// tenant, famille après famille, sous l'en-tête de groupe de la page publique
+// (pastille, titre, compte) ; la recherche porte sur toutes ; le type d'une
+// nouvelle zone se choisit dans son formulaire.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export default function GestionZonesPage() {
@@ -934,7 +936,6 @@ export default function GestionZonesPage() {
   const [branches,     setBranches]     = useState<any[]>([]);
   const [activites,    setActivites]    = useState<any[]>([]);
   const [onglet,       setOnglet]       = useState<"zones"|"poles">("zones");
-  const [typeChoisi,   setTypeChoisi]   = useState<string | null>(null);
   const [loading,      setLoading]      = useState(true);
   const [erreur,       setErreur]       = useState(false);
   const [vueId,        setVueId]        = useState<string | null>(null);
@@ -999,7 +1000,7 @@ export default function GestionZonesPage() {
     ]).then(([s, b, a]) => { setSecteurs(s || []); setBranches(b || []); setActivites(a || []); }).catch(() => {});
   }, []);
 
-  const openAjouterZone = (type: string) => { setZoneModalType(type); setEditZone(null); setZoneModal(true); };
+  const openAjouterZone = () => { setZoneModalType(""); setEditZone(null); setZoneModal(true); };
   // Le formulaire se remplit avec la fiche complète (description, activités,
   // documents…), relue au moment de modifier : la carte n'en porte qu'une part
   const openEditZone    = async (z: any) => {
@@ -1026,58 +1027,36 @@ export default function GestionZonesPage() {
     finally { setDeletingEnt(null); }
   };
 
-  const parType = useMemo(() => Object.fromEntries(
-    TYPE_ZONES.map(t => [t.key, zones.filter(z => z.type_zone === t.key)])
-  ) as Record<string, any[]>, [zones]);
-
-  // UN TYPE EST TOUJOURS RETENU – celui qui porte des zones, à défaut le
-  // premier. C'est ce qui supprime l'écran d'accueil vide : on arrive sur des
-  // données, pas sur un choix à faire.
-  const typeActif = typeChoisi
-    ?? TYPE_ZONES.find(t => (parType[t.key] || []).length > 0)?.key
-    ?? TYPE_ZONES[0].key;
-  const t = TYPE_ZONES.find(x => x.key === typeActif)!;
-  const zonesDuType = parType[typeActif] || [];
-
+  // La recherche porte sur toutes les zones ; elles se lisent ensuite par
+  // type, dans l'ordre des familles (ZES, ZAI, ZFI), sans groupe vide.
   const liste = useMemo(() => {
     const texte = q.trim().toLowerCase();
-    if (!texte) return zonesDuType;
-    return zonesDuType.filter(z => [z.nom_zone, z.pole_nom, z.region_nom, z.departement_nom]
+    if (!texte) return zones;
+    return zones.filter(z => [z.nom_zone, z.pole_nom, z.region_nom, z.departement_nom]
       .filter(Boolean).some((v: string) => v.toLowerCase().includes(texte)));
-  }, [zonesDuType, q]);
+  }, [zones, q]);
+  const groupes = useMemo(() => TYPE_ZONES
+    .map(t => ({ t, zones: liste.filter(z => z.type_zone === t.key) }))
+    .filter(g => g.zones.length > 0), [liste]);
 
   return (
     <div style={{ fontFamily: "var(--font-google-sans)" }}>
       <style>{STYLE_GRILLE}</style>
 
       <EnteteAdmin titre="Pôles & Zones d'investissement"
-        recherche={onglet === "zones" && !loading && !erreur && zonesDuType.length > 0 ? (
+        recherche={onglet === "zones" && !loading && !erreur && zones.length > 0 ? (
           <ChampRecherche value={q} onChange={setQ} arrondi
             placeholder="Rechercher…" style={{ width: 238 }} />
         ) : null}
         action={onglet === "zones" ? (
-          // LE BOUTON NOMME LE TYPE RETENU. « Ajouter une zone » aurait obligé à
-          // choisir le type dans la modale ; la bascule l'a déjà choisi.
-          <BoutonPrincipal onClick={() => openAjouterZone(typeActif)}>
-            {`Ajouter une ${t.code}`}
-          </BoutonPrincipal>
+          // Le type de la zone se choisit dans le formulaire.
+          <BoutonPrincipal onClick={openAjouterZone}>Ajouter une zone</BoutonPrincipal>
         ) : null}>
-
-        {/* DEUX BASCULES À LA SUITE DU TITRE, ET C'EST ICI LÉGITIME : ce ne
-            sont pas des filtres qui doublent la grille, c'est la NAVIGATION de
-            la page. D'abord quel sous-module on lit, puis quel type de zone.
-            Sans elles, on ne voit rien. Sur une seule ligne : la barre n'a
-            qu'une rangée. */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
-          <Segments value={onglet} onChange={v => setOnglet(v)} options={[
-            { v: "zones", l: "Zones d'investissement", n: zones.length },
-            { v: "poles", l: "Pôles territoires",      n: polesCount },
-          ] as const} />
-          {onglet === "zones" && (
-            <Segments value={typeActif} onChange={setTypeChoisi} options={
-              TYPE_ZONES.map(x => ({ v: x.key, l: x.code, n: (parType[x.key] || []).length }))} />
-          )}
-        </div>
+        {/* LA NAVIGATION DE LA PAGE, entre ses deux sous-modules. */}
+        <Segments value={onglet} onChange={v => setOnglet(v)} options={[
+          { v: "zones", l: "Zones d'investissement", n: zones.length },
+          { v: "poles", l: "Pôles territoires",      n: polesCount },
+        ] as const} />
       </EnteteAdmin>
 
       <div style={{ padding: "20px 32px 80px" }}>
@@ -1085,56 +1064,72 @@ export default function GestionZonesPage() {
           <SkeletonCards n={6} cols={3} height={172} />
         ) : erreur ? (
           <ErreurChargement onRetry={() => charger()} />
-        ) : onglet === "poles" ? <OngletPoles /> : zonesDuType.length === 0 ? (
-          <EtatVide icone={<IconeModule taille={26} />} titre={`Aucune zone ${t.code}`}
-            texte={t.label + " – aucune zone de ce type n'est enregistrée."}
-            action={<BoutonPrincipal onClick={() => openAjouterZone(typeActif)}>
-              {`Ajouter une ${t.code}`}
-            </BoutonPrincipal>} />
-        ) : liste.length === 0 ? (
+        ) : onglet === "poles" ? <OngletPoles /> : zones.length === 0 ? (
+          <EtatVide icone={<IconeModule taille={26} />} titre="Aucune zone"
+            texte="Aucune zone d'investissement n'est enregistrée."
+            action={<BoutonPrincipal onClick={openAjouterZone}>Ajouter une zone</BoutonPrincipal>} />
+        ) : groupes.length === 0 ? (
           <EtatVide icone={<Search size={26} />} titre="Aucune zone trouvée"
-            texte={`Aucune zone ${t.code} ne correspond à « ${q.trim()} ».`}
+            texte={`Aucune zone ne correspond à « ${q.trim()} ».`}
             action={
               <button onClick={() => setQ("")} className="ds-bouton ds-bouton--secondaire">
                 <X size={13} /> Effacer la recherche
               </button>
             } />
         ) : (
-          <div className="charge-in adm-grille">
-            {liste.map(z => {
-              // Toutes ses entreprises : installées et éligibles (les deux seuls statuts)
-              const n = (z.nb_installees || 0) + (z.nb_eligibles || 0);
-              const lieu = [z.departement_nom, z.region_nom].filter(Boolean).join(", ");
-              return (
-                <CarteAdmin key={z.id} onVoir={() => setVueId(z.id)}
-                  aria={`Ouvrir la fiche : ${z.nom_zone}`} titre={z.nom_zone}
-                  contexte={z.superficie
-                    ? <TexteContexte>{Number(z.superficie).toLocaleString("fr-FR")} ha</TexteContexte>
-                    : null}
-                  // Le pôle tient le coin droit, comme sur la grille des
-                  // entreprises : c'est le même rattachement territorial, il se
-                  // lit donc au même endroit et dans la même couleur.
-                  badge={z.pole_nom ? (
-                    <span title={z.pole_nom}
-                      style={{ ...badgePole(z.pole_nom), whiteSpace: "nowrap", overflow: "hidden",
-                        textOverflow: "ellipsis", flexShrink: 1, minWidth: 0 }}>{z.pole_nom}</span>
-                  ) : null}
-                  donnees={[
-                    <Donnee key="l" label="Localisation" valeur={lieu || null} />,
-                    <Donnee key="e" label={n > 1 ? "Entreprises" : "Entreprise"} valeur={String(n)} />,
-                  ]}
-                  actions={<>
-                    <ActionCarte onClick={() => openEditZone(z)} titre="Modifier"
-                      teinte="var(--bleu)" icone={<Pencil size={13} />}>Modifier</ActionCarte>
-                    <ActionCarte onClick={() => { setEntModalZone(z); setEntModal(true); }}
-                      titre="Rattacher une entreprise à cette zone"
-                      teinte="var(--vert)" icone={<Plus size={13} />}>Entreprise</ActionCarte>
-                    <span style={{ marginLeft: "auto" }} />
-                    <ActionCarte onClick={() => handleDeleteZone(z.id)} enCours={deleting === z.id}
-                      titre="Supprimer" teinte="var(--danger)" icone={<Trash2 size={13} />} />
-                  </>} />
-              );
-            })}
+          <div className="charge-in">
+            {groupes.map((g, i) => (
+              <section key={g.t.key} aria-label={g.t.label}>
+                {/* L'en-tête de groupe de la page publique : pastille, titre, compte. */}
+                <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap",
+                  margin: i === 0 ? "0 0 16px" : "36px 0 16px" }}>
+                  <span aria-hidden style={{ width: 9, height: 9, borderRadius: 6, background: g.t.color, flexShrink: 0 }} />
+                  <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.15, margin: 0 }}>
+                    {g.t.label}
+                  </h2>
+                  <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap",
+                    fontVariantNumeric: "tabular-nums", color: "var(--ardoise)" }}>
+                    {g.zones.length.toLocaleString("fr-FR")} zone{g.zones.length > 1 ? "s" : ""}
+                  </span>
+                </div>
+                <div className="adm-grille">
+                  {g.zones.map(z => {
+                    // Toutes ses entreprises : installées et éligibles (les deux seuls statuts)
+                    const n = (z.nb_installees || 0) + (z.nb_eligibles || 0);
+                    const lieu = [z.departement_nom, z.region_nom].filter(Boolean).join(", ");
+                    return (
+                      <CarteAdmin key={z.id} onVoir={() => setVueId(z.id)}
+                        aria={`Ouvrir la fiche : ${z.nom_zone}`} titre={z.nom_zone}
+                        contexte={z.superficie
+                          ? <TexteContexte>{Number(z.superficie).toLocaleString("fr-FR")} ha</TexteContexte>
+                          : null}
+                        // Le pôle tient le coin droit, comme sur la grille des
+                        // entreprises : c'est le même rattachement territorial, il se
+                        // lit donc au même endroit et dans la même couleur.
+                        badge={z.pole_nom ? (
+                          <span title={z.pole_nom}
+                            style={{ ...badgePole(z.pole_nom), whiteSpace: "nowrap", overflow: "hidden",
+                              textOverflow: "ellipsis", flexShrink: 1, minWidth: 0 }}>{z.pole_nom}</span>
+                        ) : null}
+                        donnees={[
+                          <Donnee key="l" label="Localisation" valeur={lieu || null} />,
+                          <Donnee key="e" label={n > 1 ? "Entreprises" : "Entreprise"} valeur={String(n)} />,
+                        ]}
+                        actions={<>
+                          <ActionCarte onClick={() => openEditZone(z)} titre="Modifier"
+                            teinte="var(--bleu)" icone={<Pencil size={13} />}>Modifier</ActionCarte>
+                          <ActionCarte onClick={() => { setEntModalZone(z); setEntModal(true); }}
+                            titre="Rattacher une entreprise à cette zone"
+                            teinte="var(--vert)" icone={<Plus size={13} />}>Entreprise</ActionCarte>
+                          <span style={{ marginLeft: "auto" }} />
+                          <ActionCarte onClick={() => handleDeleteZone(z.id)} enCours={deleting === z.id}
+                            titre="Supprimer" teinte="var(--danger)" icone={<Trash2 size={13} />} />
+                        </>} />
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </div>
