@@ -458,13 +458,17 @@
             text(size: 8.2pt, weight: 500, fill: encre, l.emplois),
             text(size: 7.6pt, fill: ardoise, l.periode)))
   } else {
+    // TOUTES LES DESTINATIONS VISÉES, d'où la colonne la plus large : une
+    // liste de cinq ou six pays s'y lit sur deux lignes. Chaque destination
+    // est d'un seul tenant (box) : la ligne se coupe entre deux pays, jamais
+    // dans « Afrique du Sud » ou « Côte d'Ivoire ».
     tableau((
-        ("N°", 14pt, right), ("Entreprise", 1.5fr, left), ("Destination visée", 1.15fr, left),
+        ("N°", 14pt, right), ("Entreprise", 1fr, left), ("Destination visée", 1.65fr, left),
         ("Investissement (M $)", 86pt, right), ("Fonds levés (M $)", 74pt, right), ("Annonce", 58pt, right)),
       P.lignes,
       l => (rang(l.rang),
             text(weight: 600, size: 7.9pt, fill: encre, l.entreprise),
-            text(size: 7.6pt, l.destination),
+            text(size: 7.6pt, if l.destinations.len() == 0 [–] else { l.destinations.map(box).join[, ] }),
             text(size: 8.2pt, weight: 500, fill: encre, l.investissement),
             text(size: 8.2pt, weight: 500, fill: encre, l.fonds),
             text(size: 7.6pt, fill: ardoise, l.periode)))

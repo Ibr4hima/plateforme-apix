@@ -359,12 +359,14 @@ def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -
     pas ; les numéros suivent ceux des parties qui précèdent."""
     projets, signaux = fdi.get("projets") or [], fdi.get("signaux") or []
 
-    def destination(s):
-        d = s.get("destinations") or []
-        if not d:
-            return "–"
-        premiere = d[0].get("libelle") or "–"
-        return premiere if len(d) == 1 else f"{premiere} (+{len(d) - 1})"
+    # TOUTES LES DESTINATIONS VISÉES, et non la première suivie d'un compte –
+    # « Afrique (+4) » taisait les quatre autres, que le lecteur d'un document
+    # imprimé n'a aucun moyen d'aller voir. Elles viennent dans l'ordre de la
+    # lecture publique (destinations_publiques) : le Sénégal d'abord quand il
+    # est visé. Le gabarit les sépare d'une virgule et ne coupe jamais une
+    # destination en fin de ligne.
+    def destinations(s):
+        return [d["libelle"] for d in (s.get("destinations") or []) if d.get("libelle")]
 
     parties = []
     # `origine` : la place du partenaire dans le duo, qui donne sa teinte.
@@ -385,7 +387,7 @@ def _fdi(fdi: dict, partenaire: str, senegal: str, origine: int, premier: int) -
                         "portee": ", Afrique de l'Ouest ou Afrique",
                         "compte": _compte(len(vus), len(signaux), "signal", "signaux"),
                         "lignes": [{"rang": i + 1, "entreprise": s.get("entreprise") or "–",
-                                    "destination": destination(s),
+                                    "destinations": destinations(s),
                                     "investissement": _millions_fdi(s.get("capex_musd")),
                                     "fonds": _millions_fdi(s.get("funding_musd")),
                                     "periode": f.periode(s.get("periode"))}
