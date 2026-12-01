@@ -116,7 +116,8 @@ def _statut_accord(ac: dict, jour: date) -> str | None:
     return None
 
 
-LIBELLES_STATUT = {"en_vigueur": "En vigueur", "signe": "Signé", "expire": "Expiré"}
+# Les mêmes mots que la fiche d'un accord sur la plateforme (AccordVueModal).
+LIBELLES_STATUT = {"en_vigueur": "En vigueur", "signe": "Signé non en vigueur", "expire": "Expiré"}
 
 
 def _accords(accords: list[dict], duo: str, jour: date) -> list[dict]:

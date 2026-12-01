@@ -133,6 +133,7 @@ def test_composer_senegal_x_partenaire():
     assert balance["a"] == {"nombre": "−1,41", "unite": f"Md{INS}$"} and balance["annee"] == "2023"
     # Les accords, avec leur statut du jour
     assert d["accords"][0]["statut"] == "en_vigueur"
+    assert d["accords"][0]["statut_libelle"] == "En vigueur"   # les mots de la fiche accord du site
     assert d["accords"][0]["titre"] == "Traité bilatéral d'investissement · Sénégal – France"
 
 
