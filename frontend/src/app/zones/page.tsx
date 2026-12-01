@@ -34,7 +34,7 @@ type ZoneCarte = {
 };
 
 /** Une famille de zones – ZES, ZAI, ZFI – et ce qu'elle compte. */
-type Famille = { type: string; meta: ZoneTypeMeta; zones: ZoneCarte[]; entreprises: number; superficie: number };
+type Famille = { type: string; meta: ZoneTypeMeta; zones: ZoneCarte[]; entreprises: number };
 
 // ── LA PAGE DES ZONES, REFAITE ────────────────────────────────────────────────
 // Elle s'ouvrait sur trois cartes chargées – bandeau de couleur à pastille,
@@ -44,13 +44,20 @@ type Famille = { type: string; meta: ZoneTypeMeta; zones: ZoneCarte[]; entrepris
 //
 // LES FAMILLES SONT DES ONGLETS. L'une est toujours ouverte – la première au
 // départ, celle de l'adresse ensuite (« ?famille=ZAI ») : on arrive sur des
-// zones, pas sur un menu. Chaque tuile dit ce que la famille pèse, en trois
-// chiffres de même dessin : zones, entreprises, hectares. Un trait de sa
-// couleur la coiffe, plein quand elle est ouverte.
+// zones, pas sur un menu. Chaque tuile dit ce que la famille pèse, en deux
+// chiffres de même dessin : zones et entreprises. Les hectares, qu'elle
+// additionnait, sont retirés à la demande : la superficie se lit zone par
+// zone, sur les cartes. La tuile ouverte prend sa couleur – fond voilé,
+// bordure teintée – ; le liseré qui coiffait chaque tuile est retiré, à la
+// demande aussi.
 //
 // LES ZONES SE LISENT DU GÉNÉRAL AU PARTICULIER : le pôle, en petites
 // capitales dans sa couleur ; le nom ; le lieu ; puis, au pied, les deux
-// chiffres d'une zone – sa superficie, ses entreprises.
+// chiffres d'une zone – sa superficie, ses entreprises. Ce pied est celui des
+// autres cartes de la plateforme (accords, signaux) : un filet fin dans la
+// marge de la carte, deux colonnes séparées d'un trait clair. Il courait
+// d'un bord à l'autre, coupé d'un filet sur toute sa hauteur : des lignes
+// plus lourdes que partout ailleurs.
 
 /** Un chiffre et son intitulé, en petites capitales dessous. */
 function Chiffre({ valeur, libelle, vide }: { valeur: string; libelle: string; vide?: boolean }) {
@@ -70,7 +77,7 @@ function TuileFamille({ f, ouverte, onOuvrir }: { f: Famille; ouverte: boolean; 
   const n = f.zones.length;
   return (
     <div {...carteCliquable(onOuvrir)} role="tab" aria-selected={ouverte}
-      style={{ position: "relative", minWidth: 0, overflow: "hidden", borderRadius: 6,
+      style={{ minWidth: 0, borderRadius: 6,
         padding: "22px 22px 20px", cursor: ouverte ? "default" : "pointer",
         background: ouverte ? voile(c, 4) : "var(--carte)",
         border: `1px solid ${ouverte ? voile(c, 42) : "var(--filet-carte)"}`,
@@ -81,16 +88,12 @@ function TuileFamille({ f, ouverte, onOuvrir }: { f: Famille; ouverte: boolean; 
       onMouseLeave={e => {
         e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none";
         e.currentTarget.style.borderColor = ouverte ? voile(c, 42) : "var(--filet-carte)"; }}>
-      {/* Le trait de la famille : plein quand elle est ouverte, voilé sinon. */}
-      <span aria-hidden style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3,
-        background: ouverte ? c : voile(c, 28), transition: "background 0.18s" }} />
       <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", color: c, margin: 0 }}>{f.type}</p>
       <p style={{ fontSize: 15.5, fontWeight: 700, lineHeight: 1.3, color: "var(--encre)", margin: "7px 0 20px",
         letterSpacing: "-0.005em" }}>{f.meta.label}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, auto))", justifyContent: "start", columnGap: 30 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, auto))", justifyContent: "start", columnGap: 34 }}>
         <Chiffre valeur={nombre(n)} libelle={n > 1 ? "Zones" : "Zone"} />
         <Chiffre valeur={nombre(f.entreprises)} libelle={f.entreprises > 1 ? "Entreprises" : "Entreprise"} vide={!f.entreprises} />
-        <Chiffre valeur={f.superficie ? nombre(Math.round(f.superficie)) : "–"} libelle="Hectares" vide={!f.superficie} />
       </div>
     </div>
   );
@@ -103,13 +106,14 @@ const couleurPole = (nom: string) => {
   return c === "var(--bordure-forte)" ? "var(--gris)" : c;
 };
 
-/** Une case du pied de carte : l'intitulé, puis la valeur. */
-function Case({ libelle, valeur, vide, separee }: { libelle: string; valeur: string; vide?: boolean; separee?: boolean }) {
+/** Une case du pied de carte, au dessin des cartes d'accords : l'intitulé,
+    puis la valeur. */
+function Case({ libelle, valeur, vide }: { libelle: string; valeur: string; vide?: boolean }) {
   return (
-    <div style={{ padding: "12px 20px 13px", minWidth: 0, borderLeft: separee ? "1px solid var(--bordure)" : undefined }}>
+    <div style={{ flex: 1, minWidth: 0 }}>
       <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase" as const,
-        color: "var(--gris)", margin: 0 }}>{libelle}</p>
-      <p style={{ fontSize: 13.5, fontWeight: 700, color: vide ? "var(--gris)" : "var(--encre)", margin: "4px 0 0",
+        color: "var(--gris)", margin: "0 0 4px" }}>{libelle}</p>
+      <p style={{ fontSize: 12.5, fontWeight: 700, color: vide ? "var(--gris)" : "var(--encre)", margin: 0,
         fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" as const }}>{valeur}</p>
     </div>
   );
@@ -123,16 +127,16 @@ function CarteZone({ zone, onOuvrir, onSurvol }: { zone: ZoneCarte; onOuvrir: ()
   const superficie = Number(zone.superficie) || 0;
   return (
     <div {...carteCliquable(onOuvrir, `Fiche de la zone ${zone.nom_zone}`)}
-      style={{ display: "flex", flexDirection: "column" as const, minWidth: 0, background: "var(--carte)",
-        border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-1)", cursor: "pointer",
-        transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s" }}
+      style={{ display: "flex", flexDirection: "column" as const, gap: 13, minWidth: 0, padding: "18px 20px 16px",
+        background: "var(--carte)", border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-1)",
+        cursor: "pointer", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s" }}
       onMouseEnter={e => { onSurvol();
         e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)";
         e.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }}
       onMouseLeave={e => {
         e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none";
         e.currentTarget.style.borderColor = "var(--filet-carte)"; }}>
-      <div style={{ padding: "18px 20px 16px", flex: 1, minWidth: 0 }}>
+      <div style={{ minWidth: 0 }}>
         {/* Le pôle : la porte d'entrée territoriale de la zone, dans la
             couleur qu'il a sur la carte des pôles. */}
         <p style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.13em", textTransform: "uppercase" as const,
@@ -146,9 +150,10 @@ function CarteZone({ zone, onOuvrir, onSurvol }: { zone: ZoneCarte; onOuvrir: ()
           {lieu || "Localisation non renseignée"}
         </p>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: "1px solid var(--bordure)" }}>
+      <div style={{ display: "flex", alignItems: "center", borderTop: "1px solid var(--bordure)", paddingTop: 13, marginTop: "auto" }}>
         <Case libelle="Superficie" valeur={superficie ? `${nombre(superficie)}\u00a0ha` : "–"} vide={!superficie} />
-        <Case libelle={entreprises > 1 ? "Entreprises" : "Entreprise"} valeur={nombre(entreprises)} vide={!entreprises} separee />
+        <div aria-hidden style={{ width: 1, alignSelf: "stretch", background: "var(--carte-douce)", margin: "0 18px" }} />
+        <Case libelle={entreprises > 1 ? "Entreprises" : "Entreprise"} valeur={nombre(entreprises)} vide={!entreprises} />
       </div>
     </div>
   );
@@ -180,7 +185,6 @@ function ZonesParType({ zones }: { zones: ZoneCarte[] }) {
       meta: TYPE_META[type] || { label: type, color: "var(--gris-fort)", bg: "rgb(var(--gris-rgb) / 0.06)", border: "rgb(var(--gris-rgb) / 0.2)" },
       zones: zs,
       entreprises: zs.reduce((s, z) => s + (z.nb_installees || 0) + (z.nb_eligibles || 0), 0),
-      superficie: zs.reduce((s, z) => s + (Number(z.superficie) || 0), 0),
     })).sort((a, b) => rang(a.type) - rang(b.type));
   }, [zones]);
 
