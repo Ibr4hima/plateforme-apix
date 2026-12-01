@@ -518,7 +518,7 @@ export default function RefPaysPage() {
             placeholder="Rechercher…" style={{ width:238 }} />
         ) : null}
         action={
-          <BoutonPrincipal icone={<Plus size={15}/>}
+          <BoutonPrincipal
             onClick={()=>{ if(onglet==="pays"){ setEditPays(null); setModalPays(true); } else { setEditGrp(null); setModalGrp(true); } }}>
             {onglet==="pays" ? "Nouveau pays" : "Nouveau groupement"}
           </BoutonPrincipal>
@@ -640,7 +640,7 @@ export default function RefPaysPage() {
         loading ? <SkeletonRows n={6} /> : grps.length===0 ? (
           <EtatVide icone={<IconeModule taille={26}/>} titre="Aucun groupement"
             texte="Les groupements réunissent des pays sous un même ensemble – continent, région, union économique."
-            action={<BoutonPrincipal onClick={()=>{ setEditGrp(null); setModalGrp(true); }} icone={<Plus size={15}/>}>
+            action={<BoutonPrincipal onClick={()=>{ setEditGrp(null); setModalGrp(true); }}>
               Nouveau groupement
             </BoutonPrincipal>} />
         ) : (

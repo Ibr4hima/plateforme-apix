@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { Plus, Pencil, Trash2, Eye, EyeOff, FileText, Loader2, Upload, X, Search } from "lucide-react";
+import { Pencil, Trash2, Eye, EyeOff, FileText, Loader2, Upload, X, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { authHeaders } from "@/lib/authHeaders";
 import EnteteAdmin, { BoutonPrincipal, IconeModule } from "@/components/admin/EnteteAdmin";
@@ -689,7 +689,7 @@ export default function EvenementsAdminPage() {
           <ChampRecherche value={q} onChange={setQ} arrondi
             placeholder="Rechercher…" style={{ width: 238 }} />
         ) : null}
-        action={<BoutonPrincipal onClick={openCreate} icone={<Plus size={15} />}>
+        action={<BoutonPrincipal onClick={openCreate}>
           Ajouter un événement
         </BoutonPrincipal>} />
 
@@ -701,7 +701,7 @@ export default function EvenementsAdminPage() {
         ) : totalGeneral === 0 ? (
           <EtatVide icone={<IconeModule taille={26} />} titre="Aucun événement enregistré"
             texte="Les événements publiés alimentent l'agenda de la page publique."
-            action={<BoutonPrincipal onClick={openCreate} icone={<Plus size={15} />}>
+            action={<BoutonPrincipal onClick={openCreate}>
               Ajouter un événement
             </BoutonPrincipal>} />
         ) : liste.length === 0 ? (

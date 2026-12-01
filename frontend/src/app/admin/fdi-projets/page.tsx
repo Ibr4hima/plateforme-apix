@@ -38,6 +38,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Pencil, X } fro
 import { API_BASE } from "@/lib/api";
 import { authHeaders } from "@/lib/authHeaders";
 import { Avis, Carte, ChampRecherche, Compteur, Segments, btnPrincipal, btnSecondaire, IS, TH, TD } from "@/components/admin/UIAdmin";
+import { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
 import VueSignaux from "./vue-signaux";
 import VerserCapture from "./capture";
 import NomModifiable, { messageNom } from "./nom-modifiable";
@@ -1085,9 +1086,8 @@ function VueProjets({ projets, nomenclature, page, pages, retenues, onPage, rech
           {/* Le décompte vient du serveur : l'écran n'a que quinze lignes en
               main et ne peut plus le déduire de ce qu'il tient. */}
           <Compteur n={retenues} mot="ligne" couleur="var(--bleu)" />
-          <button type="button" onClick={() => setEdite("nouveau")} style={btnSecondaire}>
-            + Ajouter un projet
-          </button>
+          {/* Le « + » des autres modules : un carré bleu, le libellé en infobulle. */}
+          <BoutonPrincipal onClick={() => setEdite("nouveau")}>Ajouter un projet</BoutonPrincipal>
         </span>
       }
     >

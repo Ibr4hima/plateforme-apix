@@ -613,7 +613,7 @@ export default function AdminEntreprises() {
           <ChampRecherche value={q} onChange={setQ} arrondi
             placeholder="Rechercher…" style={{ width: 238 }} />
         ) : null}
-        action={<BoutonPrincipal onClick={openCreate} icone={<Plus size={15} />}>
+        action={<BoutonPrincipal onClick={openCreate}>
           Ajouter une entreprise
         </BoutonPrincipal>} />
 
@@ -625,7 +625,7 @@ export default function AdminEntreprises() {
         ) : entreprises.length === 0 && !enRecherche ? (
           <EtatVide icone={<IconeModule taille={26} />} titre="Aucune entreprise enregistrée"
             texte="Les entreprises publiées alimentent l'annuaire des sociétés installées."
-            action={<BoutonPrincipal onClick={openCreate} icone={<Plus size={15} />}>
+            action={<BoutonPrincipal onClick={openCreate}>
               Ajouter une entreprise
             </BoutonPrincipal>} />
         ) : liste.length === 0 ? (

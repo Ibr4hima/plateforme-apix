@@ -4,7 +4,7 @@
 // cartes, tableaux propres, champs de recherche, compteurs, zone de dépôt.
 // Une seule source pour garder Statistiques, IDE (et les suivantes) alignés.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle, Search, UploadCloud, X } from "lucide-react";
 import { voile } from "@/lib/couleurs";
 
@@ -108,23 +108,69 @@ export const LigneVide = ({ colSpan, texte }: { colSpan: number; texte: string }
   <tr><td colSpan={colSpan} style={{ ...TD, textAlign: "center", color: "var(--gris)", padding: "34px 14px" }}>{texte}</td></tr>
 );
 
+/** Une icône Material Symbols – la police auto-hébergée de l'application
+    (globals.css), dont seuls les glyphes listés se dessinent. */
+export const IconeMaterial = ({ nom, taille = 20, graisse = 400 }: { nom: string; taille?: number; graisse?: number }) => (
+  <span className="material-symbols-outlined" aria-hidden
+    style={{ fontSize: taille, lineHeight: 1, fontVariationSettings: `'FILL' 0, 'wght' ${graisse}, 'GRAD' 0, 'opsz' 24` }}>{nom}</span>
+);
+
 // ── Champ de recherche compact ────────────────────────────────────────────────
 export function ChampRecherche({ value, onChange, placeholder, style, arrondi }: {
   value: string; onChange: (v: string) => void; placeholder: string;
   style?: React.CSSProperties;
-  /** Le champ posé sur la ligne du titre, à côté du bouton d'action : à sa
-      hauteur (36 px) et à ses coins. */
+  /** La recherche de la ligne du titre, à côté du bouton d'action – à sa
+      hauteur (36 px) et à ses coins. REPLIÉE EN ICÔNE tant qu'on ne cherche
+      pas : la loupe seule, dans un carré bordé, comme le « + » qu'elle
+      voisine. Un clic l'ouvre en champ ; elle se replie quand on la quitte
+      vide, ou à Échap. Une recherche en cours la garde ouverte : un filtre
+      caché ferait croire à une liste complète. */
   arrondi?: boolean;
 }) {
+  const [ouvert, setOuvert] = useState(false);
+  const boite = useRef<HTMLDivElement>(null);
+  const champ = useRef<HTMLInputElement>(null);
+  const replie = !!arrondi && !ouvert && !value;
+  // Le champ s'ouvre en s'élargissant depuis la loupe : la ligne du titre ne
+  // saute pas d'un coup de 36 à 238 px.
+  useEffect(() => {
+    if (!arrondi || !ouvert || !boite.current) return;
+    const largeur = boite.current.offsetWidth;
+    boite.current.animate?.([{ width: "36px" }, { width: `${largeur}px` }], { duration: 160, easing: "ease-out" });
+  }, [arrondi, ouvert]);
+
+  if (replie) {
+    const nom = placeholder.replace(/…$/, "");
+    return (
+      <button type="button" onClick={() => setOuvert(true)} aria-label={nom} title={nom}
+        className="ds-bouton ds-bouton--secondaire"
+        style={{ width: 36, height: 36, padding: 0, flexShrink: 0, color: "var(--encre)" }}>
+        <IconeMaterial nom="search" taille={20} />
+      </button>
+    );
+  }
   const pilule: React.CSSProperties = arrondi
     ? { height: 36, paddingLeft: 36, paddingRight: value ? 34 : 12, fontSize: 13 }
     : { paddingLeft: 32, paddingRight: value ? 30 : 12 };
   return (
-    <div style={{ position: "relative", ...style }}>
-      <Search size={arrondi ? 14 : 13} style={{ position: "absolute", left: arrondi ? 14 : 11, top: "50%", transform: "translateY(-50%)", color: "var(--gris)" }} />
-      <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} style={{ ...IS, ...pilule }} />
+    <div ref={boite} style={{ position: "relative", ...style }}>
+      {arrondi ? (
+        <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--gris)", display: "flex" }}>
+          <IconeMaterial nom="search" taille={18} />
+        </span>
+      ) : (
+        <Search size={13} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--gris)" }} />
+      )}
+      <input ref={champ} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+        autoFocus={!!arrondi && ouvert}
+        onBlur={arrondi ? () => { if (!value) setOuvert(false); } : undefined}
+        onKeyDown={arrondi ? e => {
+          if (e.key !== "Escape") return;
+          if (value) onChange(""); else { setOuvert(false); champ.current?.blur(); }
+        } : undefined}
+        style={{ ...IS, ...pilule }} />
       {value && (
-        <button onClick={() => onChange("")} aria-label="Effacer" style={{ position: "absolute", right: arrondi ? 13 : 9, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex" }}>
+        <button onClick={() => { onChange(""); champ.current?.focus(); }} aria-label="Effacer" style={{ position: "absolute", right: arrondi ? 13 : 9, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex" }}>
           <X size={12} style={{ color: "var(--gris)" }} />
         </button>
       )}
