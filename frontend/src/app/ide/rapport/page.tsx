@@ -607,12 +607,15 @@ export default function RapportIde() {
                   ses colonnes chiffrées s'élargissent en conséquence : « 1,2 Md
                   $ » ne tient pas dans la place d'un nombre de projets. */}
               <div className="rap-trio" style={{ marginTop: 16 }}>
-                <CarteTableauAnnees titre="Investissements annoncés"
+                {/* LA VARIATION EN POUR CENT, et non l'écart en valeur : « −78,4 % »
+                    se compare d'une année et d'un tableau à l'autre, quand
+                    « −1,26 Md $ » et « −2 » parlent chacun dans leur unité. */}
+                <CarteTableauAnnees titre="Investissements annoncés" variation="relative"
                   libelleValeur="Montant" fmt={fmtVal} largeurValeur={58} largeurEcart={62} barre={false}
                   rows={fdi.par_annee.map(a => ({ annee: a.annee, valeur: a.capex_musd }))} />
-                <CarteTableauAnnees titre="Projets annoncés" accent="var(--orange)"
+                <CarteTableauAnnees titre="Projets annoncés" accent="var(--orange)" variation="relative" largeurEcart={60}
                   rows={fdi.par_annee.map(a => ({ annee: a.annee, valeur: a.nb }))} />
-                <CarteTableauAnnees titre="Emplois annoncés" accent="var(--vert)"
+                <CarteTableauAnnees titre="Emplois annoncés" accent="var(--vert)" variation="relative" largeurEcart={60}
                   rows={fdi.par_annee.map(a => ({ annee: a.annee, valeur: a.emplois }))} />
               </div>
 

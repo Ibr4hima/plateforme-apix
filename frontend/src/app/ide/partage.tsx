@@ -423,7 +423,7 @@ export function TopAnneesFlux({ rows, grand, accent = "var(--bleu)" }: { rows: {
 // pic – une seule année, ou plusieurs ex æquo au sommet – ni l'un ni l'autre :
 // distinguer une ligne qui ne se distingue pas est un mensonge visuel.
 export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = fmtNombre,
-  libelleValeur = "Nb", largeurValeur = 34, largeurEcart = 48, barre = true }: {
+  libelleValeur = "Nb", largeurValeur = 34, largeurEcart = 48, barre = true, variation = "absolue" }: {
   titre: string; rows: { annee: number; valeur: number | null }[]; accent?: string;
   /** Comment écrire la valeur, la valeur de l'année précédente et l'écart.
    *
@@ -449,6 +449,11 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
    *  moins que la place qu'elle prend. Le PIC, lui, reste : c'est lui qui
    *  désigne le sommet, et il tient en une pastille. */
   barre?: boolean;
+  /** La dernière colonne : l'écart à l'année précédente en valeur (« vs N-1 »,
+   *  « +641 M $ »), ou sa VARIATION relative, en pour cent (« Variation »,
+   *  « +4,5 % ») – qui se compare d'une ligne à l'autre quelle que soit
+   *  l'échelle des montants. */
+  variation?: "absolue" | "relative";
 }) {
   const [tout, setTout] = useState(false);
   const FENETRE = 8;
@@ -483,10 +488,28 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
     return prec === null || v === undefined ? null : v - prec;
   };
 
+  // La variation relative, en pour cent de l'année précédente. Sans base –
+  // pas d'année avant, ou une année à zéro –, elle n'existe pas : « – ».
+  const variationDe = (annee: number): number | null => {
+    const prec = precedentDe(annee);
+    const e = ecartDe(annee);
+    return prec === null || e === null || prec <= 0 ? null : (e / prec) * 100;
+  };
+  /** « +4,5 % », « −78,4 % » ; au-delà de 100 %, sans décimale (« +244 % ») ;
+      « = » quand rien ne bouge à la décimale près. */
+  const fmtVariation = (pct: number) => {
+    const a = Math.abs(pct);
+    if (a < 0.05) return "=";
+    const d = a >= 100 ? 0 : 1;
+    return `${pct > 0 ? "+" : "−"}${a.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d })}\u202f%`;
+  };
+
   const Ecart = ({ e }: { e: number | null }) => (
     <span style={{ fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap" as const, fontVariantNumeric: "tabular-nums",
       color: e === null ? "var(--gris)" : e > 0 ? "var(--vert)" : e < 0 ? "var(--danger)" : "var(--gris)" }}>
-      {e === null ? "–" : e === 0 ? "=" : `${e > 0 ? "+" : "−"}${fmt(Math.abs(e))}`}
+      {e === null ? "–"
+        : variation === "relative" ? fmtVariation(e)
+        : e === 0 ? "=" : `${e > 0 ? "+" : "−"}${fmt(Math.abs(e))}`}
     </span>
   );
 
@@ -502,7 +525,7 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
             <span style={{ width: 34, fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" as const, flexShrink: 0 }}>Année</span>
             <span style={{ width: largeurValeur, fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" as const, textAlign: "right" as const, flexShrink: 0 }}>{libelleValeur}</span>
             <span style={{ width: largeurValeur, fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" as const, textAlign: "right" as const, flexShrink: 0 }}>N-1</span>
-            <span style={{ width: largeurEcart, fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" as const, textAlign: "right" as const, flexShrink: 0 }}>vs N-1</span>
+            <span style={{ width: largeurEcart, fontSize: 8.5, fontWeight: 800, letterSpacing: "0.08em", color: "var(--gris)", textTransform: "uppercase" as const, textAlign: "right" as const, flexShrink: 0 }}>{variation === "relative" ? "Variation" : "vs N-1"}</span>
             <span style={{ flex: 1 }} />
             <span style={{ width: 34, flexShrink: 0 }} />
           </div>
@@ -520,7 +543,9 @@ export function CarteTableauAnnees({ titre, rows, accent = "var(--bleu)", fmt = 
                       {prec === null ? "–" : fmt(prec)}
                     </span>
                   ); })()}
-                  <span style={{ width: largeurEcart, textAlign: "right" as const, flexShrink: 0 }}><Ecart e={ecartDe(r.annee)} /></span>
+                  <span style={{ width: largeurEcart, textAlign: "right" as const, flexShrink: 0 }}>
+                    <Ecart e={variation === "relative" ? variationDe(r.annee) : ecartDe(r.annee)} />
+                  </span>
                   {barre ? (
                     <div style={{ flex: 1, height: 7, background: "var(--carte-douce)", borderRadius: 6, overflow: "hidden" }}>
                       <div style={{ height: "100%", width: `${Math.max(2, r.valeur / maxVal * 100)}%`, borderRadius: 6, background: accent, opacity: pic ? 1 : 0.55 }} />
