@@ -6,6 +6,7 @@ import { authHeaders } from "@/lib/authHeaders";
 import { confirmer } from "@/components/shared/Confirmation";
 
 import { API_BASE } from "@/lib/api";
+import EnteteAdmin, { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
 
 const IS: any = {
   width: "100%", background: "var(--carte)", border: "1px solid var(--bordure-forte)",
@@ -235,28 +236,21 @@ export default function AdminGeo() {
   );
 
   return (
-    <div style={{ padding: "36px 40px 80px", fontFamily: "var(--font-google-sans)" }}>
+    <div style={{ padding: "20px 32px 80px", fontFamily: "var(--font-google-sans)" }}>
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
 
-      {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 32 }}>
-        <div>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--orange)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 4 }}>Administration</p>
-          <h1 style={{ fontWeight: 800, fontSize: "1.75rem", color: "var(--encre)" }}>Découpage Administratif</h1>
-          <p style={{ color: "var(--gris)", fontSize: 13, marginTop: 2 }}>
-            {regions.length} régions · {departements.length} départements · {arrondissements.length} arrondissements
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 10 }}>
-          <button onClick={openImport} className="ds-bouton ds-bouton--secondaire"
-            style={{ height: 36, fontSize: 13 }}>
-            <Upload size={14}/> Importer arrondissements
-          </button>
-          <button onClick={() => openModal("region", "create")} className="ds-bouton ds-bouton--accent"
-            style={{ height: 36, fontSize: 13 }}>
-            <Plus size={16}/> Nouvelle région
-          </button>
-        </div>
+      {/* Le titre et le « + » sont dans la barre du haut ; ici, le compte et
+          l'import. */}
+      <EnteteAdmin titre="Découpage administratif"
+        action={<BoutonPrincipal onClick={() => openModal("region", "create")}>Nouvelle région</BoutonPrincipal>} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 20 }}>
+        <p style={{ color: "var(--gris)", fontSize: 13, margin: 0 }}>
+          {regions.length} régions · {departements.length} départements · {arrondissements.length} arrondissements
+        </p>
+        <button onClick={openImport} className="ro-w ds-bouton ds-bouton--secondaire"
+          style={{ height: 36, fontSize: 13 }}>
+          <Upload size={14}/> Importer arrondissements
+        </button>
       </div>
 
       {/* Arborescence */}

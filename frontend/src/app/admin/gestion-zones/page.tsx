@@ -1051,7 +1051,6 @@ export default function GestionZonesPage() {
       <style>{STYLE_GRILLE}</style>
 
       <EnteteAdmin titre="Pôles & Zones d'investissement"
-        compteur={loading ? null : (onglet === "zones" ? zones.length : polesCount)}
         recherche={onglet === "zones" && !loading && !erreur && zonesDuType.length > 0 ? (
           <ChampRecherche value={q} onChange={setQ} arrondi
             placeholder="Rechercher…" style={{ width: 238 }} />
@@ -1064,20 +1063,19 @@ export default function GestionZonesPage() {
           </BoutonPrincipal>
         ) : null}>
 
-        {/* DEUX BASCULES SUR UNE LIGNE, ET C'EST ICI LÉGITIME : ce ne sont pas
-            des filtres qui doublent la grille, c'est la NAVIGATION de la page.
-            À gauche, quel sous-module on lit ; à droite, quel type de zone.
-            Sans elles, on ne voit rien. */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        {/* DEUX BASCULES À LA SUITE DU TITRE, ET C'EST ICI LÉGITIME : ce ne
+            sont pas des filtres qui doublent la grille, c'est la NAVIGATION de
+            la page. D'abord quel sous-module on lit, puis quel type de zone.
+            Sans elles, on ne voit rien. Sur une seule ligne : la barre n'a
+            qu'une rangée. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
           <Segments value={onglet} onChange={v => setOnglet(v)} options={[
             { v: "zones", l: "Zones d'investissement", n: zones.length },
             { v: "poles", l: "Pôles territoires",      n: polesCount },
           ] as const} />
           {onglet === "zones" && (
-            <div style={{ marginLeft: "auto" }}>
-              <Segments value={typeActif} onChange={setTypeChoisi} options={
-                TYPE_ZONES.map(x => ({ v: x.key, l: x.code, n: (parType[x.key] || []).length }))} />
-            </div>
+            <Segments value={typeActif} onChange={setTypeChoisi} options={
+              TYPE_ZONES.map(x => ({ v: x.key, l: x.code, n: (parType[x.key] || []).length }))} />
           )}
         </div>
       </EnteteAdmin>

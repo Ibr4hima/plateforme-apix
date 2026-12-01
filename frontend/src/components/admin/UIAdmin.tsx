@@ -7,6 +7,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle, Search, UploadCloud, X } from "lucide-react";
 import { voile } from "@/lib/couleurs";
+import { BarreTitreSegment } from "@/components/shared/BarreTitre";
+import { CLASSE_CMD, styleBoutonCommande } from "@/components/layout/NavActions";
 
 // ── Jetons ────────────────────────────────────────────────────────────────────
 /** La couleur du filet des cartes, isolée du raccourci `border`.
@@ -142,9 +144,11 @@ export function ChampRecherche({ value, onChange, placeholder, style, arrondi }:
   if (replie) {
     const nom = placeholder.replace(/…$/, "");
     return (
+      // LE BOUTON DES COMMANDES PUBLIQUES – accueil, menu (NavActions) –, dont
+      // la loupe prend la place dans la barre : carré blanc bordé, même classe
+      // (nav-cmd), même dessin, même icône que le menu (20 px).
       <button type="button" onClick={() => setOuvert(true)} aria-label={nom} title={nom}
-        className="ds-bouton ds-bouton--secondaire"
-        style={{ width: 36, height: 36, padding: 0, flexShrink: 0, color: "var(--encre)" }}>
+        className={CLASSE_CMD} style={styleBoutonCommande(36)}>
         <IconeMaterial nom="search" taille={20} />
       </button>
     );
@@ -184,32 +188,14 @@ export function ChampRecherche({ value, onChange, placeholder, style, arrondi }:
 // `n` : le compte de l'onglet. `null` dit qu'il arrive, et tient sa place –
 // sans cela les onglets s'élargissaient à l'arrivée des comptes, et ce qui
 // les suit sur la ligne passait à la suivante.
-const PASTILLE_SEGMENT: React.CSSProperties = { fontSize: 10, fontWeight: 800, lineHeight: 1, padding: "3px 6px",
-  borderRadius: 6, minWidth: 26, boxSizing: "border-box", textAlign: "center" };
-
-export function Segments<T extends string>({ options, value, onChange, accent = "var(--bleu)" }: {
-  options: readonly { v: T; l: string; n?: number | null }[]; value: T; onChange: (v: T) => void; accent?: string;
+export function Segments<T extends string>({ options, value, onChange }: {
+  options: readonly { v: T; l: string; n?: number | null }[]; value: T; onChange: (v: T) => void;
 }) {
-  return (
-    <div className="ds-segments" style={{ padding: 3, gap: 3 }}>
-      {options.map(o => {
-        const actif = value === o.v;
-        return (
-          <button key={o.v} onClick={() => onChange(o.v)} aria-pressed={actif} className="ds-segment"
-            style={{ padding: o.n !== undefined ? "6px 10px 6px 13px" : "6px 14px", fontSize: 12, color: actif ? accent : undefined }}>
-            {o.l}
-            {o.n === null && (
-              <span aria-hidden style={{ ...PASTILLE_SEGMENT, background: "rgb(var(--gris-rgb) / 0.16)", color: "transparent" }}>0</span>
-            )}
-            {o.n != null && (
-              <span style={{ ...PASTILLE_SEGMENT,
-                background: actif ? `${voile(accent, 8)}` : "rgb(var(--gris-rgb) / 0.16)", color: actif ? accent : "var(--gris)" }}>{o.n}</span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
+  // LES ONGLETS DES PAGES PUBLIQUES, AU PIXEL (BarreTitreSegment) : la barre
+  // de l'administration est la leur, ses onglets aussi – cadre gris creusé,
+  // plaque blanche et mot bleu pour l'onglet choisi, compte en pastille.
+  return <BarreTitreSegment options={options.map(o => ({ v: o.v, l: o.l, count: o.n }))}
+    value={value} onChange={onChange} />;
 }
 
 // ── Bandeau de résultat ───────────────────────────────────────────────────────

@@ -154,22 +154,18 @@ export default function AdminStatistiquesPage() {
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(255,255,255,0.55)}70%{box-shadow:0 0 0 6px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}`}</style>
 
-      {/* ══════════════════════════════════════════════════════════════════
-          L'EN-TÊTE COMMUN DE L'ADMINISTRATION, à la place du bandeau orange
-          pleine largeur. Celui-ci venait des pages publiques, où un aplat
-          ouvre un document ; ici on ouvre une console d'import, sur laquelle
-          on revient à chaque livraison de données. Le titre, le compte et la
-          bascule restent collés en haut pendant que les tableaux défilent.
-          ══════════════════════════════════════════════════════════════════ */}
-      <EnteteAdmin titre="Données Statistiques"
-        compteur={tab === "indicateurs" && !loading ? couverture.length : null}>
+      {/* L'en-tête de l'administration, dans la barre du haut – celle des
+          pages publiques : le titre et la bascule restent à l'écran pendant
+          que les tableaux défilent. Le compte des pays couverts est dans son
+          onglet, comme sur les pages publiques. */}
+      <EnteteAdmin titre="Données Statistiques">
         {/* DEUX JEUX DE DONNÉES SANS RAPPORT L'UN AVEC L'AUTRE – des séries
             annuelles par pays d'un côté, des flux bilatéraux de ressources de
             l'autre – chacun avec son import, son format de fichier et ses
-            tableaux. La page en réunit deux, elle ne les filtre pas : c'est le
-            cas où la seconde rangée de l'en-tête se justifie. */}
+            tableaux. La page en réunit deux, elle ne les filtre pas : d'où
+            des onglets, et non des filtres. */}
         <Segments value={tab} onChange={v => setTab(v)} options={[
-          { v: "indicateurs" as const,  l: "Indicateurs par pays" },
+          { v: "indicateurs" as const,  l: "Indicateurs par pays", n: loading ? null : couverture.length },
           { v: "transactions" as const, l: "Données transactionnelles" },
         ]} />
       </EnteteAdmin>

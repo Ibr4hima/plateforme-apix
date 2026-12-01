@@ -512,7 +512,6 @@ export default function RefPaysPage() {
           qu'ailleurs.
           ══════════════════════════════════════════════════════════════════ */}
       <EnteteAdmin titre="Pays & Groupements"
-        compteur={loading ? null : (onglet==="pays" ? pays.length : grps.length)}
         recherche={onglet==="pays" ? (
           <ChampRecherche value={saisie} onChange={setSaisie} arrondi
             placeholder="Rechercher…" style={{ width:238 }} />

@@ -8,6 +8,8 @@ import { confirmer } from "@/components/shared/Confirmation";
 
 import { API_BASE as API } from "@/lib/api";
 import { LienDocument } from "@/components/shared/Visionneuse";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
+import { Segments } from "@/components/admin/UIAdmin";
 const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:6, padding:"9px 12px", fontSize:13, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
 const LS: any  = { fontSize:12, fontWeight:600, color:"var(--texte)", marginBottom:5, display:"block" };
 
@@ -293,30 +295,19 @@ export default function CodeInvestissementPage() {
         [data-rte] *{font-family:var(--font-google-sans)!important;font-size:12px!important}
       `}</style>
 
-      {/* Onglets */}
-      <div style={{ display:"flex", gap:4, marginBottom:28, borderBottom:"2px solid var(--bordure-forte)", paddingBottom:0 }}>
-        {(["code","modalites"] as const).map(o => {
-          const label = o === "code" ? "Code des investissements" : "Modalités d'application";
-          const active = onglet === o;
-          return (
-            <button key={o} onClick={()=>setOnglet(o)}
-              style={{ padding:"10px 22px", border:"none", background:"none", cursor:"pointer", fontSize:13, fontWeight:active?700:500,
-                color: active?"var(--orange)":"var(--gris)", borderBottom: active?"2px solid var(--orange)":"2px solid transparent",
-                marginBottom:-2, borderRadius:"6px 6px 0 0", fontFamily:"var(--font-google-sans)", transition:"color 0.15s" }}>
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Le titre et les deux textes – le code, ses modalités d'application –
+          sont dans la barre du haut, en onglets, comme sur les pages publiques. */}
+      <EnteteAdmin titre="Code des investissements">
+        <Segments value={onglet} onChange={setOnglet} options={[
+          { v: "code", l: "Code" },
+          { v: "modalites", l: "Modalités d'application" },
+        ] as const} />
+      </EnteteAdmin>
 
       {/* Header */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:28 }}>
         <div>
-          <p style={{ fontSize:11, fontWeight:700, color:"var(--orange)", letterSpacing:"0.15em", textTransform:"uppercase", marginBottom:4 }}>Administration</p>
-          <h1 style={{ fontWeight:800, fontSize:"1.75rem", color:"var(--encre)" }}>
-            {onglet === "code" ? "Code des investissements" : "Modalités d'application"}
-          </h1>
-          <p style={{ color:"var(--gris)", fontSize:13, marginTop:4 }}>
+          <p style={{ color:"var(--gris)", fontSize:13, margin:0 }}>
             {chapitres.length} chapitre{chapitres.length>1?"s":""} ·{" "}
             {chapitres.reduce((a,c)=>(a + (c.articles?.length||0) + c.sections?.reduce((b:number,s:any)=>b+(s.articles?.length||0),0)),0)} articles
           </p>

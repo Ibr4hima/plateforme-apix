@@ -62,6 +62,11 @@ export const STYLE_NAV_CMD = `
   background: var(--bleu-voile) !important;
 }`;
 
+/** Le bouton de commande des barres (accueil, menu) : un carré blanc bordé.
+    Exporté pour les outils de la barre d'administration (la loupe), qui
+    prennent la place de ces commandes avec le même dessin. */
+export function styleBoutonCommande(taille = 36): React.CSSProperties { return boutonStyle(taille); }
+
 function boutonStyle(taille: number): React.CSSProperties {
   // `border-box` : la bordure d'un pixel est COMPRISE dans la taille demandée.
   // Sans elle, un bouton de 30 en mesure 32, et c'est lui qui fixe la hauteur

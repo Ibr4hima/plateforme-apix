@@ -1731,7 +1731,6 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
 // ── Page principale ────────────────────────────────────────────────────────────
 export default function ProspectsPage() {
   const [prospects,    setProspects]    = useState<any[]>([]);
-  const [total,        setTotal]        = useState(0);
   const [counts,       setCounts]       = useState<{cibles:number;historique:number;precedents:number}>({cibles:0,historique:0,precedents:0});
   const [loading,      setLoading]      = useState(true);
   const [onglet,       setOnglet]       = useState<"cibles"|"historique"|"precedents">("cibles");
@@ -1770,7 +1769,7 @@ export default function ProspectsPage() {
       }
       const res  = await fetch(`${API}/prospects?${params}`);
       const data = await res.json();
-      setProspects(data.data||[]); setTotal(data.total||0);
+      setProspects(data.data||[]);
     } catch(e){ console.error(e); }
     finally { setLoading(false); }
   }, [q, onglet]);
@@ -1835,17 +1834,12 @@ export default function ProspectsPage() {
         [data-rte] *{font-family:var(--font-google-sans);font-size:13px}
       `}</style>
 
-      {/* ══════════════════════════════════════════════════════════════════
-          L'EN-TÊTE COMMUN DE L'ADMINISTRATION. Le bandeau orange pleine
-          largeur venait des pages publiques ; il a quitté les six autres
-          modules pour la même raison qu'ici. Une page de prospection se
-          TRAVAILLE – on y revient chaque jour pour relancer, conclure,
-          consigner un échange – et un aplat saturé y reprenait le premier rang
-          de l'attention à chaque retour. L'en-tête est du papier, collé en
-          haut : le titre, le compte, la recherche et « Nouveau prospect »
-          restent à l'écran pendant qu'on fait défiler la liste.
-          ══════════════════════════════════════════════════════════════════ */}
-      <EnteteAdmin titre="Prospects" compteur={loading ? null : total}
+      {/* L'en-tête de l'administration, dans la barre du haut – celle des
+          pages publiques : le titre, les onglets à sa suite, chacun avec son
+          compte, la recherche et « Nouveau prospect » restent à l'écran
+          pendant qu'on fait défiler la liste. Pas de compte contre le titre :
+          il répéterait celui de l'onglet ouvert. */}
+      <EnteteAdmin titre="Prospects"
         recherche={<ChampRecherche value={saisie} onChange={setSaisie} arrondi
           placeholder="Rechercher…" style={{ width:238 }} />}
         action={onglet!=="precedents" ? (
@@ -1857,7 +1851,7 @@ export default function ProspectsPage() {
             ciblé qu'on n'a pas encore appelé, un investisseur avec qui l'on
             échange, un investisseur dont la prospection est close. Chacun
             appelle des gestes différents – contacter, conclure, re-contacter –
-            ce qui justifie la seconde rangée de l'en-tête. */}
+            ce qui justifie des onglets plutôt que des filtres. */}
         <Segments value={onglet} onChange={v=>setOnglet(v)} options={([
           ["cibles","Investisseurs ciblés"],
           ["historique","Investisseurs en contact"],

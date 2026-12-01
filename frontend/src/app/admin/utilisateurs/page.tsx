@@ -6,6 +6,7 @@ import { Check, ChevronDown, Loader2, Trash2 } from "lucide-react";
 import { confirmer } from "@/components/shared/Confirmation";
 import { voile } from "@/lib/couleurs";
 import { ChampRecherche } from "@/components/admin/UIAdmin";
+import EnteteAdmin from "@/components/admin/EnteteAdmin";
 import { useTemoinDeFin } from "@/lib/listePaginee";
 import { useDebounced } from "@/lib/useDebounced";
 
@@ -148,19 +149,15 @@ export default function UtilisateursAdminPage() {
   };
 
   return (
-    <div style={{ padding: "36px 40px 80px", fontFamily: "var(--font-google-sans)" }}>
+    <div style={{ padding: "20px 32px 80px", fontFamily: "var(--font-google-sans)" }}>
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
 
-      <div style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-        <h1 style={{ fontWeight: 800, fontSize: "1.75rem", color: "var(--encre)" }}>Utilisateurs &amp; accès</h1>
-        {!loading && <span style={{ fontSize: 13, color: "var(--gris)" }}>{pagination.totalGeneral} compte{pagination.totalGeneral > 1 ? "s" : ""}</span>}
-        <span style={{ marginLeft: "auto" }}>
-          <ChampRecherche value={q} onChange={setQ} arrondi placeholder="Rechercher…" style={{ width: 238 }} />
-        </span>
-      </div>
+      <EnteteAdmin titre="Utilisateurs & accès"
+        compteur={loading ? null : pagination.totalGeneral}
+        recherche={<ChampRecherche value={q} onChange={setQ} arrondi placeholder="Rechercher…" style={{ width: 238 }} />} />
 
       {error && (
-        <div style={{ background: "rgb(var(--danger-rgb) / 0.06)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", color: "var(--danger)", fontSize: 12.5, fontWeight: 500, padding: "9px 13px", borderRadius: 6, margin: "14px 0" }}>{error}</div>
+        <div style={{ background: "rgb(var(--danger-rgb) / 0.06)", border: "1px solid rgb(var(--danger-rgb) / 0.20)", color: "var(--danger)", fontSize: 12.5, fontWeight: 500, padding: "9px 13px", borderRadius: 6, margin: "0 0 14px" }}>{error}</div>
       )}
 
       {loading ? (
@@ -168,7 +165,7 @@ export default function UtilisateursAdminPage() {
           <Loader2 size={28} style={{ color: "var(--gris)", animation: "spin 1s linear infinite" }}/>
         </div>
       ) : (
-        <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", overflow: "visible", boxShadow: "var(--ombre-1)", marginTop: 18 }}>
+        <div style={{ background: "var(--carte)", borderRadius: 6, border: "1px solid var(--filet-carte)", overflow: "visible", boxShadow: "var(--ombre-1)" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--bordure-forte)" }}>
