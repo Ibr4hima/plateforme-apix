@@ -53,10 +53,10 @@ import { API, BadgePeriode, CARTE_CLIQUABLE, ETIQ, Facette, FacetteUnique, Filet
     parce qu'on la lit après avoir cerné qui, où et dans quoi – mais c'est
     souvent sur elle qu'on repart. */
 export type FiltresSignaux = {
-  /** Les pays d'origine retenus : la seule facette à choix multiple de la
-      colonne (voir FiltresSignauxPanneau). */
-  origines: string[];
-  destination: string; secteur: string; activite: string;
+  /** Les pays d'origine et les destinations retenus : les deux facettes à
+      choix multiple de la colonne (voir FiltresSignauxPanneau). */
+  origines: string[]; destinations: string[];
+  secteur: string; activite: string;
   /** Les bornes d'années retenues. NULLES quand toute la période est prise :
       la colonne ne compte alors pas ce filtre comme actif, et une remise à
       zéro les remet à null plutôt qu'aux bornes du relevé. */
@@ -64,7 +64,7 @@ export type FiltresSignaux = {
   recherche: string;
 };
 export const FILTRES_SIGNAUX_VIDES: FiltresSignaux = {
-  origines: [], destination: "", secteur: "", activite: "",
+  origines: [], destinations: [], secteur: "", activite: "",
   anneeMin: null, anneeMax: null, recherche: "",
 };
 
@@ -107,12 +107,13 @@ function urlPerimetre(f: FiltresSignaux, recherche: string,
   // vaudrait une requête de périmètre et une de liste.
   if (a0 != null) p.set("annee_min", String(a0));
   if (a1 != null) p.set("annee_max", String(a1));
-  // Plusieurs pays d'origine se séparent d'une barre verticale, comme les
-  // facettes multiples des projets : les noms de pays n'en portent pas.
+  // Plusieurs pays d'origine, ou plusieurs destinations, se séparent d'une
+  // barre verticale, comme les facettes multiples des projets : les noms de
+  // pays et de régions n'en portent pas.
   if (f.origines.length) p.set("origine", f.origines.join("|"));
   if (f.secteur) p.set("secteurs", f.secteur);
   if (f.activite) p.set("activites", f.activite);
-  if (f.destination) p.set("destination", f.destination);
+  if (f.destinations.length) p.set("destination", f.destinations.join("|"));
   if (recherche.trim()) p.set("recherche", recherche.trim());
   return `${API}/fdi/public/signaux/perimetre?${p}`;
 }
@@ -128,7 +129,7 @@ export function FiltresSignauxPanneau({ filtres, onChange }: {
   const a1 = useDebounced(filtres.anneeMax, 300);
   const per = useDonnees<Perimetre>(urlPerimetre(filtres, recherche, a0, a1), { garder: true }).data;
   if (!per) return null;
-  const set = (k: "destination" | "secteur" | "activite") => (v: string) => onChange({ ...filtres, [k]: v });
+  const set = (k: "secteur" | "activite") => (v: string) => onChange({ ...filtres, [k]: v });
   const [b0, b1] = per.annees;
   return (
     <>
@@ -163,32 +164,43 @@ export function FiltresSignauxPanneau({ filtres, onChange }: {
           Sénégal.
 
           PLUSIEURS PAYS SE COCHENT ENSEMBLE – les intentions françaises et
-          marocaines, celles du Golfe –, et c'est la seule facette multiple de la
-          colonne. Un signal n'a qu'UNE origine : cocher deux pays réunit leurs
-          signaux, sans rien croiser, et le compte en regard de chaque pays reste
-          celui qu'il apporte seul. Le rapport, lui, porte sur un pays ou sur
-          tous ; la page retire son bouton dès que deux pays sont cochés.
+          marocaines, celles du Golfe. Un signal n'a qu'UNE origine : cocher
+          deux pays réunit leurs signaux, sans rien croiser, et le compte en
+          regard de chaque pays reste celui qu'il apporte seul. Le rapport, lui,
+          porte sur un pays ou sur tous ; la page retire son bouton dès que deux
+          pays sont cochés.
 
           La facette des entreprises, à cases comme elle, mais sans le filet
-          qui la ferme : les autres facettes de cette colonne n'en ont pas. */}
+          qui la ferme : les facettes à choix unique de cette colonne n'en ont
+          pas. */}
       <Facette titre="Pays d'origine" options={per.origines} choix={filtres.origines}
         setChoix={v => onChange({ ...filtres, origines: v })}
         filtrable="Rechercher un pays…" filet={false} />
-      {/* OÙ ELLE VA. Pays et régions du monde dans une seule liste : ce sont
-          deux référentiels, mais une seule question pour qui lit. « Afrique »
-          n'est pas un pays, et le ranger à part obligerait à choisir deux fois
-          – alors qu'un signal continental est exactement ce qu'on cherche
-          quand on démarche. */}
-      {/* Le filet sépare les régions des pays : le groupe porte la nature, que
-          le serveur trie régions d'abord.
+      {/* OÙ ELLE VA. La région « Afrique » et les pays africains dans une
+          seule liste : ce sont deux référentiels, mais une seule question pour
+          qui lit. « Afrique » n'est pas un pays, et le ranger à part obligerait
+          à choisir deux fois – alors qu'un signal continental est exactement ce
+          qu'on cherche quand on démarche.
 
-          LA RECHERCHE NE PORTE QUE SUR LES PAYS. Les régions sont sept, en tête
-          de liste, et se prennent du regard ; les faire répondre à la frappe
-          remonterait « Afrique » sur « afr » au-dessus des pays africains. */}
-      <FacetteUnique titre="Destination" valeur={filtres.destination}
+          RIEN D'AUTRE N'EST PROPOSÉ : ni le Moyen-Orient, ni l'Asie, ni leurs
+          pays, que bien des signaux visent EN MÊME TEMPS que l'Afrique. Le
+          service ne les offre plus au choix ; il n'écarte aucun signal pour
+          autant (voir perimetre_signaux).
+
+          PLUSIEURS DESTINATIONS SE COCHENT ENSEMBLE, comme les pays d'origine :
+          un signal est retenu dès qu'il vise l'une d'elles. Le rapport porte
+          sur une destination ou sur toutes ; la page retire son bouton dès que
+          deux sont cochées.
+
+          Le filet sépare la région des pays : le groupe porte la nature, que le
+          serveur trie région d'abord. LA RECHERCHE NE PORTE QUE SUR LES PAYS :
+          faire répondre la région à la frappe remonterait « Afrique » sur
+          « afr » au-dessus des pays africains. */}
+      <Facette titre="Destination" choix={filtres.destinations}
         options={per.destinations.map(d => ({ ...d, groupe: d.nature,
           cherchable: d.nature === "pays" }))}
-        onChange={set("destination")} chercher="Rechercher un pays…" />
+        setChoix={v => onChange({ ...filtres, destinations: v })}
+        filtrable="Rechercher un pays…" filet={false} />
       <FacetteUnique titre="Secteurs économiques" options={per.secteurs} valeur={filtres.secteur}
         onChange={set("secteur")} />
       {/* L'activité dit ce que l'entreprise vient FAIRE – usine, siège,

@@ -1175,11 +1175,16 @@ const sansAccent = (v: string) =>
   v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export function Facette({ titre, options, choix, setChoix, filtrable, filet = true }: {
-  titre: string; options: { nom: string; nb: number }[]; choix: string[]; setChoix: (v: string[]) => void;
+  titre: string; choix: string[]; setChoix: (v: string[]) => void;
+  /** Les valeurs proposées. `groupe` et `cherchable` s'y lisent comme dans
+   *  `FacetteUnique` : un filet entre deux familles de valeurs – la région
+   *  « Afrique » et les pays des destinations de signaux –, et des valeurs que
+   *  la recherche n'atteint pas. */
+  options: OptionFacette[];
   /** Le filet qui ferme la facette. Faux dans une colonne dont les facettes
-   *  ne se séparent que par l'espace – celle des signaux, faite de facettes à
-   *  choix unique (`FacetteUnique`), qui n'en tracent pas : un trait sous la
-   *  seule facette multiple de la colonne la ferait lire comme une section à
+   *  ne se séparent que par l'espace – celle des signaux, dont les facettes à
+   *  choix unique (`FacetteUnique`) n'en tracent pas : un trait sous les seules
+   *  facettes multiples de la colonne les ferait lire comme une section à
    *  part. */
   filet?: boolean;
   /** Le libellé d'appel d'un champ de recherche ouvert au-dessus de la liste.
@@ -1210,10 +1215,12 @@ export function Facette({ titre, options, choix, setChoix, filtrable, filet = tr
   const bascule = (n: string) => setChoix(choix.includes(n) ? choix.filter(x => x !== n) : [...choix, n]);
   // LA RECHERCHE NE CACHE JAMAIS CE QUI EST COCHÉ. Filtrer sur « fra » ferait
   // autrement disparaître l'Allemagne retenue un instant plus tôt, et le
-  // compteur du titre annoncerait une sélection introuvable à l'écran.
+  // compteur du titre annoncerait une sélection introuvable à l'écran. Une
+  // valeur non cherchable disparaît dès qu'on tape, comme dans `FacetteUnique`.
   const cherche = sansAccent(q.trim());
   const liste = cherche
-    ? visibles.filter(o => choix.includes(o.nom) || sansAccent(o.nom).includes(cherche))
+    ? visibles.filter(o => choix.includes(o.nom)
+        || (o.cherchable !== false && sansAccent(o.nom).includes(cherche)))
     : visibles;
   return (
     <div>
@@ -1244,10 +1251,15 @@ export function Facette({ titre, options, choix, setChoix, filtrable, filet = tr
             Aucun résultat pour « {q.trim()} ».
           </p>
         )}
-        {liste.map(o => {
+        {liste.map((o, i) => {
           const sel = choix.includes(o.nom);
+          // Le filet de groupe, au dessin de `FacetteUnique` : AVANT la
+          // première valeur d'un nouveau groupe, jamais en tête de liste.
+          const separe = i > 0 && o.groupe !== liste[i - 1].groupe;
           return (
-            <button key={o.nom} onClick={() => bascule(o.nom)} title={o.nom}
+            <Fragment key={o.nom}>
+            {separe && <div style={{ height: 1, background: "var(--bordure)", margin: "7px 8px" }} />}
+            <button onClick={() => bascule(o.nom)} title={o.nom}
               style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 8px", borderRadius: 6,
                 border: "none", cursor: "pointer", background: "transparent", textAlign: "left" as const,
                 width: "100%", opacity: o.nb === 0 && !sel ? 0.45 : 1 }}
@@ -1259,6 +1271,7 @@ export function Facette({ titre, options, choix, setChoix, filtrable, filet = tr
               <span style={{ marginLeft: "auto", fontSize: 10, color: "var(--gris)",
                 fontVariantNumeric: "tabular-nums" }}>{o.nb}</span>
             </button>
+            </Fragment>
           );
         })}
       </div>

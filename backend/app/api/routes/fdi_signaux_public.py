@@ -76,17 +76,21 @@ def _filtres(destination: str | None, annee_min: int | None, annee_max: int | No
                      "         WHERE po.id = s.pays_source_id AND po.nom_fr = ANY(:origines))")
         params["origines"] = noms
 
-    if destination and sauf != "destination":
-        # UNE DESTINATION EST UN PAYS OU UNE RÉGION DU MONDE. On interroge les
-        # deux : « Afrique » est un choix légitime, et le ranger comme un pays
-        # ferait disparaître les intentions continentales.
+    # UNE DESTINATION EST UN PAYS OU UNE RÉGION DU MONDE. On interroge les
+    # deux : « Afrique » est un choix légitime, et le ranger comme un pays
+    # ferait disparaître les intentions continentales.
+    #
+    # PLUSIEURS DESTINATIONS SE SÉPARENT D'UNE BARRE VERTICALE, comme les pays
+    # d'origine : un signal est retenu dès qu'il vise l'une d'elles.
+    dests = [v.strip() for v in (destination or "").split("|") if v.strip()]
+    if dests and sauf != "destination":
         where.append("""EXISTS (
             SELECT 1 FROM fdi_signal_destinations d
               LEFT JOIN ref_pays p ON p.id = d.pays_id
               LEFT JOIN fdi_regions_monde r ON r.id = d.region_id
              WHERE d.signal_id = s.id
-               AND (p.nom_fr = :dest OR r.libelle_fr = :dest))""")
-        params["dest"] = destination
+               AND (p.nom_fr = ANY(:dest) OR r.libelle_fr = ANY(:dest)))""")
+        params["dest"] = dests
 
     # UNE ZONE : un groupement du référentiel — Afrique de l'Ouest, CEDEAO,
     # UEMOA —, par son code. Un signal y entre dès qu'il vise au moins un de
@@ -198,6 +202,16 @@ async def perimetre_signaux(
     # Les destinations proposées : pays et régions du monde dans une seule
     # liste, distingués par leur nature — ce sont deux référentiels, mais une
     # seule question pour qui lit.
+    #
+    # L'AFRIQUE ET SES PAYS, RIEN D'AUTRE. Un signal vise souvent plusieurs
+    # régions à la fois — l'Afrique et le Moyen-Orient, l'Asie-Pacifique —, et
+    # la colonne proposait donc aussi ces destinations-là, qui n'intéressent
+    # pas une agence de promotion africaine. Elles ne sont plus proposées.
+    # AUCUN SIGNAL N'EST ÉCARTÉ POUR AUTANT : la condition ne porte que sur
+    # les CHOIX de la colonne. Sans filtre, la liste reste entière ; un signal
+    # qui vise le Moyen-Orient et le Nigeria compte toujours sous « Nigeria ».
+    # L'Afrique se reconnaît comme partout ailleurs (VISE_AFRIQUE) : le
+    # continent du référentiel pour un pays, la région « Africa » de fDi.
     destinations = await compter("""
         SELECT nom, nature, count(DISTINCT signal_id) FILTER (WHERE garde) AS nb FROM (
             SELECT d.signal_id, coalesce(p.nom_fr, r.libelle_fr) AS nom,
@@ -208,6 +222,7 @@ async def perimetre_signaux(
             LEFT JOIN ref_pays p ON p.id = d.pays_id
             LEFT JOIN fdi_regions_monde r ON r.id = d.region_id
             WHERE {where} AND coalesce(p.nom_fr, r.libelle_fr) IS NOT NULL
+              AND (p.continent = 'Afrique' OR r.libelle_en = 'Africa')
         ) x GROUP BY nom, nature
         -- LES RÉGIONS D'ABORD, LES PAYS ENSUITE. Elles se retrouvaient en tête
         -- par accident — ce sont les plus gros comptes — mais l'écran sépare

@@ -25,7 +25,7 @@ export default function IdePage() {
   const [vueFdi, setVueFdi] = useState<"projets"|"signaux"|"entreprises">("projets");
   // Si la sélection de cette vue peut faire un rapport : l'onglet le dit, pour
   // la même raison (voir `onRapport`). Faux sur les signaux de plusieurs pays
-  // d'origine.
+  // d'origine ou de plusieurs destinations.
   const [rapportPossible, setRapportPossible] = useState(true);
   const [sousOnglet, setSousOnglet] = useEtatUrl<"pays"|"comparative"|"monde">("analyse", "pays", ["pays","comparative","monde"]);
   const [vueP, setVueP] = useEtatUrl<"pays"|"secteurs">("vue", "pays", ["pays","secteurs"]);
@@ -106,7 +106,8 @@ export default function IdePage() {
             {/* Le rapport est une destination, pas une option : le bouton plein,
                 seul de la barre, lui donne le poids qu'a l'onglet en cours. */}
             {/* LE BOUTON DISPARAÎT, IL NE SE GRISE PAS, quand la sélection ne
-                fait pas de rapport – les signaux de plusieurs pays d'origine.
+                fait pas de rapport – les signaux de plusieurs pays d'origine
+                ou de plusieurs destinations.
                 Un bouton éteint demanderait pourquoi ; son absence dit que
                 cette lecture-là se fait à l'écran. Il revient dès qu'il ne
                 reste qu'un pays coché. */}
