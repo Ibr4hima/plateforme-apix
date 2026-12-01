@@ -10,7 +10,7 @@ import { ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAuthGate } from "@/lib/authGate";
 import AccordVueModal, { computeStatut, fmtDate } from "@/components/shared/AccordVueModal";
-import { dureeDepuis } from "@/lib/format";
+import { dureeDepuis, titreAvecTiret } from "@/lib/format";
 import { useNaemaArbre } from "@/lib/referentiels";
 import { useQueryClient } from "@tanstack/react-query";
 import { requeteDonnees, useDonnees } from "@/lib/donnees";
@@ -32,15 +32,6 @@ const VIDE: Record<Onglet, string> = {
   en_vigueur: "Aucun accord en vigueur", signe: "Aucun accord signé non en vigueur",
   expire: "Aucun accord expiré", sans_statut: "Aucun accord",
 };
-
-/** LE TITRE D'UNE CARTE : les deux parties séparées d'un tiret, « Sénégal –
-    Canada ». Les titres sont saisis « Sénégal x Canada » ; la carte les écrit
-    avec le tiret demi-cadratin, comme la fiche pays en PDF, sans toucher à la
-    donnée – la fiche de l'accord et l'administration lisent le titre tel quel.
-    Seul un « x » (ou « × ») isolé entre deux espaces est remplacé : un x dans un
-    mot ne l'est pas. L'espace qui précède le tiret est insécable, pour qu'une
-    ligne ne commence jamais par lui. */
-const titreDeCarte = (titre: string) => titre.replace(/\s+[x×]\s+/gi, "\u00a0– ");
 
 // ── Page principale ───────────────────────────────────────────────────────────
 export default function AccordsPage() {
@@ -169,7 +160,7 @@ export default function AccordsPage() {
 
                     {/* Titre + ancienneté du statut */}
                     <div style={{minWidth:0}}>
-                      <div style={{fontWeight:800,fontSize:15.5,color:txtC,lineHeight:1.35,letterSpacing:"-0.01em"}}>{titreDeCarte(a.titre)}</div>
+                      <div style={{fontWeight:800,fontSize:15.5,color:txtC,lineHeight:1.35,letterSpacing:"-0.01em"}}>{titreAvecTiret(a.titre)}</div>
                       {(()=>{
                         const sousTitre = statut==="en_vigueur"&&a.date_entree_vigueur ? `En vigueur depuis ${dureeDepuis(a.date_entree_vigueur)}`
                           : statut==="signe"&&a.date_signature ? `Signé il y a ${dureeDepuis(a.date_signature)}`

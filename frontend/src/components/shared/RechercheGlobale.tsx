@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 // longtemps vécu dans src/lib, chargée en double dans le bundle.
 import Fuse from "fuse.js";
 import { fetchTous } from "@/lib/fetchTous";
+import { titreAvecTiret } from "@/lib/format";
 
 import { API_BASE as API } from "@/lib/api";
 
@@ -88,7 +89,7 @@ async function chargerIndex(): Promise<Resultat[]> {
       ...PAGES,
       ...ok(pays).map((p: any) => ({ type: "pays", nom: p.nom, sous: p.continent || undefined, paysId: p.id })),
       ...ok(entreprises).map((e: any) => ({ type: "entreprise", nom: e.nom, sous: e.sigle || undefined, item: e })),
-      ...ok(accords).map((a: any) => ({ type: "accord", nom: a.titre, item: a })),
+      ...ok(accords).map((a: any) => ({ type: "accord", nom: titreAvecTiret(a.titre), item: a })),
       ...ok(evenements).map((e: any) => ({ type: "evenement", nom: e.nom_event, sous: e.pays_nom || undefined, item: e })),
       ...ok(prospects1).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "cibles" })),
       ...ok(prospects2).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "historique" })),

@@ -10,7 +10,7 @@
 //               thématiques, documents.
 
 import { useNaema, useRefPays } from "@/lib/referentiels";
-import { dureeDepuis, fmtDateLong } from "@/lib/format";
+import { dureeDepuis, fmtDateLong, titreAvecTiret } from "@/lib/format";
 import { computeStatutAccord as computeStatut } from "@/lib/statuts";
 import { useDonnees } from "@/lib/donnees";
 import FicheModal, { arbreNaema, FicheArborescence, FicheAttente, FicheDocuments, FicheFait, FicheFaits, type FicheFichier, FichePuces, FicheRubrique, FicheTexte } from "@/components/shared/FicheModal";
@@ -65,7 +65,7 @@ export default function AccordVueModal({ accord: a, onClose, zIndex = 400, actio
     secIds: a.secteur_ids || [], braIds: a.branche_ids || [], actIds: a.activite_ids || [] });
 
   return (
-    <FicheModal titre={a.titre} onClose={onClose} zIndex={zIndex} actions={actions} maxWidth={760}
+    <FicheModal titre={titreAvecTiret(a.titre)} onClose={onClose} zIndex={zIndex} actions={actions} maxWidth={760}
       surtitre={(st || nature) && (
         <>
           {st && <span className="fiche-statut" data-ton={st.ton}>{st.label}</span>}
@@ -113,7 +113,7 @@ export default function AccordVueModal({ accord: a, onClose, zIndex = 400, actio
       )}
 
       {complet && (
-        <FicheDocuments fichiers={fichiers} arrivee contexte={a.titre}
+        <FicheDocuments fichiers={fichiers} arrivee contexte={titreAvecTiret(a.titre)}
           hrefDe={f => `${API_BASE}/accords/${a.id}/fichiers/${f.id}/download`} />
       )}
     </FicheModal>
