@@ -456,7 +456,15 @@ const Drapeau = ({ iso, nom, taille = 17 }: { iso?: string | null; nom: string; 
   <DrapeauPays iso={iso} nom={nom} taille={taille} sansIso="rien" />
 );
 
-// Sélecteur de pays de l'en-tête : une liste de choix aux coins des boutons
+/** Le sélecteur du pays comparé au Sénégal.
+
+    LA VALEUR S'AFFICHE COMME L'ÉTIQUETTE DU SÉNÉGAL, À CÔTÉ : drapeau, écart de
+    8 px, nom. Une liste native n'affiche que le texte de l'option choisie, et
+    les espaces d'une option se replient : le drapeau y était collé au nom.
+    La liste native reste dessous, transparente et de la taille du champ –
+    c'est elle qu'on clique, qu'on parcourt au clavier et que lisent les
+    lecteurs d'écran –, et son anneau de focus, celui des champs du site,
+    passe au champ qui la porte. */
 function SelectPays({ valeur, pays, exclure, onChange }: {
   valeur: number | null; pays: Pays[]; exclure: number | null; onChange: (id: number) => void;
 }) {
@@ -466,29 +474,42 @@ function SelectPays({ valeur, pays, exclure, onChange }: {
     Object.values(g).forEach(l => l.sort((a, b) => a.nom.localeCompare(b.nom, "fr")));
     return g;
   }, [pays]);
+  const [focus, setFocus] = useState(false);
+  const choisi = pays.find(p => p.id === valeur);
   return (
-    <select value={valeur ?? ""} onChange={e => onChange(Number(e.target.value))}
-      style={{ appearance: "none", height: 36, padding: "0 34px 0 12px", borderRadius: 6, cursor: "pointer",
-        background: `var(--carte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 16px`,
-        border: "1px solid var(--bordure-forte)", color: "var(--encre)", fontSize: 13, fontWeight: 600,
-        fontFamily: "var(--font-google-sans)", outline: "none", maxWidth: 240, textOverflow: "ellipsis" }}>
-      {[...Object.keys(parContinent)].sort((a, b) => {
-        const ia = CONT_ORDER.indexOf(a), ib = CONT_ORDER.indexOf(b);
-        if (ia === -1 && ib === -1) return a.localeCompare(b, "fr");
-        if (ia === -1) return 1; if (ib === -1) return -1; return ia - ib;
-      }).map(cont => (
-        <optgroup key={cont} label={cont} style={{ color: "var(--encre)" }}>
-          {parContinent[cont].map(p => {
-            const emoji = drapeauEmoji(p.code_iso2);
-            return (
-              <option key={p.id} value={p.id} disabled={p.id === exclure} style={{ color: "var(--encre)" }}>
-                {emoji ? `${emoji}  ${p.nom}` : p.nom}
-              </option>
-            );
-          })}
-        </optgroup>
-      ))}
-    </select>
+    <span style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 8, height: 36,
+      minWidth: 170, maxWidth: 240, padding: "0 34px 0 12px", borderRadius: 6, boxSizing: "border-box",
+      background: `var(--carte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 16px`,
+      border: `1px solid ${focus ? "var(--bleu)" : "var(--bordure-forte)"}`,
+      boxShadow: focus ? "0 0 0 3px rgb(var(--bleu-rgb) / 0.14)" : "none",
+      color: "var(--encre)", fontSize: 13, fontWeight: 600, fontFamily: "var(--font-google-sans)" }}>
+      {choisi && <Drapeau iso={choisi.code_iso2} nom={choisi.nom} taille={15} />}
+      <span aria-hidden style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {choisi?.nom ?? ""}
+      </span>
+      <select value={valeur ?? ""} onChange={e => onChange(Number(e.target.value))}
+        aria-label="Pays comparé au Sénégal"
+        onFocus={e => setFocus(e.currentTarget.matches(":focus-visible"))} onBlur={() => setFocus(false)}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer",
+          appearance: "none", border: "none", margin: 0, fontSize: 13, fontFamily: "var(--font-google-sans)" }}>
+        {[...Object.keys(parContinent)].sort((a, b) => {
+          const ia = CONT_ORDER.indexOf(a), ib = CONT_ORDER.indexOf(b);
+          if (ia === -1 && ib === -1) return a.localeCompare(b, "fr");
+          if (ia === -1) return 1; if (ib === -1) return -1; return ia - ib;
+        }).map(cont => (
+          <optgroup key={cont} label={cont} style={{ color: "var(--encre)" }}>
+            {parContinent[cont].map(p => {
+              const emoji = drapeauEmoji(p.code_iso2);
+              return (
+                <option key={p.id} value={p.id} disabled={p.id === exclure} style={{ color: "var(--encre)" }}>
+                  {emoji ? `${emoji}\u00a0\u00a0${p.nom}` : p.nom}
+                </option>
+              );
+            })}
+          </optgroup>
+        ))}
+      </select>
+    </span>
   );
 }
 
