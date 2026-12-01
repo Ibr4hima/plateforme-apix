@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Plus, Pencil, Trash2, Loader2, X, Check, Search, Eye, EyeOff, Upload, FileText, ChevronDown, ChevronUp, Award } from "lucide-react";
+import { Pencil, Trash2, Loader2, X, Check, Search, Eye, EyeOff, Upload, FileText, ChevronDown, ChevronUp, Award } from "lucide-react";
 import { RegionSelect, DepartementSelect, ArrondissementSelect } from "@/components/shared/GeoSelect";
 import NaemaSelect from "@/components/shared/NaemaSelect";
 import { FModal, FSection, FGrid, FLabel, FInput, FSelect, FSegmented, FInfo, FButton, FButtonGhost, FError } from "@/components/shared/FormUI";
@@ -1117,7 +1117,7 @@ export default function OpportunitesAdminPage() {
 
       <EnteteAdmin titre="Opportunités d'investissement"
         compteur={onglet==="projets" ? projetsCount : onglet==="potentialites" ? totalPots : avgsTotal}
-        action={<BoutonPrincipal onClick={actionOnglet.onClick} icone={<Plus size={15}/>}>
+        action={<BoutonPrincipal onClick={actionOnglet.onClick}>
           {actionOnglet.label}
         </BoutonPrincipal>}>
         {/* TROIS SOUS-MODULES, DONC UNE BASCULE – et non trois filtres. Chacun a

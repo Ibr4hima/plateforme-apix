@@ -19,6 +19,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { Check, FileText, Loader2, Plus, X } from "lucide-react";
+import { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
 
 import { API_BASE } from "@/lib/api";
 import { authHeaders } from "@/lib/authHeaders";
@@ -922,10 +923,7 @@ export default function VueSignaux() {
           {/* fDi publie quelques signaux par semaine. Les faire entrer par un
               réimport – réexporter, découper, redéployer – pour trois lignes
               n'avait pas de sens ; on les saisit ici. */}
-          <button onClick={() => { setAjout(v => !v); setApresSaisie(false); }}
-            style={{ ...btnSecondaire, display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <Plus size={13} /> Ajouter un signal
-          </button>
+          <BoutonPrincipal onClick={() => { setAjout(v => !v); setApresSaisie(false); }}>Ajouter un signal</BoutonPrincipal>
         </span>
       }
     >

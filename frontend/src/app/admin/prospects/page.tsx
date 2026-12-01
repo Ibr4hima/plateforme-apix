@@ -1849,7 +1849,7 @@ export default function ProspectsPage() {
         recherche={<ChampRecherche value={saisie} onChange={setSaisie} arrondi
           placeholder="Rechercher…" style={{ width:238 }} />}
         action={onglet!=="precedents" ? (
-          <BoutonPrincipal onClick={()=>{ setEdit(null); setModal(true); }} icone={<Plus size={15}/>}>
+          <BoutonPrincipal onClick={()=>{ setEdit(null); setModal(true); }}>
             Nouveau prospect
           </BoutonPrincipal>
         ) : undefined}>
@@ -1889,7 +1889,7 @@ export default function ProspectsPage() {
               ? "Un investisseur rejoint cet onglet dès le premier échange enregistré."
               : "Les prospections conclues – installation ou possibilité écartée – sont archivées ici."}
             action={onglet!=="precedents" ? (
-              <BoutonPrincipal onClick={()=>{ setEdit(null); setModal(true); }} icone={<Plus size={15}/>}>
+              <BoutonPrincipal onClick={()=>{ setEdit(null); setModal(true); }}>
                 Nouveau prospect
               </BoutonPrincipal>
             ) : undefined} />

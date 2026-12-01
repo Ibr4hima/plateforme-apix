@@ -32,6 +32,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { MODULES_ADMIN } from "@/components/admin/navAdmin";
+import { IconeMaterial } from "@/components/admin/UIAdmin";
 
 /** Le pictogramme du module courant – CELUI DE LA BARRE LATÉRALE, pris à la
  *  même source.
@@ -118,15 +119,23 @@ export default function EnteteAdmin({ titre, compteur, recherche, action, childr
 
 /** Le bouton d'action principale d'une page d'administration : plein bleu, un
     seul par page. Plein et non contourné parce qu'il est l'unique action qui
-    CRÉE quelque chose ; tout le reste de la page modifie l'existant. 36 px,
-    la hauteur du champ de recherche qu'il voisine. */
-export function BoutonPrincipal({ onClick, icone, children }: {
-  onClick: () => void; icone?: React.ReactNode; children: React.ReactNode;
+    CRÉE quelque chose ; tout le reste de la page modifie l'existant.
+
+    UN CARRÉ BLEU ET UN « + », sans libellé : « + Ajouter un événement »
+    répétait ce que le titre de la page dit déjà. Le libellé demeure dans
+    l'infobulle et dans le nom accessible – un bouton sans texte doit se
+    nommer pour qui ne le voit pas. 36 px de côté, la hauteur de la loupe
+    qu'il voisine. */
+export function BoutonPrincipal({ onClick, children }: {
+  onClick: () => void;
+  /** Ce que le bouton crée – « Ajouter un événement » : son infobulle et son nom. */
+  children: string;
 }) {
   return (
-    <button className="ro-w ds-bouton ds-bouton--primaire" onClick={onClick}
-      style={{ height: 36, padding: "0 14px", fontSize: 13 }}>
-      {icone}{children}
+    <button type="button" className="ro-w ds-bouton ds-bouton--primaire" onClick={onClick}
+      aria-label={children} title={children}
+      style={{ width: 36, height: 36, padding: 0, flexShrink: 0 }}>
+      <IconeMaterial nom="add" taille={22} graisse={500} />
     </button>
   );
 }

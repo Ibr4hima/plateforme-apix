@@ -1059,8 +1059,8 @@ export default function GestionZonesPage() {
         action={onglet === "zones" ? (
           // LE BOUTON NOMME LE TYPE RETENU. « Ajouter une zone » aurait obligé à
           // choisir le type dans la modale ; la bascule l'a déjà choisi.
-          <BoutonPrincipal onClick={() => openAjouterZone(typeActif)} icone={<Plus size={15} />}>
-            Ajouter une {t.code}
+          <BoutonPrincipal onClick={() => openAjouterZone(typeActif)}>
+            {`Ajouter une ${t.code}`}
           </BoutonPrincipal>
         ) : null}>
 
@@ -1090,8 +1090,8 @@ export default function GestionZonesPage() {
         ) : onglet === "poles" ? <OngletPoles /> : zonesDuType.length === 0 ? (
           <EtatVide icone={<IconeModule taille={26} />} titre={`Aucune zone ${t.code}`}
             texte={t.label + " – aucune zone de ce type n'est enregistrée."}
-            action={<BoutonPrincipal onClick={() => openAjouterZone(typeActif)} icone={<Plus size={15} />}>
-              Ajouter une {t.code}
+            action={<BoutonPrincipal onClick={() => openAjouterZone(typeActif)}>
+              {`Ajouter une ${t.code}`}
             </BoutonPrincipal>} />
         ) : liste.length === 0 ? (
           <EtatVide icone={<Search size={26} />} titre="Aucune zone trouvée"

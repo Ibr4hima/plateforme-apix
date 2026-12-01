@@ -577,7 +577,7 @@ export default function AdminAccords() {
           <ChampRecherche value={q} onChange={setQ} arrondi
             placeholder="Rechercher…" style={{ width: 238 }} />
         ) : null}
-        action={<BoutonPrincipal onClick={openCreate} icone={<Plus size={15} />}>
+        action={<BoutonPrincipal onClick={openCreate}>
           Ajouter un accord
         </BoutonPrincipal>} />
 
@@ -589,7 +589,7 @@ export default function AdminAccords() {
         ) : totalGeneral === 0 ? (
           <EtatVide icone={<IconeModule taille={26} />} titre="Aucun accord enregistré"
             texte="Les accords publiés alimentent la page publique des traités d'investissement."
-            action={<BoutonPrincipal onClick={openCreate} icone={<Plus size={15} />}>
+            action={<BoutonPrincipal onClick={openCreate}>
               Ajouter un accord
             </BoutonPrincipal>} />
         ) : liste.length === 0 ? (

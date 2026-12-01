@@ -51,7 +51,7 @@ export default function RootLayout({
             question de souveraineté autant que de latence. Pour AJOUTER une
             icône, régénérer le woff2 : l'URL css2 à interroger (avec le
             paramètre icon_names complété) est dans globals.css. */}
-        <link rel="preload" href="/polices/material-symbols.woff2?v=2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/polices/material-symbols.woff2?v=3" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Zoom forcé (démo) : appliqué seulement si NEXT_PUBLIC_FORCE_ZOOM est défini, et uniquement sur grand écran */}
         {process.env.NEXT_PUBLIC_FORCE_ZOOM ? (
           <style>{`@media (min-width:1024px){html{zoom:${process.env.NEXT_PUBLIC_FORCE_ZOOM}}}`}</style>
