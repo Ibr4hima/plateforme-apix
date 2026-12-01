@@ -26,7 +26,11 @@ import { useSession, signOut } from "next-auth/react";
 import { AUTH_ENFORCED, nomAffiche, pageAdminAccessible, ROLE_LABELS } from "@/lib/authGate";
 import { MODULES_ADMIN, IS_DEPLOYED } from "@/components/admin/navAdmin";
 
-const LARGEUR = 264;
+// 288 et non 264 : en gras – la page ouverte –, « Pôles & Zones
+// d'investissement » et « Opportunités d'investissement » se tronquaient,
+// de deux pixels sous Linux et d'une syllabe sur Mac, où la police s'écrit
+// plus large. Vingt-quatre pixels de plus leur laissent une marge partout.
+const LARGEUR = 288;
 
 // Les pictogrammes de modules viennent de Material Symbols (police subsettée
 // sur les glyphes de l'application).
