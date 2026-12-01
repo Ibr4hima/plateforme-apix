@@ -130,8 +130,8 @@ function etatDepuisAdresse(p: URLSearchParams) {
     activites: liste("act"),
     recherche: p.get("q") ?? "",
     signaux: {
-      // Une liste, séparée par « | » : un lien d'avant n'y porte qu'un pays.
-      origines: liste("s_ori"), destination: p.get("s_dest") ?? "",
+      // Des listes, séparées par « | » : un lien d'avant n'y porte qu'une valeur.
+      origines: liste("s_ori"), destinations: liste("s_dest"),
       secteur: p.get("s_sec") ?? "", activite: p.get("s_act") ?? "",
       anneeMin: nombre("s_a0"), anneeMax: nombre("s_a1"),
       recherche: p.get("s_q") ?? "",
@@ -187,8 +187,9 @@ export default function OngletFdi({ onVue, onRapport }: {
       le parent. On le lui dit donc explicitement. */
   onVue?: (v: "projets" | "signaux" | "entreprises") => void;
   /** Si la sélection affichée peut faire un rapport – pour la même raison que
-      `onVue`. Elle ne le peut pas sur les signaux de PLUSIEURS pays d'origine :
-      le rapport des signaux porte sur un pays d'origine ou sur tous. */
+      `onVue`. Elle ne le peut pas sur les signaux de PLUSIEURS pays d'origine
+      ou de PLUSIEURS destinations : le rapport des signaux porte sur une
+      origine et une destination, ou sur toutes. */
   onRapport?: (possible: boolean) => void;
 } = {}) {
   const adresse = useAdresseInitiale();
@@ -200,13 +201,15 @@ export default function OngletFdi({ onVue, onRapport }: {
   // filtres est celle de la page, partagée par toutes les vues, et elle doit
   // pouvoir les lire comme la liste qui les applique.
   const [filtresSignaux, setFiltresSignaux] = useState<FiltresSignaux>(depart.signaux);
-  // LE BOUTON « RAPPORT » S'EFFACE DÈS QUE DEUX PAYS D'ORIGINE SONT COCHÉS dans
-  // la vue Signaux, et revient quand on en décoche un. Les deux autres vues ne
-  // lisent pas ces filtres : leur rapport reste offert quoi qu'on ait coché ici.
+  // LE BOUTON « RAPPORT » S'EFFACE DÈS QUE DEUX PAYS D'ORIGINE, OU DEUX
+  // DESTINATIONS, SONT COCHÉS dans la vue Signaux, et revient quand il n'en
+  // reste qu'un. Les deux autres vues ne lisent pas ces filtres : leur rapport
+  // reste offert quoi qu'on ait coché ici.
   //
   // Posé AVANT L'AFFICHAGE (effet de mise en page) : une adresse qui porte déjà
   // deux pays ne doit pas montrer le bouton le temps d'une image.
-  const rapportPossible = vue !== "signaux" || filtresSignaux.origines.length <= 1;
+  const rapportPossible = vue !== "signaux"
+    || (filtresSignaux.origines.length <= 1 && filtresSignaux.destinations.length <= 1);
   useLayoutEffect(() => { onRapport?.(rapportPossible); }, [rapportPossible, onRapport]);
   // Ceux des entreprises, pour la même raison. Ils vivent à part de ceux des
   // signaux : les deux vues ne filtrent pas les mêmes objets, et un secteur
@@ -421,7 +424,7 @@ export default function OngletFdi({ onVue, onRapport }: {
     // sélection que l'écran d'où on l'a demandé. Un rapport qui démentirait
     // l'écran ne servirait à rien.
     poser("s_ori", filtresSignaux.origines.join("|"));
-    poser("s_dest", filtresSignaux.destination);
+    poser("s_dest", filtresSignaux.destinations.join("|"));
     poser("s_sec", filtresSignaux.secteur);
     poser("s_act", filtresSignaux.activite);
     poser("s_a0", filtresSignaux.anneeMin != null ? String(filtresSignaux.anneeMin) : null);
@@ -470,10 +473,10 @@ export default function OngletFdi({ onVue, onRapport }: {
       // LA PÉRIODE COMPTE POUR UN, non pour deux : ses deux bornes sont un
       // seul geste, et l'afficher « 2 filtres actifs » après un glissement de
       // curseur ferait chercher le second.
-      // Chaque pays d'origine coché compte, comme chaque valeur des facettes
-      // multiples des projets et des entreprises.
-      nb: filtresSignaux.origines.length
-          + (["destination", "secteur", "activite"] as const).filter(c => filtresSignaux[c]).length
+      // Chaque pays d'origine et chaque destination cochés comptent, comme
+      // chaque valeur des facettes multiples des projets et des entreprises.
+      nb: filtresSignaux.origines.length + filtresSignaux.destinations.length
+          + (["secteur", "activite"] as const).filter(c => filtresSignaux[c]).length
           + (filtresSignaux.recherche.trim() ? 1 : 0)
           + (filtresSignaux.anneeMin != null || filtresSignaux.anneeMax != null ? 1 : 0),
       remettre: () => setFiltresSignaux(FILTRES_SIGNAUX_VIDES),
