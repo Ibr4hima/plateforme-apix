@@ -231,6 +231,24 @@
   )
 })
 
+/// Le statut d'un accord, dans la pastille de sa fiche sur la plateforme
+/// (.fiche-statut) — un aplat très léger de sa couleur, aux coins arrondis,
+/// vert pour « En vigueur », bleu pour « Signé non en vigueur », gris pour
+/// « Expiré », teintes de l'écran, aplats composés sur le blanc (10 %, 8 %) —
+/// mais en capitales légèrement espacées, comme les documents imprimés.
+#let TONS-STATUT = (
+  en_vigueur: (rgb("#188038"), rgb("#E8F2EB")),
+  signe: (bleu, rgb("#EBF2F6")),
+  expire: (rgb("#6B7280"), rgb("#F4F4F5")),
+)
+#let pastille-statut(statut, libelle, taille: 6.6pt) = {
+  let (encre-statut, fond-statut) = TONS-STATUT.at(statut, default: TONS-STATUT.expire)
+  // Les marges et les coins de l'écran, rapportés au corps : 10 px et 4 px
+  // de marge, 6 px de rayon pour un texte de 12 px.
+  box(inset: (x: taille * 0.83, y: taille * 0.36), radius: taille * 0.5,
+    fill: fond-statut, text(size: taille, weight: 600, tracking: 0.07em, fill: encre-statut, upper(libelle)))
+}
+
 /// Un intitulé en petites capitales : libellés des cartes, en-têtes de colonnes.
 #let capitales(mots, couleur: ardoise, taille: 6.6pt, graisse: 700) = text(
   weight: graisse, size: taille, tracking: 0.09em, fill: couleur, upper(mots))

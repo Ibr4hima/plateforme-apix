@@ -135,27 +135,24 @@
 
 #if D.accords.len() > 0 {
   rubrique("Accords et traités", resume: if D.accords.len() > 1 [#D.accords.len() accords])
-  let tons = (
-    en_vigueur: (rgb("#2F6B1F"), rgb("#EAF3E4")),
-    signe: (bleu, fond-bleu),
-    expire: (ardoise, fond),
-  )
-  for (i, ac) in D.accords.enumerate() {
-    let (encre-statut, fond-statut) = tons.at(ac.statut, default: (ardoise, fond))
-    // Un accord par ligne, séparés d'un filet très fin comme les lignes des
-    // tableaux : le statut à gauche, le titre et les dates à droite.
-    if i > 0 { line(length: 100%, stroke: trait-ligne) }
-    block(breakable: false, spacing: 0pt, inset: (y: 6pt), grid(columns: (62pt, 1fr), column-gutter: 8pt,
-      align: left + top,
-      if ac.statut_libelle != none {
-        box(inset: (x: 5pt, y: 3pt), radius: 3pt, fill: fond-statut,
-          text(weight: 700, size: 6pt, tracking: 0.08em, fill: encre-statut, upper(ac.statut_libelle)))
-      },
-      {
-        text(weight: 700, size: 8.6pt, fill: encre, ac.titre)
-        if ac.details != "" { linebreak(); text(size: 7.6pt, fill: ardoise, ac.details) }
-      },
-    ))
+  // Les pastilles de statut ont toutes la largeur de la plus large : les
+  // titres des accords s'alignent d'une ligne à l'autre.
+  context {
+    let largeur = calc.max(..D.accords.map(ac =>
+      if ac.statut_libelle == none { 0pt } else { measure(pastille-statut(ac.statut, ac.statut_libelle)).width }))
+    for (i, ac) in D.accords.enumerate() {
+      // Un accord par ligne, séparés d'un filet très fin comme les lignes des
+      // tableaux : le statut à gauche, le titre et les dates à droite.
+      if i > 0 { line(length: 100%, stroke: trait-ligne) }
+      block(breakable: false, spacing: 0pt, inset: (y: 6pt), grid(columns: (largeur, 1fr), column-gutter: 12pt,
+        align: left + top,
+        if ac.statut_libelle != none { pastille-statut(ac.statut, ac.statut_libelle) },
+        {
+          text(weight: 700, size: 8.6pt, fill: encre, ac.titre)
+          if ac.details != "" { linebreak(); text(size: 7.6pt, fill: ardoise, ac.details) }
+        },
+      ))
+    }
   }
 }
 
