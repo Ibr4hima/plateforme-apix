@@ -56,9 +56,11 @@ type CleProjet = (typeof COLS_PROJET)[number]["cle"];
 
 // `iso` n'est renseigné que pour le classement des PAYS : c'est lui qui porte
 // le drapeau. Il reste nul quand le pays n'a pas été rapproché du référentiel –
-// le drapeau disparaît alors, le nom reste.
+// le drapeau disparaît alors, le nom reste. `secteur` n'accompagne que le
+// classement des SOUS-SECTEURS : il sépare deux homonymes (voir
+// TableauClassement).
 type Rang = { nom: string; nb: number; capex_musd: number | null; emplois: number | null;
-              iso?: string | null };
+              iso?: string | null; secteur?: string | null };
 type Projet = {
   id: number; periode: string; annee: number; entreprise: string | null;
   partenaire: string | null; secteur: string | null; sous_secteur: string | null;
@@ -79,7 +81,10 @@ type Fdi = {
           capex_moyen: number | null; entreprises: number; partenaires: number;
           part_estimee: number | null; annees: [number | null, number | null] };
   par_annee: { annee: number; nb: number; capex_musd: number | null; emplois: number | null }[];
-  tops: Record<"partenaires" | "secteurs" | "activites" | "entreprises" | "types", Rang[]>;
+  // Les sous-secteurs ne viennent qu'avec `rapport=1` : la vue Projets ne les
+  // classe pas.
+  tops: Record<"partenaires" | "secteurs" | "activites" | "entreprises" | "types", Rang[]>
+        & { sous_secteurs?: Rang[] };
   projets: Projet[];
   // LE CLASSEMENT COMPLET DU FILTRE, et non de la page : `projets` est rangé
   // du plus récent au plus ancien et borné à trente lignes. Rendu seulement à
@@ -106,10 +111,10 @@ type CleZone = (typeof COLS_ZONE)[number]["cle"];
 
 /** UN CLASSEMENT EN TABLEAU, trié par le lecteur.
 
-    TROIS CARTES DU RAPPORT L'EMPLOIENT – pays d'origine, secteurs, activités –
-    et c'est bien pour cela qu'il existe : trois copies d'un même tableau
-    auraient fini par diverger d'un détail, et le lecteur l'aurait senti sans
-    savoir le nommer.
+    QUATRE CARTES DU RAPPORT L'EMPLOIENT – pays d'origine, secteurs,
+    sous-secteurs, activités – et c'est bien pour cela qu'il existe : quatre
+    copies d'un même tableau auraient fini par diverger d'un détail, et le
+    lecteur l'aurait senti sans savoir le nommer.
 
     IL S'OUVRE SUR LE MONTANT, décroissant. C'est la première question d'un
     comité – où va l'argent –, et le nombre de projets, qui menait ces
@@ -137,19 +142,33 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
 
   const lignes = useMemo(() => {
     const l = [...rows];
+    // À égalité, l'ordre alphabétique ; le secteur départage deux homonymes.
+    const parNom = (a: Rang, b: Rang) => a.nom.localeCompare(b.nom, "fr")
+      || (a.secteur ?? "").localeCompare(b.secteur ?? "", "fr");
     // LES VALEURS MANQUANTES RESTENT EN QUEUE DANS LES DEUX SENS. Une ligne
     // dont le relevé ne dit pas le capital n'est pas « la plus petite » : on ne
     // sait pas. La remonter en tête d'un tri croissant en ferait une réponse.
     l.sort((a, b) => {
       const x = a[triCol], y = b[triCol];
-      if (x == null && y == null) return a.nom.localeCompare(b.nom, "fr");
+      if (x == null && y == null) return parNom(a, b);
       if (x == null) return 1;
       if (y == null) return -1;
       if (x !== y) return triSens === "desc" ? y - x : x - y;
-      return a.nom.localeCompare(b.nom, "fr");
+      return parNom(a, b);
     });
     return l;
   }, [rows, triCol, triSens]);
+
+  // LES HOMONYMES PORTENT LEUR SECTEUR ENTRE PARENTHÈSES. Le référentiel n'en
+  // a pas – son français reprend la parenthèse de fDi, « Autres
+  // (Aéronautique) » –, mais un libellé brut, non rapproché, peut revenir sous
+  // deux secteurs : il reçoit alors la même parenthèse, sans quoi deux lignes
+  // identiques se suivraient sans qu'on sache laquelle est laquelle.
+  const nomDe = useMemo(() => {
+    const compte = new Map<string, number>();
+    for (const r of rows) compte.set(r.nom, (compte.get(r.nom) ?? 0) + 1);
+    return (r: Rang) => (r.secteur && (compte.get(r.nom) ?? 0) > 1 ? `${r.nom} (${r.secteur})` : r.nom);
+  }, [rows]);
 
   if (!lignes.length) return null;
   const reste = lignes.length - FENETRE_RAPPORT;
@@ -171,12 +190,12 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
             </thead>
             <tbody>
               {(tout ? lignes : lignes.slice(0, FENETRE_RAPPORT)).map((r, i) => (
-                <tr key={r.nom}>
+                <tr key={`${r.nom}|${r.secteur ?? ""}`}>
                   {/* LE RANG SUIT LE TRI : il dit la place dans le classement
                       qu'on a sous les yeux, non une place absolue qui
                       contredirait l'ordre des lignes. */}
                   <td style={{ ...CEL, padding: "8px 12px" }}><PastilleRang n={i + 1} /></td>
-                  <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }} title={r.nom}>
+                  <td style={{ ...CEL, fontWeight: 600, color: "var(--encre)" }} title={nomDe(r)}>
                     {/* LE DRAPEAU, pour les pays seulement : un pays se
                         reconnaît à son drapeau avant d'être lu. Il reste nul
                         quand la ligne n'a pas été rapprochée du référentiel –
@@ -186,7 +205,7 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
                         <DrapeauPays iso={r.iso ?? null} nom={r.nom} taille={15} sansIso="rien" />
                         {r.nom}
                       </span>
-                    ) : r.nom}
+                    ) : nomDe(r)}
                   </td>
                   {/* LA COLONNE QUI TRIE PORTE LA COULEUR ET LE GRAS, sans quoi
                       l'œil serait attiré par une colonne qui ne commande plus
@@ -204,7 +223,7 @@ function TableauClassement({ titre, colonne, rows, tag, drapeaux = false }: {
             </tbody>
           </table>
         </div>
-        {/* AU-DELÀ DES DIX. Le service rend ces trois classements ENTIERS – le
+        {/* AU-DELÀ DES DIX. Le service rend ces classements ENTIERS – le
             tableau se retrie, et trier dix lignes choisies sur un autre critère
             aurait fait disparaître la onzième sans que rien ne le dise. Il
             s'ouvre tout de même sur les dix premières : c'est un classement, et
@@ -640,7 +659,7 @@ export default function RapportIde() {
                   affichée ici. */}
               <ClassementOuest zones={fdi.zones_ouest ?? []} pays={pays} tag={periodeFdi} />
 
-              {/* ── TROIS CLASSEMENTS, UN SEUL TABLEAU ──────────────────────────
+              {/* ── QUATRE CLASSEMENTS, UN SEUL TABLEAU ─────────────────────────
                   LE GRAPHE NE PORTAIT QU'UN NOMBRE. Origines, secteurs et
                   activités se rangeaient par nombre de projets, et c'est tout
                   ce qu'on en tirait. Or le relevé sait dire, pour chacun, ce
@@ -650,15 +669,20 @@ export default function RapportIde() {
                   annonce 56 projets au Sénégal ; ce n'est pas elle qui y
                   engage le plus.
 
-                  LES TROIS PARTAGENT DONC LE MÊME TABLEAU, dans le dessin des
-                  « classement des investissements annoncés » juste en dessous : quatre
-                  tableaux voisins dans une même page doivent se lire de la
-                  même façon, et trois copies d'un même code auraient fini par
-                  diverger d'un détail. */}
+                  LES QUATRE PARTAGENT DONC LE MÊME TABLEAU, dans le dessin du
+                  « classement des investissements annoncés » juste en dessous :
+                  cinq tableaux voisins dans une même page doivent se lire de la
+                  même façon, et quatre copies d'un même code auraient fini par
+                  diverger d'un détail.
+
+                  LES SOUS-SECTEURS SUIVENT LEURS SECTEURS : on lit d'abord dans
+                  quoi va l'argent, puis, juste en dessous, le détail. */}
               <TableauClassement titre="Pays d'origine des projets" colonne="Pays" drapeaux
                 tag={periodeFdi} rows={fdi.tops.partenaires ?? []} />
               <TableauClassement titre="Classement des sect. d'activité des projets"
                 colonne="Secteur" tag={periodeFdi} rows={fdi.tops.secteurs ?? []} />
+              <TableauClassement titre="Classement des sous-sect. d'activité des projets"
+                colonne="Sous-secteur" tag={periodeFdi} rows={fdi.tops.sous_secteurs ?? []} />
               <TableauClassement titre="Classement des activités menées"
                 colonne="Activité" tag={periodeFdi} rows={fdi.tops.activites ?? []} />
 
