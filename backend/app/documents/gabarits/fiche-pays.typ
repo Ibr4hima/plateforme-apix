@@ -52,21 +52,23 @@
   }
 }
 
-/// Le titre de la couverture, en Anton jaune : les deux pays sur une ligne,
-/// au plus grand corps qui tient (de 56 à 36 points) ; deux noms trop longs
-/// pour une ligne (« République démocratique du Congo × Saint-Vincent-et-les-
-/// Grenadines ») passent sur deux, un pays par ligne, à un même corps.
+/// Le titre de la couverture, en Anton, dans l'orange de l'APIX en léger
+/// dégradé : les deux pays sur une ligne, au plus grand corps qui tient (de
+/// 56 à 36 points) ; deux noms trop longs pour une ligne (« Sénégal –
+/// Saint-Vincent-et-les-Grenadines ») passent sur deux, un pays par ligne, à
+/// un même corps, le tiret au bout de la première. Chaque ligne est sa propre
+/// boîte : le dégradé y court du haut des capitales à la ligne de base.
 /// La dernière ligne est posée sur la ligne de base du bloc.
 #let titre-couverture(a, b, largeur) = context {
-  let style(corps, c) = text(font: titre, size: corps, tracking: 0.01em, fill: jaune,
-    top-edge: "cap-height", bottom-edge: "baseline", c)
+  let style(corps, c) = box(text(font: titre, size: corps, tracking: 0.01em, fill: orange-degrade,
+    top-edge: "cap-height", bottom-edge: "baseline", c))
   let largeur-de(corps, c) = measure(style(corps, c)).width
-  let une = duo-titre(a + " × " + b)
+  let une = duo-titre(a + " – " + b)
   let corps = 56pt
   while corps > 36pt and largeur-de(corps, une) > largeur { corps -= 1pt }
   if largeur-de(corps, une) <= largeur { return style(corps, une) }
-  let l1 = upper(a)
-  let l2 = [#croix-titre#h(0.26em)#upper(b)]
+  let l1 = [#upper(a)#h(0.28em)#tiret-titre]
+  let l2 = upper(b)
   corps = 48pt
   while corps > 22pt and calc.max(largeur-de(corps, l1), largeur-de(corps, l2)) > largeur { corps -= 1pt }
   stack(dir: ttb, spacing: 0.3 * corps, style(corps, l1), style(corps, l2))

@@ -114,7 +114,7 @@ def brut(fdi=True):
 
 def test_composer_senegal_x_partenaire():
     d = composer(brut(), date(2026, 11, 29))
-    assert d["duo"] == "Sénégal × France"
+    assert d["duo"] == "Sénégal – France"
     assert d["a"]["drapeau"] == "/ressources/drapeaux/sn.svg"
     # Les chiffres clés d'une fiche « Sénégal × X » viennent du relevé fDi
     assert [c["libelle"] for c in d["chiffres"]] == [
@@ -133,7 +133,7 @@ def test_composer_senegal_x_partenaire():
     assert balance["a"] == {"nombre": "−1,41", "unite": f"Md{INS}$"} and balance["annee"] == "2023"
     # Les accords, avec leur statut du jour
     assert d["accords"][0]["statut"] == "en_vigueur"
-    assert d["accords"][0]["titre"] == "Traité bilatéral d'investissement · Sénégal × France"
+    assert d["accords"][0]["titre"] == "Traité bilatéral d'investissement · Sénégal – France"
 
 
 def test_annee_ecrite_une_fois():
