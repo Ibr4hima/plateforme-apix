@@ -3,14 +3,13 @@
 import NavActions from "@/components/layout/NavActions";
 import BarreTitre, { BarreTitreSegment } from "@/components/shared/BarreTitre";
 import VueTerritorialeSenegal from "@/components/shared/VueTerritorialeSenegal";
-import { ZONE_TYPE_META as TYPE_META, ZONE_TYPE_ORDER } from "@/components/shared/zoneTypes";
+import { ZONE_TYPE_META as TYPE_META, ZONE_TYPE_ORDER, type ZoneTypeMeta } from "@/components/shared/zoneTypes";
 import ZoneDetailModal from "@/components/shared/ZoneDetailModal";
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import { SkeletonCards } from "@/components/shared/Skeleton";
 import { useCallback, useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
 import { useEtatUrl } from "@/lib/useEtatUrl";
-import { badgePole, voile } from "@/lib/couleurs";
+import { poleAccent, voile } from "@/lib/couleurs";
 import { carteCliquable } from "@/components/shared/PanneauFiltres";
 
 import { API_BASE } from "@/lib/api";
@@ -24,9 +23,140 @@ type CartesZones = { zones: any[]; installees_par_pole: Record<string, number> }
 // La fiche entière d'une zone
 const urlFiche = (id: string) => `${API_BASE}/zones-types/${encodeURIComponent(id)}`;
 
-// ── Vue types de zones (cards + liste) ───────────────────────────────────────
-function ZonesParType({ zones }: { zones: any[] }) {
-  const [selectedType, setSelectedType] = useState<string | null>(null);
+/** Un nombre à la française : « 2 950 », l'espace fine des milliers. */
+const nombre = (n: number) => n.toLocaleString("fr-FR");
+
+/** Ce que les cartes lisent d'une zone (GET /zones-types/cartes). */
+type ZoneCarte = {
+  id: string; nom_zone: string; type_zone: string; pole_nom?: string | null;
+  departement_nom?: string | null; region_nom?: string | null; superficie?: number | null;
+  nb_installees?: number | null; nb_eligibles?: number | null;
+};
+
+/** Une famille de zones – ZES, ZAI, ZFI – et ce qu'elle compte. */
+type Famille = { type: string; meta: ZoneTypeMeta; zones: ZoneCarte[]; entreprises: number; superficie: number };
+
+// ── LA PAGE DES ZONES, REFAITE ────────────────────────────────────────────────
+// Elle s'ouvrait sur trois cartes chargées – bandeau de couleur à pastille,
+// deux compteurs dans deux encadrés, pied « Voir les zones » à chevron –, et
+// rien dessous tant qu'on n'en avait pas cliqué une : une page presque vide.
+// Le clic ouvrait un second bandeau qui répétait le nom de la famille.
+//
+// LES FAMILLES SONT DES ONGLETS. L'une est toujours ouverte – la première au
+// départ, celle de l'adresse ensuite (« ?famille=ZAI ») : on arrive sur des
+// zones, pas sur un menu. Chaque tuile dit ce que la famille pèse, en trois
+// chiffres de même dessin : zones, entreprises, hectares. Un trait de sa
+// couleur la coiffe, plein quand elle est ouverte.
+//
+// LES ZONES SE LISENT DU GÉNÉRAL AU PARTICULIER : le pôle, en petites
+// capitales dans sa couleur ; le nom ; le lieu ; puis, au pied, les deux
+// chiffres d'une zone – sa superficie, ses entreprises.
+
+/** Un chiffre et son intitulé, en petites capitales dessous. */
+function Chiffre({ valeur, libelle, vide }: { valeur: string; libelle: string; vide?: boolean }) {
+  return (
+    <div style={{ minWidth: 0 }}>
+      <p style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.05, letterSpacing: "-0.01em",
+        color: vide ? "var(--gris)" : "var(--encre)", fontVariantNumeric: "tabular-nums", margin: 0 }}>{valeur}</p>
+      <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase" as const,
+        color: "var(--gris)", margin: "6px 0 0" }}>{libelle}</p>
+    </div>
+  );
+}
+
+/** Une famille, en tuile-onglet. */
+function TuileFamille({ f, ouverte, onOuvrir }: { f: Famille; ouverte: boolean; onOuvrir: () => void }) {
+  const c = f.meta.color;
+  const n = f.zones.length;
+  return (
+    <div {...carteCliquable(onOuvrir)} role="tab" aria-selected={ouverte}
+      style={{ position: "relative", minWidth: 0, overflow: "hidden", borderRadius: 6,
+        padding: "22px 22px 20px", cursor: ouverte ? "default" : "pointer",
+        background: ouverte ? voile(c, 4) : "var(--carte)",
+        border: `1px solid ${ouverte ? voile(c, 42) : "var(--filet-carte)"}`,
+        boxShadow: "var(--ombre-1)", transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s, background 0.18s" }}
+      onMouseEnter={e => { if (ouverte) return;
+        e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)";
+        e.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }}
+      onMouseLeave={e => {
+        e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none";
+        e.currentTarget.style.borderColor = ouverte ? voile(c, 42) : "var(--filet-carte)"; }}>
+      {/* Le trait de la famille : plein quand elle est ouverte, voilé sinon. */}
+      <span aria-hidden style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3,
+        background: ouverte ? c : voile(c, 28), transition: "background 0.18s" }} />
+      <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", color: c, margin: 0 }}>{f.type}</p>
+      <p style={{ fontSize: 15.5, fontWeight: 700, lineHeight: 1.3, color: "var(--encre)", margin: "7px 0 20px",
+        letterSpacing: "-0.005em" }}>{f.meta.label}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, auto))", justifyContent: "start", columnGap: 30 }}>
+        <Chiffre valeur={nombre(n)} libelle={n > 1 ? "Zones" : "Zone"} />
+        <Chiffre valeur={nombre(f.entreprises)} libelle={f.entreprises > 1 ? "Entreprises" : "Entreprise"} vide={!f.entreprises} />
+        <Chiffre valeur={f.superficie ? nombre(Math.round(f.superficie)) : "–"} libelle="Hectares" vide={!f.superficie} />
+      </div>
+    </div>
+  );
+}
+
+/** La couleur d'un pôle, pour l'écrire : celle de la vue territoriale, à
+    défaut un gris lisible – le gris des filets ne se lit pas en texte. */
+const couleurPole = (nom: string) => {
+  const c = poleAccent(nom);
+  return c === "var(--bordure-forte)" ? "var(--gris)" : c;
+};
+
+/** Une case du pied de carte : l'intitulé, puis la valeur. */
+function Case({ libelle, valeur, vide, separee }: { libelle: string; valeur: string; vide?: boolean; separee?: boolean }) {
+  return (
+    <div style={{ padding: "12px 20px 13px", minWidth: 0, borderLeft: separee ? "1px solid var(--bordure)" : undefined }}>
+      <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase" as const,
+        color: "var(--gris)", margin: 0 }}>{libelle}</p>
+      <p style={{ fontSize: 13.5, fontWeight: 700, color: vide ? "var(--gris)" : "var(--encre)", margin: "4px 0 0",
+        fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" as const }}>{valeur}</p>
+    </div>
+  );
+}
+
+/** Une zone, en carte : un clic ouvre sa fiche. */
+function CarteZone({ zone, onOuvrir, onSurvol }: { zone: ZoneCarte; onOuvrir: () => void; onSurvol: () => void }) {
+  // Toutes ses entreprises : installées et éligibles (les deux seuls statuts)
+  const entreprises = (zone.nb_installees || 0) + (zone.nb_eligibles || 0);
+  const lieu = [zone.departement_nom, zone.region_nom].filter(Boolean).join(", ");
+  const superficie = Number(zone.superficie) || 0;
+  return (
+    <div {...carteCliquable(onOuvrir, `Fiche de la zone ${zone.nom_zone}`)}
+      style={{ display: "flex", flexDirection: "column" as const, minWidth: 0, background: "var(--carte)",
+        border: "1px solid var(--filet-carte)", borderRadius: 6, boxShadow: "var(--ombre-1)", cursor: "pointer",
+        transition: "box-shadow 0.18s, transform 0.18s, border-color 0.18s" }}
+      onMouseEnter={e => { onSurvol();
+        e.currentTarget.style.boxShadow = "var(--ombre-survol)"; e.currentTarget.style.transform = "translateY(-2px)";
+        e.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }}
+      onMouseLeave={e => {
+        e.currentTarget.style.boxShadow = "var(--ombre-1)"; e.currentTarget.style.transform = "none";
+        e.currentTarget.style.borderColor = "var(--filet-carte)"; }}>
+      <div style={{ padding: "18px 20px 16px", flex: 1, minWidth: 0 }}>
+        {/* Le pôle : la porte d'entrée territoriale de la zone, dans la
+            couleur qu'il a sur la carte des pôles. */}
+        <p style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.13em", textTransform: "uppercase" as const,
+          color: zone.pole_nom ? couleurPole(zone.pole_nom) : "var(--gris)", margin: 0,
+          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>
+          {zone.pole_nom || "Pôle non renseigné"}
+        </p>
+        <h3 style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.3, letterSpacing: "-0.01em", color: "var(--encre)",
+          margin: "7px 0 3px" }}>{zone.nom_zone}</h3>
+        <p style={{ fontSize: 12, fontWeight: 500, color: "var(--gris)", margin: 0 }}>
+          {lieu || "Localisation non renseignée"}
+        </p>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: "1px solid var(--bordure)" }}>
+        <Case libelle="Superficie" valeur={superficie ? `${nombre(superficie)}\u00a0ha` : "–"} vide={!superficie} />
+        <Case libelle={entreprises > 1 ? "Entreprises" : "Entreprise"} valeur={nombre(entreprises)} vide={!entreprises} separee />
+      </div>
+    </div>
+  );
+}
+
+// ── Les familles et leurs zones ───────────────────────────────────────────────
+function ZonesParType({ zones }: { zones: ZoneCarte[] }) {
+  const [famille, setFamille] = useEtatUrl<string>("famille", ZONE_TYPE_ORDER[0], ZONE_TYPE_ORDER);
   // La fiche complète (description, activités, entreprises, documents) se
   // demande dès le survol de la carte, et s'ouvre complète – attendue 0,4 s
   // au plus, sans quoi elle s'ouvre sur les champs de la carte et ce qui
@@ -39,184 +169,59 @@ function ZonesParType({ zones }: { zones: any[] }) {
   const fichePrete = useOuvertureFiche(selId, ficheComplete);
   const detailZone = selId == null || !fichePrete ? null : qFiche.data ?? zones.find(z => z.id === selId) ?? null;
 
-  // Les zones par type, dans l'ordre canonique des types – calculées une fois
-  // par liste : ouvrir une fiche ne les recalcule pas
-  const types = useMemo(() => {
-    const byType: Record<string, any[]> = {};
-    zones.forEach(z => {
-      if (!byType[z.type_zone]) byType[z.type_zone] = [];
-      byType[z.type_zone].push(z);
-    });
-    const ordreType = (t: string) => { const i = ZONE_TYPE_ORDER.indexOf(t); return i === -1 ? ZONE_TYPE_ORDER.length : i; };
-    return Object.entries(byType).map(([type, zs]) => ({
+  // Les zones par famille, dans l'ordre canonique des types – calculées une
+  // fois par liste : ouvrir une fiche ne les recalcule pas
+  const familles = useMemo<Famille[]>(() => {
+    const parType: Record<string, ZoneCarte[]> = {};
+    zones.forEach(z => { (parType[z.type_zone] ||= []).push(z); });
+    const rang = (t: string) => { const i = ZONE_TYPE_ORDER.indexOf(t); return i === -1 ? ZONE_TYPE_ORDER.length : i; };
+    return Object.entries(parType).map(([type, zs]) => ({
       type,
       meta: TYPE_META[type] || { label: type, color: "var(--gris-fort)", bg: "rgb(var(--gris-rgb) / 0.06)", border: "rgb(var(--gris-rgb) / 0.2)" },
       zones: zs,
-      installed: zs.reduce((s, z) => s + (z.nb_installees || 0), 0),
-      eligible:  zs.reduce((s, z) => s + (z.nb_eligibles || 0), 0),
+      entreprises: zs.reduce((s, z) => s + (z.nb_installees || 0) + (z.nb_eligibles || 0), 0),
       superficie: zs.reduce((s, z) => s + (Number(z.superficie) || 0), 0),
-    })).sort((a, b) => ordreType(a.type) - ordreType(b.type));
+    })).sort((a, b) => rang(a.type) - rang(b.type));
   }, [zones]);
 
-  const selectedInfo = selectedType ? types.find(t => t.type === selectedType) : null;
-  // Les cartes des zones, mémorisées : ouvrir ou fermer une fiche ne les
-  // redessine pas
-  const grilleZones = useMemo(() => selectedInfo?.zones.map((z: any) => (
-    <ZoneBigCard key={z.id} zone={z} onClick={() => setSelId(z.id)} onSurvol={() => prechargerFiche(z.id)} />
-  )), [selectedInfo, prechargerFiche]);
+  // La famille de l'adresse, à défaut la première qui a des zones
+  const ouverte = familles.find(f => f.type === famille) ?? familles[0] ?? null;
+  // Les cartes, mémorisées : ouvrir ou fermer une fiche ne les redessine pas
+  const grille = useMemo(() => ouverte?.zones.map(z => (
+    <CarteZone key={z.id} zone={z} onOuvrir={() => setSelId(z.id)} onSurvol={() => prechargerFiche(z.id)} />
+  )), [ouverte, prechargerFiche]);
 
+  if (!ouverte) {
+    return <p style={{ fontSize: 13, color: "var(--gris)", textAlign: "center", padding: "70px 0" }}>Aucune zone publiée.</p>;
+  }
+  const n = ouverte.zones.length;
   return (
     <div>
-      {/* ── Cards types ── */}
-      <div style={{ display:"grid", gridTemplateColumns:`repeat(${Math.min(types.length, 3)},1fr)`, gap:14, marginBottom: selectedType ? 32 : 0 }}>
-        {types.map(t => {
-          const active = selectedType === t.type;
-          const c = t.meta.color;
-          const entreprises = t.installed + t.eligible;
-          return (
-            <div key={t.type} {...carteCliquable(() => setSelectedType(active ? null : t.type))}
-              style={{ background:"var(--carte)", border: active ? `1px solid ${voile(c, 60)}` : "1px solid var(--filet-carte)", borderRadius:6, cursor:"pointer",
-                transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s",
-                boxShadow: active ? "var(--ombre-survol)" : "var(--ombre-1)",
-                transform: active ? "translateY(-2px)" : "none",
-                display:"flex", flexDirection:"column" as const, overflow:"hidden", minWidth:0 }}
-              onMouseEnter={ev => {
-                if (!active) { ev.currentTarget.style.boxShadow = "var(--ombre-survol)"; ev.currentTarget.style.transform = "translateY(-2px)"; ev.currentTarget.style.borderColor = "var(--filet-carte-survol)"; }
-                // Titre trop long : glisse pour révéler la fin
-                const box = ev.currentTarget.querySelector("[data-marquee]") as HTMLElement | null;
-                const span = box?.firstElementChild as HTMLElement | null;
-                if (box && span) { const d = span.scrollWidth - box.clientWidth; if (d > 0) { span.style.transition = `transform ${Math.max(0.6, d / 40)}s ease`; span.style.transform = `translateX(-${d}px)`; } }
-              }}
-              onMouseLeave={ev => {
-                if (!active) { ev.currentTarget.style.boxShadow = "var(--ombre-1)"; ev.currentTarget.style.transform = "none"; ev.currentTarget.style.borderColor = "var(--filet-carte)"; }
-                const span = (ev.currentTarget.querySelector("[data-marquee]") as HTMLElement | null)?.firstElementChild as HTMLElement | null;
-                if (span) { span.style.transition = "transform 0.4s ease"; span.style.transform = "translateX(0)"; }
-              }}>
-
-              {/* Bandeau du type, en voile clair de sa couleur */}
-              <div style={{ display:"flex", alignItems:"center", gap:7, background:voile(c, 8), padding:"6px 16px" }}>
-                <span style={{ width:7, height:7, borderRadius:"6px", background:c, flexShrink:0 }}/>
-                <span style={{ fontSize:10, fontWeight:800, color:c, letterSpacing:"0.12em", textTransform:"uppercase" as const }}>{t.type}</span>
-                {active && (
-                  <span style={{ marginLeft:"auto", width:16, height:16, borderRadius:"6px", background:c, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                    <svg width="9" height="7" viewBox="0 0 9 7"><path d="M1 3.5L3.5 6L8 1" stroke="var(--carte)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </span>
-                )}
-              </div>
-
-              <div style={{ padding:"14px 16px 14px", flex:1 }}>
-                {/* Libellé du type (défile au survol si trop long) */}
-                <div data-marquee style={{ fontWeight:700, fontSize:13.5, color:"var(--encre)", lineHeight:1.35, overflow:"hidden", whiteSpace:"nowrap" as const }}>
-                  <span style={{ display:"inline-block" }}>{t.meta.label}</span>
-                </div>
-
-                {/* Compteurs libellés */}
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:10 }}>
-                  <div style={{ background:`${voile(c, 4)}`, border:`1px solid ${voile(c, 12)}`, borderRadius:6, padding:"8px 11px" }}>
-                    <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:c, textTransform:"uppercase" as const, marginBottom:3 }}>Entreprise{entreprises>1?"s":""}</p>
-                    <p style={{ fontSize:14, fontWeight:800, color:entreprises>0?"var(--encre)":"var(--gris)" }}>{entreprises}</p>
-                  </div>
-                  <div style={{ background:`${voile(c, 4)}`, border:`1px solid ${voile(c, 12)}`, borderRadius:6, padding:"8px 11px" }}>
-                    <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.1em", color:c, textTransform:"uppercase" as const, marginBottom:3 }}>Zone{t.zones.length>1?"s":""}</p>
-                    <p style={{ fontSize:14, fontWeight:800, color:t.zones.length>0?"var(--encre)":"var(--gris)" }}>{t.zones.length}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action */}
-              <div style={{ display:"flex", borderTop:"1px solid var(--bordure)" }}>
-                <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:5, padding:"10px 0", fontSize:11.5, color:c, fontWeight:700, transition:"background 0.15s" }}
-                  onMouseEnter={ev=>ev.currentTarget.style.background=`${voile(c, 5)}`}
-                  onMouseLeave={ev=>ev.currentTarget.style.background="none"}>
-                  {active ? "Affiché" : "Voir les zones"} <ChevronRight size={13}/>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+      <div role="tablist" aria-label="Familles de zones"
+        style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
+        {familles.map(f => (
+          <TuileFamille key={f.type} f={f} ouverte={f.type === ouverte.type} onOuvrir={() => setFamille(f.type)} />
+        ))}
       </div>
 
-      {/* ── Liste des zones du type sélectionné ── */}
-      {selectedInfo && (
-        <div>
-          <div style={{ display:"flex", alignItems:"center", gap:15, padding:"15px 20px", marginBottom:20, borderRadius:6,
-            background:voile(selectedInfo.meta.color, 4),
-            border:`1px solid ${voile(selectedInfo.meta.color, 13)}` }}>
-            <div style={{ width:44, height:44, borderRadius:6, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:"var(--carte)", border:`1px solid ${selectedInfo.meta.border}`, boxShadow:"var(--ombre-1)" }}>
-              <span style={{ fontSize:12, fontWeight:800, letterSpacing:"0.02em", color:selectedInfo.meta.color }}>{selectedInfo.type}</span>
-            </div>
-            <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontSize:9.5, fontWeight:700, color:selectedInfo.meta.color, textTransform:"uppercase" as const, letterSpacing:"0.12em", marginBottom:3 }}>Type de zone</div>
-              <div style={{ fontWeight:800, fontSize:16, color:"var(--encre)", lineHeight:1.2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const }}>{selectedInfo.meta.label}</div>
-            </div>
-            <span style={{ display:"inline-flex", alignItems:"center", fontSize:12.5, fontWeight:700, color:"var(--sur-bleu)", background:selectedInfo.meta.color, padding:"6px 15px", borderRadius:6, flexShrink:0, whiteSpace:"nowrap" as const }}>
-              {selectedInfo.zones.length} zone{selectedInfo.zones.length > 1 ? "s" : ""}
-            </span>
-          </div>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
-            {grilleZones}
-          </div>
-        </div>
-      )}
-
-      {detailZone && <ZoneDetailModal zone={detailZone} complet={ficheComplete} onClose={()=>setSelId(null)} />}
-    </div>
-  );
-}
-
-// ── Grande card zone (ouvre le modal détail) ──────────────────────────────────
-function ZoneBigCard({ zone, onClick, onSurvol }: { zone:any; onClick:()=>void; onSurvol:()=>void }) {
-  // Toutes ses entreprises : installées et éligibles (les deux seuls statuts)
-  const entreprises = (zone.nb_installees||0) + (zone.nb_eligibles||0);
-  return (
-    <div {...carteCliquable(onClick)}
-      style={{ background:"var(--carte)", border:"1px solid var(--filet-carte)", borderRadius:6, cursor:"pointer", transition:"box-shadow 0.18s, transform 0.18s, border-color 0.18s", boxShadow:"var(--ombre-1)", padding:"18px 20px 16px", display:"flex", flexDirection:"column" as const, gap:13 }}
-      onMouseEnter={e=>{
-        onSurvol();
-        e.currentTarget.style.boxShadow="var(--ombre-survol)"; e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.borderColor="var(--filet-carte-survol)";
-        // Contenus trop longs : glissent pour révéler la fin
-        e.currentTarget.querySelectorAll("[data-marquee]").forEach(box=>{
-          const span = box.firstElementChild as HTMLElement | null;
-          if (span) { const d = span.scrollWidth - (box as HTMLElement).clientWidth; if (d > 0) { span.style.transition = `transform ${Math.max(0.6, d / 40)}s ease`; span.style.transform = `translateX(-${d}px)`; } }
-        });
-      }}
-      onMouseLeave={e=>{
-        e.currentTarget.style.boxShadow="var(--ombre-1)"; e.currentTarget.style.transform="none"; e.currentTarget.style.borderColor="var(--filet-carte)";
-        e.currentTarget.querySelectorAll("[data-marquee]").forEach(box=>{
-          const span = box.firstElementChild as HTMLElement | null;
-          if (span) { span.style.transition = "transform 0.4s ease"; span.style.transform = "translateX(0)"; }
-        });
-      }}>
-
-      {/* Nom + superficie | badge pôle à droite */}
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:12, minWidth:0 }}>
-        <div style={{ minWidth:0, flex:1 }}>
-          <div data-marquee style={{ fontWeight:800, fontSize:15.5, color:"var(--encre)", lineHeight:1.35, letterSpacing:"-0.01em", overflow:"hidden", whiteSpace:"nowrap" as const }}>
-            <span style={{ display:"inline-block" }}>{zone.nom_zone}</span>
-          </div>
-          {zone.superficie&&<div style={{ fontSize:11, fontWeight:500, color:"var(--gris)", marginTop:3 }}>{Number(zone.superficie).toLocaleString("fr-FR")} ha</div>}
-        </div>
-        {zone.pole_nom&&(
-          <span title={zone.pole_nom} style={{ ...badgePole(zone.pole_nom), whiteSpace:"nowrap" as const, overflow:"hidden", textOverflow:"ellipsis", flexShrink:1, minWidth:0 }}>
-            {zone.pole_nom}
+      {/* L'en-tête des zones : celui des autres pages – pastille, titre, compte. */}
+      <div role="tabpanel" aria-label={ouverte.meta.label}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const, margin: "38px 0 18px" }}>
+          <span aria-hidden style={{ width: 9, height: 9, borderRadius: 6, background: ouverte.meta.color, flexShrink: 0 }} />
+          <h2 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.15, margin: 0 }}>
+            {ouverte.meta.label}
+          </h2>
+          <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap" as const,
+            fontVariantNumeric: "tabular-nums", color: "var(--ardoise)" }}>
+            {nombre(n)} zone{n > 1 ? "s" : ""}
           </span>
-        )}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
+          {grille}
+        </div>
       </div>
 
-      {/* Localisation · Entreprises en rangée épurée */}
-      <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid var(--bordure)", paddingTop:13, marginTop:"auto" }}>
-        <div style={{ flex:1, minWidth:0 }}>
-          <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.12em", color:"var(--gris)", textTransform:"uppercase" as const, marginBottom:4 }}>Localisation</p>
-          <p data-marquee style={{ fontSize:12.5, fontWeight:700, color:(zone.departement_nom||zone.region_nom)?"var(--encre)":"var(--gris)", overflow:"hidden", whiteSpace:"nowrap" as const }}>
-            <span style={{ display:"inline-block" }}>{[zone.departement_nom, zone.region_nom].filter(Boolean).join(", ") || "–"}</span>
-          </p>
-        </div>
-        <div style={{ width:1, alignSelf:"stretch", background:"var(--carte-douce)", margin:"0 18px" }}/>
-        <div style={{ flex:1, minWidth:0 }}>
-          <p style={{ fontSize:9, fontWeight:800, letterSpacing:"0.12em", color:"var(--gris)", textTransform:"uppercase" as const, marginBottom:4 }}>Entreprise{entreprises>1?"s":""}</p>
-          <p style={{ fontSize:12.5, fontWeight:700, color:entreprises>0?"var(--encre)":"var(--gris)", fontVariantNumeric:"tabular-nums" }}>{entreprises}</p>
-        </div>
-      </div>
+      {detailZone && <ZoneDetailModal zone={detailZone} complet={ficheComplete} onClose={() => setSelId(null)} />}
     </div>
   );
 }
@@ -243,7 +248,14 @@ export default function ZonesPage() {
       {/* ── Contenu ── */}
       <section style={{padding:"36px 40px 80px",maxWidth:1280,margin:"0 auto"}}>
         {onglet==="zones" && (
-          loading ? <SkeletonCards n={3} cols={3} height={190}/> : erreur ? <ErreurChargement onRetry={()=>refetch()}/> : <ZonesParType zones={zones}/>
+          // L'attente a la forme de la page : trois tuiles, puis des cartes.
+          loading ? (
+            <>
+              <SkeletonCards n={3} cols={3} height={156} gap={14} />
+              <div style={{ height: 74 }} />
+              <SkeletonCards n={6} cols={3} height={160} gap={14} />
+            </>
+          ) : erreur ? <ErreurChargement onRetry={()=>refetch()}/> : <ZonesParType zones={zones}/>
         )}
         {onglet==="territoire" && (
           // La carte n'attend pas les zones : elle se dessine tout de suite,
@@ -255,4 +267,3 @@ export default function ZonesPage() {
     </main>
   );
 }
-
