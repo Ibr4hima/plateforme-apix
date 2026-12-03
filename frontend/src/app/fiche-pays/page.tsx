@@ -5,7 +5,7 @@
 // sans quitter la page), indicateurs comparés, contexte relationnel et
 // échanges bilatéraux. Remplace l'ancienne fiche en modal.
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useEchap } from "@/lib/useEchap";
 import { useEtatUrl } from "@/lib/useEtatUrl";
 import { ArrowRight, Landmark, Map as MapIcon, Package, Scale, Ship, TrendingUp,
@@ -20,6 +20,7 @@ import AccordVueModal from "@/components/shared/AccordVueModal";
 import { ouvrirDocument, prechargerVisionneuse } from "@/components/shared/Visionneuse";
 import { fmtUnite as fmt, fmtUSD, titreAvecTiret } from "@/lib/format";
 import { drapeauEmoji } from "@/lib/drapeaux";
+import { CLASSE_SANS_DRAPEAUX } from "@/lib/drapeauxPolice";
 import DrapeauPays from "@/components/shared/DrapeauPays";
 
 import { API_BASE as API } from "@/lib/api";
@@ -465,9 +466,22 @@ const Drapeau = ({ iso, nom, taille = 17 }: { iso?: string | null; nom: string; 
     c'est elle qu'on clique, qu'on parcourt au clavier et que lisent les
     lecteurs d'écran –, et son anneau de focus, celui des champs du site,
     passe au champ qui la porte. */
+/** Vrai si le système dessine lui-même les drapeaux emoji (voir
+    lib/drapeauxPolice). Une liste native est dessinée par le système, sans les
+    polices du site : là où il n'a pas de drapeaux (Windows), ses options n'en
+    portent pas – deux lettres devant chaque nom passeraient pour une panne.
+    Vrai au rendu serveur, corrigé dès l'hydratation. */
+const sansAbonnement = () => () => {};
+function useDrapeauxDuSysteme() {
+  return useSyncExternalStore(sansAbonnement,
+    () => !document.documentElement.classList.contains(CLASSE_SANS_DRAPEAUX),
+    () => true);
+}
+
 function SelectPays({ valeur, pays, exclure, onChange }: {
   valeur: number | null; pays: Pays[]; exclure: number | null; onChange: (id: number) => void;
 }) {
+  const drapeauxSysteme = useDrapeauxDuSysteme();
   const parContinent = useMemo(() => {
     const g: Record<string, Pays[]> = {};
     pays.forEach(p => { (g[p.continent || "Autre"] ||= []).push(p); });
@@ -499,7 +513,7 @@ function SelectPays({ valeur, pays, exclure, onChange }: {
         }).map(cont => (
           <optgroup key={cont} label={cont} style={{ color: "var(--encre)" }}>
             {parContinent[cont].map(p => {
-              const emoji = drapeauEmoji(p.code_iso2);
+              const emoji = drapeauxSysteme ? drapeauEmoji(p.code_iso2) : null;
               return (
                 <option key={p.id} value={p.id} disabled={p.id === exclure} style={{ color: "var(--encre)" }}>
                   {emoji ? `${emoji}\u00a0\u00a0${p.nom}` : p.nom}

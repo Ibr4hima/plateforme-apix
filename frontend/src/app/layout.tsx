@@ -1,6 +1,7 @@
 import Providers from "@/components/layout/Providers";
 import type { Metadata, Viewport } from "next";
 import { Google_Sans } from "next/font/google";
+import { SCRIPT_DRAPEAUX } from "@/lib/drapeauxPolice";
 import "./globals.css";
 
 const googleSans = Google_Sans({
@@ -13,7 +14,11 @@ const googleSans = Google_Sans({
   // sautait au chargement. Le repli est fourni à la main – « Google Sans
   // Fallback », un Arial redimensionné aux métriques mesurées, dans globals.css.
   adjustFontFallback: false,
-  fallback: ["Google Sans Fallback", "sans-serif"],
+  // « Twemoji Country Flags » : les drapeaux là où le système n'en a pas
+  // (Windows) – déclarée seulement sur ces navigateurs, voir
+  // lib/drapeauxPolice. Écrite en toutes lettres : next/font n'accepte que
+  // des valeurs littérales.
+  fallback: ["Google Sans Fallback", "Twemoji Country Flags", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -43,8 +48,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={googleSans.variable}>
+    // suppressHydrationWarning : le script des drapeaux peut poser une classe
+    // sur <html> avant que React ne reprenne la page.
+    <html lang="fr" className={googleSans.variable} suppressHydrationWarning>
       <head>
+        {/* Avant tout affichage : la police de drapeaux du site, si le système
+            n'en dessine pas (Windows). Voir lib/drapeauxPolice. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_DRAPEAUX }} />
         {/* Les icônes Material Symbols sont AUTO-HÉBERGÉES : la police
             subsettée (nos 38 glyphes, 41 Ko) vit dans public/polices et sa
             @font-face dans globals.css. Aucune requête ne part vers Google –
