@@ -106,8 +106,9 @@ export default function IdePage() {
             {/* Le rapport est une destination, pas une option : le bouton plein,
                 seul de la barre, lui donne le poids qu'a l'onglet en cours. */}
             {/* LE BOUTON DISPARAÎT, IL NE SE GRISE PAS, quand la sélection ne
-                fait pas de rapport – les signaux de plusieurs pays d'origine
-                ou de plusieurs destinations.
+                fait pas de rapport – les projets de plusieurs destinations,
+                les signaux de plusieurs pays d'origine ou de plusieurs
+                destinations.
                 Un bouton éteint demanderait pourquoi ; son absence dit que
                 cette lecture-là se fait à l'écran. Il revient dès qu'il ne
                 reste qu'un pays coché. */}
