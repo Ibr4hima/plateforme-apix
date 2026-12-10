@@ -32,7 +32,7 @@ import { useDebounced } from "@/lib/useDebounced";
 import { useDonnees } from "@/lib/donnees";
 import { demarrerRedimension } from "@/lib/redimension";
 import { fmtMillionsUSDParts } from "@/lib/format";
-import { API, BadgePeriode, btnSegment, btnVue, CARTE_CLIQUABLE, type ChoixSous, ETIQ, Facette,
+import { API, BadgePeriode, btnSegment, btnVue, CARTE_CLIQUABLE, ChampRechercheVue, type ChoixSous, ETIQ, Facette,
          FacetteSecteurs, Filet, fmtNombre, groupByContinent, LIGNE_FACETTE,
          moisEnClair, moisEnPhrase, montantFdi, Pagination, PaysFdi, Pastille, survolCarte, AttenteCartes } from "./partage";
 import VueSignauxPublics, { FiltresSignauxPanneau, FILTRES_SIGNAUX_VIDES,
@@ -201,7 +201,7 @@ const BarreRepli = ({ titre, ouvert, onBasculer }: {
   </button>
 );
 
-export default function OngletFdi({ onVue, onRapport }: {
+export default function OngletFdi({ onVue, onRapport, ancreRecherche }: {
   /** La page a besoin de savoir quelle vue est ouverte – le bouton « Rapport »
       ne vaut que pour les projets. Elle ne peut pas le lire dans l'URL : la vue
       s'y écrit par « history.replaceState », qui ne déclenche aucun rendu chez
@@ -212,6 +212,9 @@ export default function OngletFdi({ onVue, onRapport }: {
       sur les signaux de PLUSIEURS pays d'origine ou de PLUSIEURS
       destinations : un rapport porte sur un pays, une région, ou sur tout. */
   onRapport?: (possible: boolean) => void;
+  /** La place que la page réserve, dans la bande des sections, à la recherche
+      de la vue quand le bouton « Rapport » disparaît (voir ChampRechercheVue). */
+  ancreRecherche?: HTMLElement | null;
 } = {}) {
   const adresse = useAdresseInitiale();
   const [depart] = useState(() => etatDepuisAdresse(adresse));
@@ -414,9 +417,18 @@ export default function OngletFdi({ onVue, onRapport }: {
   const bornes = per?.annees ?? [null, null];
   const periodeChoisie = (anneeMin != null && anneeMin !== bornes[0])
     || (anneeMax != null && anneeMax !== bornes[1]);
+  // LA DESTINATION PAR DÉFAUT : le Sénégal seul, à l'échelle des pays – ou, à
+  // défaut, le pays le mieux fourni (voir plus haut). S'en écarter – un autre
+  // pays, plusieurs, des régions – est un choix qu'« Effacer » doit pouvoir
+  // défaire.
+  const destinationParDefaut = per?.pays?.length && !per.pays.some(p => p.nom === PAYS_REFERENCE)
+    ? per.pays[0].nom : PAYS_REFERENCE;
+  const destinationChoisie = echelle !== "pays" || pays.length !== 1 || pays[0] !== destinationParDefaut;
   const nbFiltresProjets = secteurs.length + sousSecteurs.length + activites.length
     + (rechercheD.trim() ? 1 : 0)
-    + (periodeChoisie ? 1 : 0);
+    + (periodeChoisie ? 1 : 0)
+    // Chaque destination cochée compte alors, comme dans les signaux.
+    + (destinationChoisie ? cibles.length : 0);
   const nbFiltres = nbFiltresProjets;
   // L'état de la page s'écrit dans l'URL – vue, pays, période, facettes,
   // recherche. Trois raisons : le lien devient partageable, F5 ne perd rien,
@@ -489,6 +501,8 @@ export default function OngletFdi({ onVue, onRapport }: {
   const reinitProjets = () => {
     setSecteurs([]); setSousSecteurs([]); setActivites([]); setRecherche("");
     setAnneeMin(null); setAnneeMax(null);
+    // La destination revient au Sénégal seul, jamais à une liste vide.
+    setEchelle("pays"); setPays([destinationParDefaut]); setRegionsChoisies([]);
   };
   const reinit = reinitProjets;
 
@@ -497,9 +511,10 @@ export default function OngletFdi({ onVue, onRapport }: {
   // toujours ceux des projets, y compris en lisant les signaux, et la croix
   // rouge remettait à zéro une colonne qu'on n'avait pas sous les yeux.
   //
-  // Le pays d'observation des projets n'est PAS compté : il n'est pas un
-  // filtre qu'on ajoute mais le sujet de la page – il y en a toujours un, et
-  // « réinitialiser » ne doit pas laisser l'écran sans pays.
+  // LA DESTINATION DES PROJETS COMPTE DÈS QU'ELLE S'ÉCARTE DU SÉNÉGAL SEUL
+  // (voir `destinationChoisie`), et « Effacer » la ramène au Sénégal – jamais
+  // à un écran sans destination : elle est le sujet de la page. Tant qu'elle
+  // est celle par défaut, elle ne compte pas ; on ne l'a pas choisie.
   const filtresDeLaVue = {
     projets: {
       nb: nbFiltresProjets,
@@ -941,7 +956,8 @@ export default function OngletFdi({ onVue, onRapport }: {
         overscrollBehavior: "contain" as const, padding: "22px 30px 60px" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
           {vue === "signaux"
-           ? <VueSignauxPublics filtres={filtresSignaux} onChange={setFiltresSignaux} />
+           ? <VueSignauxPublics filtres={filtresSignaux} onChange={setFiltresSignaux}
+               rechercheEnHaut={!rapportPossible} ancreRecherche={ancreRecherche} />
            : vue === "entreprises"
            ? <VueEntreprisesPubliques filtres={filtresEntreprises}
                onChange={setFiltresEntreprises} /> : (
@@ -957,12 +973,10 @@ export default function OngletFdi({ onVue, onRapport }: {
                   {nommerDestinations(cibles, echelle === "regions" ? "régions" : "pays")}
                 </h2>
                 {tag && <BadgePeriode>{tag}</BadgePeriode>}
-                <div style={{ marginLeft: "auto", position: "relative" as const, minWidth: 200, flex: "0 1 300px" }}>
-                  <Search size={13} style={{ position: "absolute" as const, left: 12, top: "50%",
-                    transform: "translateY(-50%)", color: "var(--gris)" }} />
-                  <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="Rechercher"
-                    className="ds-champ" style={{ height: 36, padding: "0 10px 0 34px", fontSize: 12.5 }} />
-                </div>
+                {/* EN HAUT, À LA PLACE DU RAPPORT, quand plusieurs
+                    destinations le font disparaître. */}
+                <ChampRechercheVue valeur={recherche} onChange={setRecherche}
+                  enHaut={!rapportPossible} ancre={ancreRecherche} />
               </div>
 
               {q.isError ? <ErreurChargement onRetry={() => q.refetch()} /> : !d ? (

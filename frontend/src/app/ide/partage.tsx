@@ -59,6 +59,31 @@ export function AttenteCartes({ entete = false, hauteur }: { entete?: boolean; h
 export function BadgePeriode({ children }: { children: React.ReactNode }) {
   return <span className="fiche-puce" style={{ flexShrink: 0, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: "var(--ardoise)" }}>{children}</span>;
 }
+
+/** Le champ de recherche d'une vue des investissements projetés (projets
+ *  annoncés, signaux) – à droite du titre, dans l'en-tête de la vue.
+ *
+ *  OU EN HAUT, À LA PLACE DU BOUTON « RAPPORT », quand celui-ci disparaît
+ *  (plusieurs destinations, plusieurs pays d'origine) : le coin de la bande
+ *  des sections ne reste pas vide. `ancre` est la place que la page y
+ *  réserve ; tant qu'elle n'existe pas – rendu serveur, page pas encore
+ *  montée –, le champ ne s'affiche nulle part plutôt que de sauter d'un
+ *  endroit à l'autre. */
+export function ChampRechercheVue({ valeur, onChange, enHaut = false, ancre }: {
+  valeur: string; onChange: (v: string) => void;
+  enHaut?: boolean; ancre?: HTMLElement | null;
+}) {
+  const champ = (style: React.CSSProperties) => (
+    <div style={{ position: "relative" as const, ...style }}>
+      <Search size={13} style={{ position: "absolute" as const, left: 12, top: "50%",
+        transform: "translateY(-50%)", color: "var(--gris)" }} />
+      <input value={valeur} onChange={e => onChange(e.target.value)} placeholder="Rechercher"
+        className="ds-champ" style={{ height: 36, padding: "0 10px 0 34px", fontSize: 12.5 }} />
+    </div>
+  );
+  if (enHaut) return ancre ? createPortal(champ({ width: 300, flexShrink: 0 }), ancre) : null;
+  return champ({ marginLeft: "auto", minWidth: 200, flex: "0 1 300px" });
+}
 // L'étiquette d'une série comparée : le nom dans la couleur de sa série (sa
 // version « texte », lisible sur blanc – texteSerie), sans le trait de couleur
 // qui le précédait.

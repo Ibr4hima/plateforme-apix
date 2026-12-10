@@ -35,6 +35,9 @@ export default function IdePage() {
   // La place du bouton « Tableau de données » dans la bande des sections :
   // l'onglet ouvert l'y écrit (voir BoutonDonnees).
   const [ancreDonnees, setAncreDonnees] = useState<HTMLDivElement | null>(null);
+  // La place de la recherche des investissements projetés quand le bouton
+  // « Rapport » disparaît : l'onglet y pose son champ (voir ChampRechercheVue).
+  const [ancreRecherche, setAncreRecherche] = useState<HTMLDivElement | null>(null);
   // Liste stable, en cache pour la session.
   const { data: paysDispoData, isPending: paysDispoEnAttente } = useDonnees<any[]>(`${API}/ide/cnuced/pays-disponibles`);
   const paysDispo = (paysDispoData ?? VIDE) as any[];
@@ -128,6 +131,11 @@ export default function IdePage() {
               </div>
             )}
 
+            {/* À LA PLACE DU RAPPORT, QUAND IL DISPARAÎT, la recherche de la
+                vue : le coin ne reste pas vide. Même principe que l'ancre
+                ci-dessous – sans boîte à elle, la place ne compte que remplie. */}
+            <div ref={setAncreRecherche} style={{ display:"contents" }}/>
+
             {/* Côté réalisés, le tableau des données de l'onglet ouvert. Sans
                 boîte à elle (display: contents), la place ne compte dans la
                 bande que lorsque l'onglet y a mis son bouton. */}
@@ -157,7 +165,8 @@ export default function IdePage() {
             <OngletSecteurs showTable={showTable} setShowTable={setShowTable} ancreDonnees={ancreDonnees} sousType={sousType} setSousType={setSousType} vueP={vueP} setVueP={setVueP} typeAnalyse={typeSecteurs} setTypeAnalyse={setTypeSecteurs} setSousOnglet={setSousOnglet}/>
           )}
           {/* Investissements projetés (fDi Markets) */}
-          {section === "projetes" && <OngletFdi onVue={setVueFdi} onRapport={setRapportPossible} />}
+          {section === "projetes" && <OngletFdi onVue={setVueFdi} onRapport={setRapportPossible}
+            ancreRecherche={ancreRecherche} />}
         </>
       )}
 
