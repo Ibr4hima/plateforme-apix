@@ -145,7 +145,7 @@ def _conditions(observe: str, pays, annee_min, annee_max, secteurs, sous_secteur
     #
     # `pays` PEUT ÊTRE UNE LISTE, et c'est ainsi qu'une RÉGION se filtre : non
     # par une condition sur `ro.region_geo`, mais par les pays qui la composent,
-    # nommés un à un. La différence n'est pas cosmétique — voir `_zone_en_pays`.
+    # nommés un à un. La différence n'est pas cosmétique — voir `_zones_en_pays`.
     if pays and sauf != "pays":
         noms = list(pays) if isinstance(pays, (list, tuple, set)) else [pays]
         contexte.append(f"COALESCE(ro.nom_fr, p.{observe}_brut) = ANY(:pays)")
@@ -212,8 +212,11 @@ async def _pays_complets(db: AsyncSession, sens: str):
         {"p": releves})).fetchall()
 
 
-async def _zone_en_pays(db: AsyncSession, sens: str, region: str) -> list[str]:
-    """Une zone rendue en la liste des pays qu'elle couvre DANS CE RELEVÉ.
+async def _zones_en_pays(db: AsyncSession, sens: str, zones: list[str]) -> list[str]:
+    """Une ou plusieurs zones rendues en la liste des pays qu'elles couvrent
+    DANS CE RELEVÉ — la réunion de leurs pays, chacun une seule fois : un pays
+    de deux zones retenues ensemble (une région et son continent) ne compte
+    pas double.
 
     UNE ZONE EST UNE RÉGION OU UN CONTINENT — « Afrique de l'Ouest » ou
     « Afrique » —, et les deux se résolvent de la même façon : par les pays.
@@ -236,8 +239,13 @@ async def _zone_en_pays(db: AsyncSession, sens: str, region: str) -> list[str]:
     Une région inconnue rend une liste vide, et donc un écran vide plutôt
     qu'un écran qui montrerait tout : mieux vaut zéro projet qu'un total faux.
     """
-    return sorted(r.nom_fr for r in await _pays_complets(db, sens)
-                  if region in (r.region_geo, r.continent))
+    return _membres(await _pays_complets(db, sens), zones)
+
+
+def _membres(rangs, zones: list[str]) -> list[str]:
+    """Les pays de `rangs` qui appartiennent à l'une des zones, sans doublon."""
+    return sorted({r.nom_fr for r in rangs
+                   if r.region_geo in zones or r.continent in zones})
 
 
 def _filtres(*args, **kw) -> tuple[list[str], dict]:
@@ -281,13 +289,17 @@ async def perimetre(
     observe, partenaire = _sens(sens)
     joint = JOINTURES.format(observe=observe, partenaire=partenaire)
 
-    # LA DESTINATION SE LIT D'UNE FAÇON OU DE L'AUTRE, jamais des deux : un
-    # pays nommé, ou une région rendue en la liste de ses pays. Le pays
-    # l'emporte s'ils arrivent tous les deux — c'est le choix le plus précis,
+    # LA DESTINATION SE LIT D'UNE FAÇON OU DE L'AUTRE, jamais des deux : des
+    # pays nommés, ou des régions rendues en la liste de leurs pays. Les pays
+    # l'emportent s'ils arrivent tous les deux — c'est le choix le plus précis,
     # et une adresse qui porterait les deux vient forcément d'un lien bricolé.
+    #
+    # PLUSIEURS DESTINATIONS À LA FOIS, séparées par « | » comme les autres
+    # filtres multiples : leurs projets s'additionnent. Un projet n'a qu'une
+    # destination, il n'est donc jamais compté deux fois.
     rangs = await _pays_complets(db, sens)
-    cible = pays or ([r.nom_fr for r in rangs
-                      if region in (r.region_geo, r.continent)] if region else None)
+    noms, zones = _liste(pays), _liste(region)
+    cible = noms or (_membres(rangs, zones) if zones else None)
 
     async def compter(expr: str, sauf: str | None):
         contexte, facettes, params = _conditions(
@@ -494,9 +506,11 @@ async def projets(
     peut pas défendre en réunion.
     """
     observe, partenaire = _sens(sens)
-    # Un pays nommé, ou une région rendue en la liste de ses pays — jamais les
-    # deux. Voir `_zone_en_pays` pour ce que « la liste de ses pays » écarte.
-    cible = pays or (await _zone_en_pays(db, sens, region) if region else None)
+    # Des pays nommés, ou des régions rendues en la liste de leurs pays —
+    # jamais les deux. Voir `_zones_en_pays` pour ce que « la liste de leurs
+    # pays » écarte. Plusieurs destinations s'additionnent (voir `perimetre`).
+    noms, zones = _liste(pays), _liste(region)
+    cible = noms or (await _zones_en_pays(db, sens, zones) if zones else None)
     where, params = _filtres(observe, cible, annee_min, annee_max,
                              secteurs, sous_secteurs, activites, types, recherche)
 
@@ -654,7 +668,10 @@ async def projets(
     ctx_zone, fac_zone, params_zone = _conditions(
         observe, cible, annee_min, annee_max, secteurs, sous_secteurs,
         activites, types, recherche, "pays")
-    zones_ouest = await _classement_ouest(db, observe, partenaire, pays,
+    # UN SEUL PAYS, ou pas de classement : situer « le Sénégal et le Ghana »
+    # parmi leurs voisins ne désigne aucune ligne à mettre en évidence.
+    zones_ouest = await _classement_ouest(db, observe, partenaire,
+                                          noms[0] if len(noms) == 1 else None,
                                           ctx_zone, fac_zone, params_zone)
 
     return {

@@ -21,7 +21,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAdresseInitiale } from "@/lib/useEtatUrl";
 import { ChevronDown, Search } from "lucide-react";
-import { AttenteFiltres, EnteteFiltres, EntetePeriode, resumePeriode } from "@/components/shared/PanneauFiltres";
+import { AttenteFiltres, EnteteFiltres, EntetePeriode, resumePeriode, ValeurEntete } from "@/components/shared/PanneauFiltres";
 
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import FicheModal, { FicheFait, FicheFaits, FicheRubrique } from "@/components/shared/FicheModal";
@@ -122,9 +122,11 @@ function etatDepuisAdresse(p: URLSearchParams) {
   return {
     vue: (v === "signaux" || (v === "entreprises" && VUE_ENTREPRISES) ? v : "projets") as "projets" | "signaux" | "entreprises",
     sens: (p.get("sens") === "source" ? "source" : "destination") as "destination" | "source",
-    pays: p.get("pays"),
-    // La région suffit à dire l'échelle : elle n'existe pas dans l'autre.
-    region: p.get("region"),
+    // DES LISTES, séparées par « | » comme les autres filtres multiples : la
+    // destination se choisit à plusieurs. Un lien d'avant n'en porte qu'une.
+    pays: liste("pays"),
+    // Les régions suffisent à dire l'échelle : elles n'existent pas dans l'autre.
+    regions: liste("region"),
     anneeMin: nombre("a0"), anneeMax: nombre("a1"),
     secteurs: liste("sec"), sousSecteurs: couples("ssec"),
     activites: liste("act"),
@@ -158,6 +160,25 @@ const rangContinent = (c: string) => {
   return i === -1 ? ORDRE_CONTINENTS.length : i;
 };
 
+/** Coche ou décoche une destination. LA DERNIÈRE NE SE DÉCOCHE PAS : la page
+    parle toujours de quelque part, et une liste vide la laisserait sans sujet
+    – « réinitialiser » ne vide pas non plus la destination. Pour passer d'un
+    pays à un autre, on coche le nouveau, puis on décoche l'ancien. */
+function basculerDans(liste: string[], nom: string): string[] {
+  if (!liste.includes(nom)) return [...liste, nom];
+  return liste.length > 1 ? liste.filter(n => n !== nom) : liste;
+}
+
+/** Le titre d'une sélection de destinations : le nom, s'il n'y en a qu'une ;
+    jusqu'à trois, toutes nommées ; au-delà, les deux premières et le compte du
+    reste – la liste entière dans l'infobulle. Dans l'ordre où on les a
+    cochées : la première est celle d'où l'on est parti. */
+function nommerDestinations(noms: string[], unite: "pays" | "régions"): string {
+  if (noms.length <= 1) return noms[0] ?? "–";
+  if (noms.length <= 3) return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
+  return `${noms.slice(0, 2).join(", ")} et ${noms.length - 2} autres ${unite}`;
+}
+
 /** L'en-tête repliable d'une région.
 
     Mêmes mesures que la colonne de filtres des Investissements réalisés –
@@ -187,9 +208,9 @@ export default function OngletFdi({ onVue, onRapport }: {
       le parent. On le lui dit donc explicitement. */
   onVue?: (v: "projets" | "signaux" | "entreprises") => void;
   /** Si la sélection affichée peut faire un rapport – pour la même raison que
-      `onVue`. Elle ne le peut pas sur les signaux de PLUSIEURS pays d'origine
-      ou de PLUSIEURS destinations : le rapport des signaux porte sur une
-      origine et une destination, ou sur toutes. */
+      `onVue`. Elle ne le peut pas sur PLUSIEURS destinations des projets, ni
+      sur les signaux de PLUSIEURS pays d'origine ou de PLUSIEURS
+      destinations : un rapport porte sur un pays, une région, ou sur tout. */
   onRapport?: (possible: boolean) => void;
 } = {}) {
   const adresse = useAdresseInitiale();
@@ -201,16 +222,6 @@ export default function OngletFdi({ onVue, onRapport }: {
   // filtres est celle de la page, partagée par toutes les vues, et elle doit
   // pouvoir les lire comme la liste qui les applique.
   const [filtresSignaux, setFiltresSignaux] = useState<FiltresSignaux>(depart.signaux);
-  // LE BOUTON « RAPPORT » S'EFFACE DÈS QUE DEUX PAYS D'ORIGINE, OU DEUX
-  // DESTINATIONS, SONT COCHÉS dans la vue Signaux, et revient quand il n'en
-  // reste qu'un. Les deux autres vues ne lisent pas ces filtres : leur rapport
-  // reste offert quoi qu'on ait coché ici.
-  //
-  // Posé AVANT L'AFFICHAGE (effet de mise en page) : une adresse qui porte déjà
-  // deux pays ne doit pas montrer le bouton le temps d'une image.
-  const rapportPossible = vue !== "signaux"
-    || (filtresSignaux.origines.length <= 1 && filtresSignaux.destinations.length <= 1);
-  useLayoutEffect(() => { onRapport?.(rapportPossible); }, [rapportPossible, onRapport]);
   // Ceux des entreprises, pour la même raison. Ils vivent à part de ceux des
   // signaux : les deux vues ne filtrent pas les mêmes objets, et un secteur
   // retenu sur l'une n'a aucune raison de se reporter sur l'autre.
@@ -227,19 +238,42 @@ export default function OngletFdi({ onVue, onRapport }: {
   // entière –, les affichait, puis redemandait ceux du Sénégal. Deux allers et
   // retours, et des chiffres faux à l'écran entre les deux. `paysSuppose` dit
   // que ce pays n'a pas encore été confronté au périmètre (voir plus bas).
-  const [pays, setPays] = useState<string | null>(depart.pays ?? (depart.region ? null : PAYS_REFERENCE));
-  const [paysSuppose, setPaysSuppose] = useState(!depart.pays && !depart.region);
+  //
+  // LA DESTINATION SE CHOISIT À PLUSIEURS, comme celles des signaux : des pays
+  // cochés, dont les projets s'additionnent – un projet n'a qu'une
+  // destination, aucun n'est compté deux fois. La liste n'est jamais vide
+  // (voir `basculerDans`).
+  const [pays, setPays] = useState<string[]>(
+    depart.pays.length ? depart.pays : depart.regions.length ? [] : [PAYS_REFERENCE]);
+  const [paysSuppose, setPaysSuppose] = useState(!depart.pays.length && !depart.regions.length);
   // LA DESTINATION SE LIT À DEUX ÉCHELLES. Un pays – « que reçoit le Sénégal » –
   // ou une région entière – « que reçoit l'Afrique de l'Ouest ». C'est la même
   // question posée plus haut, et non un filtre de plus : les deux échelles
   // s'excluent, une seule part dans l'adresse, et l'écran n'affiche jamais les
   // deux listes à la fois.
   //
-  // La région retenue vit à côté du pays et non à sa place : revenir à
-  // « Pays » doit rendre le pays qu'on lisait, et non renvoyer au Sénégal
-  // quelqu'un qui lisait le Nigeria.
-  const [echelle, setEchelle] = useState<"pays" | "regions">(depart.region ? "regions" : "pays");
-  const [region, setRegion] = useState<string | null>(depart.region);
+  // Les régions retenues vivent à côté des pays et non à leur place : revenir
+  // à « Pays » doit rendre les pays qu'on lisait, et non renvoyer au Sénégal
+  // quelqu'un qui lisait le Nigeria. Elles se choisissent à plusieurs, elles
+  // aussi.
+  const [echelle, setEchelle] = useState<"pays" | "regions">(depart.regions.length ? "regions" : "pays");
+  const [regionsChoisies, setRegionsChoisies] = useState<string[]>(depart.regions);
+  /** Les destinations retenues, à l'échelle lue. */
+  const cibles = echelle === "regions" ? regionsChoisies : pays;
+  // LE BOUTON « RAPPORT » S'EFFACE DÈS QUE LA SÉLECTION PORTE SUR PLUSIEURS
+  // PAYS OU RÉGIONS – deux destinations dans la vue Projets, deux pays
+  // d'origine ou deux destinations dans la vue Signaux –, et revient quand il
+  // n'en reste qu'un. Un rapport raconte un pays, une région ou tout : sur
+  // plusieurs, il devrait choisir lequel. Chaque vue ne lit que ses propres
+  // filtres : ce qu'on a coché dans l'une ne retire pas le rapport de l'autre.
+  //
+  // Posé AVANT L'AFFICHAGE (effet de mise en page) : une adresse qui porte déjà
+  // deux pays ne doit pas montrer le bouton le temps d'une image.
+  const rapportPossible = vue === "projets" ? cibles.length <= 1
+    : vue === "signaux"
+      ? filtresSignaux.origines.length <= 1 && filtresSignaux.destinations.length <= 1
+      : true;
+  useLayoutEffect(() => { onRapport?.(rapportPossible); }, [rapportPossible, onRapport]);
   const [secteurs, setSecteurs] = useState<string[]>(depart.secteurs);
   const [sousSecteurs, setSousSecteurs] = useState<ChoixSous[]>(depart.sousSecteurs);
   const [activites, setActivites] = useState<string[]>(depart.activites);
@@ -283,12 +317,13 @@ export default function OngletFdi({ onVue, onRapport }: {
     };
   }, [secteurs, sousSecteurs]);
 
-  // CE QUI PART DANS L'ADRESSE : un pays OU une région, jamais les deux. Le
-  // service traduit la région en la liste de ses pays ; l'écran n'a donc qu'à
-  // dire laquelle, et les deux échelles ne peuvent pas se contredire.
+  // CE QUI PART DANS L'ADRESSE : des pays OU des régions, jamais les deux –
+  // séparés par « | » quand il y en a plusieurs. Le service traduit les
+  // régions en la liste de leurs pays ; l'écran n'a donc qu'à dire lesquelles,
+  // et les deux échelles ne peuvent pas se contredire.
   const poserCible = (p: URLSearchParams) => {
-    if (echelle === "regions") { if (region) p.set("region", region); }
-    else if (pays) p.set("pays", pays);
+    if (echelle === "regions") { if (regionsChoisies.length) p.set("region", regionsChoisies.join("|")); }
+    else if (pays.length) p.set("pays", pays.join("|"));
   };
 
   // Les facettes cascadent : le périmètre est redemandé à chaque changement de
@@ -304,7 +339,7 @@ export default function OngletFdi({ onVue, onRapport }: {
     for (const [cle, v] of Object.entries(selectionSectorielle)) if (v) p.set(cle, v);
     if (activites.length) p.set("activites", activites.join("|"));
     return `${API}/fdi/public/perimetre?${p}`;
-  }, [sens, echelle, pays, region, anneeMinD, anneeMaxD, selectionSectorielle, activites]);
+  }, [sens, echelle, pays, regionsChoisies, anneeMinD, anneeMaxD, selectionSectorielle, activites]);
   const qPer = useDonnees<Perimetre>(urlPerimetre, { garder: true });
   const per = qPer.data;
 
@@ -329,15 +364,16 @@ export default function OngletFdi({ onVue, onRapport }: {
     const mieux = per.pays.some(p => p.nom === PAYS_REFERENCE) ? PAYS_REFERENCE : per.pays[0].nom;
     if (paysSuppose) {
       setPaysSuppose(false);
-      if (pays && !per.pays.some(p => p.nom === pays)) setPays(mieux);
-    } else if (!pays) setPays(mieux);
+      const connus = pays.filter(n => per.pays.some(p => p.nom === n));
+      if (connus.length !== pays.length) setPays(connus.length ? connus : [mieux]);
+    } else if (!pays.length) setPays([mieux]);
     // À L'ÉCHELLE DES RÉGIONS, LA MÊME RÈGLE : celle du Sénégal d'abord. Le cas
     // n'arrive qu'à la reprise d'une adresse qui dit l'échelle sans dire la
     // région – le clic sur « Régions », lui, la choisit lui-même.
-    if (echelle === "regions" && !region) {
+    if (echelle === "regions" && !regionsChoisies.length) {
       const ref = per.pays.find(p => p.nom === PAYS_REFERENCE) ?? per.pays[0];
       const r = ref.continent ?? ref.region_geo ?? null;
-      if (r) setRegion(r);
+      if (r) setRegionsChoisies([r]);
     }
   }
 
@@ -347,7 +383,7 @@ export default function OngletFdi({ onVue, onRapport }: {
   // qui redemandait d'abord tout le relevé.
   const changerSens = (v: "destination" | "source") => {
     if (v === sens) return;
-    setSens(v); setPays(PAYS_REFERENCE); setPaysSuppose(true); setRegion(null);
+    setSens(v); setPays([PAYS_REFERENCE]); setPaysSuppose(true); setRegionsChoisies([]);
   };
 
   // Le filtre SANS la page : il sert à l'adresse, et à savoir quand revenir au
@@ -362,7 +398,7 @@ export default function OngletFdi({ onVue, onRapport }: {
     if (activites.length) p.set("activites", activites.join("|"));
     if (rechercheD.trim()) p.set("recherche", rechercheD.trim());
     return p.toString();
-  }, [sens, echelle, pays, region, anneeMinD, anneeMaxD, selectionSectorielle, activites, rechercheD]);
+  }, [sens, echelle, pays, regionsChoisies, anneeMinD, anneeMaxD, selectionSectorielle, activites, rechercheD]);
 
   const [vuFiltre, setVuFiltre] = useState(filtre);
   if (filtre !== vuFiltre) { setVuFiltre(filtre); setPage(1); }
@@ -402,8 +438,8 @@ export default function OngletFdi({ onVue, onRapport }: {
     poser("volet", vue === "projets" ? null : vue);
     if (["projets", "signaux", "entreprises"].includes(p.get("vue") ?? "")) p.delete("vue");
     poser("sens", sens === "destination" ? null : sens);
-    poser("pays", echelle === "regions" ? null : pays);
-    poser("region", echelle === "regions" ? region : null);
+    poser("pays", echelle === "regions" ? null : pays.join("|"));
+    poser("region", echelle === "regions" ? regionsChoisies.join("|") : null);
     poser("a0", anneeMin != null && anneeMin !== bornes[0] ? String(anneeMin) : null);
     poser("a1", anneeMax != null && anneeMax !== bornes[1] ? String(anneeMax) : null);
     poser("sec", secteurs.join("|"));
@@ -447,7 +483,7 @@ export default function OngletFdi({ onVue, onRapport }: {
     // lien du rapport. On les retire une bonne fois.
     poser("e_a0", null); poser("e_a1", null);
     window.history.replaceState(null, "", `${window.location.pathname}?${p}`);
-  }, [vue, sens, echelle, pays, region, anneeMin, anneeMax, secteurs, sousSecteurs,
+  }, [vue, sens, echelle, pays, regionsChoisies, anneeMin, anneeMax, secteurs, sousSecteurs,
       activites, rechercheD, bornes, filtresSignaux, filtresEntreprises]);
 
   const reinitProjets = () => {
@@ -690,7 +726,14 @@ export default function OngletFdi({ onVue, onRapport }: {
                   ont échangé avec celui-ci, et les proposer laisserait croire
                   à une couverture qu'on n'a pas. */}
               <div style={{ marginBottom: 18 }}>
-                <span style={{ ...TITRE_SS, display: "block", marginBottom: 8 }}>{dansCeSens.filtre}</span>
+                {/* LE NOMBRE DE DESTINATIONS COCHÉES, au dessin des facettes
+                    des signaux – à partir de deux : il y en a toujours une, et
+                    un « 1 » permanent ne dirait rien. */}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+                  gap: 6, marginBottom: 8 }}>
+                  <span style={TITRE_SS}>{dansCeSens.filtre}</span>
+                  {cibles.length > 1 && <ValeurEntete>{cibles.length}</ValeurEntete>}
+                </div>
                 {/* À QUELLE MAILLE ON REGARDE. « Pays » est la lecture
                     historique, inchangée ; « Régions » pose la même question
                     un cran au-dessus – ce que reçoit toute l'Afrique de
@@ -717,9 +760,10 @@ export default function OngletFdi({ onVue, onRapport }: {
                         // donnait l'Afrique de l'Ouest ; c'était déjà
                         // restreindre. « Régions » ouvre donc sur le plus
                         // large – tout le relevé – et l'on descend ensuite.
-                        if (o.v === "regions" && !region) {
-                          const p = (per?.pays ?? []).find(x => x.nom === (pays ?? PAYS_REFERENCE));
-                          setRegion(p?.continent ?? continents[0]?.nom ?? null);
+                        if (o.v === "regions" && !regionsChoisies.length) {
+                          const p = (per?.pays ?? []).find(x => x.nom === (pays[0] ?? PAYS_REFERENCE));
+                          const r = p?.continent ?? continents[0]?.nom;
+                          if (r) setRegionsChoisies([r]);
                         }
                       }}>{o.l}</button>
                   ))}
@@ -745,10 +789,11 @@ export default function OngletFdi({ onVue, onRapport }: {
                   <div>
                     {continents.map(c => {
                       const ouvert = !replies.has(c.nom);
-                      const selC = region === c.nom;
+                      const selC = regionsChoisies.includes(c.nom);
                       return (
                         <div key={c.nom}>
-                          <button onClick={() => setRegion(c.nom)} style={LIGNE_FACETTE}
+                          <button onClick={() => setRegionsChoisies(l => basculerDans(l, c.nom))} style={LIGNE_FACETTE}
+                            aria-pressed={selC}
                             onMouseEnter={e => { if (!selC) (e.currentTarget as HTMLElement).style.background = "var(--carte-douce)"; }}
                             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
                             {/* LE CHEVRON REPLIE, IL NE RETIENT PAS. Deux
@@ -776,10 +821,10 @@ export default function OngletFdi({ onVue, onRapport }: {
                             <div style={{ marginLeft: 13, paddingLeft: 9,
                               borderLeft: "1px solid var(--bordure)" }}>
                               {c.zones.map(z => {
-                                const sel = region === z.zone;
+                                const sel = regionsChoisies.includes(z.zone);
                                 return (
-                                  <button key={z.cle} onClick={() => setRegion(z.zone)}
-                                    style={LIGNE_FACETTE}
+                                  <button key={z.cle} onClick={() => setRegionsChoisies(l => basculerDans(l, z.zone))}
+                                    style={LIGNE_FACETTE} aria-pressed={sel}
                                     onMouseEnter={e => { if (!sel) (e.currentTarget as HTMLElement).style.background = "var(--carte-douce)"; }}
                                     onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
                                     <Pastille coche={sel} />
@@ -820,13 +865,13 @@ export default function OngletFdi({ onVue, onRapport }: {
                     la lecture, il doit rester à portée sans manœuvre. */}
                 {paysReference && (
                   <>
-                    <button onClick={() => setPays(paysReference.nom)}
-                      style={LIGNE_FACETTE}
+                    <button onClick={() => setPays(l => basculerDans(l, paysReference.nom))}
+                      style={LIGNE_FACETTE} aria-pressed={pays.includes(paysReference.nom)}
                       onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--carte-douce)"; }}
                       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
-                      <Pastille coche={pays === paysReference.nom} />
+                      <Pastille coche={pays.includes(paysReference.nom)} />
                       <span style={{ fontSize: 12, color: "var(--texte)",
-                        fontWeight: pays === paysReference.nom ? 700 : 400 }}>{paysReference.nom}</span>
+                        fontWeight: pays.includes(paysReference.nom) ? 700 : 400 }}>{paysReference.nom}</span>
                       <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6 }}>
                         <span style={{ fontSize: 10, color: "var(--gris)",
                           fontVariantNumeric: "tabular-nums" }}>{fmtNombre(paysReference.nb)}</span>
@@ -845,12 +890,13 @@ export default function OngletFdi({ onVue, onRapport }: {
                         <BarreRepli titre={r.zone} ouvert={ouvert}
                           onBasculer={() => basculer(r.cle)} />
                         {ouvert && r.dedans.map(p => {
-                          const sel = pays === p.nom;
+                          const sel = pays.includes(p.nom);
                           // Le pays de référence est déjà épinglé plus haut :
                           // ici il se montre, mais ne se clique pas.
                           const epingle = p.nom === PAYS_REFERENCE;
                           return (
-                            <button key={p.nom} onClick={() => setPays(p.nom)} disabled={epingle}
+                            <button key={p.nom} onClick={() => setPays(l => basculerDans(l, p.nom))} disabled={epingle}
+                              aria-pressed={epingle ? undefined : sel}
                               title={epingle ? "Déjà épinglé en haut de la liste" : undefined}
                               style={{ ...LIGNE_FACETTE, marginLeft: 6, width: "calc(100% - 6px)",
                                 cursor: epingle ? "default" : "pointer",
@@ -906,8 +952,9 @@ export default function OngletFdi({ onVue, onRapport }: {
                   titre n'a pas à le répéter. */}
               <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const, marginBottom: 20 }}>
                 <span style={{ width: 9, height: 9, borderRadius: "6px", background: "var(--bleu-action)", flexShrink: 0 }} />
-                <h2 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.1 }}>
-                  {(echelle === "regions" ? region : pays) ?? "–"}
+                <h2 title={cibles.length > 1 ? cibles.join(", ") : undefined}
+                  style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--encre)", lineHeight: 1.1 }}>
+                  {nommerDestinations(cibles, echelle === "regions" ? "régions" : "pays")}
                 </h2>
                 {tag && <BadgePeriode>{tag}</BadgePeriode>}
                 <div style={{ marginLeft: "auto", position: "relative" as const, minWidth: 200, flex: "0 1 300px" }}>

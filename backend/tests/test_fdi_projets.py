@@ -267,6 +267,32 @@ def test_les_filtres_multiples_se_separent_par_barre_verticale():
     assert _liste(None) == [] and _liste("") == []
 
 
+def test_plusieurs_zones_reunissent_leurs_pays_sans_doublon():
+    """Deux régions, ou une région et son continent, rendent la RÉUNION de
+    leurs pays, chacun une seule fois : un projet n'a qu'une destination, et un
+    pays compté deux fois doublerait ses projets."""
+    from types import SimpleNamespace as Rang
+
+    from app.api.routes.fdi_public import _membres
+    rangs = [Rang(nom_fr="Sénégal", region_geo="Afrique de l'Ouest", continent="Afrique"),
+             Rang(nom_fr="Ghana", region_geo="Afrique de l'Ouest", continent="Afrique"),
+             Rang(nom_fr="Kenya", region_geo="Afrique de l'Est", continent="Afrique")]
+    assert _membres(rangs, ["Afrique de l'Ouest"]) == ["Ghana", "Sénégal"]
+    assert _membres(rangs, ["Afrique de l'Ouest", "Afrique de l'Est"]) == ["Ghana", "Kenya", "Sénégal"]
+    assert _membres(rangs, ["Afrique", "Afrique de l'Ouest"]) == ["Ghana", "Kenya", "Sénégal"]
+    assert _membres(rangs, ["Atlantide"]) == []
+
+
+def test_plusieurs_pays_se_filtrent_d_une_seule_condition():
+    """« Sénégal|Ghana » : les deux pays dans une même condition ANY, et non
+    deux conditions qui, liées par un ET, ne laisseraient aucun projet."""
+    from app.api.routes.fdi_public import _conditions
+    contexte, _, params = _conditions("pays_dest", ["Sénégal", "Ghana"], None, None,
+                                      None, None, None, None, None)
+    assert sum("ANY(:pays)" in c for c in contexte) == 1
+    assert params["pays"] == ["Sénégal", "Ghana"]
+
+
 # ── Variantes de graphie : quand fDi se contredit lui-même ────────────────────
 
 def test_la_source_ecrit_deux_fois_le_meme_poste():
