@@ -23,7 +23,6 @@
 // Le compte est donc lisible à côté, et l'infobulle les donne toutes.
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
 
 import DrapeauPays from "@/components/shared/DrapeauPays";
 import FicheModal, { FicheFait, FicheFaits, FichePuces, FicheRubrique } from "@/components/shared/FicheModal";
@@ -33,7 +32,7 @@ import { useDebounced } from "@/lib/useDebounced";
 import { useDonnees } from "@/lib/donnees";
 import { CurseurPlageNace } from "@/components/shared/CurseurNace";
 import { EntetePeriode, resumePeriode } from "@/components/shared/PanneauFiltres";
-import { API, BadgePeriode, CARTE_CLIQUABLE, ETIQ, Facette, FacetteUnique, Filet,
+import { API, BadgePeriode, CARTE_CLIQUABLE, ChampRechercheVue, ETIQ, Facette, FacetteUnique, Filet,
          moisEnClair, moisEnPhrase, montantFdi, Pagination, PaysFdi, survolCarte,
          AttenteCartes } from "./partage";
 
@@ -218,8 +217,10 @@ export function FiltresSignauxPanneau({ filtres, onChange }: {
   );
 }
 
-export default function VueSignauxPublics({ filtres, onChange }: {
+export default function VueSignauxPublics({ filtres, onChange, rechercheEnHaut = false, ancreRecherche }: {
   filtres: FiltresSignaux; onChange: (f: FiltresSignaux) => void;
+  /** La recherche monte à la place du rapport, quand il disparaît. */
+  rechercheEnHaut?: boolean; ancreRecherche?: HTMLElement | null;
 }) {
   const [page, setPage] = useState(1);
   // Le signal dont la fiche est ouverte. Il vit dans un petit magasin
@@ -270,15 +271,9 @@ export default function VueSignauxPublics({ filtres, onChange }: {
           Signaux d&apos;investissement
         </h2>
         {periode && <BadgePeriode>{periode}</BadgePeriode>}
-        <div style={{ marginLeft: "auto", position: "relative" as const, minWidth: 200,
-          flex: "0 1 300px" }}>
-          <Search size={13} style={{ position: "absolute" as const, left: 12, top: "50%",
-            transform: "translateY(-50%)", color: "var(--gris)" }} />
-          <input value={filtres.recherche}
-            onChange={e => onChange({ ...filtres, recherche: e.target.value })}
-            placeholder="Rechercher"
-            className="ds-champ" style={{ height: 36, padding: "0 10px 0 34px", fontSize: 12.5 }} />
-        </div>
+        <ChampRechercheVue valeur={filtres.recherche}
+          onChange={v => onChange({ ...filtres, recherche: v })}
+          enHaut={rechercheEnHaut} ancre={ancreRecherche} />
       </div>
 
       {d.signaux.length === 0 ? (
