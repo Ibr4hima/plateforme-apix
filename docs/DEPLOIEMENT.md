@@ -104,6 +104,15 @@ Transmettre : le lien `https://demo-plateforme-apix.com` + identifiant `apix` + 
   construit avant de remplacer). Les conteneurs redémarrent seuls (`restart: unless-stopped`).
 - **Migrations** : `scripts/apply_migrations.sh` n'applique que les migrations non encore
   passées (suivi dans la table `schema_migrations`, baseline posée au 1er déploiement).
+  Dès qu'au moins une migration est à appliquer, il fait d'abord une **sauvegarde complète**
+  de la base dans `~/apix_sauvegardes/` (hors du dépôt, lisible du seul compte de
+  déploiement, les dix dernières sont gardées) et la vérifie : sans copie valable, aucune
+  migration n'est jouée. Restaurer une copie (dans `/opt/apix`) :
+  ```bash
+  C="docker compose -f docker-compose.prod.yml --env-file .env.prod"
+  $C exec -T postgres pg_restore --clean --if-exists --no-owner \
+    -U <user> -d <db> < ~/apix_sauvegardes/avant_migration_AAAAMMJJ_HHMMSS.dump
+  ```
 - **Données** : la base se remplit avec les référentiels des migrations (ref_pays, zones, etc.).
   Pour importer en plus les saisies manuelles de la base locale (une seule fois) :
   ```bash
