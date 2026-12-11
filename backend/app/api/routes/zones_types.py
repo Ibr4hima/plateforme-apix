@@ -615,12 +615,13 @@ async def entreprises_eligibles(zone_id: str, db: AsyncSession = Depends(get_db)
     - non_eligible: aucune activité commune
     """
     z = await db.execute(text(
-        "SELECT activite_ids FROM zones WHERE id = :id"
+        "SELECT activite_ids, region_id FROM zones WHERE id = :id"
     ), {"id": zone_id})
     zone_row = z.fetchone()
     if not zone_row:
         raise HTTPException(404, "Zone introuvable")
     zone_act_ids = set(zone_row[0] or [])
+    zone_region = zone_row[1]
 
     # Entreprises déjà dans la table avec leur statut
     ze_res = await db.execute(text(
@@ -630,7 +631,7 @@ async def entreprises_eligibles(zone_id: str, db: AsyncSession = Depends(get_db)
 
     # Toutes les entreprises publiées
     res = await db.execute(text("""
-        SELECT e.id, e.nom, e.forme_juridique, e.activite_ids, r.nom as region_nom
+        SELECT e.id, e.nom, e.forme_juridique, e.activite_ids, r.nom as region_nom, e.region_id
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
         WHERE e.is_deleted = FALSE AND e.est_publie = TRUE
@@ -659,9 +660,45 @@ async def entreprises_eligibles(zone_id: str, db: AsyncSession = Depends(get_db)
             "activites_communes": list(commun),
             "statut":           statut,
             "en_base":          eid in ze_map,
+            # Sa fiche porte une autre région que la zone : la déclarer
+            # « installée » la laisserait comptée ailleurs (voir la garde).
+            "hors_region":      zone_region is not None and row[5] is not None and row[5] != zone_region,
         })
 
     return result
+
+
+async def _accorder_a_la_zone(db: AsyncSession, zone_id: str, entreprise_id: int) -> dict:
+    """LA GARDE DU RATTACHEMENT « INSTALLÉE » (app/services/coherence_entreprises).
+    Une entreprise installée dans une zone est dans la région de la zone : sa
+    fiche en reprend ce qui lui manque – région, département, arrondissement,
+    pôle –, et ce qui contredit la zone est signalé, pas écrasé. Les messages
+    reviennent à l'écran de rattachement."""
+    from app.services.coherence_entreprises import accorder_a_la_zone
+    zone = (await db.execute(text("""
+        SELECT z.nom_zone AS nom, z.region_id, r.nom AS region_nom, z.departement_id,
+               z.arrondissement_id, z.pole_id, p.pole_territoire AS pole_nom
+          FROM zones z
+          LEFT JOIN ref_regions r ON r.id = z.region_id
+          LEFT JOIN poles_territoires p ON p.id = z.pole_id
+         WHERE z.id = :id"""), {"id": zone_id})).first()
+    fiche = (await db.execute(text("""
+        SELECT e.nom, e.region_id, r.nom AS region_nom, e.departement_id,
+               e.arrondissement_id, e.pole_id, p.pole_territoire AS pole_nom
+          FROM entreprises_installees e
+          LEFT JOIN ref_regions r ON r.id = e.region_id
+          LEFT JOIN poles_territoires p ON p.id = e.pole_id
+         WHERE e.id = :id"""), {"id": entreprise_id})).first()
+    if not zone or not fiche:
+        return {}
+    maj, messages = accorder_a_la_zone(dict(fiche._mapping), dict(zone._mapping))
+    if maj:
+        # Les colonnes viennent de la règle, jamais d'une saisie.
+        assert set(maj) <= {"region_id", "departement_id", "arrondissement_id", "pole_id"}
+        affectations = ", ".join(f"{c} = :{c}" for c in maj)
+        await db.execute(text(f"UPDATE entreprises_installees SET {affectations}, updated_at = NOW() "
+                              "WHERE id = :id"), {**maj, "id": entreprise_id})
+    return messages
 
 
 @router.post("/{zone_id}/entreprises", status_code=201)
@@ -683,15 +720,17 @@ async def ajouter_entreprise(
     """), {"zid": zone_id, "eid": entreprise_id, "statut": statut})
 
     # Sync entreprise_ids[] sur la table zones (pour compatibilité)
+    messages: dict = {}
     if statut == "installee":
         await db.execute(text("""
             UPDATE zones SET entreprise_ids = array_append(
                 array_remove(entreprise_ids, :eid), :eid
             ) WHERE id = :zid
         """), {"eid": entreprise_id, "zid": zone_id})
+        messages = await _accorder_a_la_zone(db, zone_id, entreprise_id)
 
     await db.flush()
-    return {"ok": True, "statut": statut}
+    return {"ok": True, "statut": statut, **messages}
 
 
 @router.patch("/{zone_id}/entreprises/{entreprise_id}", status_code=200)
@@ -712,15 +751,17 @@ async def modifier_statut_entreprise(
     """), {"statut": statut, "zid": zone_id, "eid": entreprise_id})
 
     # Si on passe à installee, ajouter dans entreprise_ids
+    messages: dict = {}
     if statut == "installee":
         await db.execute(text("""
             UPDATE zones SET entreprise_ids = array_append(
                 array_remove(entreprise_ids, :eid), :eid
             ) WHERE id = :zid
         """), {"eid": entreprise_id, "zid": zone_id})
+        messages = await _accorder_a_la_zone(db, zone_id, entreprise_id)
 
     await db.flush()
-    return {"ok": True}
+    return {"ok": True, **messages}
 
 
 @router.delete("/{zone_id}/entreprises/{entreprise_id}", status_code=204)

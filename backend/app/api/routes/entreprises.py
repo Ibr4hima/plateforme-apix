@@ -1,7 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import select, func, and_, or_, text
 from sqlalchemy.orm import selectinload
 from typing import Optional, List, Any
 
@@ -391,6 +391,74 @@ async def facettes_entreprises(db: AsyncSession = Depends(get_db)):
           FROM entreprises_installees WHERE est_publie = true AND is_deleted = false"""))).one()
     return {"total": r[0], "annee_min": r[1], "annee_max": r[2]}
 
+# LE PÔLE D'UNE ENTREPRISE EST CELUI DE SA RÉGION : le pôle dont la liste de
+# régions (poles_territoires.region_ids) la contient – la liste que tient le
+# formulaire du pôle, et d'où son libellé est tiré ; le plus ancien, si deux
+# pôles la réclamaient. `{r}` : la région.
+#
+# La base l'applique déjà (déclencheur trg_assign_pole) : à la création d'une
+# fiche, et quand sa région change. Le pôle se PÉRIME quand c'est la liste
+# d'un pôle qui change – une région passée d'un pôle à l'autre laisse ses
+# entreprises sous l'ancien. C'est ce que relève le contrôle, et ce que
+# corrigent l'enregistrement d'une fiche et la mise en accord des pôles.
+_POLE_DE_LA_REGION = "FROM poles_territoires pt WHERE {r} = ANY(pt.region_ids) ORDER BY pt.id LIMIT 1"
+
+
+async def _pole_de_la_region(db: AsyncSession, region_id: Optional[int]) -> Optional[int]:
+    if region_id is None:
+        return None
+    return (await db.execute(text(f"SELECT pt.id {_POLE_DE_LA_REGION.format(r=':r')}"),
+                             {"r": region_id})).scalar()
+
+
+@router.get("/admin/controle")
+async def controle_coherence(db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+    """Les fiches dont la région, le pôle ou les zones se contredisent – voir
+    app/services/coherence_entreprises. Toutes les fiches non supprimées,
+    publiées ou non : l'administration corrige aussi ce qu'elle n'a pas encore
+    publié. Le pôle attendu est celui de la région (_POLE_DE_LA_REGION)."""
+    from app.services.coherence_entreprises import constater
+    entreprises = [dict(r._mapping) for r in (await db.execute(text(f"""
+        SELECT e.id, e.nom, e.est_publie, e.region_id, r.nom AS region_nom,
+               e.pole_id, pe.pole_territoire AS pole_nom,
+               pa.id AS pole_attendu_id, pa.pole_territoire AS pole_attendu_nom
+          FROM entreprises_installees e
+          LEFT JOIN ref_regions r ON r.id = e.region_id
+          LEFT JOIN poles_territoires pe ON pe.id = e.pole_id
+          LEFT JOIN LATERAL (
+              SELECT pt.id, pt.pole_territoire {_POLE_DE_LA_REGION.format(r='e.region_id')}) pa ON TRUE
+         WHERE e.is_deleted = FALSE"""))).fetchall()]
+    installations = [dict(r._mapping) for r in (await db.execute(text("""
+        SELECT ze.entreprise_id, z.nom_zone AS zone_nom,
+               z.region_id AS zone_region_id, rz.nom AS zone_region_nom
+          FROM zone_entreprises ze
+          JOIN zones z ON z.id = ze.zone_id AND z.is_deleted = FALSE
+          LEFT JOIN ref_regions rz ON rz.id = z.region_id
+         WHERE ze.statut = 'installee' AND z.region_id IS NOT NULL
+         ORDER BY z.nom_zone"""))).fetchall()]
+    fiches = constater(entreprises, installations)
+    return {"total": len(fiches), "fiches": fiches}
+
+
+@router.post("/admin/controle/poles")
+async def accorder_les_poles(db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+    """Donne à chaque fiche le pôle de sa région : les écarts « pôle » du
+    contrôle, corrigés d'un geste. Le pôle se déduit entièrement de la région,
+    il n'y a rien à arbitrer – à la différence d'un écart de zone, où la fiche
+    peut avoir raison contre le rattachement, et qui se corrige fiche par
+    fiche. Une fiche sans région, ou dont la région ne relève d'aucun pôle,
+    ne change pas."""
+    res = await db.execute(text(f"""
+        UPDATE entreprises_installees e
+           SET pole_id = a.pole, updated_at = NOW()
+          FROM (SELECT e2.id, (SELECT pt.id {_POLE_DE_LA_REGION.format(r='e2.region_id')}) AS pole
+                  FROM entreprises_installees e2
+                 WHERE e2.is_deleted = FALSE AND e2.region_id IS NOT NULL) a
+         WHERE e.id = a.id AND a.pole IS NOT NULL AND e.pole_id IS DISTINCT FROM a.pole"""))
+    await db.flush()
+    return {"corrigees": res.rowcount}
+
+
 @router.post("", response_model=EntrepriseResponse, status_code=201)
 async def creer_entreprise(
     payload: EntrepriseCreate,
@@ -488,15 +556,26 @@ async def modifier_entreprise(
     e = result.scalar_one_or_none()
     if not e:
         raise HTTPException(status_code=404, detail="Entreprise introuvable")
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    champs = payload.model_dump(exclude_unset=True)
+    for field, value in champs.items():
         setattr(e, field, value)
+    # Une région enregistrée emporte son pôle (_POLE_DE_LA_REGION), même
+    # inchangée : le déclencheur de la base ne joue que si elle change, et
+    # « Modifier » puis « Enregistrer » doit suffire à corriger une fiche
+    # signalée par le contrôle. Sans région envoyée – une publication, par
+    # exemple –, le pôle ne bouge pas.
+    if champs.get("region_id") is not None:
+        e.pole_id = await _pole_de_la_region(db, e.region_id)
     await db.flush()
 
-    # Recharger avec toutes les relations
+    # Recharger avec toutes les relations – relues en base (populate_existing) :
+    # sans quoi la réponse porterait le nom de l'ancienne région et de l'ancien
+    # pôle, encore attachés à l'objet en mémoire.
     result = await db.execute(
         select(EntrepriseIntallee)
         .options(selectinload(EntrepriseIntallee.points_focaux))
         .where(EntrepriseIntallee.id == entreprise_id)
+        .execution_options(populate_existing=True)
     )
     e = result.scalar_one()
     return enrich_entreprise(e)

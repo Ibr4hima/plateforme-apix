@@ -5,7 +5,7 @@ import GeoCascadeSelect from "@/components/shared/GeoCascadeSelect";
 import NaemaSelect from "@/components/shared/NaemaSelect";
 import { FModal, FSection, FGrid, FLabel, FInput, FSelect, FButton, FButtonGhost, FError } from "@/components/shared/FormUI";
 import RichTextEditor from "@/components/shared/RichTextEditor";
-import { Building2, Check, ChevronDown, ChevronRight, Eye, FileText, Loader2, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { AlertTriangle, Building2, Check, ChevronDown, ChevronRight, Eye, FileText, Loader2, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { authHeaders } from "@/lib/authHeaders";
 import { confirmer } from "@/components/shared/Confirmation";
@@ -373,6 +373,28 @@ const STATUT_CONFIG: Record<string,{label:string;color:string;bg:string;border:s
   non_eligible: { label:"Non éligible", color:"var(--gris)", bg:"var(--carte-douce)",               border:"var(--bordure-forte)"              },
 };
 
+// ── LA GARDE DU RATTACHEMENT, À L'ÉCRAN ──────────────────────────────────────
+// Rattacher une entreprise à une zone comme « installée » complète sa fiche de
+// ce qui lui manque – région, département, arrondissement, pôle, repris de la
+// zone – et signale ce qui contredit la zone sans l'écraser : la fiche peut
+// avoir raison contre le rattachement (zones_types._accorder_a_la_zone). Le
+// serveur le dit dans sa réponse (`complete`, `avertissement`) ; ces phrases
+// se lisent ici, une par ligne, dans la teinte de ce qu'elles disent.
+type AvisGarde = { complete?: string; avertissement?: string; echec?: string };
+const TEINTES_AVIS = {
+  complete:      { teinte: "var(--vert)",   rgb: "var(--vert-rgb)"   },
+  avertissement: { teinte: "var(--orange)", rgb: "var(--orange-rgb)" },
+  echec:         { teinte: "var(--danger)", rgb: "var(--danger-rgb)" },
+} as const;
+
+function LigneAvis({ genre, children }: { genre: keyof typeof TEINTES_AVIS; children: React.ReactNode }) {
+  const { teinte, rgb } = TEINTES_AVIS[genre];
+  return (
+    <p style={{ fontSize: 12.5, color: "var(--texte)", lineHeight: 1.6, padding: "9px 12px",
+      borderRadius: 6, background: `rgb(${rgb} / 0.07)`, borderLeft: `3px solid ${teinte}` }}>{children}</p>
+  );
+}
+
 function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
   open:boolean; onClose:()=>void; zoneId:string; onSaved:()=>void; zoneNom:string;
 }) {
@@ -383,10 +405,13 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
   const [saveOk,  setSaveOk]  = useState(false);
   const [filtre,  setFiltre]  = useState<"eligible"|"installee"|"non_eligible"|"tous">("eligible");
   const [choix,   setChoix]   = useState<Record<number,"eligible"|"installee">>({});
+  // Le bilan de l'enregistrement, quand la garde a complété ou relevé quelque
+  // chose : il prend la place de la liste jusqu'à la fermeture.
+  const [bilan,   setBilan]   = useState<{ enregistres: number; complete: string[]; avertissement: string[]; echec: string[] } | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    setChoix({}); setSearch(""); setSaveOk(false); setLoading(true);
+    setChoix({}); setSearch(""); setSaveOk(false); setBilan(null); setLoading(true);
     fetch(`${API_BASE}/zones-types/${zoneId}/entreprises-eligibles`)
       .then(r=>r.json()).then(setAll).catch(()=>{}).finally(()=>setLoading(false));
   }, [open, zoneId]);
@@ -407,15 +432,33 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
     });
   };
 
+  // Chaque rattachement rapporte ce que la garde a fait ou relevé. Sans rien
+  // à en dire, la fenêtre se ferme seule, comme avant ; sinon le bilan reste
+  // à l'écran jusqu'à ce qu'on le ferme. Un rattachement qui échoue ne
+  // retient pas les suivants, et il est dit.
   const handleSauvegarder = async () => {
     const entries=Object.entries(choix);
     if (!entries.length) return;
     setSaving(true);
+    const b = { enregistres: 0, complete: [] as string[], avertissement: [] as string[], echec: [] as string[] };
     try {
-      for (const [eid,statut] of entries)
-        await fetch(`${API_BASE}/zones-types/${zoneId}/entreprises?entreprise_id=${eid}&statut=${statut}`,{method:"POST",headers:await authHeaders()});
-      setSaveOk(true);
-      setTimeout(()=>{onClose();onSaved();},700);
+      for (const [eid,statut] of entries) {
+        try {
+          const r = await fetch(`${API_BASE}/zones-types/${zoneId}/entreprises?entreprise_id=${eid}&statut=${statut}`,{method:"POST",headers:await authHeaders()});
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const d: AvisGarde = await r.json();
+          b.enregistres++;
+          if (d.complete) b.complete.push(d.complete);
+          if (d.avertissement) b.avertissement.push(d.avertissement);
+        } catch (err) {
+          console.error(err);
+          const nom = all.find(e => String(e.id) === eid)?.nom;
+          b.echec.push(`${nom ? `« ${nom} »` : "Une entreprise"} : le rattachement n'a pas été enregistré.`);
+        }
+      }
+      if (b.enregistres) onSaved();
+      if (b.complete.length || b.avertissement.length || b.echec.length) setBilan(b);
+      else { setSaveOk(true); setTimeout(onClose, 700); }
     } finally { setSaving(false); }
   };
 
@@ -434,11 +477,12 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,marginBottom:12}}>
             <div style={{minWidth:0}}>
               <h2 style={{fontWeight:800,fontSize:"1.1rem",color:"var(--encre)",lineHeight:1.3}}>Entreprises – {zoneNom}</h2>
-              <div style={{display:"flex",gap:6,flexWrap:"wrap" as const,marginTop:8}}>
+              {/* Les comptes d'avant l'enregistrement : faux une fois le bilan affiché */}
+              {!bilan && <div style={{display:"flex",gap:6,flexWrap:"wrap" as const,marginTop:8}}>
                 {nbI>0&&<span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--vert)",background:"rgb(var(--vert-rgb) / 0.08)",padding:"3px 10px",borderRadius:6}}>{nbI} installée{nbI>1?"s":""}</span>}
                 <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--orange)",background:"rgb(var(--orange-rgb) / 0.08)",padding:"3px 10px",borderRadius:6}}>{nbE} éligible{nbE>1?"s":""}</span>
                 <span style={{display:"inline-flex",alignItems:"center",fontSize:10.5,fontWeight:700,color:"var(--gris-fort)",background:"var(--carte-douce)",padding:"3px 10px",borderRadius:6}}>{nbN} non éligible{nbN>1?"s":""}</span>
-              </div>
+              </div>}
             </div>
             <button onClick={onClose}
               style={{background:"var(--carte-douce)",border:"none",cursor:"pointer",borderRadius:6,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,transition:"background 0.15s"}}
@@ -447,7 +491,8 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
               <X size={15} color="var(--texte)"/>
             </button>
           </div>
-          {/* Filtres */}
+          {/* Filtres – sans objet une fois le bilan affiché : la liste a changé */}
+          {!bilan && <>
           <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap" as const}}>
             {([{v:"eligible",l:`Éligibles (${nbE})`},{v:"installee",l:`Installées (${nbI})`},{v:"non_eligible",l:`Non éligibles (${nbN})`},{v:"tous",l:"Toutes"}] as {v:string;l:string}[]).map(f=>(
               <button key={f.v} onClick={()=>setFiltre(f.v as any)} aria-pressed={filtre===f.v} className="ds-chip">
@@ -460,10 +505,40 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher…"
               style={{width:"100%",background:"var(--carte)",border:"1px solid var(--bordure-forte)",borderRadius:6,padding:"8px 12px 8px 32px",fontSize:13,color:"var(--encre)",outline:"none",boxSizing:"border-box" as const,fontFamily:"var(--font-google-sans)"}}/>
           </div>
+          </>}
         </div>
-        {/* Liste */}
+        {/* Liste – ou le bilan de l'enregistrement */}
         <div style={{flex:1,overflowY:"auto",padding:"12px 28px"}}>
-          {loading
+          {bilan ? (
+            <div role="status" style={{display:"flex",flexDirection:"column",gap:18,padding:"8px 0 12px"}}>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <span aria-hidden style={{width:28,height:28,borderRadius:6,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",
+                  background:bilan.enregistres?"rgb(var(--vert-rgb) / 0.10)":"rgb(var(--danger-rgb) / 0.08)"}}>
+                  {bilan.enregistres?<Check size={15} color="var(--vert)"/>:<X size={15} color="var(--danger)"/>}
+                </span>
+                <p style={{fontSize:14,fontWeight:800,color:"var(--encre)"}}>
+                  {bilan.enregistres
+                    ?`${bilan.enregistres} rattachement${bilan.enregistres>1?"s":""} enregistré${bilan.enregistres>1?"s":""}`
+                    :"Aucun rattachement n'a été enregistré"}
+                </p>
+              </div>
+              {([["complete","Fiches complétées"],["avertissement","À vérifier"],["echec","Non enregistrés"]] as const).map(([genre,titre])=>
+                bilan[genre].length>0&&(
+                  <section key={genre}>
+                    <p style={{fontSize:10.5,fontWeight:700,color:TEINTES_AVIS[genre].teinte,letterSpacing:"0.14em",textTransform:"uppercase" as const,marginBottom:8}}>{titre}</p>
+                    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                      {bilan[genre].map((texte,i)=><LigneAvis key={i} genre={genre}>{texte}</LigneAvis>)}
+                    </div>
+                  </section>
+                ))}
+              {bilan.avertissement.length>0&&(
+                <p style={{fontSize:12,color:"var(--gris)",lineHeight:1.6}}>
+                  Ce qui contredit la zone n&apos;a pas été modifié : la fiche peut avoir raison contre le
+                  rattachement. Ces fiches figurent dans l&apos;onglet « À vérifier » de la page Entreprises installées.
+                </p>
+              )}
+            </div>
+          ) : loading
             ?<div style={{display:"flex",justifyContent:"center",padding:40}}><Loader2 size={22} style={{color:"var(--gris)",animation:"spin 1s linear infinite"}}/></div>
             :filtered.length===0
               ?<p style={{textAlign:"center",color:"var(--gris)",fontSize:13,padding:"24px 0"}}>Aucun résultat</p>
@@ -474,6 +549,10 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
                   const statutAff=isChoisi?curChoix:e.statut;
                   const cfg=STATUT_CONFIG[statutAff];
                   const clickable=e.statut!=="non_eligible";
+                  // Installée ici, elle resterait comptée dans la région de sa
+                  // fiche : on le dit avant l'enregistrement. Éligible, rien
+                  // d'anormal – elle peut venir s'installer.
+                  const horsRegion=e.hors_region&&statutAff==="installee";
                   return (
                     <div key={e.id} onClick={()=>clickable&&toggleChoix(e)}
                       style={{display:"flex",alignItems:"center",gap:10,padding:"9px 12px",borderRadius:6,cursor:clickable?"pointer":"default",borderTop:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderRight:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderBottom:`1px solid ${isChoisi?cfg.color:cfg.border}`,borderLeft:`3px solid ${cfg.color}`,background:isChoisi?cfg.bg:"var(--carte)",transition:"all 0.12s",opacity:e.statut==="non_eligible"?0.5:1}}>
@@ -488,6 +567,12 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
                         <div style={{fontSize:11,color:"var(--gris)",marginTop:1}}>
                           {[e.forme_juridique,e.region_nom].filter(Boolean).join(" · ")}
                           {e.activites_communes?.length>0&&<span style={{color:"var(--bleu)",marginLeft:6}}>· {e.activites_communes.length} activité{e.activites_communes.length>1?"s":""} commune{e.activites_communes.length>1?"s":""}</span>}
+                          {horsRegion&&(
+                            <span title="Sa fiche porte une autre région que la zone : installée ici, elle resterait comptée dans sa région actuelle. Corrigez sa région si elle est bien dans la zone."
+                              style={{display:"inline-flex",alignItems:"center",gap:4,color:"var(--orange)",fontWeight:650,marginLeft:6}}>
+                              · <AlertTriangle size={11} aria-hidden/> Autre région que la zone
+                            </span>
+                          )}
                         </div>
                       </div>
                       <span style={{fontSize:10,fontWeight:700,color:cfg.color,background:cfg.bg,border:`1px solid ${cfg.border}`,padding:"2px 8px",borderRadius:6,flexShrink:0}}>{cfg.label}</span>
@@ -498,6 +583,10 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
         </div>
         {/* Footer */}
         <div style={{padding:"14px 28px",borderTop:"1px solid var(--bordure)",background:"var(--carte-douce)",display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0}}>
+          {bilan ? <>
+            <span />
+            <button onClick={onClose} className="ds-bouton ds-bouton--primaire" autoFocus>Fermer</button>
+          </> : <>
           <span style={{fontSize:12,color:nbChoix>0?"var(--encre)":"var(--gris)"}}>
             {nbChoix>0?<span style={{fontWeight:600}}>{nbChoix} à enregistrer</span>:`${filtered.length} affiché${filtered.length>1?"s":""}`}
           </span>
@@ -508,6 +597,7 @@ function EntreprisesModal({ open, onClose, zoneId, onSaved, zoneNom }: {
               {saving?<><Loader2 size={13} style={{animation:"spin 1s linear infinite"}}/> Enregistrement…</>:saveOk?<><Check size={13}/> Enregistré</>:`Enregistrer (${nbChoix})`}
             </button>
           </div>
+          </>}
         </div>
       </div>
     </div>
@@ -715,6 +805,9 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
   secteurs: any[]; branches: any[]; activites: any[];
   deletingEnt: number | null; charger: () => void;
 }) {
+  // Ce que la garde a fait ou relevé au dernier passage en « Installée » (voir
+  // LigneAvis) – ou l'échec du changement de statut.
+  const [avis, setAvis] = useState<AvisGarde | null>(null);
   if (!z) return null;
   const t = TYPE_ZONES.find(tz => tz.key === z.type_zone)!;
   const locStr = [z.departement_nom, z.region_nom].filter(Boolean).join(", ");
@@ -834,6 +927,18 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
           {/* Entreprises */}
           <section>
             <SecTitle>Entreprises ({z.entreprises?.length || 0})</SecTitle>
+            {avis && (
+              <div style={{ display:"flex", alignItems:"flex-start", gap:8, marginBottom:10 }}>
+                <div role="status" style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column" as const, gap:6 }}>
+                  {(["complete","avertissement","echec"] as const).map(genre =>
+                    avis[genre] ? <LigneAvis key={genre} genre={genre}>{avis[genre]}</LigneAvis> : null)}
+                </div>
+                <button onClick={() => setAvis(null)} aria-label="Masquer ce message" title="Masquer"
+                  style={{ background:"transparent", border:"none", cursor:"pointer", borderRadius:6, padding:6, display:"flex", flexShrink:0 }}>
+                  <X size={13} color="var(--gris)"/>
+                </button>
+              </div>
+            )}
             {!z.entreprises?.length
               ? <p style={{ fontSize:13, color:"var(--gris)", fontStyle:"italic" }}>Aucune entreprise installée.</p>
               : <div style={{ display:"flex", flexDirection:"column" as const, gap:6 }}>
@@ -854,8 +959,18 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                       <button title={`Passer en "${nextCfg.label}"`}
                         onClick={async (e) => {
                           e.stopPropagation();
-                          await fetch(`${API_BASE}/zones-types/${z.id}/entreprises/${ze.entreprise?.id}`, { method:"POST", headers:{...(await authHeaders())} });
-                          await fetch(`${API_BASE}/zones-types/${z.id}/entreprises?entreprise_id=${ze.entreprise?.id}&statut=${nextStatut}`, { method:"POST", headers:await authHeaders() });
+                          // Un seul appel : l'enregistrement du statut. Un POST sur
+                          // l'adresse de l'entreprise le précédait, sans route
+                          // (405) – il ne faisait rien.
+                          try {
+                            const r = await fetch(`${API_BASE}/zones-types/${z.id}/entreprises?entreprise_id=${ze.entreprise?.id}&statut=${nextStatut}`, { method:"POST", headers:await authHeaders() });
+                            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                            const d: AvisGarde = await r.json();
+                            setAvis(d.complete || d.avertissement ? { complete: d.complete, avertissement: d.avertissement } : null);
+                          } catch (err) {
+                            console.error(err);
+                            setAvis({ echec: `« ${ze.entreprise?.nom ?? "Entreprise"} » : le statut n'a pas pu être changé. Réessayez.` });
+                          }
                           charger();
                         }}
                         style={{ fontSize:10, fontWeight:700, color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}`, padding:"3px 10px", borderRadius:6, flexShrink:0, cursor:"pointer", display:"flex", alignItems:"center", gap:4, transition:"all 0.15s" }}
@@ -1135,7 +1250,8 @@ export default function GestionZonesPage() {
       </div>
 
       {vueOuverte && (
-        <ZoneVue
+        // Une fiche par zone (key) : le message d'une zone ne suit pas dans la suivante.
+        <ZoneVue key={vueOuverte.id}
           zone={vueOuverte}
           onClose={() => setVueId(null)}
           onEdit={() => { setVueId(null); openEditZone(vueOuverte); }}
