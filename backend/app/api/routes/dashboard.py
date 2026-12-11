@@ -269,6 +269,11 @@ async def viz_region_densite(db: AsyncSession = Depends(get_db)):
 
 @router.get("/viz/region-stats")
 async def viz_region_stats(db: AsyncSession = Depends(get_db)):
+    # LES ENTREPRISES PUBLIÉES SEULEMENT : ce décompte alimente la carte du
+    # territoire des pages publiques (fiches des régions et des pôles). Il doit
+    # rendre le nombre que la liste publique des entreprises montre pour la
+    # même région – une entreprise non publiée n'y figure pas, elle ne doit
+    # pas non plus gonfler le total de sa région.
     return await safe(db, """
         SELECT r.nom as region,
                COUNT(DISTINCT e.id) as total,
@@ -277,6 +282,7 @@ async def viz_region_stats(db: AsyncSession = Depends(get_db)):
                COUNT(CASE WHEN s.code = 'S3' THEN 1 END) as tertiaire
         FROM ref_regions r
         LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted=FALSE
+                                          AND e.est_publie = TRUE
         LEFT JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         LEFT JOIN ref_secteurs s ON s.id = sid
         WHERE r.id IS NOT NULL
