@@ -56,10 +56,12 @@ const lignesSecteurs = (c: Compteurs, court?: boolean) => [
 // Une répartition à montrer : au moins une entreprise rattachée à un secteur
 // (une région peut compter des entreprises sans secteur renseigné)
 const aDesSecteurs = (c?: Compteurs) => !!c && c.primaire + c.secondaire + c.tertiaire > 0;
-// Les compteurs d'un pôle : la somme de ceux de ses régions
-const sommeRegions = (regions: string[], stats: Record<string, Compteurs>): Compteurs => {
-  const c = { primaire: 0, secondaire: 0, tertiaire: 0 };
-  regions.forEach(r => { const s = stats[r]; if (s) { c.primaire += s.primaire; c.secondaire += s.secondaire; c.tertiaire += s.tertiaire; } });
+// Les compteurs d'un pôle : la somme de ceux de ses régions – le total des
+// entreprises compris. Une entreprise n'a qu'une région : les totaux
+// s'additionnent sans compter personne deux fois.
+const sommeRegions = (regions: string[], stats: Record<string, Compteurs & { total: number }>) => {
+  const c = { total: 0, primaire: 0, secondaire: 0, tertiaire: 0 };
+  regions.forEach(r => { const s = stats[r]; if (s) { c.total += s.total; c.primaire += s.primaire; c.secondaire += s.secondaire; c.tertiaire += s.tertiaire; } });
   return c;
 };
 const pluriel = (n: number, mot: string) => `${mot}${n > 1 ? "s" : ""}`;
@@ -75,8 +77,16 @@ const posTooltip = (x: number, y: number, ch: number): React.CSSProperties =>
 
 // `zones` : les cartes des zones (GET /zones-types/cartes), chacune avec ses
 // entreprises installées comptées (nb_installees) ; `installeesParPole` : les
-// entreprises installées de chaque pôle, comptées une fois chacune par le
-// serveur – la page ne reçoit plus la liste des entreprises de chaque zone.
+// entreprises installées DANS LES ZONES de chaque pôle, comptées une fois
+// chacune par le serveur – la page ne reçoit plus la liste des entreprises de
+// chaque zone.
+//
+// DEUX NOMBRES QU'IL NE FAUT PAS CONFONDRE. Le chiffre d'un pôle est celui de
+// ses entreprises FORMALISÉES – toutes celles de ses régions, le nombre de la
+// liste publique des entreprises et de la fiche d'une région. Les entreprises
+// INSTALLÉES DANS SES ZONES n'en sont qu'une partie, et se lisent avec ses
+// zones : un pôle sans zone, comme le Pôle Nord, en compte zéro alors que ses
+// régions comptent des entreprises – le chiffre du haut affichait ce zéro.
 //
 // `zonesPretes` : la carte ne dépend pas des zones – elle se dessine sans les
 // attendre. Seule la fiche d'un pôle les montre : elle ne s'ouvre qu'une fois
@@ -326,9 +336,9 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
           {tooltip && tooltip.pole && (() => {
             const pole = tooltip.pole;
             const regions = splitLocalisation(pole.localisation);
-            // Entreprises installées (uniques) sur les zones du pôle – même nombre que la fiche
-            const nb = installeesParPole[pole.id] ?? 0;
+            // Les entreprises formalisées de ses régions – le nombre de la fiche
             const counts = sommeRegions(regions, regionStats);
+            const nb = counts.total;
             const ch = containerRef.current?.clientHeight ?? 420;
             return (
               <div className="carte-infobulle" style={posTooltip(tooltip.x, tooltip.y, ch)}>
@@ -336,7 +346,7 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
                 {regions.length > 0 && <div className="carte-infobulle-detail">{regions.join(", ")}</div>}
                 <div className="carte-infobulle-chiffre">
                   <strong>{nb}</strong>
-                  <span>{pluriel(nb, "entreprise")} {pluriel(nb, "installée")}</span>
+                  <span>{pluriel(nb, "entreprise")} {pluriel(nb, "formalisée")}</span>
                 </div>
                 {aDesSecteurs(counts) && (
                   <div className="carte-infobulle-rubrique">
@@ -394,12 +404,18 @@ export default function VueTerritorialeSenegal({ zones, zonesPretes = true, inst
             meta={regions.length > 0 && <>{regions.map(r => <span key={r}>{r}</span>)}</>}>
 
             <FicheFaits>
-              <FicheFait libelle={`${pluriel(nbInst, "Entreprise")} ${pluriel(nbInst, "installée")}`} vide={nbInst === 0}>{nbInst}</FicheFait>
+              <FicheFait libelle={`${pluriel(counts.total, "Entreprise")} ${pluriel(counts.total, "formalisée")}`}
+                vide={counts.total === 0}>{counts.total}</FicheFait>
               <FicheFait libelle="Zones d'investissement" vide={poleZones.length === 0}>{poleZones.length}</FicheFait>
             </FicheFaits>
 
             {poleZones.length > 0 && (
               <FicheRubrique titre="Zones d'investissement" compte={poleZones.length} arrivee>
+                {/* Les entreprises installées dans ses zones, chacune une fois
+                    – une partie des entreprises formalisées du haut. */}
+                <p className="fiche-note-rubrique">
+                  {nbInst} {pluriel(nbInst, "entreprise")} {pluriel(nbInst, "installée")} dans ces zones
+                </p>
                 <div className="fiche-lignes">
                   {poleZones.map((z: any) => {
                     const m = zoneTypeMeta(z.type_zone);
