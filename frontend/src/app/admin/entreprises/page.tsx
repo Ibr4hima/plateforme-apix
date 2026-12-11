@@ -5,17 +5,18 @@ import { FModal, FSection, FGrid, FPanel, FLabel, FInput, FSelect, FButton, FBut
 import NaemaSelect from "@/components/shared/NaemaSelect";
 import PaysSelect from "@/components/shared/PaysSelect";
 import PhoneInput, { isPhoneComplete, isEmailComplete, isContactComplete, listePreteAjout, doublonsDans, contactsPartages, normPhone, normEmail } from "@/components/shared/PhoneInput";
-import { Eye, EyeOff, Loader2, Pencil, Plus, Search, Trash, Trash2, User, X } from "lucide-react";
+import { CheckCheck, CheckCircle, Eye, EyeOff, Loader2, Pencil, Plus, Search, Trash, Trash2, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { authHeaders } from "@/lib/authHeaders";
 import { confirmer } from "@/components/shared/Confirmation";
 import EnteteAdmin, { BoutonPrincipal, IconeModule } from "@/components/admin/EnteteAdmin";
-import { ActionCarte, CarteAdmin, Donnee, EtatVide, EtiquetteNonPublie, STYLE_GRILLE, TexteContexte } from "@/components/admin/CarteAdmin";
-import { ChampRecherche } from "@/components/admin/UIAdmin";
+import { ActionCarte, CarteAdmin, Donnee, EtatVide, EtiquetteNonPublie, PastilleContexte, STYLE_GRILLE, TexteContexte } from "@/components/admin/CarteAdmin";
+import { ChampRecherche, Segments } from "@/components/admin/UIAdmin";
 import EntreprisePublicModal from "@/components/shared/EntreprisePublicModal";
 import { SkeletonCards } from "@/components/shared/Skeleton";
 import ErreurChargement from "@/components/shared/ErreurChargement";
-import { lireFrais } from "@/lib/lireFrais";
+import { SANS_CACHE, lireFrais } from "@/lib/lireFrais";
 import { useListePaginee, useTemoinDeFin } from "@/lib/listePaginee";
 import { useDebounced } from "@/lib/useDebounced";
 import { fmtDate } from "@/lib/format";
@@ -526,6 +527,133 @@ function CarteEntreprise({ e, onVoir, onEditer, onPublier, onSupprimer, publiant
   );
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// LE CONTRÔLE – les fiches qui faussent les comptes du territoire.
+//
+// Sur la carte publique, une région et son pôle comptent les entreprises dont
+// la FICHE porte cette région. Deux écarts faussent ce compte sans bruit : une
+// entreprise installée dans une zone d'une autre région que la sienne – ou
+// sans région –, et une fiche dont le pôle n'est pas celui de sa région. Le
+// serveur les relève (GET /entreprises/admin/controle, voir
+// app/services/coherence_entreprises) ; ils se lisent ici en phrases, une
+// fiche par ligne, avec le geste qui les corrige.
+//
+// UNE LISTE ET NON DES CARTES : on y lit des phrases entières, qu'une carte
+// de 340 px couperait, et on la parcourt de haut en bas jusqu'à la vider.
+// ═══════════════════════════════════════════════════════════════════════════
+
+type Ecart = { type: "zone" | "pole"; texte: string };
+type FicheAVerifier = {
+  id: number; nom: string; est_publie: boolean;
+  region_nom: string | null; pole_nom: string | null; problemes: Ecart[];
+};
+type Controle = { total: number; fiches: FicheAVerifier[] };
+
+/** Une lecture réservée à l'administration : toujours fraîche, avec le jeton. */
+async function lireAdmin<T>(url: string): Promise<T> {
+  const r = await fetch(url, { ...SANS_CACHE, headers: { "Cache-Control": "no-cache", ...(await authHeaders()) } });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+function LigneAVerifier({ f, premiere, onModifier }: {
+  f: FicheAVerifier; premiere: boolean; onModifier: () => void;
+}) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 20, padding: "15px 20px",
+      borderTop: premiere ? "none" : "1px solid var(--bordure)" }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <p title={f.nom} style={{ fontSize: 14, fontWeight: 800, color: "var(--encre)",
+            letterSpacing: "-0.01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.nom}</p>
+          {!f.est_publie && <EtiquetteNonPublie />}
+        </div>
+        {/* Ce que porte la fiche aujourd'hui : ce que les phrases contredisent. */}
+        <p style={{ fontSize: 12, color: "var(--gris)", marginTop: 2 }}>
+          {f.region_nom || "Région non renseignée"} · {f.pole_nom || "Pôle non renseigné"}
+        </p>
+        <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "flex",
+          flexDirection: "column", gap: 7 }}>
+          {f.problemes.map((p, i) => (
+            <li key={i} style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+              <span style={{ width: 46, flexShrink: 0, display: "inline-flex" }}>
+                <PastilleContexte teinte="var(--orange)" rgb="var(--orange-rgb)">
+                  {p.type === "zone" ? "Zone" : "Pôle"}
+                </PastilleContexte>
+              </span>
+              <span style={{ fontSize: 12.5, color: "var(--texte)", lineHeight: 1.55 }}>{p.texte}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button type="button" onClick={onModifier} className="ro-w ds-bouton ds-bouton--secondaire"
+        style={{ flexShrink: 0 }}>
+        <Pencil size={13} /> Modifier
+      </button>
+    </div>
+  );
+}
+
+/** L'onglet « À vérifier ». La recherche de la barre y filtre sur place : la
+ *  liste est courte et déjà là. */
+function ControleFiches({ controle, erreur, onRelire, q, onEffacer, onModifier, onAccorderPoles, accordant }: {
+  controle: Controle | undefined; erreur: boolean; onRelire: () => void;
+  q: string; onEffacer: () => void;
+  onModifier: (id: number) => void;
+  onAccorderPoles: (n: number) => void; accordant: boolean;
+}) {
+  if (!controle) return erreur ? <ErreurChargement onRetry={onRelire} />
+    : <SkeletonCards n={4} cols={1} height={96} />;
+  if (controle.total === 0) return (
+    <EtatVide icone={<CheckCircle size={26} />} titre="Aucune fiche à vérifier"
+      texte="Les régions, les pôles et les zones des entreprises concordent : chacune est comptée là où elle se trouve." />
+  );
+
+  const texte = q.trim().toLowerCase();
+  const fiches = !texte ? controle.fiches : controle.fiches.filter(f =>
+    [f.nom, f.region_nom, f.pole_nom, ...f.problemes.map(p => p.texte)]
+      .some(v => v && v.toLowerCase().includes(texte)));
+  // Les écarts de pôle se corrigent d'un geste : le pôle se déduit de la
+  // région. Ceux de zone, fiche par fiche – la fiche peut avoir raison contre
+  // le rattachement.
+  const nbPoles = controle.fiches.filter(f => f.problemes.some(p => p.type === "pole")).length;
+
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24,
+        flexWrap: "wrap", marginBottom: 16 }}>
+        <p style={{ fontSize: 13, color: "var(--gris-fort)", lineHeight: 1.6, maxWidth: 720 }}>
+          Sur la carte du territoire, une entreprise est comptée dans la région et le pôle que porte
+          sa fiche. Ces fiches contredisent une zone où l&apos;entreprise est installée, ou le pôle de sa région.
+        </p>
+        {nbPoles > 0 && (
+          <button type="button" onClick={() => onAccorderPoles(nbPoles)} disabled={accordant}
+            className="ro-w ds-bouton ds-bouton--secondaire" style={{ flexShrink: 0 }}>
+            {accordant ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <CheckCheck size={14} />}
+            Accorder les pôles aux régions ({nbPoles})
+          </button>
+        )}
+      </div>
+      {fiches.length === 0 ? (
+        <EtatVide icone={<Search size={26} />} titre="Aucune fiche trouvée"
+          texte={`Aucune fiche à vérifier ne correspond à « ${q.trim()} ».`}
+          action={
+            <button onClick={onEffacer} className="ds-bouton ds-bouton--secondaire">
+              <X size={13} /> Effacer la recherche
+            </button>
+          } />
+      ) : (
+        <div className="charge-in" style={{ background: "var(--carte)", border: "1px solid var(--filet-carte)",
+          borderRadius: 6, boxShadow: "var(--ombre-1)", overflow: "hidden" }}>
+          {fiches.map((f, i) => (
+            <LigneAVerifier key={f.id} f={f} premiere={i === 0} onModifier={() => onModifier(f.id)} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 // ── Page principale ───────────────────────────────────────────────────────────
 export default function AdminEntreprises() {
   const [modal,       setModal]       = useState(false);
@@ -534,6 +662,8 @@ export default function AdminEntreprises() {
   const [deleting,    setDeleting]    = useState<string|null>(null);
   const [togglingId,  setTogglingId]  = useState<string|null>(null);
   const [q,           setQ]           = useState("");
+  const [onglet,      setOnglet]      = useState<"toutes" | "a_verifier">("toutes");
+  const [accordant,   setAccordant]   = useState(false);
 
   // Les cartes, soixante à la fois, par nom, la recherche appliquée par le
   // serveur : la page aspirait l'annuaire entier, 125 requêtes et 12 Mo sur
@@ -544,7 +674,16 @@ export default function AdminEntreprises() {
   const listeQ = useListePaginee<any>(url, { frais: true });
   const entreprises = listeQ.elements;
   const loading = listeQ.isPending, erreur = listeQ.isError && entreprises.length === 0;
-  const charger = () => { listeQ.refetch(); };
+
+  // LE CONTRÔLE, lu dès l'ouverture : son compte paraît sur l'onglet avant
+  // qu'on l'ouvre. Il se relit avec la liste – un enregistrement peut
+  // corriger une fiche, ou en dérégler une.
+  const controleQ = useQuery({
+    queryKey: ["entreprises-controle"],
+    queryFn: () => lireAdmin<Controle>(`${API_BASE}/entreprises/admin/controle`),
+    staleTime: 0, refetchOnMount: "always",
+  });
+  const charger = () => { listeQ.refetch(); controleQ.refetch(); };
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = listeQ;
   const temoin = useTemoinDeFin(() => { if (!isFetchingNextPage) fetchNextPage(); }, !!hasNextPage, null);
 
@@ -596,6 +735,29 @@ export default function AdminEntreprises() {
     } finally { setTogglingId(null); }
   };
 
+  // Le pôle d'une entreprise se déduit de sa région : la mise en accord n'a
+  // rien à arbitrer (POST /entreprises/admin/controle/poles).
+  const accorderPoles = async (n: number) => {
+    const ok = await confirmer(
+      `${n > 1 ? `${n} fiches recevront le pôle de leur région` : "Une fiche recevra le pôle de sa région"}. La carte du territoire ` +
+      "compte déjà chaque entreprise dans le pôle de sa région ; la liste publique l'affichera sous le même.",
+      { titre: "Accorder les pôles aux régions", boutonOk: "Accorder" });
+    if (!ok) return;
+    for (;;) {
+      setAccordant(true);
+      try {
+        const r = await fetch(`${API_BASE}/entreprises/admin/controle/poles`, { method: "POST", headers: await authHeaders() });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        charger();
+        return;
+      } catch (err) {
+        console.error(err);
+      } finally { setAccordant(false); }
+      if (!(await confirmer("La mise en accord n'a pas abouti. Vérifiez la connexion puis réessayez.",
+        { titre: "Pôles non accordés", boutonOk: "Réessayer" }))) return;
+    }
+  };
+
   // LA RECHERCHE PORTE SUR CE QUE LA CARTE MONTRE, plus le pôle et la forme :
   // ce sont les quatre entrées par lesquelles on cherche une entreprise dans un
   // registre – son nom, son territoire, sa région, son statut juridique. Elle
@@ -607,18 +769,29 @@ export default function AdminEntreprises() {
     <div style={{ fontFamily: "var(--font-google-sans)" }}>
       <style>{STYLE_GRILLE}</style>
 
+      {/* Pas de compte contre le titre : il répéterait celui de l'onglet. */}
       <EnteteAdmin titre="Entreprises installées"
-        compteur={loading ? null : listeQ.total}
         recherche={!loading && !erreur && (entreprises.length > 0 || q !== "") ? (
           <ChampRecherche value={q} onChange={setQ} arrondi
             placeholder="Rechercher…" style={{ width: 238 }} />
         ) : null}
         action={<BoutonPrincipal onClick={openCreate}>
           Ajouter une entreprise
-        </BoutonPrincipal>} />
+        </BoutonPrincipal>}>
+        {/* Le registre, et ce qu'il faut y reprendre. Le second onglet porte
+            son compte d'emblée : on sait s'il y a du travail sans l'ouvrir. */}
+        <Segments value={onglet} onChange={setOnglet} options={[
+          { v: "toutes", l: "Toutes", n: loading ? null : listeQ.total },
+          { v: "a_verifier", l: "À vérifier", n: controleQ.isError ? undefined : (controleQ.data?.total ?? null) },
+        ] as const} />
+      </EnteteAdmin>
 
       <div style={{ padding: "20px 32px 80px" }}>
-        {loading ? (
+        {onglet === "a_verifier" ? (
+          <ControleFiches controle={controleQ.data} erreur={controleQ.isError}
+            onRelire={() => controleQ.refetch()} q={q} onEffacer={() => setQ("")}
+            onModifier={id => openEdit({ id })} onAccorderPoles={accorderPoles} accordant={accordant} />
+        ) : loading ? (
           <SkeletonCards n={6} cols={3} height={172} />
         ) : erreur ? (
           <ErreurChargement onRetry={() => charger()} />
