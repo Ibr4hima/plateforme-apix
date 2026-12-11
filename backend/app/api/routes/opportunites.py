@@ -12,8 +12,13 @@ from app.core.fichier_partiel import FichierPartiel
 
 router = APIRouter(prefix="/opportunites", tags=["opportunites"])
 
-UPLOAD_DIR_AVG = "/tmp/avantages_fichiers"
-UPLOAD_DIR_POT = "/tmp/potentialites_fichiers"
+# Dans le dossier des téléversements, comme les autres modules : en production
+# c'est le volume persistant (/app/uploads). Ces PDF étaient auparavant écrits
+# dans /tmp, que chaque déploiement effaçait avec le conteneur — la ligne en
+# base restait, le fichier non. scripts/deploy.sh y recopie ceux que l'ancien
+# conteneur gardait encore en /tmp.
+UPLOAD_DIR_AVG = os.path.join(os.path.dirname(__file__), "../../../uploads/avantages_fichiers")
+UPLOAD_DIR_POT = os.path.join(os.path.dirname(__file__), "../../../uploads/potentialites_fichiers")
 os.makedirs(UPLOAD_DIR_AVG, exist_ok=True)
 os.makedirs(UPLOAD_DIR_POT, exist_ok=True)
 
