@@ -853,24 +853,6 @@ function AvantageVueModal({ avg: a, onClose, onEdit, onSaved }: {
         {/* Corps */}
         <div style={{padding:"22px 28px",overflowY:"auto" as const,flex:1,display:"flex",flexDirection:"column" as const,gap:22}}>
 
-          {/* Avantages sélectionnés */}
-          {(data.selections||[]).length>0&&(
-            <section>
-              <SecTitle>Avantages &amp; incitations</SecTitle>
-              <div style={{display:"flex",flexDirection:"column" as const,gap:8}}>
-                {(data.selections||[]).map((s:any)=>(
-                  <div key={s.id} style={{background:"var(--carte-douce)",border:"1px solid var(--bordure)",borderRadius:6,padding:"12px 14px"}}>
-                    <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:s.commentaire?6:0}}>
-                      <div style={{width:8,height:8,borderRadius:"6px",background:"var(--vert-action)",flexShrink:0}}/>
-                      <span style={{fontSize:13,fontWeight:700,color:"var(--vert)"}}>{s.type_libelle}</span>
-                    </div>
-                    {s.commentaire&&<p style={{fontSize:13,color:"var(--texte)",lineHeight:1.7,marginLeft:14,whiteSpace:"pre-wrap" as const}}>{s.commentaire}</p>}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
           {/* Description */}
           {data.avantages&&(
             <section>
@@ -1322,8 +1304,6 @@ export default function OpportunitesAdminPage() {
                 <>
                 <div className="charge-in adm-grille">
                   {items.slice(0, nAffiches).map((a:any)=>{
-                    // Les cartes comptent les types d'avantages cochés et disent s'il y a un texte libre
-                    const nbSel = a.nb_selections ?? (a.selections||[]).length;
                     return (
                       <CarteAdmin key={a.id} onVoir={()=>setAvgVue(a)}
                         aria={`Ouvrir la fiche : ${a.activite_nom||"Avantage"}`}
@@ -1340,14 +1320,12 @@ export default function OpportunitesAdminPage() {
                         ) : null}
                         donnees={[
                           <Donnee key="s" label="Secteur" valeur={a.secteur_nom||null} />,
-                          // UN AVANTAGE SE DÉCRIT DE DEUX FAÇONS : par des
-                          // types cochés au référentiel, ou par un texte libre.
-                          // La colonne dit celle qui est employée – compter les
-                          // seules sélections affichait « Aucun » sur une fiche
-                          // pourtant renseignée en toutes lettres.
-                          <Donnee key="n" label={nbSel > 1 ? "Avantages" : "Avantage"}
-                            valeur={nbSel > 0 ? String(nbSel) : ((a.a_texte ?? !!a.avantages) ? "Texte libre" : null)}
-                            absent="Non renseigné" />,
+                          // Un avantage se décrit par son texte : la colonne dit
+                          // s'il est rédigé (les types cochés, jamais saisis,
+                          // sont partis avec leur table)
+                          <Donnee key="n" label="Description"
+                            valeur={(a.a_texte ?? !!a.avantages) ? "Rédigée" : null}
+                            absent="À rédiger" />,
                         ]}
                         actions={<>
                           <ActionCarte onClick={()=>ouvrirModifAvg(a)} titre="Modifier"

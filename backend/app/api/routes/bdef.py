@@ -1,12 +1,12 @@
 """
-Endpoints d'administration BDEF : import de fichiers, file de revue, association.
+Endpoints d'administration BDEF : import de fichiers, association des secteurs.
 
 Flux (import bloquant, cf. bdef_import.py) :
   1. POST /bdef/importer       → upload du classeur ; si secteurs incertains,
-                                  rien n'est écrit, l'import passe en 'en_revue'.
-  2. GET  /bdef/revue          → liste les secteurs à valider.
-  3. POST /bdef/associer       → enregistre l'alias d'un secteur douteux.
-  4. (ré)POST /bdef/importer   → les alias résolvent les secteurs, valeurs écrites.
+                                  rien n'est écrit, l'import passe en 'en_revue'
+                                  et la réponse liste les secteurs à valider.
+  2. POST /bdef/associer       → enregistre l'alias d'un secteur douteux.
+  3. (ré)POST /bdef/importer   → les alias résolvent les secteurs, valeurs écrites.
 """
 import asyncio
 
@@ -18,7 +18,7 @@ from app.core.database import get_db
 from app.core.auth import require_admin
 from app.core.cache import en_cache
 from app.models.bdef import (
-    BdefMacroSecteur, BdefGroupe, BdefSecteur, BdefImport, BdefImportRevue,
+    BdefMacroSecteur, BdefGroupe, BdefSecteur, BdefImport,
     BdefValeur, BdefValeurRejetee, BdefIndicateur, BdefIndicateurCategorie,
 )
 from app.services.bdef_import import lancer_import, associer_secteur
@@ -76,29 +76,6 @@ async def liste_imports(db: AsyncSession = Depends(get_db)):
     ]
 
 
-# ── File de revue ─────────────────────────────────────────────────────────────
-
-@router.get("/revue")
-async def liste_revue(
-    statut: str = "en_attente",
-    import_id: int | None = None,
-    db: AsyncSession = Depends(get_db),
-):
-    q = select(BdefImportRevue).where(BdefImportRevue.statut == statut)
-    if import_id is not None:
-        q = q.where(BdefImportRevue.import_id == import_id)
-    res = await db.execute(q.order_by(BdefImportRevue.niveau, BdefImportRevue.code_bdef))
-    return [
-        {
-            "id": r.id, "import_id": r.import_id, "niveau": r.niveau,
-            "code_bdef": r.code_bdef, "libelle_brut": r.libelle_brut,
-            "score": float(r.score_fuzzy) if r.score_fuzzy is not None else None,
-            "candidats": r.candidats, "statut": r.statut,
-        }
-        for r in res.scalars().all()
-    ]
-
-
 # ── Association d'un secteur douteux (création d'alias) ───────────────────────
 
 @router.post("/associer", status_code=200)
@@ -110,8 +87,7 @@ async def associer(payload: dict, db: AsyncSession = Depends(get_db), current_us
         raise HTTPException(400, "niveau invalide (secteur|groupe|macro_secteur).")
     if not libelle or cible_id is None:
         raise HTTPException(400, "libelle_brut et cible_id sont requis.")
-    return await associer_secteur(db, niveau, libelle, int(cible_id),
-                                  valide_par=payload.get("valide_par"))
+    return await associer_secteur(db, niveau, libelle, int(cible_id))
 
 
 # ── Référentiel des secteurs (pour le picker d'association) ──────────────────
@@ -464,6 +440,6 @@ async def vider_donnees(db: AsyncSession = Depends(get_db), current_user: dict =
     """
     await db.execute(delete(BdefValeur))
     await db.execute(delete(BdefValeurRejetee))
-    await db.execute(delete(BdefImport))          # cascade → bdef_import_revue
+    await db.execute(delete(BdefImport))
     await db.flush()
     return {"success": True, "message": "Toutes les données BDEF ont été supprimées."}

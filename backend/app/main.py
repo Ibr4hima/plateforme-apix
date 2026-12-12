@@ -4,8 +4,8 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import get_settings
 from app.api.routes import (
     evenements, accords, entreprises, prospects, zones_types,
-    projets, code_investissement, modalites_application, suivi_projets, classifications,
-    ide, ref_pays, opportunites, ref_potentialites, ref_avantages,
+    projets, code_investissement, modalites_application,
+    ide, ref_pays, opportunites, ref_avantages,
     citi, dashboard, dashboard_tables, bdef, auth_users, statistiques,
     assistant, lexique, nace, fdi, fdi_captures, fdi_projets, fdi_public, fdi_signaux,
     fdi_signaux_public,
@@ -202,12 +202,9 @@ app.include_router(nace.router,                prefix=settings.API_PREFIX)
 app.include_router(projets.router,             prefix=settings.API_PREFIX)
 app.include_router(code_investissement.router,   prefix=settings.API_PREFIX)
 app.include_router(modalites_application.router, prefix=settings.API_PREFIX)
-app.include_router(suivi_projets.router,       prefix=settings.API_PREFIX)
-app.include_router(classifications.router,     prefix=settings.API_PREFIX)
 app.include_router(ide.router,                 prefix=settings.API_PREFIX)
 app.include_router(ref_pays.router,            prefix=settings.API_PREFIX)
 app.include_router(opportunites.router,        prefix=settings.API_PREFIX)
-app.include_router(ref_potentialites.router,   prefix=settings.API_PREFIX)
 app.include_router(ref_avantages.router,       prefix=settings.API_PREFIX)
 app.include_router(lexique.router,             prefix=settings.API_PREFIX)
 app.include_router(citi.router,                prefix=settings.API_PREFIX)

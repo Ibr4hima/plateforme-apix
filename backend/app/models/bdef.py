@@ -115,8 +115,8 @@ class BdefValeur(Base):
 
 
 # ── Matching de secteurs BDEF ──────────────────────────────────────────────────
-# Alias et revue sont polymorphes : (niveau, cible_id) où cible_id est l'id dans
-# la table du niveau (bdef_secteurs / bdef_groupes / bdef_macro_secteurs).
+# Les alias sont polymorphes : (niveau, cible_id) où cible_id est l'id dans la
+# table du niveau (bdef_secteurs / bdef_groupes / bdef_macro_secteurs).
 
 class BdefImport(Base):
     __tablename__ = "bdef_imports"
@@ -160,19 +160,3 @@ class BdefValeurRejetee(Base):
     statut           = Column(String(20), nullable=False, default="en_attente")
     cree_le          = Column(TIMESTAMP(timezone=True), server_default=func.now())
     indicateur       = relationship("BdefIndicateur")
-
-
-class BdefImportRevue(Base):
-    __tablename__ = "bdef_import_revue"
-    id              = Column(Integer, primary_key=True, autoincrement=True)
-    import_id       = Column(Integer, ForeignKey("bdef_imports.id", ondelete="CASCADE"), nullable=False, index=True)
-    niveau          = Column(String(15), nullable=False)
-    code_bdef       = Column(String(10))
-    libelle_brut    = Column(Text, nullable=False)
-    score_fuzzy     = Column(Numeric(5, 2))
-    candidats       = Column(JSONB)
-    cible_id_valide = Column(Integer, nullable=True)
-    statut          = Column(String(20), nullable=False, default="en_attente")
-    valide_le       = Column(TIMESTAMP(timezone=True), nullable=True)
-    valide_par      = Column(String(150), nullable=True)
-    cree_le         = Column(TIMESTAMP(timezone=True), server_default=func.now())
