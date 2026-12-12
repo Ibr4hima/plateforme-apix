@@ -93,7 +93,7 @@ async def enrichir_potentialite(p: Potentialite, db: AsyncSession) -> dict:
 async def enrichir_avantage(id: int, db: AsyncSession) -> dict:
     res = await db.execute(text("""
         SELECT a.id, a.secteur_id, a.branche_id, a.activite_id, a.avantages,
-               a.est_publie, a.is_deleted, a.created_at, a.updated_at,
+               a.est_publie, a.created_at, a.updated_at,
                s.nom as secteur_nom, b.nom as branche_nom, ac.nom as activite_nom
         FROM avantages_incitations a
         LEFT JOIN ref_secteurs s ON s.id = a.secteur_id
@@ -106,9 +106,9 @@ async def enrichir_avantage(id: int, db: AsyncSession) -> dict:
     d = {
         "id": row[0], "secteur_id": row[1], "branche_id": row[2],
         "activite_id": row[3], "avantages": row[4],
-        "est_publie": row[5], "is_deleted": row[6],
-        "created_at": str(row[7]), "updated_at": str(row[8]),
-        "secteur_nom": row[9], "branche_nom": row[10], "activite_nom": row[11],
+        "est_publie": row[5],
+        "created_at": str(row[6]), "updated_at": str(row[7]),
+        "secteur_nom": row[8], "branche_nom": row[9], "activite_nom": row[10],
     }
     # Fichiers
     f_res = await db.execute(text(
@@ -133,7 +133,7 @@ async def enrichir_avantages_bulk(ids: list[int], db: AsyncSession) -> list[dict
 
     res = await db.execute(text("""
         SELECT a.id, a.secteur_id, a.branche_id, a.activite_id, a.avantages,
-               a.est_publie, a.is_deleted, a.created_at, a.updated_at,
+               a.est_publie, a.created_at, a.updated_at,
                s.nom as secteur_nom, b.nom as branche_nom, ac.nom as activite_nom
         FROM avantages_incitations a
         LEFT JOIN ref_secteurs s ON s.id = a.secteur_id
@@ -146,9 +146,9 @@ async def enrichir_avantages_bulk(ids: list[int], db: AsyncSession) -> list[dict
         par_id[row[0]] = {
             "id": row[0], "secteur_id": row[1], "branche_id": row[2],
             "activite_id": row[3], "avantages": row[4],
-            "est_publie": row[5], "is_deleted": row[6],
-            "created_at": str(row[7]), "updated_at": str(row[8]),
-            "secteur_nom": row[9], "branche_nom": row[10], "activite_nom": row[11],
+            "est_publie": row[5],
+            "created_at": str(row[6]), "updated_at": str(row[7]),
+            "secteur_nom": row[8], "branche_nom": row[9], "activite_nom": row[10],
             "fichiers": [], "selections": [],
         }
 
@@ -169,7 +169,7 @@ async def potentialites_used_geo(db: AsyncSession = Depends(get_db)):
     """Retourne les IDs géographiques déjà utilisés dans les potentialités."""
     res = await db.execute(text("""
         SELECT pole_id, region_id, departement_id, arrondissement_id
-        FROM potentialites WHERE is_deleted = FALSE
+        FROM potentialites
     """))
     used = {"pole_ids": [], "region_ids": [], "departement_ids": [], "arrondissement_ids": []}
     for r in res.fetchall():
@@ -183,7 +183,7 @@ async def potentialites_used_geo(db: AsyncSession = Depends(get_db)):
 async def avantages_used_activites(db: AsyncSession = Depends(get_db)):
     """Retourne les IDs d'activités déjà utilisés dans les avantages."""
     res = await db.execute(text(
-        "SELECT activite_id FROM avantages_incitations WHERE is_deleted = FALSE"
+        "SELECT activite_id FROM avantages_incitations"
     ))
     return {"activite_ids": [r[0] for r in res.fetchall()]}
 
@@ -226,7 +226,7 @@ async def compteurs_potentialites(db: AsyncSession = Depends(get_db)):
     """Le nombre de fiches publiées par niveau territorial."""
     res = await db.execute(text(f"""
         SELECT {_NIVEAU_POT} AS niveau, count(*) FROM potentialites p
-         WHERE p.is_deleted = FALSE AND p.est_publie = TRUE GROUP BY 1"""))
+         WHERE p.est_publie = TRUE GROUP BY 1"""))
     compteurs = {n: 0 for n in _NIVEAUX_POT}
     compteurs.update({r[0]: r[1] for r in res.fetchall()})
     return compteurs
@@ -245,7 +245,7 @@ async def cartes_potentialites(niveau: str, db: AsyncSession = Depends(get_db)):
           LEFT JOIN ref_regions r ON r.id = p.region_id
           LEFT JOIN ref_departements d ON d.id = p.departement_id
           LEFT JOIN ref_arrondissements a ON a.id = p.arrondissement_id
-         WHERE p.is_deleted = FALSE AND p.est_publie = TRUE AND {_NIVEAU_POT} = :niveau
+         WHERE p.est_publie = TRUE AND {_NIVEAU_POT} = :niveau
          ORDER BY p.created_at DESC, p.id DESC"""), {"niveau": niveau})
     return [{
         "id": l[0], "titre": l[1], "niveau": niveau,
@@ -266,7 +266,7 @@ async def cartes_avantages(db: AsyncSession = Depends(get_db)):
           LEFT JOIN ref_secteurs s ON s.id = a.secteur_id
           LEFT JOIN ref_branches b ON b.id = a.branche_id
           LEFT JOIN ref_activites ac ON ac.id = a.activite_id
-         WHERE a.is_deleted = FALSE AND a.est_publie = TRUE
+         WHERE a.est_publie = TRUE
          ORDER BY a.created_at DESC, a.id DESC"""))
     return [{
         "id": l[0], "secteur_id": l[1], "branche_id": l[2], "activite_id": l[3],
@@ -288,11 +288,11 @@ async def compteurs_admin(db: AsyncSession = Depends(get_db), _: dict = Depends(
     """Le nombre de potentialités (publiées ou non) par niveau, et d'avantages."""
     res = await db.execute(text(f"""
         SELECT {_NIVEAU_POT} AS niveau, count(*) FROM potentialites p
-         WHERE p.is_deleted = FALSE GROUP BY 1"""))
+         GROUP BY 1"""))
     par_niveau = {n: 0 for n in _NIVEAUX_POT}
     par_niveau.update({r[0]: r[1] for r in res.fetchall()})
     avantages = (await db.execute(text(
-        "SELECT count(*) FROM avantages_incitations WHERE is_deleted = FALSE"))).scalar_one()
+        "SELECT count(*) FROM avantages_incitations"))).scalar_one()
     return {"potentialites": {**par_niveau, "total": sum(par_niveau.values())}, "avantages": avantages}
 
 
@@ -312,7 +312,7 @@ async def cartes_potentialites_admin(niveau: str, db: AsyncSession = Depends(get
           LEFT JOIN ref_regions r ON r.id = p.region_id
           LEFT JOIN ref_departements d ON d.id = p.departement_id
           LEFT JOIN ref_arrondissements a ON a.id = p.arrondissement_id
-         WHERE p.is_deleted = FALSE AND {_NIVEAU_POT} = :niveau
+         WHERE {_NIVEAU_POT} = :niveau
          ORDER BY p.created_at DESC, p.id DESC"""), {"niveau": niveau})
     return [{
         "id": l[0], "titre": l[1], "niveau": niveau, "est_publie": l[5],
@@ -327,7 +327,7 @@ async def cartes_avantages_admin(q: Optional[str] = None, db: AsyncSession = Dep
                                  _: dict = Depends(require_admin)):
     """Les avantages, publiés ou non, avec les champs des cartes de
     l'administration, dont la présence d'un texte libre."""
-    where, params = ["a.is_deleted = FALSE"], {}
+    where, params = ["TRUE"], {}
     if q:  # la recherche de la liste complète (GET /avantages)
         where.append("(a.avantages ILIKE :q OR ac.nom ILIKE :q)"); params["q"] = f"%{q}%"
     res = await db.execute(text(f"""
@@ -384,7 +384,7 @@ async def list_potentialites(
     admin: bool = Depends(vue_admin), page: int = 1, per_page: int = 20,
     db: AsyncSession = Depends(get_db)
 ):
-    stmt = select(Potentialite).where(Potentialite.is_deleted == False)
+    stmt = select(Potentialite)
     if not admin: stmt = stmt.where(Potentialite.est_publie == True)
     if q: stmt = stmt.where(Potentialite.titre.ilike(f"%{q}%"))
     if pole_id: stmt = stmt.where(Potentialite.pole_id == pole_id)
@@ -406,7 +406,7 @@ async def list_potentialites(
 
 @router.get("/potentialites/{id}")
 async def get_potentialite(id: int, db: AsyncSession = Depends(get_db)):
-    res = await db.execute(select(Potentialite).where(Potentialite.id == id, Potentialite.is_deleted == False))
+    res = await db.execute(select(Potentialite).where(Potentialite.id == id))
     p = res.scalar_one_or_none()
     if not p: raise HTTPException(404)
     d = await enrichir_potentialite(p, db)
@@ -420,7 +420,7 @@ async def create_potentialite(body: PotentialiteIn, db: AsyncSession = Depends(g
 
 @router.patch("/potentialites/{id}")
 async def update_potentialite(id: int, body: PotentialiteIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(select(Potentialite).where(Potentialite.id == id, Potentialite.is_deleted == False))
+    res = await db.execute(select(Potentialite).where(Potentialite.id == id))
     p = res.scalar_one_or_none()
     if not p: raise HTTPException(404)
     for k, v in body.dict().items(): setattr(p, k, v)
@@ -429,7 +429,7 @@ async def update_potentialite(id: int, body: PotentialiteIn, db: AsyncSession = 
 
 @router.patch("/potentialites/{id}/toggle")
 async def toggle_potentialite(id: int, body: ToggleIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(select(Potentialite).where(Potentialite.id == id, Potentialite.is_deleted == False))
+    res = await db.execute(select(Potentialite).where(Potentialite.id == id))
     p = res.scalar_one_or_none()
     if not p: raise HTTPException(404)
     p.est_publie = body.est_publie
@@ -496,7 +496,7 @@ async def list_avantages(
     admin: bool = Depends(vue_admin), page: int = 1, per_page: int = 20,
     db: AsyncSession = Depends(get_db)
 ):
-    where = ["a.is_deleted = FALSE"]
+    where = ["TRUE"]
     params: dict = {}
     if not admin: where.append("a.est_publie = TRUE")
     if q: where.append("(a.avantages ILIKE :q OR ac.nom ILIKE :q)"); params["q"] = f"%{q}%"
@@ -541,7 +541,7 @@ async def update_avantage(id: int, body: AvantageIn, db: AsyncSession = Depends(
         UPDATE avantages_incitations
         SET secteur_id=:secteur_id, branche_id=:branche_id, activite_id=:activite_id,
             avantages=:description, est_publie=:est_publie, updated_at=NOW()
-        WHERE id=:id AND is_deleted=FALSE
+        WHERE id=:id
     """), {"secteur_id":body.secteur_id,"branche_id":body.branche_id,"activite_id":body.activite_id,
            "description":body.description,"est_publie":body.est_publie,"id":id})
     await db.commit()

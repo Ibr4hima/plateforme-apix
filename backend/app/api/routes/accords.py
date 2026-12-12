@@ -52,7 +52,7 @@ async def liste_accords(
     admin:               bool          = Depends(vue_admin),
     db:                  AsyncSession  = Depends(get_db),
 ):
-    filters = [] if admin else [Accord.est_publie == True, Accord.is_deleted == False]
+    filters = [] if admin else [Accord.est_publie == True]
 
     if statut:
         # Le statut « expire » est calculé à la volée (cf. get_statut_calcule) :
@@ -94,7 +94,7 @@ _CHAMPS_CARTE = """a.id, a.titre, a.reference, a.type_accord, a.parties_signatai
        a.secteur_ids, a.branche_ids, a.activite_ids"""
 # Les traités de la page publique : bilatéraux d'investissement (l'existant
 # sans type l'est), publiés
-_PUBLIES = "a.est_publie = true AND a.is_deleted = false AND COALESCE(a.type_accord, 'tbi') = 'tbi'"
+_PUBLIES = "a.est_publie = true AND COALESCE(a.type_accord, 'tbi') = 'tbi'"
 
 
 def _carte_accord(r, aujourdhui) -> dict:

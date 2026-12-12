@@ -36,7 +36,6 @@ def enrich_entreprise(e: EntrepriseIntallee) -> dict:
         "secteur_ids": e.secteur_ids or [], "branche_ids": e.branche_ids or [], "activite_ids": e.activite_ids or [],
         "est_publie": e.est_publie,
         "created_at": e.created_at, "updated_at": e.updated_at,
-        "is_deleted": e.is_deleted,
         "points_focaux": [
             {"id": pf.id, "nom": pf.nom, "prenom": pf.prenom, "civilite": pf.civilite,
              "poste": pf.poste, "telephone": pf.telephone, "mail": pf.mail, "est_principal": pf.est_principal}
@@ -260,7 +259,7 @@ async def liste_entreprises(
     db:           AsyncSession  = Depends(get_db),
 ):
     from sqlalchemy import any_ as sa_any
-    filters = [] if admin else [EntrepriseIntallee.est_publie == True, EntrepriseIntallee.is_deleted == False]
+    filters = [] if admin else [EntrepriseIntallee.est_publie == True]
     if pole_id:  filters.append(EntrepriseIntallee.pole_id == pole_id)
     if region:  filters.append(EntrepriseIntallee.region_id.in_(select(RefRegion.id).where(RefRegion.nom.ilike(f"%{region}%"))))
     # Le pays d'une entreprise installée est celui de son siège (le pays
@@ -330,7 +329,7 @@ async def cartes_entreprises(
 ):
     from sqlalchemy import text
     # L'administration voit tout, comme sa liste complète (GET /entreprises?admin=true)
-    conds = ["true"] if admin else ["e.est_publie = true", "e.is_deleted = false"]
+    conds = ["true"] if admin else ["e.est_publie = true"]
     params: dict = {}
     if q and q.strip():
         # La recherche de chaque page : nom, forme juridique et adresse pour
@@ -392,7 +391,7 @@ async def facettes_entreprises(db: AsyncSession = Depends(get_db)):
     from sqlalchemy import text
     r = (await db.execute(text("""
         SELECT count(*), min(EXTRACT(YEAR FROM date_creation))::int, max(EXTRACT(YEAR FROM date_creation))::int
-          FROM entreprises_installees WHERE est_publie = true AND is_deleted = false"""))).one()
+          FROM entreprises_installees WHERE est_publie = true"""))).one()
     return {"total": r[0], "annee_min": r[1], "annee_max": r[2]}
 
 # LE PÔLE D'UNE ENTREPRISE EST CELUI DE SA RÉGION : le pôle dont la liste de
@@ -430,13 +429,12 @@ async def controle_coherence(db: AsyncSession = Depends(get_db), current_user: d
           LEFT JOIN ref_regions r ON r.id = e.region_id
           LEFT JOIN poles_territoires pe ON pe.id = e.pole_id
           LEFT JOIN LATERAL (
-              SELECT pt.id, pt.pole_territoire {_POLE_DE_LA_REGION.format(r='e.region_id')}) pa ON TRUE
-         WHERE e.is_deleted = FALSE"""))).fetchall()]
+              SELECT pt.id, pt.pole_territoire {_POLE_DE_LA_REGION.format(r='e.region_id')}) pa ON TRUE"""))).fetchall()]
     installations = [dict(r._mapping) for r in (await db.execute(text("""
         SELECT ze.entreprise_id, z.nom_zone AS zone_nom,
                z.region_id AS zone_region_id, rz.nom AS zone_region_nom
           FROM zone_entreprises ze
-          JOIN zones z ON z.id = ze.zone_id AND z.is_deleted = FALSE
+          JOIN zones z ON z.id = ze.zone_id
           LEFT JOIN ref_regions rz ON rz.id = z.region_id
          WHERE ze.statut = 'installee' AND z.region_id IS NOT NULL
          ORDER BY z.nom_zone"""))).fetchall()]
@@ -457,7 +455,7 @@ async def accorder_les_poles(db: AsyncSession = Depends(get_db), current_user: d
            SET pole_id = a.pole, updated_at = NOW()
           FROM (SELECT e2.id, (SELECT pt.id {_POLE_DE_LA_REGION.format(r='e2.region_id')}) AS pole
                   FROM entreprises_installees e2
-                 WHERE e2.is_deleted = FALSE AND e2.region_id IS NOT NULL) a
+                 WHERE e2.region_id IS NOT NULL) a
          WHERE e.id = a.id AND a.pole IS NOT NULL AND e.pole_id IS DISTINCT FROM a.pole"""))
     await db.flush()
     return {"corrigees": res.rowcount}
@@ -533,7 +531,7 @@ async def detail_entreprise(
     result = await db.execute(
         select(EntrepriseIntallee)
         .options(selectinload(EntrepriseIntallee.points_focaux))
-        .where(EntrepriseIntallee.id == entreprise_id, EntrepriseIntallee.is_deleted == False)
+        .where(EntrepriseIntallee.id == entreprise_id)
     )
     e = result.scalar_one_or_none()
     if not e:

@@ -81,7 +81,7 @@ async def enrich(projets: list, db: AsyncSession) -> list:
     zone_noms: dict = {}
     z_ids = sorted({p.zone_investissement for p in projets if p.zone_investissement})
     if z_ids:
-        r = await db.execute(text("SELECT id, nom_zone FROM zones WHERE id = ANY(:ids) AND is_deleted = FALSE"),
+        r = await db.execute(text("SELECT id, nom_zone FROM zones WHERE id = ANY(:ids)"),
                              {"ids": z_ids})
         zone_noms = {zid: nom for zid, nom in r.all()}
     return [projet_to_dict(p, noms, zone_noms, b_details, a_details) for p in projets]
@@ -208,7 +208,7 @@ async def liste_projets(
     db:       AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import func
-    conds = [Projet.is_deleted == False]
+    conds = []
     if not admin:
         conds.append(Projet.est_publie == True)
     if q:
@@ -248,7 +248,7 @@ async def cartes_projets(
     par_page: int = Query(30, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
-    conds = ["p.is_deleted = false", "p.est_publie = true"]
+    conds = ["p.est_publie = true"]
     params: dict = {}
     if q and q.strip():
         conds.append("p.titre_projet ILIKE :q")
@@ -288,7 +288,7 @@ async def cartes_projets(
 @router.get("/{projet_id}")
 async def get_projet(projet_id: int, db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(Projet).options(*LOAD_OPTS)
-                           .where(Projet.id == projet_id, Projet.is_deleted == False))
+                           .where(Projet.id == projet_id))
     p = res.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Projet introuvable")
@@ -340,7 +340,7 @@ async def creer_projet(payload: dict, db: AsyncSession = Depends(get_db), curren
 # ── PATCH /projets/:id ────────────────────────────────────────────────────────
 @router.patch("/{projet_id}")
 async def modifier_projet(projet_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(select(Projet).options(*LOAD_OPTS).where(Projet.id == projet_id, Projet.is_deleted == False))
+    res = await db.execute(select(Projet).options(*LOAD_OPTS).where(Projet.id == projet_id))
     p   = res.scalar_one_or_none()
     if not p: raise HTTPException(404, "Projet introuvable")
 

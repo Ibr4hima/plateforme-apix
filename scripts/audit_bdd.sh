@@ -93,8 +93,8 @@ WITH t AS (
       false, true, '')
   FROM triples
   UNION ALL
-  SELECT 'lignes supprimées (is_deleted) dans ' || c.relname,
-    query_to_xml(format('SELECT count(*) FILTER (WHERE is_deleted) AS n, %L || count(*)::text AS d FROM public.%I', 'sur ', c.relname), false, true, '')
+  SELECT 'lignes is_deleted vraies ou vides (la plateforme ne lit plus la colonne) dans ' || c.relname,
+    query_to_xml(format('SELECT count(*) FILTER (WHERE is_deleted IS NOT FALSE) AS n, %L || count(*)::text AS d FROM public.%I', 'sur ', c.relname), false, true, '')
   FROM pg_class c JOIN pg_namespace ns ON ns.oid = c.relnamespace
   WHERE ns.nspname = 'public' AND c.relkind = 'r'
     AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'is_deleted' AND NOT a.attisdropped)
@@ -112,19 +112,19 @@ WITH t AS (
   FROM dyn_src
 ), doublons AS (
   SELECT 'doublons entreprises_installees (nom)' AS objet, count(*) AS nombre, left(string_agg(x, ' • '), 300) AS detail
-    FROM (SELECT min(nom) || ' ×' || count(*) x FROM entreprises_installees WHERE NOT is_deleted GROUP BY lower(regexp_replace(btrim(nom), '\s+', ' ', 'g')) HAVING count(*) > 1) d
+    FROM (SELECT min(nom) || ' ×' || count(*) x FROM entreprises_installees GROUP BY lower(regexp_replace(btrim(nom), '\s+', ' ', 'g')) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons prospects (nom) — ids seulement', count(*), left(string_agg(x, ' • '), 300)
-    FROM (SELECT string_agg(id::text, ',') x FROM prospects WHERE NOT is_deleted GROUP BY lower(regexp_replace(btrim(nom), '\s+', ' ', 'g')) HAVING count(*) > 1) d
+    FROM (SELECT string_agg(id::text, ',') x FROM prospects GROUP BY lower(regexp_replace(btrim(nom), '\s+', ' ', 'g')) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons zones (nom_zone)', count(*), left(string_agg(x, ' • '), 300)
-    FROM (SELECT min(nom_zone) || ' ×' || count(*) x FROM zones WHERE NOT is_deleted GROUP BY lower(btrim(nom_zone)) HAVING count(*) > 1) d
+    FROM (SELECT min(nom_zone) || ' ×' || count(*) x FROM zones GROUP BY lower(btrim(nom_zone)) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons projets (titre)', count(*), left(string_agg(x, ' • '), 300)
-    FROM (SELECT min(titre_projet) || ' ×' || count(*) x FROM projets WHERE NOT is_deleted GROUP BY lower(btrim(titre_projet)) HAVING count(*) > 1) d
+    FROM (SELECT min(titre_projet) || ' ×' || count(*) x FROM projets GROUP BY lower(btrim(titre_projet)) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons potentialites (titre)', count(*), left(string_agg(x, ' • '), 300)
-    FROM (SELECT min(titre) || ' ×' || count(*) x FROM potentialites WHERE NOT is_deleted GROUP BY lower(btrim(titre)) HAVING count(*) > 1) d
+    FROM (SELECT min(titre) || ' ×' || count(*) x FROM potentialites GROUP BY lower(btrim(titre)) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons accords_traites (titre)', count(*), left(string_agg(x, ' • '), 300)
-    FROM (SELECT min(titre) || ' ×' || count(*) x FROM accords_traites WHERE NOT is_deleted GROUP BY lower(btrim(titre)) HAVING count(*) > 1) d
+    FROM (SELECT min(titre) || ' ×' || count(*) x FROM accords_traites GROUP BY lower(btrim(titre)) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons evenements (nom + date)', count(*), left(string_agg(x, ' • '), 300)
-    FROM (SELECT min(nom_event) || ' ×' || count(*) x FROM evenements WHERE NOT is_deleted GROUP BY lower(btrim(nom_event)), date_debut HAVING count(*) > 1) d
+    FROM (SELECT min(nom_event) || ' ×' || count(*) x FROM evenements GROUP BY lower(btrim(nom_event)), date_debut HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons ref_pays (nom_fr)', count(*), left(string_agg(x, ' • '), 300)
     FROM (SELECT min(nom_fr) x FROM ref_pays GROUP BY lower(btrim(nom_fr)) HAVING count(*) > 1) d
   UNION ALL SELECT 'doublons ref_secteurs / branches / activites (code ou nom)', count(*), left(string_agg(x, ' • '), 300)

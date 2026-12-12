@@ -33,20 +33,20 @@ async def get_kpis(db: AsyncSession = Depends(get_db)):
     try:
         r = await db.execute(text("""
             SELECT
-              (SELECT COUNT(*) FROM entreprises_installees WHERE is_deleted=FALSE),
-              (SELECT COUNT(*) FROM accords_traites      WHERE is_deleted=FALSE),
-              (SELECT COUNT(*) FROM accords_traites      WHERE is_deleted=FALSE AND statut='en_vigueur'),
-              (SELECT COUNT(*) FROM evenements           WHERE is_deleted=FALSE),
-              (SELECT COUNT(*) FROM evenements           WHERE is_deleted=FALSE AND date_debut >= CURRENT_DATE),
-              (SELECT COUNT(*) FROM prospects            WHERE is_deleted=FALSE),
-              (SELECT COUNT(*) FROM projets              WHERE is_deleted=FALSE),
-              (SELECT COUNT(*) FROM zones                WHERE is_deleted=FALSE),
+              (SELECT COUNT(*) FROM entreprises_installees),
+              (SELECT COUNT(*) FROM accords_traites),
+              (SELECT COUNT(*) FROM accords_traites      WHERE statut='en_vigueur'),
+              (SELECT COUNT(*) FROM evenements),
+              (SELECT COUNT(*) FROM evenements           WHERE date_debut >= CURRENT_DATE),
+              (SELECT COUNT(*) FROM prospects),
+              (SELECT COUNT(*) FROM projets),
+              (SELECT COUNT(*) FROM zones),
               (SELECT COUNT(*) FROM poles_territoires),
               (SELECT COUNT(*) FROM zone_entreprises),
               -- Indicateurs Global (tableau de bord)
-              (SELECT COUNT(*) FROM prospects p WHERE p.is_deleted=FALSE AND p.issue IS NULL
+              (SELECT COUNT(*) FROM prospects p WHERE p.issue IS NULL
                  AND NOT EXISTS (SELECT 1 FROM prospect_echanges e WHERE e.prospect_id = p.id)),
-              (SELECT COUNT(*) FROM prospects p WHERE p.is_deleted=FALSE AND p.issue IS NULL
+              (SELECT COUNT(*) FROM prospects p WHERE p.issue IS NULL
                  AND EXISTS (SELECT 1 FROM prospect_echanges e WHERE e.prospect_id = p.id)),
               -- Durée de transformation moyenne (jours) : entreprises décidées à s'installer
               -- entre le tout premier contact (min date_echange) et la conclusion de l'accord
@@ -54,7 +54,7 @@ async def get_kpis(db: AsyncSession = Depends(get_db)):
                  SELECT (p.issue_conclu_le::date - MIN(e.date_echange)) AS diff
                  FROM prospects p
                  JOIN prospect_echanges e ON e.prospect_id = p.id
-                 WHERE p.is_deleted=FALSE AND p.issue='installe' AND p.issue_conclu_le IS NOT NULL
+                 WHERE p.issue='installe' AND p.issue_conclu_le IS NOT NULL
                  GROUP BY p.id, p.issue_conclu_le
                ) s)
         """))
@@ -100,7 +100,7 @@ async def indicateur_distribution(
                 SELECT pa.nom_fr AS label, COUNT(*) AS valeur
                 FROM entreprises_installees e
                 JOIN ref_pays pa ON pa.id = e.siege_pays_id
-                WHERE e.is_deleted = FALSE AND e.siege_pays_id IS NOT NULL
+                WHERE e.siege_pays_id IS NOT NULL
                 GROUP BY pa.nom_fr
                 ORDER BY valeur DESC, pa.nom_fr
             """)
@@ -110,7 +110,7 @@ async def indicateur_distribution(
                 SELECT pa.nom_fr AS label, COUNT(*) AS valeur
                 FROM prospects p
                 JOIN ref_pays pa ON pa.id = p.siege_id
-                WHERE p.is_deleted = FALSE AND p.siege_id IS NOT NULL
+                WHERE p.siege_id IS NOT NULL
                   AND p.issue IS NULL
                   AND {ex} (SELECT 1 FROM prospect_echanges e WHERE e.prospect_id = p.id)
                 GROUP BY pa.nom_fr
@@ -136,8 +136,7 @@ async def indicateur_distribution(
             FROM entreprises_installees e
             JOIN LATERAL unnest(e.{col}) sid ON TRUE
             JOIN {ref_table} r ON r.id = sid
-            WHERE e.is_deleted = FALSE
-              AND array_length(e.{col}, 1) > 0
+            WHERE array_length(e.{col}, 1) > 0
             GROUP BY r.nom
             ORDER BY valeur DESC, r.nom
         """)
@@ -156,8 +155,7 @@ async def indicateur_distribution(
         FROM prospects p
         JOIN LATERAL unnest(p.{col}) sid ON TRUE
         JOIN {ref_table} r ON r.id = sid
-        WHERE p.is_deleted = FALSE
-          AND array_length(p.{col}, 1) > 0
+        WHERE array_length(p.{col}, 1) > 0
           AND {pfilter}
         GROUP BY r.nom
         ORDER BY valeur DESC, r.nom
@@ -171,7 +169,7 @@ async def indicateur_distribution(
 @router.get("/params/types-zones")
 async def param_types_zones(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
-        SELECT DISTINCT type_zone FROM zones WHERE is_deleted=FALSE AND type_zone IS NOT NULL
+        SELECT DISTINCT type_zone FROM zones WHERE type_zone IS NOT NULL
         ORDER BY type_zone
     """)
 
@@ -179,7 +177,7 @@ async def param_types_zones(db: AsyncSession = Depends(get_db)):
 async def param_zones_par_type(type_zone: str = Query(...), db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT id, nom_zone FROM zones
-        WHERE is_deleted=FALSE AND type_zone = :type_zone
+        WHERE type_zone = :type_zone
         ORDER BY nom_zone
     """, {"type_zone": type_zone})
 
@@ -202,7 +200,7 @@ async def viz_ent_secteur(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
-        WHERE e.is_deleted=FALSE AND array_length(e.secteur_ids,1) > 0
+        WHERE array_length(e.secteur_ids,1) > 0
         GROUP BY s.nom ORDER BY valeur DESC
     """)
 
@@ -211,7 +209,7 @@ async def viz_ent_zone_secteur(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT s.nom as label, COUNT(DISTINCT ze.entreprise_id) as valeur
         FROM zone_entreprises ze
-        JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        JOIN entreprises_installees e ON e.id = ze.entreprise_id
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
         GROUP BY s.nom ORDER BY valeur DESC
@@ -224,7 +222,7 @@ async def viz_ent_branche(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN LATERAL unnest(e.branche_ids) bid ON TRUE
         JOIN ref_branches b ON b.id = bid
-        WHERE e.is_deleted=FALSE AND array_length(e.branche_ids,1) > 0
+        WHERE array_length(e.branche_ids,1) > 0
         GROUP BY b.nom ORDER BY valeur DESC LIMIT 20
     """)
 
@@ -236,7 +234,7 @@ async def viz_branches_secteur(db: AsyncSession = Depends(get_db)):
         JOIN LATERAL unnest(e.branche_ids) bid ON TRUE
         JOIN ref_branches b ON b.id = bid
         JOIN ref_secteurs s ON s.id = b.secteur_id
-        WHERE e.is_deleted=FALSE AND array_length(e.branche_ids,1) > 0
+        WHERE array_length(e.branche_ids,1) > 0
         GROUP BY s.nom, b.nom ORDER BY s.nom, valeur DESC
     """)
 
@@ -247,7 +245,7 @@ async def viz_ent_activite(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN LATERAL unnest(e.activite_ids) aid ON TRUE
         JOIN ref_activites a ON a.id = aid
-        WHERE e.is_deleted=FALSE AND array_length(e.activite_ids,1) > 0
+        WHERE array_length(e.activite_ids,1) > 0
         GROUP BY a.nom ORDER BY valeur DESC LIMIT 20
     """)
 
@@ -257,7 +255,7 @@ async def viz_ent_region(db: AsyncSession = Depends(get_db)):
         SELECT r.nom as label, COUNT(e.id) as valeur
         FROM entreprises_installees e
         JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted=FALSE AND e.region_id IS NOT NULL
+        WHERE e.region_id IS NOT NULL
         GROUP BY r.nom ORDER BY valeur DESC
     """)
 
@@ -272,7 +270,7 @@ async def viz_region_densite(db: AsyncSession = Depends(get_db)):
                     THEN COUNT(e.id)::numeric / r.superficie
                     ELSE 0 END AS densite
         FROM ref_regions r
-        LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted = FALSE
+        LEFT JOIN entreprises_installees e ON e.region_id = r.id
         GROUP BY r.nom, r.superficie
         ORDER BY densite DESC
     """)
@@ -291,7 +289,7 @@ async def viz_region_stats(db: AsyncSession = Depends(get_db)):
                COUNT(CASE WHEN s.code = 'S2' THEN 1 END) as secondaire,
                COUNT(CASE WHEN s.code = 'S3' THEN 1 END) as tertiaire
         FROM ref_regions r
-        LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e ON e.region_id = r.id
                                           AND e.est_publie = TRUE
         LEFT JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         LEFT JOIN ref_secteurs s ON s.id = sid
@@ -307,7 +305,7 @@ async def viz_ent_dept(db: AsyncSession = Depends(get_db)):
         SELECT d.nom as label, COUNT(e.id) as valeur
         FROM entreprises_installees e
         JOIN ref_departements d ON d.id = e.departement_id
-        WHERE e.is_deleted=FALSE AND e.departement_id IS NOT NULL
+        WHERE e.departement_id IS NOT NULL
         GROUP BY d.nom ORDER BY valeur DESC LIMIT 20
     """)
 
@@ -318,7 +316,7 @@ async def viz_ent_dept_region(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN ref_departements d ON d.id = e.departement_id
         JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted=FALSE AND e.departement_id IS NOT NULL AND e.region_id IS NOT NULL
+        WHERE e.departement_id IS NOT NULL AND e.region_id IS NOT NULL
         GROUP BY r.nom, d.nom ORDER BY r.nom, valeur DESC
     """)
 
@@ -327,7 +325,7 @@ async def viz_ent_forme(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT COALESCE(NULLIF(TRIM(forme_juridique),''),'Non renseignée') as label,
                COUNT(*) as valeur
-        FROM entreprises_installees WHERE is_deleted=FALSE
+        FROM entreprises_installees
         GROUP BY label ORDER BY valeur DESC
     """)
 
@@ -336,7 +334,7 @@ async def viz_ent_annee(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT EXTRACT(YEAR FROM date_creation)::int as label, COUNT(*) as valeur
         FROM entreprises_installees
-        WHERE is_deleted=FALSE AND date_creation IS NOT NULL
+        WHERE date_creation IS NOT NULL
           AND EXTRACT(YEAR FROM date_creation) >= 1990
         GROUP BY label ORDER BY label
     """)
@@ -347,7 +345,7 @@ async def viz_ent_pays(db: AsyncSession = Depends(get_db)):
         SELECT p.nom_fr as label, COUNT(e.id) as valeur
         FROM entreprises_installees e
         JOIN ref_pays p ON p.id = e.siege_pays_id
-        WHERE e.is_deleted=FALSE AND e.siege_pays_id IS NOT NULL
+        WHERE e.siege_pays_id IS NOT NULL
         GROUP BY p.nom_fr ORDER BY valeur DESC LIMIT 20
     """)
 
@@ -362,7 +360,7 @@ async def viz_ent_dans_zone(
             SELECT z.nom_zone as label, COUNT(ze.id) as valeur
             FROM zones z
             LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-            WHERE z.id = :zone_id AND z.is_deleted=FALSE
+            WHERE z.id = :zone_id
             GROUP BY z.nom_zone
         """, {"zone_id": zone_id})
     elif type_zone:
@@ -370,14 +368,13 @@ async def viz_ent_dans_zone(
             SELECT z.nom_zone as label, COUNT(ze.id) as valeur
             FROM zones z
             LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-            WHERE z.type_zone = :type_zone AND z.is_deleted=FALSE
+            WHERE z.type_zone = :type_zone
             GROUP BY z.nom_zone ORDER BY valeur DESC
         """, {"type_zone": type_zone})
     else:
         return await safe(db, """
             SELECT z.nom_zone as label, COUNT(ze.id) as valeur
             FROM zones z LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-            WHERE z.is_deleted=FALSE
             GROUP BY z.nom_zone ORDER BY valeur DESC
         """)
 
@@ -387,7 +384,7 @@ async def viz_ent_dans_secteur(secteur_id: Optional[int] = Query(None), db: Asyn
         return await safe(db, """
             SELECT COALESCE(NULLIF(TRIM(e.nom),''),'Sans nom') as label, 1 as valeur
             FROM entreprises_installees e
-            WHERE e.is_deleted=FALSE AND :secteur_id = ANY(e.secteur_ids)
+            WHERE :secteur_id = ANY(e.secteur_ids)
             ORDER BY e.nom, e.id LIMIT 50
         """, {"secteur_id": secteur_id})
     return []
@@ -397,7 +394,7 @@ async def viz_ent_dans_secteur(secteur_id: Optional[int] = Query(None), db: Asyn
 async def viz_zones_type(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT type_zone as label, COUNT(*) as valeur
-        FROM zones WHERE is_deleted=FALSE
+        FROM zones
         GROUP BY type_zone ORDER BY valeur DESC
     """)
 
@@ -405,7 +402,7 @@ async def viz_zones_type(db: AsyncSession = Depends(get_db)):
 async def viz_zones_superficie(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT type_zone as label, COALESCE(SUM(superficie),0)::float as valeur
-        FROM zones WHERE is_deleted=FALSE
+        FROM zones
         GROUP BY type_zone ORDER BY valeur DESC
     """)
 
@@ -414,7 +411,7 @@ async def viz_zones_region(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT r.nom as label, COUNT(z.id) as valeur
         FROM zones z JOIN ref_regions r ON r.id = z.region_id
-        WHERE z.is_deleted=FALSE AND z.region_id IS NOT NULL
+        WHERE z.region_id IS NOT NULL
         GROUP BY r.nom ORDER BY valeur DESC
     """)
 
@@ -423,7 +420,7 @@ async def viz_zones_statut(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT COALESCE(ze.statut,'inconnu') as label, COUNT(*) as valeur
         FROM zone_entreprises ze
-        JOIN zones z ON z.id = ze.zone_id AND z.is_deleted=FALSE
+        JOIN zones z ON z.id = ze.zone_id
         GROUP BY ze.statut ORDER BY valeur DESC
     """)
 
@@ -444,7 +441,7 @@ async def viz_detail_zone(zone_id: Optional[str] = Query(None, description="iden
     return await safe(db, """
         SELECT s.nom as label, COUNT(DISTINCT e.id) as valeur
         FROM zone_entreprises ze
-        JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        JOIN entreprises_installees e ON e.id = ze.entreprise_id
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
         WHERE ze.zone_id = :zone_id
@@ -460,7 +457,6 @@ async def viz_ent_zone_eco(db: AsyncSession = Depends(get_db)):
                COUNT(ze.id) FILTER (WHERE ze.statut = 'installee') AS valeur
         FROM zones z
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-        WHERE z.is_deleted = FALSE
         GROUP BY z.type_zone, z.nom_zone
         ORDER BY z.type_zone, valeur DESC, z.nom_zone
     """)
@@ -470,7 +466,6 @@ async def viz_crois_ent_zone(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT z.nom_zone as label, COUNT(ze.id) as valeur
         FROM zones z LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-        WHERE z.is_deleted=FALSE
         GROUP BY z.nom_zone ORDER BY valeur DESC
     """)
 
@@ -482,8 +477,8 @@ async def viz_crois_region(db: AsyncSession = Depends(get_db)):
                COUNT(DISTINCT z.id) as zones,
                COUNT(DISTINCT pt.id) as poles
         FROM ref_regions r
-        LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted=FALSE
-        LEFT JOIN zones z ON z.region_id = r.id AND z.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e ON e.region_id = r.id
+        LEFT JOIN zones z ON z.region_id = r.id
         LEFT JOIN poles_territoires pt ON r.id = ANY(pt.region_ids)
         GROUP BY r.nom
         HAVING COUNT(DISTINCT e.id) > 0 OR COUNT(DISTINCT z.id) > 0 OR COUNT(DISTINCT pt.id) > 0
@@ -495,8 +490,8 @@ async def viz_crois_secteur_zone(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT s.nom as label, z.type_zone as groupe, COUNT(DISTINCT ze.entreprise_id) as valeur
         FROM zone_entreprises ze
-        JOIN zones z ON z.id = ze.zone_id AND z.is_deleted=FALSE
-        JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        JOIN zones z ON z.id = ze.zone_id
+        JOIN entreprises_installees e ON e.id = ze.entreprise_id
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
         GROUP BY s.nom, z.type_zone ORDER BY valeur DESC

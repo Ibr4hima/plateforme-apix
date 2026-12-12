@@ -100,11 +100,10 @@ async def liste_evenements_admin(
     db:       AsyncSession = Depends(get_db),
     _:        dict = Depends(require_admin),
 ):
-    filters = [Evenement.is_deleted == False]
-    total_q = await db.execute(select(func.count()).select_from(Evenement).where(and_(*filters)))
+    total_q = await db.execute(select(func.count()).select_from(Evenement))
     total   = total_q.scalar()
     result  = await db.execute(
-        select(Evenement).where(and_(*filters))
+        select(Evenement)
         .order_by(Evenement.date_debut.desc(), Evenement.id.desc())
         .offset((page - 1) * per_page).limit(per_page)
     )
@@ -153,7 +152,7 @@ async def cartes_evenements(admin: bool = Depends(vue_admin), db: AsyncSession =
     la fin."""
     from sqlalchemy import text
     rows = (await db.execute(text(f"""{_CARTE_EVENEMENT}
-         WHERE CAST(:admin AS boolean) OR (e.is_deleted = false AND e.est_publie)
+         WHERE CAST(:admin AS boolean) OR e.est_publie
          ORDER BY e.date_debut ASC NULLS LAST, e.id"""), {"admin": admin})).mappings().all()
     return [_carte_evenement(r) for r in rows]
 
@@ -170,7 +169,7 @@ async def prochain_evenement(db: AsyncSession = Depends(get_db)):
     # déborde sur le suivant, comme une Date JavaScript (31 juin → 1er juillet)
     quand = ("COALESCE(e.date_debut, CASE WHEN e.prochain_annee IS NOT NULL THEN "
              "make_date(e.prochain_annee, COALESCE(e.prochain_mois, 1), 1) + (COALESCE(e.prochain_jour, 1) - 1) END)")
-    publies = "e.is_deleted = false AND e.est_publie"
+    publies = "e.est_publie"
     en_cours = (await db.execute(text(f"""{_CARTE_EVENEMENT}
          WHERE {publies} AND e.date_debut <= CURRENT_DATE AND COALESCE(e.date_fin, e.date_debut) >= CURRENT_DATE
          ORDER BY e.date_debut, e.id LIMIT 1"""))).mappings().first()
@@ -230,7 +229,7 @@ async def agenda(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import text
-    conds = ["e.is_deleted = false", "e.est_publie"]
+    conds = ["e.est_publie"]
     params: dict = {}
     if q and q.strip():
         conds.append("(e.nom_event ILIKE :q OR e.organisateur ILIKE :q OR e.ville ILIKE :q OR rp.nom_fr ILIKE :q)")
@@ -261,7 +260,7 @@ async def agenda(
         reponse["prochain_id"] = (await db.execute(text(f"""SELECT e.id FROM evenements e
              LEFT JOIN ref_pays rp ON rp.id = e.pays_hote_id WHERE {where} AND {prochain}"""), params)).scalar()
         agence = (await db.execute(text(f"""SELECT e.id, e.nom_event, e.date_debut FROM evenements e
-             WHERE e.is_deleted = false AND e.est_publie AND {prochain}"""))).mappings().first()
+             WHERE e.est_publie AND {prochain}"""))).mappings().first()
         reponse["prochain"] = {"id": agence["id"], "nom_event": agence["nom_event"],
                                "date_debut": agence["date_debut"].isoformat() if agence["date_debut"] else None} \
             if agence else None
@@ -369,10 +368,10 @@ async def liste_evenements(
     admin:          bool          = Depends(vue_admin),  # si True → pas de filtre est_publie
     db:             AsyncSession  = Depends(get_db),
 ):
-    # Hors administration, les événements de l'agenda : publiés, non effacés
+    # Hors administration, les événements de l'agenda : les publiés
     filters = []
     if not admin:
-        filters += [Evenement.est_publie == True, Evenement.is_deleted == False]
+        filters.append(Evenement.est_publie == True)
 
     # Pays hôte — OR intra
     if pays_nom:
@@ -416,15 +415,15 @@ async def liste_evenements(
 # ── GET /evenements/stats ──────────────────────────────────────────────────────
 @router.get("/stats")
 async def stats_evenements(db: AsyncSession = Depends(get_db)):
-    """Les événements de l'agenda (publiés, non effacés) par statut, avec sa
-    règle : les trois comptes font le total."""
+    """Les événements de l'agenda (les publiés) par statut, avec sa règle :
+    les trois comptes font le total."""
     comptes = (await db.execute(sql_text(f"""
         SELECT count(*) AS total,
                count(*) FILTER (WHERE {_STATUTS_AGENDA['a_venir']}) AS a_venir,
                count(*) FILTER (WHERE {_STATUTS_AGENDA['en_cours']}) AS en_cours,
                count(*) FILTER (WHERE {_STATUTS_AGENDA['termine']}) AS termine
           FROM evenements e
-         WHERE e.is_deleted = false AND e.est_publie"""))).mappings().one()
+         WHERE e.est_publie"""))).mappings().one()
     return dict(comptes)
 
 
