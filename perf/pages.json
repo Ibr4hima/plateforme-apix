@@ -675,23 +675,6 @@
       "/api/v1/statistiques/pays"
     ]
   },
-  "/admin/commerce-exterieur": {
-    "premier_ecran": 4,
-    "total": 4,
-    "secondes_jusqu_au_calme": 3.6,
-    "appels_premier_ecran": [
-      "/api/v1/bmce/bulletins",
-      "/api/v1/bmce/pays",
-      "/api/v1/ref-pays",
-      "/api/v1/statistiques/pays"
-    ],
-    "appels": [
-      "/api/v1/bmce/bulletins",
-      "/api/v1/bmce/pays",
-      "/api/v1/ref-pays",
-      "/api/v1/statistiques/pays"
-    ]
-  },
   "/admin/entreprises": {
     "premier_ecran": 6,
     "total": 6,
