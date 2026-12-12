@@ -150,8 +150,16 @@ SELECT rubrique, objet, nombre, detail FROM (
 SELECT 'base' AS rubrique, 'statistiques d''activité comptées depuis' AS objet, NULL::bigint AS nombre,
        coalesce((SELECT stats_reset::date::text FROM pg_stat_database WHERE datname = current_database()), 'l''origine')
        || ' · serveur démarré le ' || pg_postmaster_start_time()::date || ' · PostgreSQL ' || current_setting('server_version') AS detail
+-- La liste entière, sans coupure. « clé étrangère » : l'index commence par
+-- les colonnes d'une clé étrangère de sa table. Il reste utile même jamais lu
+-- par une requête, puisque supprimer une ligne parente le parcourt.
 UNION ALL SELECT 'contrôle', 'index jamais utilisés (hors clés primaires et uniques)', count(*),
-       left(string_agg(i.indexrelname || ' (' || pg_size_pretty(pg_relation_size(i.indexrelid)) || ')', ', ' ORDER BY pg_relation_size(i.indexrelid) DESC), 300)
+       string_agg(i.indexrelname || ' (' || pg_size_pretty(pg_relation_size(i.indexrelid))
+                  || CASE WHEN EXISTS (SELECT 1 FROM pg_constraint k
+                                        WHERE k.conrelid = x.indrelid AND k.contype = 'f'
+                                          AND (string_to_array(x.indkey::text, ' ')::int2[])[1:cardinality(k.conkey)] @> k.conkey)
+                          THEN ' · clé étrangère' ELSE '' END || ')',
+                  ', ' ORDER BY pg_relation_size(i.indexrelid) DESC, i.indexrelname)
   FROM pg_stat_user_indexes i JOIN pg_index x ON x.indexrelid = i.indexrelid
  WHERE i.schemaname = 'public' AND i.idx_scan = 0 AND NOT x.indisprimary AND NOT x.indisunique
 UNION ALL SELECT rubrique, objet, nombre, detail FROM par_table
@@ -160,13 +168,15 @@ UNION ALL SELECT 'contrôle', objet, nombre, detail FROM doublons WHERE nombre >
 UNION ALL SELECT 'contrôle', objet, nombre, detail FROM doubles
 UNION ALL SELECT 'corbeille', ((xpath('/row/objet/text()', e))[1])::text, ((xpath('/row/lignes/text()', e))[1])::text::bigint,
        concat_ws(' · ', CASE ((xpath('/row/nature/text()', e))[1])::text WHEN 'fonction' THEN 'réécrite, ancienne version gardée le '
+                                                                       WHEN 'index' THEN 'retiré, définition gardée le '
                                                                        ELSE 'déplacée le ' END || ((xpath('/row/le/text()', e))[1])::text,
                  'par ' || ((xpath('/row/migration/text()', e))[1])::text,
-                 'RÉTABLIE le ' || ((xpath('/row/retabli/text()', e))[1])::text)
+                 CASE ((xpath('/row/nature/text()', e))[1])::text WHEN 'index' THEN 'RÉTABLI le ' ELSE 'RÉTABLIE le ' END
+                 || ((xpath('/row/retabli/text()', e))[1])::text)
   FROM unnest(xpath('/table/row', query_to_xml(CASE WHEN to_regclass('corbeille.journal') IS NULL
          THEN 'SELECT NULL::text AS objet WHERE false'
-         -- Une fonction n'a pas de lignes : son nombre reste vide.
-         ELSE 'SELECT objet, nature, CASE WHEN nature = ''fonction'' THEN NULL ELSE lignes END AS lignes, deplace_le::date AS le, migration, retabli_le::date AS retabli FROM corbeille.journal ORDER BY id' END,
+         -- Une fonction ou un index n'a pas de lignes : son nombre reste vide.
+         ELSE 'SELECT objet, nature, CASE WHEN nature IN (''fonction'', ''index'') THEN NULL ELSE lignes END AS lignes, deplace_le::date AS le, migration, retabli_le::date AS retabli FROM corbeille.journal ORDER BY id' END,
        false, false, ''))) AS e
 ) r ORDER BY CASE rubrique WHEN 'base' THEN 0 WHEN 'table' THEN 1 WHEN 'corbeille' THEN 3 ELSE 2 END, objet;
 ROLLBACK;

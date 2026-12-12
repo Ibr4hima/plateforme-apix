@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, SmallInteger, Text, ForeignKey, UniqueConstraint, Index
+from sqlalchemy import Column, Integer, SmallInteger, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.types import TIMESTAMP
 
@@ -36,8 +36,10 @@ class FdiSousSecteur(Base):
     __tablename__ = "fdi_sous_secteurs"
     id              = Column(Integer, primary_key=True, autoincrement=True)
     code            = Column(Text, nullable=False, unique=True)
+    # Pas d'index propre : la contrainte (secteur_id, cle_appariement)
+    # commence par cette colonne et sert la clé étrangère (migration 170).
     secteur_id      = Column(Integer, ForeignKey("fdi_secteurs.id", ondelete="CASCADE"),
-                             nullable=False, index=True)
+                             nullable=False)
     # Verbatim de la source, parenthèse de désambiguïsation comprise : c'est la
     # forme que porteront les exports de projets fDi.
     libelle_en      = Column(Text, nullable=False, unique=True)
@@ -55,7 +57,6 @@ class FdiSousSecteur(Base):
 
     __table_args__ = (
         UniqueConstraint("secteur_id", "cle_appariement", name="uq_fdi_sous_secteur_cle"),
-        Index("idx_fdi_sous_secteurs_cle", "cle_appariement"),
     )
 
 
