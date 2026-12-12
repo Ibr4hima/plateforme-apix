@@ -4,7 +4,9 @@ Les valeurs testées ici sont celles relevées sur une capture réelle de l'ongl
 « Project database », périmètre Sénégal. Elles ne sont pas inventées : chaque
 cas correspond à une ligne que l'import devra traiter.
 """
+import asyncio
 import csv
+from types import SimpleNamespace
 
 import pytest
 
@@ -911,3 +913,43 @@ def test_un_arbitrage_ne_sert_que_si_le_rapprochement_a_echoue():
         assert est_tronque(ligne[colonne]), (
             f"{fichier} L{rang} : « {ligne[colonne] } » n'est pas tronqué — "
             "il n'y a rien à arbitrer, le rapprochement suffit")
+
+
+# ── Fusion des graphies d'une même entreprise ─────────────────────────────────
+
+class _BaseAlias:
+    """Base simulée : l'entreprise retenue et sa jumelle existent déjà ; chaque
+    requête est notée, dans l'ordre."""
+
+    def __init__(self, garde, jumelle):
+        self.ids = {normaliser("ACME Corporation"): garde, normaliser("Acme Corp Ltd"): jumelle}
+        self.requetes = []
+
+    async def execute(self, requete, params=None):
+        sql = " ".join(str(requete).split())
+        self.requetes.append(sql)
+        ligne = None
+        if sql.startswith("SELECT id FROM fdi_entreprises"):
+            i = self.ids.get(params["c"])
+            ligne = SimpleNamespace(id=i) if i else None
+        return SimpleNamespace(first=lambda: ligne)
+
+
+def test_la_fusion_d_une_jumelle_rapatrie_aussi_les_signaux(monkeypatch):
+    """Une entreprise née d'une graphie fautive peut porter des projets ET des
+    signaux, et les deux tables la visent sans suppression en cascade : oublier
+    les signaux ferait échouer la suppression de la jumelle — et l'import fDi, à
+    chaque déploiement, tant que l'alias reste déclaré."""
+    import app.services.fdi_projets as S
+    monkeypatch.setattr(S, "lire_alias_entreprises",
+                        lambda: [("Acme Corp Ltd", "ACME Corporation", "essai")])
+    base = _BaseAlias(garde=1, jumelle=2)
+
+    assert asyncio.run(S.appliquer_alias_entreprises(base, "essai")) == 1
+
+    suppression = next(i for i, q in enumerate(base.requetes)
+                       if q.startswith("DELETE FROM fdi_entreprises"))
+    for table in ("fdi_projets", "fdi_signaux_investisseurs"):
+        for colonne in ("entreprise_id", "parent_id"):
+            assert f"UPDATE {table} SET {colonne} = :garde WHERE {colonne} = :j" \
+                in base.requetes[:suppression], f"{table}.{colonne} n'est pas rapatriée avant la suppression"
