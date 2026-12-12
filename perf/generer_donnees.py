@@ -292,11 +292,12 @@ def generer(cur, e):
             s = date_entre(dt.date(1970, 1, 1), aujourd_hui)
             yield (i, f"Accord {i} entre le Sénégal et {noms_pays[R.choice(pays)]}", "Sénégal, " + noms_pays[R.choice(pays)], s,
                    s + dt.timedelta(days=R.randint(30, 900)), s + dt.timedelta(days=R.randint(3650, 9000)) if R.random() < .6 else None,
-                   texte(1, 2), R.choice(["en_vigueur", "signe_non_ratifie", "expire", "suspendu", "negocie"]), R.random() < .9,
+                   texte(1, 2), R.random() < .9,
                    f"ACC-{i:05d}", sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids),
                    [senegal, R.choice(pays)], R.choice(["tbi", "inter"]))
+    # Pas de statut : il se calcule d'après les dates
     etape("accords_traites", ["id", "titre", "parties_signataires", "date_signature", "date_entree_vigueur", "date_expiration", "commentaires",
-                              "statut", "est_publie", "reference", "secteur_ids", "branche_ids", "activite_ids",
+                              "est_publie", "reference", "secteur_ids", "branche_ids", "activite_ids",
                               "parties_pays_ids", "type_accord"], accords())
 
     def evenements():
