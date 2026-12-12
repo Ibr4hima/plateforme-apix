@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_read
 from app.core.database import get_db
 from app.services.fdi_classification import cle_de, sans_parenthese, slug
 
@@ -24,7 +24,11 @@ from app.services.fdi_classification import cle_de, sans_parenthese, slug
 # Ce que l'on ne touche jamais après création : le `code`. C'est l'identité
 # stable de la ligne — ce à quoi les imports s'apparient et ce que les URL
 # portent. Il est dérivé du libellé anglais à la création, puis figé.
-router = APIRouter(prefix="/fdi", tags=["fdi"])
+#
+# Accès : ces routes servent la page « Classification fDi Markets » de
+# l'administration, et lui sont toutes réservées.
+router = APIRouter(prefix="/fdi", tags=["fdi"],
+                   dependencies=[Depends(require_admin_read("fdi"))])
 
 
 # ── Lecture ───────────────────────────────────────────────────────────────────

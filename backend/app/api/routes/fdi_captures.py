@@ -15,11 +15,14 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_read
 from app.core.database import get_db
 from app.services import fdi_captures as C
 
-router = APIRouter(prefix="/fdi/captures", tags=["fdi"])
+# Accès : la saisie par captures fait partie de la page « Bases fDi Markets » de
+# l'administration ; toutes ses routes lui sont réservées.
+router = APIRouter(prefix="/fdi/captures", tags=["fdi"],
+                   dependencies=[Depends(require_admin_read("fdi-projets"))])
 
 
 def _base(base: str) -> str:

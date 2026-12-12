@@ -428,8 +428,10 @@ export default function OpportunitesPage() {
                   </div>
                 ) : (
                   <>
-                  {/* Pendant qu'un nouveau filtre charge, les cartes du précédent restent, estompées */}
-                  <div className="charge-in" style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:14,
+                  {/* Pendant qu'un nouveau filtre charge, les cartes du précédent restent, estompées.
+                      minmax(0,1fr) : deux colonnes égales quoi qu'il arrive – un titre long
+                      s'abrège en « … » au lieu d'élargir sa colonne hors du panneau. */}
+                  <div className="charge-in" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:14,
                     opacity:liste.isPlaceholderData?0.55:1,transition:"opacity 0.15s"}}>
                     {grilleProjets}
                   </div>

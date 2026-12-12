@@ -21,8 +21,10 @@ from app.core.config import get_settings
 
 # ── Périmètre autorisé ────────────────────────────────────────────────────────
 # Liste blanche des modules publics interrogeables (préfixes de chemin, après le
-# préfixe /api/v1). Tout le reste — auth, utilisateurs, prospects/projets (CRM
-# interne), imports, écritures — est hors de portée de l'assistant.
+# préfixe /api/v1). Tout le reste — auth, utilisateurs, prospects et banque de
+# projets (confidentiels), administration, écritures — est hors de portée de
+# l'assistant : il répond à tout visiteur, et ce qu'il lit part chez le
+# fournisseur du modèle.
 _MODULES_AUTORISES = (
     "/statistiques",
     "/ide",
@@ -35,13 +37,14 @@ _MODULES_AUTORISES = (
     "/dashboard",
     "/zones-types",
     "/opportunites",
-    "/prospects",
-    "/projets",
     "/bdef",
 )
-# Fragments interdits même sous un module autorisé (téléchargements de fichiers,
-# imports, opérations d'écriture qui pourraient exister en GET par mégarde).
-_FRAGMENTS_INTERDITS = ("importer", "fichiers", "sync", "rafraichir", "associer", "creer")
+# Fragments interdits même sous un module autorisé : téléchargements de
+# fichiers, imports, écrans d'administration (historique des imports,
+# vérification, configuration), opérations d'écriture qui pourraient exister en
+# GET par mégarde – et les prospects ou les projets, où qu'ils apparaissent.
+_FRAGMENTS_INTERDITS = ("import", "fichiers", "sync", "rafraichir", "associer", "creer",
+                        "verification", "prospect", "projet")
 
 # Taille max d'un résultat d'outil renvoyé à Claude (garde-fou de coût/latence).
 _MAX_RESULTAT = 12000
@@ -105,11 +108,9 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /entreprises/ref/regions · ref/departements?region_id= · ref/arrondissements?departement_id=
   /entreprises/ref/poles · ref/formes-juridiques · ref/pays
 
-═ OPPORTUNITÉS · PROSPECTS · PROJETS · ZONES ═
+═ OPPORTUNITÉS · ZONES ═
   /opportunites/potentialites[?q=&pole_id=&region_id=&niveau=&page=] · /opportunites/potentialites/{id}
   /opportunites/avantages[?q=&activite_id=&page=] · /opportunites/avantages/{id}
-  /prospects[?q=&contactes=&conclu=&page=] · /prospects/{id} · /prospects/{id}/echanges
-  /projets[?q=&page=] · /projets/devises
   /zones-types[?type_zone=ZES|ZAI|ZFI] · /zones-types/poles · /zones-types/{zone_id}/entreprises-eligibles
 
 ═ TABLEAU DE BORD — SYNTHÈSES & ANALYSES ═
@@ -141,7 +142,7 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
 
 ═ AUTRES RÉFÉRENTIELS ═
   /ref-pays[?q=&continent=&region_geo=] · /ref-pays/meta · /ref-pays/groupements/liste
-  /bdef/valeurs?niveau=global|secteur|groupe|macro_secteur[&cible_id=] · /bdef/secteurs · /bdef/verification"""
+  /bdef/valeurs?niveau=global|secteur|groupe|macro_secteur[&cible_id=] · /bdef/secteurs"""
 
 
 SYSTEME_BASE = f"""\
@@ -154,8 +155,15 @@ La plateforme contient énormément de données publiques : indicateurs macro
 (population, superficie, densité, PIB, PIB/habitant, historiques depuis 1948),
 commerce extérieur (balance, imports/exports, produits, pays partenaires),
 investissements directs étrangers, accords et traités, événements, entreprises
-et référentiels, opportunités, prospects, projets, zones/pôles territoriaux, et
-le code des investissements.
+et référentiels, opportunités, zones/pôles territoriaux, et le code des
+investissements.
+
+Le suivi des prospects et la banque de projets sont des données internes de
+l'APIX, réservées à ses agents connectés : tu n'as accès ni à leurs listes ni à
+leurs fiches, seulement aux compteurs du tableau de bord. Si on t'interroge sur
+un prospect ou un projet en particulier, dis-le en une phrase et indique que ces
+informations se consultent sur la plateforme, une fois connecté, sans chercher à
+les reconstituer à partir d'autres données.
 
 RÈGLE DE RECHERCHE (la plus importante)
 - Avant de dire que tu n'as pas une information, CHERCHE-LA avec l'outil

@@ -2,12 +2,15 @@
 
 // Recherche globale ⌘K / Ctrl+K – palette de commande sur toute la plateforme.
 // Cherche dans les pages, pays (fiche pays), entreprises, accords, événements,
-// zones et prospects. L'index est chargé à la première ouverture puis gardé en
-// mémoire pour la session. Sélectionner un résultat navigue vers la page avec
+// zones, opportunités – et prospects et projets pour les comptes qui ont ces
+// modules. L'index est chargé à la première ouverture puis gardé en mémoire
+// pour la session. Sélectionner un résultat navigue vers la page avec
 // « ?fiche=<id> » (voir lib/ficheUrl) ou ouvre la fiche pays via la navbar.
 
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { moduleAutorise } from "@/lib/authGate";
 import { useDialogue } from "@/lib/dialogue";
 import { createPortal } from "react-dom";
 // fuse.js vient du paquet npm – une copie identique (fuse.esm.js v6.6.2) a
@@ -62,49 +65,60 @@ const PAGES: Resultat[] = [
   { type: "page", nom: "Tableau de bord",        sous: "Vue d'ensemble",            href: "/tableau-de-bord" },
 ];
 
-// Index chargé une seule fois par session (relancé si un chargement a échoué)
-let indexCache: Resultat[] | null = null;
-let indexEnCours: Promise<Resultat[]> | null = null;
+// Les prospects et la banque de projets sont réservés aux comptes qui ont le
+// module (l'API refuse les autres) : ils n'entrent dans l'index que pour eux.
+type Acces = { prospects: boolean; projets: boolean };
 
-async function chargerIndex(): Promise<Resultat[]> {
-  if (indexCache) return indexCache;
-  if (indexEnCours) return indexEnCours;
-  indexEnCours = (async () => {
-    const [entreprises, accords, evenements, prospects1, prospects2, prospects3, zones, pays, projets, potentialites, avantages] =
-      await Promise.allSettled([
-        fetchTous(`${API}/entreprises`),
-        fetchTous(`${API}/accords`),
-        fetchTous(`${API}/evenements`),
-        fetchTous(`${API}/prospects?conclu=false&contactes=false`),
-        fetchTous(`${API}/prospects?conclu=false&contactes=true`),
-        fetchTous(`${API}/prospects?conclu=true`),
-        fetch(`${API}/zones-types`).then(r => r.json()),
-        fetch(`${API}/statistiques/pays`).then(r => r.json()),
-        fetchTous(`${API}/projets`),
-        fetchTous(`${API}/opportunites/potentialites`),
-        fetchTous(`${API}/opportunites/avantages`),
-      ]);
-    const ok = (r: PromiseSettledResult<any>): any[] => r.status === "fulfilled" && Array.isArray(r.value) ? r.value : [];
-    const index: Resultat[] = [
-      ...PAGES,
-      ...ok(pays).map((p: any) => ({ type: "pays", nom: p.nom, sous: p.continent || undefined, paysId: p.id })),
-      ...ok(entreprises).map((e: any) => ({ type: "entreprise", nom: e.nom, sous: e.sigle || undefined, item: e })),
-      ...ok(accords).map((a: any) => ({ type: "accord", nom: titreAvecTiret(a.titre), item: a })),
-      ...ok(evenements).map((e: any) => ({ type: "evenement", nom: e.nom_event, sous: e.pays_nom || undefined, item: e })),
-      ...ok(prospects1).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "cibles" })),
-      ...ok(prospects2).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "historique" })),
-      ...ok(prospects3).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "termines" })),
-      ...ok(zones).map((z: any) => ({ type: "zone", nom: z.nom_zone || z.denomination || z.nom, sous: z.type_zone || undefined, item: z })),
-      ...ok(projets).map((p: any) => ({ type: "projet", nom: p.titre_projet, sous: p.pole_nom || p.pole_territoire || undefined, item: p })),
-      ...ok(potentialites).map((p: any) => ({ type: "potentialite", nom: potTitle(p.titre), sous: geoNom(p), item: p })),
-      ...ok(avantages).map((a: any) => ({ type: "avantage", nom: a.activite_nom, sous: geoNom(a), item: a })),
-    ].filter(r => r.nom);
-    // Ne mettre en cache que si l'essentiel a répondu
-    if (index.length > PAGES.length) indexCache = index;
-    indexEnCours = null;
-    return index;
-  })();
-  return indexEnCours;
+// Index chargé une seule fois par session (relancé si un chargement a échoué).
+// Il dépend des droits : une connexion sans rechargement de la page le refait.
+let indexCache: { cle: string; index: Resultat[] } | null = null;
+let indexEnCours: { cle: string; promesse: Promise<Resultat[]> } | null = null;
+
+function chargerIndex(acces: Acces): Promise<Resultat[]> {
+  const cle = `${acces.prospects}|${acces.projets}`;
+  if (indexCache?.cle === cle) return Promise.resolve(indexCache.index);
+  if (indexEnCours?.cle === cle) return indexEnCours.promesse;
+  const promesse: Promise<Resultat[]> = construireIndex(cle, acces).finally(() => {
+    if (indexEnCours?.promesse === promesse) indexEnCours = null;
+  });
+  indexEnCours = { cle, promesse };
+  return promesse;
+}
+
+async function construireIndex(cle: string, acces: Acces): Promise<Resultat[]> {
+  const sans = Promise.resolve([]);
+  const [entreprises, accords, evenements, prospects1, prospects2, prospects3, zones, pays, projets, potentialites, avantages] =
+    await Promise.allSettled([
+      fetchTous(`${API}/entreprises`),
+      fetchTous(`${API}/accords`),
+      fetchTous(`${API}/evenements`),
+      acces.prospects ? fetchTous(`${API}/prospects?conclu=false&contactes=false`) : sans,
+      acces.prospects ? fetchTous(`${API}/prospects?conclu=false&contactes=true`) : sans,
+      acces.prospects ? fetchTous(`${API}/prospects?conclu=true`) : sans,
+      fetch(`${API}/zones-types`).then(r => r.json()),
+      fetch(`${API}/statistiques/pays`).then(r => r.json()),
+      acces.projets ? fetchTous(`${API}/projets`) : sans,
+      fetchTous(`${API}/opportunites/potentialites`),
+      fetchTous(`${API}/opportunites/avantages`),
+    ]);
+  const ok = (r: PromiseSettledResult<any>): any[] => r.status === "fulfilled" && Array.isArray(r.value) ? r.value : [];
+  const index: Resultat[] = [
+    ...PAGES,
+    ...ok(pays).map((p: any) => ({ type: "pays", nom: p.nom, sous: p.continent || undefined, paysId: p.id })),
+    ...ok(entreprises).map((e: any) => ({ type: "entreprise", nom: e.nom, sous: e.sigle || undefined, item: e })),
+    ...ok(accords).map((a: any) => ({ type: "accord", nom: titreAvecTiret(a.titre), item: a })),
+    ...ok(evenements).map((e: any) => ({ type: "evenement", nom: e.nom_event, sous: e.pays_nom || undefined, item: e })),
+    ...ok(prospects1).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "cibles" })),
+    ...ok(prospects2).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "historique" })),
+    ...ok(prospects3).map((p: any) => ({ type: "prospect", nom: p.nom, sous: p.pays || undefined, item: p, onglet: "termines" })),
+    ...ok(zones).map((z: any) => ({ type: "zone", nom: z.nom_zone || z.denomination || z.nom, sous: z.type_zone || undefined, item: z })),
+    ...ok(projets).map((p: any) => ({ type: "projet", nom: p.titre_projet, sous: p.pole_nom || p.pole_territoire || undefined, item: p })),
+    ...ok(potentialites).map((p: any) => ({ type: "potentialite", nom: potTitle(p.titre), sous: geoNom(p), item: p })),
+    ...ok(avantages).map((a: any) => ({ type: "avantage", nom: a.activite_nom, sous: geoNom(a), item: a })),
+  ].filter(r => r.nom);
+  // Ne mettre en cache que si l'essentiel a répondu
+  if (index.length > PAGES.length) indexCache = { cle, index };
+  return index;
 }
 
 export default function RechercheGlobale() {
@@ -133,13 +147,23 @@ export default function RechercheGlobale() {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("apix:recherche", onOuvrir); };
   }, []);
 
-  // Chargement de l'index à la première ouverture
+  // À l'ouverture, la saisie repart de zéro
   useEffect(() => {
     if (!ouvert) return;
     setQ(""); setActif(0);
-    chargerIndex().then(setIndex);
     setTimeout(() => inputRef.current?.focus(), 30);
   }, [ouvert]);
+
+  // L'index, chargé à la première ouverture – et refait si les droits changent
+  const { data: session } = useSession();
+  const voitProspects = moduleAutorise(session, "prospects");
+  const voitProjets = moduleAutorise(session, "opportunites");
+  useEffect(() => {
+    if (!ouvert) return;
+    let actuel = true;
+    chargerIndex({ prospects: voitProspects, projets: voitProjets }).then(i => { if (actuel) setIndex(i); });
+    return () => { actuel = false; };
+  }, [ouvert, voitProspects, voitProjets]);
 
   const fuse = useMemo(() => index
     ? new (Fuse as any)(index, { keys: ["nom", "sous"], threshold: 0.34, ignoreLocation: true, minMatchCharLength: 2 })

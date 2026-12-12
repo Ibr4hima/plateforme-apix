@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_module
 from app.services.points_focaux import synchroniser as synchroniser_points_focaux
 from app.models.prospect import (
     Prospect, ProspectPointFocal, ProspectEchange, ProspectContrainte, ProspectContact,
@@ -21,7 +21,11 @@ from app.utils.dedup import collect_contacts, LABELS
 from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
-router = APIRouter(prefix="/prospects", tags=["Prospects"])
+# Le suivi des prospects est confidentiel : toutes ses routes, lectures et
+# fichiers joints compris, exigent l'accès au module, comme la page /prospects
+# (src/proxy.ts). Les écritures exigent en plus un administrateur.
+router = APIRouter(prefix="/prospects", tags=["Prospects"],
+                   dependencies=[Depends(require_module("prospects"))])
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/prospect_echanges")
 os.makedirs(UPLOAD_DIR, exist_ok=True)

@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_read
 from app.core.database import get_db
 from app.services.fdi_projets import est_tronque
 
@@ -30,7 +30,11 @@ from app.services.fdi_projets import est_tronque
 # classifications. Les méthodes HTTP suffiraient à les départager, mais deux
 # ressources différentes sous un même chemin finissent toujours par tromper
 # quelqu'un. Le nom repris est celui que fDi donne à cette base.
-router = APIRouter(prefix="/fdi", tags=["fdi"])
+#
+# Accès : ces routes servent la page « Bases fDi Markets » de l'administration,
+# et lui sont toutes réservées ; le public lit fdi_signaux_public.
+router = APIRouter(prefix="/fdi", tags=["fdi"],
+                   dependencies=[Depends(require_admin_read("fdi-projets"))])
 
 # Les quatre familles multiples : leur table, la colonne qui porte le
 # rattachement, et le référentiel où le choisir. Tout passe par ce tableau —

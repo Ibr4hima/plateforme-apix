@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_read
 from app.core.database import get_db
 from app.services import fdi_propositions
 from app.services.fdi_projets import (date_brute, entier_brut, est_tronque,
@@ -34,7 +34,12 @@ from app.services.fdi_projets import (date_brute, entier_brut, est_tronque,
 #     investisseur serait faux sans que rien ne le dise. L'arbitrage accepte
 #     donc une SÉLECTION de projets, et l'écran donne le pays de destination,
 #     qui est ce qui permet de les séparer.
-router = APIRouter(prefix="/fdi", tags=["fdi"])
+#
+# Accès : ce routeur sert la seule page « Bases fDi Markets » de
+# l'administration – le relevé brut, tel qu'importé. Toutes ses routes lui sont
+# réservées ; le public lit ce que publient fdi_public et fdi_signaux_public.
+router = APIRouter(prefix="/fdi", tags=["fdi"],
+                   dependencies=[Depends(require_admin_read("fdi-projets"))])
 
 
 def _mois(r) -> str:
