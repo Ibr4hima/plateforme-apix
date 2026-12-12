@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { appliquerSchema, majSchema, useSombre } from "@/lib/apparence";
-import { EMPREINTE_API, finRestauration } from "@/lib/api";
+import { EMPREINTE_API, estReserve, finRestauration } from "@/lib/api";
 import { useOptionsPile } from "@/lib/navigation";
 import { effacerCopiesDocuments } from "@/components/Visionneuse";
 import { stockageEnTranches } from "@/lib/stockage";
@@ -55,8 +55,13 @@ const POLICES = {
 export default function RacineLayout() {
   // Un seul client par session, comme sur le site (staleTime 5 min).
   // gcTime d'une semaine : les données restent servables hors ligne.
+  // Une relance après un échec, sauf pour un refus faute de compte, qui
+  // serait le même au second essai.
   const [queryClient] = useState(() => new QueryClient({
-    defaultOptions: { queries: { staleTime: 5 * 60 * 1000, gcTime: UNE_SEMAINE, retry: 1 } },
+    defaultOptions: { queries: {
+      staleTime: 5 * 60 * 1000, gcTime: UNE_SEMAINE,
+      retry: (echecs, erreur) => echecs < 1 && !estReserve(erreur),
+    } },
   }));
   // Cache persisté sur l'appareil : l'app s'ouvre sur les dernières données
   // connues puis rafraîchit en arrière-plan.

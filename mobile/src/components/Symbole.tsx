@@ -30,6 +30,7 @@ const SF_DE_MATERIEL: Record<string, SFSymbol> = {
   home: "house",
   language: "globe",
   light_mode: "sun.max",
+  lock: "lock",
   mail: "envelope",
   more_horiz: "ellipsis",
   north_east: "arrow.up.right",
