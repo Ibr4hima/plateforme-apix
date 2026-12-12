@@ -30,10 +30,8 @@ _MODULES_AUTORISES = (
     "/evenements",
     "/entreprises",
     "/ref-pays",
-    "/ref-avantages",
     "/code-investissement",
     "/modalites-application",
-    "/classifications",
     "/dashboard",
     "/zones-types",
     "/opportunites",
@@ -135,10 +133,8 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /code-investissement/search?q=<mots>   → recherche full-text dans les articles
   /modalites-application · /modalites-application/search?q=<mots>   → modalités d'application
 
-═ CLASSIFICATIONS & AUTRES RÉFÉRENTIELS ═
-  /classifications/citi/sections · /classifications/citi/toutes-classes · /classifications/nace/toutes-classes
+═ AUTRES RÉFÉRENTIELS ═
   /ref-pays[?q=&continent=&region_geo=] · /ref-pays/meta · /ref-pays/groupements/liste
-  /ref-avantages
   /bdef/valeurs?niveau=global|secteur|groupe|macro_secteur[&cible_id=] · /bdef/secteurs · /bdef/verification"""
 
 

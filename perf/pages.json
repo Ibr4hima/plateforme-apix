@@ -639,27 +639,6 @@
       "/api/v1/statistiques/pays"
     ]
   },
-  "/admin/classifications": {
-    "premier_ecran": 6,
-    "total": 6,
-    "secondes_jusqu_au_calme": 3.6,
-    "appels_premier_ecran": [
-      "/api/v1/classifications/citi/stats",
-      "/api/v1/classifications/citi/toutes-classes",
-      "/api/v1/entreprises/ref/activites",
-      "/api/v1/entreprises/ref/branches",
-      "/api/v1/entreprises/ref/secteurs",
-      "/api/v1/statistiques/pays"
-    ],
-    "appels": [
-      "/api/v1/classifications/citi/stats",
-      "/api/v1/classifications/citi/toutes-classes",
-      "/api/v1/entreprises/ref/activites",
-      "/api/v1/entreprises/ref/branches",
-      "/api/v1/entreprises/ref/secteurs",
-      "/api/v1/statistiques/pays"
-    ]
-  },
   "/admin/code-investissement": {
     "premier_ecran": 3,
     "total": 3,

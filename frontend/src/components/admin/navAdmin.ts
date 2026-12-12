@@ -18,7 +18,6 @@ export const MODULES_ADMIN: NavItemAdmin[] = [
   { type: "link", label: "Pays & Groupements",              href: "/admin/ref-pays",           icon: "public",             disabled: true },
   { type: "link", label: "Découpage administratif",         href: "/admin/geo",                icon: "map",                disabled: true },
   { type: "link", label: "Classification NAEMA",            href: "/admin/naema",              icon: "account_tree",       disabled: true },
-  { type: "link", label: "Tableaux de correspondance",      href: "/admin/classifications",    icon: "table_chart",        disabled: true },
   { type: "link", label: "Données IDE",                     href: "/admin/ide",                icon: "finance_mode"                      },
   { type: "link", label: "Classification fDi Markets",      href: "/admin/fdi",                icon: "account_tree"                      },
   { type: "link", label: "Bases fDi Markets",               href: "/admin/fdi-projets",        icon: "frame_inspect"                     },

@@ -29,10 +29,13 @@ _settings = get_settings()
 
 # Pages d'administration (slugs) — pour le rôle admin_plus, `modules` liste les
 # pages admin sur lesquelles il a le droit d'édition (ajout/modif/suppression).
+# Une page retirée quitte cette liste ; son slug peut rester dans les comptes
+# qui l'avaient cochée : il n'est plus montré (_public_user), et la première
+# sauvegarde des accès du compte l'efface (modifier_user).
 MODULES = [
     "utilisateurs", "evenements", "accords", "entreprises", "gestion-zones",
-    "opportunites", "intentions", "prospects", "analyse",
-    "statistiques", "ref-pays", "geo", "naema", "classifications", "ide", "bdef",
+    "opportunites", "prospects",
+    "statistiques", "ref-pays", "geo", "naema", "ide", "bdef",
     "code-investissement",
 ]
 
@@ -43,7 +46,7 @@ def _public_user(u: User) -> dict:
     email = (u.email or "").lower()
     role = "dev" if email in _settings.dev_emails_list else ("admin_plus" if email in _settings.admin_emails_list else (u.role or "agent"))
     return {"id": u.id, "email": u.email, "prenom": u.prenom or "", "nom": u.nom or "",
-            "role": role, "modules": list(u.modules or []),
+            "role": role, "modules": [m for m in (u.modules or []) if m in MODULES],
             "is_active": u.is_active, "created_at": u.created_at}
 
 ALLOWED_DOMAIN = "@apix.sn"
@@ -289,10 +292,14 @@ async def modifier_user(user_id: int, payload: UserUpdatePayload,
             raise HTTPException(status_code=422, detail="Rôle invalide.")
         user.role = payload.role
     if payload.modules is not None:
-        invalides = [m for m in payload.modules if m not in MODULES]
+        # Le slug d'une page retirée que le compte avait déjà n'est pas une
+        # erreur : une page Utilisateurs ouverte avant la mise à jour le renvoie
+        # encore. Il est abandonné au passage ; seul un slug nouveau et inconnu
+        # est refusé.
+        invalides = [m for m in payload.modules if m not in MODULES and m not in (user.modules or [])]
         if invalides:
             raise HTTPException(status_code=422, detail=f"Module(s) inconnu(s) : {', '.join(invalides)}")
-        user.modules = payload.modules
+        user.modules = [m for m in payload.modules if m in MODULES]
     if payload.is_active is not None:
         user.is_active = payload.is_active
     await db.flush()

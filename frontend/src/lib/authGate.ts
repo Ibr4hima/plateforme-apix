@@ -49,7 +49,7 @@ export const ROLE_LABELS: Record<string, string> = {
 
 // Pages admin ouvertes au rôle Admin (lecture seule) – pas d'Utilisateurs &
 // accès, pas de référentiels.
-export const ADMIN_PAGES_LECTURE = ["evenements", "accords", "entreprises", "gestion-zones", "opportunites", "intentions", "prospects"];
+export const ADMIN_PAGES_LECTURE = ["evenements", "accords", "entreprises", "gestion-zones", "opportunites", "prospects"];
 
 // Une page admin est-elle accessible (navigation) pour cette session ?
 export function pageAdminAccessible(session: any, slug: string): boolean {
