@@ -18,12 +18,15 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.auth import hash_password, verify_password, role_for_email, require_admin, get_current_user, peut_editer_admin
+from app.core.auth import hash_password, verify_password, role_for_email, require_admin, get_current_user, require_admin_write
 from app.core.passwords import valider_mot_de_passe
 from app.core.config import get_settings
 from app.models.user import User, AuthThrottle
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+# Écritures : la page d'administration « Utilisateurs & accès ».
+_ECRITURE = require_admin_write("utilisateurs")
 
 _settings = get_settings()
 
@@ -268,10 +271,7 @@ class UserUpdatePayload(BaseModel):
 @router.patch("/users/{user_id}")
 async def modifier_user(user_id: int, payload: UserUpdatePayload,
                         db: AsyncSession = Depends(get_db),
-                        current_user: dict = Depends(require_admin)):
-    # Écriture : dev, ou admin_plus avec la page « utilisateurs » cochée
-    if not peut_editer_admin(current_user, "utilisateurs"):
-        raise HTTPException(status_code=403, detail="Modification des utilisateurs non autorisée.")
+                        current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(User).where(User.id == user_id))
     user = res.scalar_one_or_none()
     if not user:
@@ -309,9 +309,7 @@ async def modifier_user(user_id: int, payload: UserUpdatePayload,
 @router.delete("/users/{user_id}", status_code=204)
 async def supprimer_user(user_id: int,
                          db: AsyncSession = Depends(get_db),
-                         current_user: dict = Depends(require_admin)):
-    if not peut_editer_admin(current_user, "utilisateurs"):
-        raise HTTPException(status_code=403, detail="Suppression des utilisateurs non autorisée.")
+                         current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(User).where(User.id == user_id))
     user = res.scalar_one_or_none()
     if not user:

@@ -4,11 +4,14 @@ from sqlalchemy import text
 from typing import Optional
 from pydantic import BaseModel
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin_write
 
 # Lexique de l'investissement — glossaire éditable depuis l'admin.
 # GET public (page /lexique) ; POST/PATCH/DELETE réservés aux administrateurs.
 router = APIRouter(prefix="/lexique", tags=["lexique"])
+
+# Écritures : la page d'administration « Lexique ».
+_ECRITURE = require_admin_write("lexique")
 
 
 class TermeIn(BaseModel):
@@ -32,7 +35,7 @@ async def list_termes(inclure_inactifs: bool = False, db: AsyncSession = Depends
 
 
 @router.post("")
-async def create_terme(body: TermeIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def create_terme(body: TermeIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text(
         "INSERT INTO lexique (terme, definition, actif) "
         "VALUES (:t, :d, :a) RETURNING id, terme, definition, actif"
@@ -42,7 +45,7 @@ async def create_terme(body: TermeIn, db: AsyncSession = Depends(get_db), curren
 
 
 @router.patch("/{id}")
-async def update_terme(id: int, body: TermeIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def update_terme(id: int, body: TermeIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text(
         "UPDATE lexique SET terme=:t, definition=:d, actif=:a, updated_at=NOW() "
         "WHERE id=:id RETURNING id, terme, definition, actif"
@@ -55,7 +58,7 @@ async def update_terme(id: int, body: TermeIn, db: AsyncSession = Depends(get_db
 
 
 @router.delete("/{id}")
-async def delete_terme(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def delete_terme(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     await db.execute(text("DELETE FROM lexique WHERE id=:id"), {"id": id})
     await db.commit()
     return {"ok": True}

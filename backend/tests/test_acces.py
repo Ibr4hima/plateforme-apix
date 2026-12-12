@@ -1,9 +1,11 @@
-"""Le contrôle d'accès des lectures confidentielles (app/core/auth.py).
+"""Le contrôle d'accès (app/core/auth.py).
 
-Prospects et banque de projets : un compte qui a le module. Écrans
-d'administration fDi, BDEF et configuration IDE : un administrateur de la
-page. Le jeton arrive par l'en-tête Bearer, ou, pour une lecture seulement,
-par le cookie de session du site.
+Lectures confidentielles – prospects et banque de projets : un compte qui a le
+module ; écrans d'administration fDi, BDEF et configuration IDE : un
+administrateur de la page. Écritures d'administration : la page d'où elles se
+font, que seuls dev et l'admin+ qui l'a cochée modifient. Le jeton arrive par
+l'en-tête Bearer, ou, pour une lecture seulement, par le cookie de session du
+site.
 
 Aucune base n'est ouverte : les comptes d'essai remplacent la lecture des
 utilisateurs, et les routes protégées refusent avant de lire quoi que ce soit.
@@ -76,6 +78,14 @@ def _mini() -> TestClient:
     def page_fdi():
         return {"ok": True}
 
+    @app.post("/admin/bdef", dependencies=[Depends(auth.require_admin_write("bdef"))])
+    def modifier_bdef():
+        return {"ok": True}
+
+    @app.post("/admin/prospects", dependencies=[Depends(auth.require_admin_write("prospects"))])
+    def modifier_prospects():
+        return {"ok": True}
+
     return TestClient(app)
 
 
@@ -97,7 +107,8 @@ def test_mode_demo_tout_passe():
     client = _mini()
     for chemin in ("/module", "/admin/bdef", "/admin/fdi-projets"):
         assert client.get(chemin).status_code == 200
-    assert client.post("/module").status_code == 200
+    for chemin in ("/module", "/admin/bdef", "/admin/prospects"):
+        assert client.post(chemin).status_code == 200
 
 
 def test_sans_jeton_401(controle):
@@ -130,6 +141,23 @@ def test_module_prospects(controle, email, attendu):
 ])
 def test_pages_admin(controle, chemin, email, attendu):
     assert _statut(_mini(), "GET", chemin, email) == attendu
+
+
+@pytest.mark.parametrize("chemin,email,attendu", [
+    # admin : lit la page Prospects, n'en modifie aucune
+    ("/admin/prospects", "admin@apix.sn", 403),
+    ("/admin/bdef", "admin@apix.sn", 403),
+    # admin_plus : modifie ses pages cochées, pas les autres
+    ("/admin/bdef", "adminplus@apix.sn", 200),
+    ("/admin/prospects", "adminplus@apix.sn", 403),
+    # dev : toutes ; agent et ancien rôle : aucune
+    ("/admin/prospects", "dev@apix.sn", 200),
+    ("/admin/bdef", "agent@apix.sn", 403),
+    ("/admin/prospects", "restreint-pro@apix.sn", 403),
+    ("/admin/bdef", None, 401),
+])
+def test_ecriture_pages_admin(controle, chemin, email, attendu):
+    assert _statut(_mini(), "POST", chemin, email) == attendu
 
 
 @pytest.mark.parametrize("cookie", ["__Secure-authjs.session-token", "authjs.session-token"])
@@ -242,6 +270,82 @@ def test_routes_refusent_sans_compte(controle):
     dev = {"Authorization": f"Bearer {jeton('dev@apix.sn')}"}
     r = client.get("/api/v1/ide/sync-prod/config", headers=dev)
     assert r.status_code == 200 and set(r.json()) == {"configured"}
+
+
+# ── Les écritures : chacune exige la page d'où elle se fait ─────────────────
+
+# La page d'administration de chaque écriture, d'après l'écran qui la fait.
+# L'ordre compte : le premier motif qui convient l'emporte.
+PAGE_DES_ECRITURES = [
+    (r"/accords", "accords"),
+    (r"/auth/users", "utilisateurs"),
+    (r"/bdef", "bdef"),
+    (r"/code-investissement|/modalites-application", "code-investissement"),
+    (r"/entreprises/ref/(?:regions|departements|arrondissements)", "geo"),
+    (r"/entreprises/ref/(?:branches|activites)", "naema"),
+    (r"/entreprises", "entreprises"),
+    (r"/evenements", "evenements"),
+    (r"/fdi/(?:captures|projets|arbitrage|lignes-supprimees|signaux-investisseurs)", "fdi-projets"),
+    (r"/fdi", "fdi"),
+    (r"/ide", "ide"),
+    (r"/lexique", "lexique"),
+    (r"/nace|/statistiques", "statistiques"),
+    (r"/opportunites|/projets", "opportunites"),
+    (r"/prospects", "prospects"),
+    (r"/ref-pays", "ref-pays"),
+    (r"/zones-types", "gestion-zones"),
+]
+# Les seules écritures sans contrôle : se connecter, demander un compte (validé
+# ensuite par un administrateur), interroger l'assistant.
+ECRITURES_PUBLIQUES = {"/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/assistant/chat"}
+
+
+def _page_attendue(chemin: str) -> str | None:
+    for motif, page in PAGE_DES_ECRITURES:
+        if re.match(rf"/api/v1(?:{motif})(?:/|$)", chemin):
+            return page
+    return None
+
+
+def test_chaque_ecriture_exige_sa_page():
+    from app.api.routes.auth_users import MODULES
+    ecritures = [r for r in _app().routes if isinstance(r, APIRoute)
+                 and set(r.methods) & {"POST", "PUT", "PATCH", "DELETE"}]
+    assert len(ecritures) > 150
+    for r in ecritures:
+        quoi = f"{sorted(r.methods)} {r.path}"
+        if r.path in ECRITURES_PUBLIQUES:
+            assert not _controles(r), quoi
+            continue
+        page = _page_attendue(r.path)
+        assert page in MODULES, f"{quoi} : aucune page d'administration attendue"
+        controles = _controles(r)
+        assert {p for c, p in controles if c == "require_admin_write"} == {page}, f"{quoi} : {controles}"
+        assert ("require_admin", "") not in controles, f"{quoi} : require_admin en double"
+
+
+def test_ecritures_refusees_avant_la_base(controle):
+    """Sur l'application réelle : un refus tombe avant toute lecture de la base ;
+    un compte autorisé passe le contrôle et bute ensuite sur l'identifiant
+    invalide (422) – toujours sans base."""
+    client = TestClient(_app())
+    for methode, chemin, email, attendu in [
+        ("DELETE", "/api/v1/accords/x", None, 401),
+        ("DELETE", "/api/v1/accords/x", "agent@apix.sn", 403),
+        ("DELETE", "/api/v1/accords/x", "admin@apix.sn", 403),       # lit la page, ne la modifie pas
+        ("DELETE", "/api/v1/accords/x", "adminplus@apix.sn", 403),   # page non cochée
+        ("DELETE", "/api/v1/accords/x", "dev@apix.sn", 422),
+        ("POST", "/api/v1/bdef/importer", "adminplus@apix.sn", 422),  # sa page
+        ("POST", "/api/v1/bdef/importer", "admin@apix.sn", 403),
+        ("DELETE", "/api/v1/prospects/x", "admin@apix.sn", 403),
+        ("DELETE", "/api/v1/prospects/x", "dev@apix.sn", 422),
+        ("DELETE", "/api/v1/entreprises/ref/regions/x", "adminplus@apix.sn", 403),
+        ("PATCH", "/api/v1/auth/users/x", "adminplus@apix.sn", 403),
+        ("PATCH", "/api/v1/auth/users/x", "dev@apix.sn", 422),
+    ]:
+        assert _statut(client, methode, chemin, email) == attendu, f"{methode} {chemin} {email}"
+    # Une écriture ne s'autorise jamais du seul cookie, même d'un compte dev
+    assert _statut(client, "DELETE", "/api/v1/accords/x", "dev@apix.sn", par="authjs.session-token") == 401
 
 
 # ── L'assistant ──────────────────────────────────────────────────────────────

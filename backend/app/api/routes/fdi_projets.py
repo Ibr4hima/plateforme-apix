@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin, require_admin_read
+from app.core.auth import require_admin_read, require_admin_write
 from app.core.database import get_db
 from app.services import fdi_propositions
 from app.services.fdi_projets import (date_brute, entier_brut, est_tronque,
@@ -40,6 +40,9 @@ from app.services.fdi_projets import (date_brute, entier_brut, est_tronque,
 # réservées ; le public lit ce que publient fdi_public et fdi_signaux_public.
 router = APIRouter(prefix="/fdi", tags=["fdi"],
                    dependencies=[Depends(require_admin_read("fdi-projets"))])
+
+# Écritures : la page d'administration « Bases fDi Markets ».
+_ECRITURE = require_admin_write("fdi-projets")
 
 
 def _mois(r) -> str:
@@ -661,7 +664,7 @@ class PropositionsIn(BaseModel):
 
 @router.post("/arbitrage/propositions")
 async def proposer_noms(body: PropositionsIn, db: AsyncSession = Depends(get_db),
-                        user: dict = Depends(require_admin)):
+                        user: dict = Depends(_ECRITURE)):
     """Calcule les propositions de nom complet qui manquent, pour ces libellés.
 
     L'écran l'appelle pour la page qu'il affiche, juste après l'avoir reçue, et
@@ -750,7 +753,7 @@ class ArbitrageIn(BaseModel):
 
 @router.post("/arbitrage")
 async def trancher(body: ArbitrageIn, db: AsyncSession = Depends(get_db),
-                   user: dict = Depends(require_admin)):
+                   user: dict = Depends(_ECRITURE)):
     """Applique une décision à tous les projets portant le même texte brut.
 
     La décision est aussi mémorisée dans la table des alias : la prochaine fois
@@ -773,7 +776,7 @@ class LotDecisionsIn(BaseModel):
 
 @router.post("/arbitrage/lot")
 async def trancher_en_lot(body: LotDecisionsIn, db: AsyncSession = Depends(get_db),
-                          user: dict = Depends(require_admin)):
+                          user: dict = Depends(_ECRITURE)):
     """Plusieurs libellés nommés d'un coup — « Valider les propositions sûres ».
 
     Chaque décision est exactement celle d'un « Confirmer » à l'écran, sur TOUT
@@ -960,7 +963,7 @@ class ReinitialiserIn(BaseModel):
 
 @router.post("/arbitrage/reinitialiser")
 async def reinitialiser_arbitrage(body: ReinitialiserIn, db: AsyncSession = Depends(get_db),
-                                  user: dict = Depends(require_admin)):
+                                  user: dict = Depends(_ECRITURE)):
     """Défait des arbitrages d'entreprise pour les reprendre.
 
     POURQUOI CELA DOIT EXISTER. La première version de cet écran tranchait par
@@ -1168,7 +1171,7 @@ def _avertissements(manques: list) -> list[str]:
 @router.patch("/projets/{projet_id}")
 async def corriger_projet(projet_id: int, body: LigneIn,
                           db: AsyncSession = Depends(get_db),
-                          user: dict = Depends(require_admin)):
+                          user: dict = Depends(_ECRITURE)):
     """Corrige une ligne, et fait en sorte que la correction survive au réimport.
 
     Les colonnes effectivement changées sont ajoutées à champs_verrouilles : le
@@ -1248,7 +1251,7 @@ async def corriger_projet(projet_id: int, body: LigneIn,
 
 @router.post("/lignes-supprimees/{trace_id}/retablir")
 async def retablir_ligne(trace_id: int, db: AsyncSession = Depends(get_db),
-                         user: dict = Depends(require_admin)):
+                         user: dict = Depends(_ECRITURE)):
     """Rétablit une ligne supprimée — projet ou signal — telle qu'elle était,
     et efface sa trace : l'import et la capture la reprennent comme avant."""
     from app.services import fdi_suppressions as SUP
@@ -1271,7 +1274,7 @@ class NomIn(BaseModel):
 
 @router.patch("/projets/{projet_id}/nom")
 async def nommer_projet(projet_id: int, body: NomIn, db: AsyncSession = Depends(get_db),
-                        user: dict = Depends(require_admin)):
+                        user: dict = Depends(_ECRITURE)):
     """Le nom de la société mère ou de l'entreprise, tapé dans le tableau.
 
     Le geste des deux tableaux, Project database et Investor signals : un nom
@@ -1302,7 +1305,7 @@ LOT_SAISIE = "Saisie manuelle"
 
 @router.post("/projets", status_code=201)
 async def ajouter_projet(body: LigneIn, db: AsyncSession = Depends(get_db),
-                         user: dict = Depends(require_admin)):
+                         user: dict = Depends(_ECRITURE)):
     """Ajoute un projet que le relevé ne contient pas.
 
     Il va dans un lot à part, marqué « saisie » : la purge des rangs excédentaires
@@ -1359,7 +1362,7 @@ async def ajouter_projet(body: LigneIn, db: AsyncSession = Depends(get_db),
 
 @router.delete("/projets/{projet_id}")
 async def retirer_projet(projet_id: int, db: AsyncSession = Depends(get_db),
-                         user: dict = Depends(require_admin)):
+                         user: dict = Depends(_ECRITURE)):
     """Supprime un projet — saisi, venu du relevé ou d'une capture.
 
     Une ligne du relevé n'était pas supprimable : elle serait revenue au

@@ -6,7 +6,7 @@ from typing import Optional, List
 
 from app.core.database import get_db
 from app.core.cache import en_cache
-from app.core.auth import require_admin, vue_admin
+from app.core.auth import require_admin, vue_admin, require_admin_write
 from app.models.evenement import Evenement
 from app.models.shared import RefPays as RefPaysEvenement
 from app.schemas.evenement import (
@@ -17,6 +17,9 @@ from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
 router = APIRouter(prefix="/evenements", tags=["Événements"])
+
+# Écritures : la page d'administration « Événements ».
+_ECRITURE = require_admin_write("evenements")
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/evenements")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -452,7 +455,7 @@ async def detail_evenement(evenement_id: int, db: AsyncSession = Depends(get_db)
 
 # ── POST /evenements ───────────────────────────────────────────────────────────
 @router.post("", response_model=EvenementResponse, status_code=201)
-async def creer_evenement(payload: EvenementCreate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_evenement(payload: EvenementCreate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from datetime import date as date_type
     data = payload.model_dump(exclude_none=True)
     # Validation : date_debut >= aujourd'hui
@@ -468,7 +471,7 @@ async def creer_evenement(payload: EvenementCreate, db: AsyncSession = Depends(g
 
 # ── PATCH /evenements/:id ──────────────────────────────────────────────────────
 @router.patch("/{evenement_id}", response_model=EvenementResponse)
-async def modifier_evenement(evenement_id: int, payload: EvenementUpdate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_evenement(evenement_id: int, payload: EvenementUpdate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     result = await db.execute(select(Evenement).where(Evenement.id == evenement_id))
     e = result.scalar_one_or_none()
     if not e: raise HTTPException(status_code=404, detail="Événement introuvable")
@@ -487,7 +490,7 @@ async def modifier_evenement(evenement_id: int, payload: EvenementUpdate, db: As
 
 # ── DELETE /evenements/:id ─────────────────────────────────────────────────────
 @router.delete("/{evenement_id}", status_code=204)
-async def supprimer_evenement(evenement_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_evenement(evenement_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     result = await db.execute(select(Evenement).where(Evenement.id == evenement_id))
     e = result.scalar_one_or_none()
     if not e: raise HTTPException(status_code=404, detail="Événement introuvable")
@@ -503,7 +506,7 @@ async def ajouter_fichier_evenement(
     titre:   str        = Form(""),
     fichier: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     contenu = await lire_pdf(fichier)
     unique_name = f"{uuid_lib.uuid4()}.pdf"
@@ -521,7 +524,7 @@ async def ajouter_fichier_evenement(
 
 
 @router.delete("/{evenement_id}/fichiers/{fichier_id}", status_code=204)
-async def supprimer_fichier_evenement(evenement_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_fichier_evenement(evenement_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(sql_text(
         "SELECT url FROM evenement_fichiers WHERE id = :id AND evenement_id = :eid"
     ), {"id": fichier_id, "eid": evenement_id})

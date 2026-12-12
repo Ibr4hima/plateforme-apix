@@ -7,7 +7,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin_write
 from app.models.modalites_application import (
     ModalitesPdf, ModalitesChapitre, ModalitesSection, ModalitesArticle,
 )
@@ -15,6 +15,9 @@ from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
 router = APIRouter(prefix="/modalites-application", tags=["Modalités d'application"])
+
+# Écritures : la page d'administration « Code des investissements ».
+_ECRITURE = require_admin_write("code-investissement")
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/modalites_application")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -86,7 +89,7 @@ async def upload_pdf(
     titre:   str        = Form("Modalités d'application du code des investissements"),
     fichier: UploadFile = File(...),
     db:      AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     ext = os.path.splitext(fichier.filename)[1].lower()
     if ext != ".pdf": raise HTTPException(422, "PDF uniquement")
@@ -108,7 +111,7 @@ async def upload_pdf(
     return {"id": str(pdf.id), "titre": pdf.titre, "fichier_nom": pdf.fichier_nom}
 
 @router.patch("/pdf/{pdf_id}")
-async def renommer_pdf(pdf_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def renommer_pdf(pdf_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesPdf).where(ModalitesPdf.id == pdf_id))
     p   = res.scalar_one_or_none()
     if not p: raise HTTPException(404, "PDF introuvable")
@@ -162,7 +165,7 @@ async def search_modalites(q: str, db: AsyncSession = Depends(get_db)):
 
 # ── CRUD Chapitres ────────────────────────────────────────────────────────────
 @router.post("/chapitres", status_code=201)
-async def creer_chapitre(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_chapitre(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     # Le texte d'introduction saisi dans le formulaire de création est gardé,
     # comme à la modification (il était perdu jusqu'ici).
     c = ModalitesChapitre(numero=payload["numero"], titre=payload["titre"],
@@ -172,7 +175,7 @@ async def creer_chapitre(payload: dict, db: AsyncSession = Depends(get_db), curr
     return chapitre_to_dict(res.scalar_one())
 
 @router.patch("/chapitres/{chap_id}")
-async def modifier_chapitre(chap_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_chapitre(chap_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesChapitre).where(ModalitesChapitre.id == chap_id))
     c   = res.scalar_one_or_none()
     if not c: raise HTTPException(404)
@@ -184,7 +187,7 @@ async def modifier_chapitre(chap_id: UUID, payload: dict, db: AsyncSession = Dep
     return chapitre_to_dict(res.scalar_one())
 
 @router.delete("/chapitres/{chap_id}", status_code=204)
-async def supprimer_chapitre(chap_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_chapitre(chap_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesChapitre).where(ModalitesChapitre.id == chap_id))
     c   = res.scalar_one_or_none()
     if not c: raise HTTPException(404)
@@ -193,7 +196,7 @@ async def supprimer_chapitre(chap_id: UUID, db: AsyncSession = Depends(get_db), 
 
 # ── CRUD Sections ─────────────────────────────────────────────────────────────
 @router.post("/chapitres/{chap_id}/sections", status_code=201)
-async def creer_section(chap_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_section(chap_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     s = ModalitesSection(chapitre_id=chap_id, numero=payload["numero"], titre=payload["titre"],
                          contenu=payload.get("contenu") or None)
     db.add(s); await db.flush()
@@ -201,7 +204,7 @@ async def creer_section(chap_id: UUID, payload: dict, db: AsyncSession = Depends
             "contenu": s.contenu or "", "chapitre_id": str(chap_id), "articles": []}
 
 @router.patch("/sections/{sec_id}")
-async def modifier_section(sec_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_section(sec_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesSection).where(ModalitesSection.id == sec_id))
     s   = res.scalar_one_or_none()
     if not s: raise HTTPException(404)
@@ -212,7 +215,7 @@ async def modifier_section(sec_id: UUID, payload: dict, db: AsyncSession = Depen
     return {"id": str(s.id), "numero": s.numero, "num_display": num_section(s.numero), "titre": s.titre, "contenu": s.contenu or ""}
 
 @router.delete("/sections/{sec_id}", status_code=204)
-async def supprimer_section(sec_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_section(sec_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesSection).where(ModalitesSection.id == sec_id))
     s   = res.scalar_one_or_none()
     if not s: raise HTTPException(404)
@@ -221,7 +224,7 @@ async def supprimer_section(sec_id: UUID, db: AsyncSession = Depends(get_db), cu
 
 # ── CRUD Articles ─────────────────────────────────────────────────────────────
 @router.post("/articles", status_code=201)
-async def creer_article(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_article(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     a = ModalitesArticle(
         chapitre_id = payload["chapitre_id"],
         section_id  = payload.get("section_id") or None,
@@ -233,7 +236,7 @@ async def creer_article(payload: dict, db: AsyncSession = Depends(get_db), curre
     return article_to_dict(a)
 
 @router.patch("/articles/{art_id}")
-async def modifier_article(art_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_article(art_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesArticle).where(ModalitesArticle.id == art_id))
     a   = res.scalar_one_or_none()
     if not a: raise HTTPException(404)
@@ -243,7 +246,7 @@ async def modifier_article(art_id: UUID, payload: dict, db: AsyncSession = Depen
     return article_to_dict(a)
 
 @router.delete("/articles/{art_id}", status_code=204)
-async def supprimer_article(art_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_article(art_id: UUID, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ModalitesArticle).where(ModalitesArticle.id == art_id))
     a   = res.scalar_one_or_none()
     if not a: raise HTTPException(404)

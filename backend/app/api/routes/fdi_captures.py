@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin, require_admin_read
+from app.core.auth import require_admin_read, require_admin_write
 from app.core.database import get_db
 from app.services import fdi_captures as C
 
@@ -23,6 +23,9 @@ from app.services import fdi_captures as C
 # l'administration ; toutes ses routes lui sont réservées.
 router = APIRouter(prefix="/fdi/captures", tags=["fdi"],
                    dependencies=[Depends(require_admin_read("fdi-projets"))])
+
+# Écritures : la page d'administration « Bases fDi Markets ».
+_ECRITURE = require_admin_write("fdi-projets")
 
 
 def _base(base: str) -> str:
@@ -56,7 +59,7 @@ async def serie(base: str = "projets", jour: date | None = None,
 @router.post("/lire")
 async def lire(fichier: UploadFile = File(...), base: str = Form("projets"),
                jour: date | None = Form(None), page: int | None = Form(None),
-               db: AsyncSession = Depends(get_db), user: dict = Depends(require_admin)):
+               db: AsyncSession = Depends(get_db), user: dict = Depends(_ECRITURE)):
     """La capture lue par l'API Claude, puis analysée. Rien n'est écrit."""
     base, j = _base(base), _jour(jour)
     media = (fichier.content_type or "").split(";")[0].strip().lower()
@@ -106,7 +109,7 @@ class PageIn(BaseModel):
 
 @router.post("/verifier")
 async def verifier(body: PageIn, db: AsyncSession = Depends(get_db),
-                   user: dict = Depends(require_admin)):
+                   user: dict = Depends(_ECRITURE)):
     """Le verdict, refait après une correction à l'écran. Rien n'est écrit."""
     base, j, p = _base(body.base), _jour(body.jour), _page(body.page)
     return await C.analyser(db, base, [l.model_dump() for l in body.lignes], j, p)
@@ -114,7 +117,7 @@ async def verifier(body: PageIn, db: AsyncSession = Depends(get_db),
 
 @router.post("/verser")
 async def verser(body: PageIn, db: AsyncSession = Depends(get_db),
-                 user: dict = Depends(require_admin)):
+                 user: dict = Depends(_ECRITURE)):
     base, j, p = _base(body.base), _jour(body.jour), _page(body.page)
     rangs = [l.rang for l in body.lignes]
     if len(set(rangs)) != len(rangs):

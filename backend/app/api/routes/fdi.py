@@ -5,17 +5,17 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin, require_admin_read
+from app.core.auth import require_admin_read, require_admin_write
 from app.core.database import get_db
 from app.services.fdi_classification import cle_de, sans_parenthese, slug
 
 # Classification sectorielle fDi Markets.
 #
-# Lecture publique, écriture réservée aux administrateurs. Deux opérations
-# seulement : créer et corriger. Pas de suppression, et ce n'est pas un oubli —
-# un poste supprimé emporterait avec lui le rattachement de tous les projets
-# qui le référencent, y compris ceux d'il y a quinze ans. Un poste que fDi ne
-# publie plus reste donc en base, où il continue de décrire le passé.
+# Deux opérations seulement : créer et corriger. Pas de suppression, et ce
+# n'est pas un oubli – un poste supprimé emporterait avec lui le rattachement
+# de tous les projets qui le référencent, y compris ceux d'il y a quinze ans.
+# Un poste que fDi ne publie plus reste donc en base, où il continue de
+# décrire le passé.
 #
 # Renommer, en revanche, se propage tout seul : un projet porte l'identifiant
 # du secteur, jamais son libellé. Corriger un nom, c'est un UPDATE sur une
@@ -26,9 +26,12 @@ from app.services.fdi_classification import cle_de, sans_parenthese, slug
 # portent. Il est dérivé du libellé anglais à la création, puis figé.
 #
 # Accès : ces routes servent la page « Classification fDi Markets » de
-# l'administration, et lui sont toutes réservées.
+# l'administration, et lui sont toutes réservées – la lecture à qui l'ouvre,
+# l'écriture à qui peut la modifier. Le public lit par fdi/public.
 router = APIRouter(prefix="/fdi", tags=["fdi"],
                    dependencies=[Depends(require_admin_read("fdi"))])
+
+_ECRITURE = require_admin_write("fdi")
 
 
 # ── Lecture ───────────────────────────────────────────────────────────────────
@@ -220,7 +223,7 @@ def _signature(user: dict) -> str:
 
 @router.post("/secteurs", status_code=201)
 async def creer_secteur(body: LibellesIn, db: AsyncSession = Depends(get_db),
-                        user: dict = Depends(require_admin)):
+                        user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_secteurs", en, None)
     code = await _code_libre(db, "fdi_secteurs", slug(en))
@@ -236,7 +239,7 @@ async def creer_secteur(body: LibellesIn, db: AsyncSession = Depends(get_db),
 
 @router.post("/sous-secteurs", status_code=201)
 async def creer_sous_secteur(body: SousSecteurIn, db: AsyncSession = Depends(get_db),
-                             user: dict = Depends(require_admin)):
+                             user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     secteur = (await db.execute(
         text("SELECT code FROM fdi_secteurs WHERE id = :i"), {"i": body.secteur_id}
@@ -261,7 +264,7 @@ async def creer_sous_secteur(body: SousSecteurIn, db: AsyncSession = Depends(get
 
 @router.post("/activites", status_code=201)
 async def creer_activite(body: LibellesIn, db: AsyncSession = Depends(get_db),
-                         user: dict = Depends(require_admin)):
+                         user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_activites", en, None)
     cle = cle_de(en)
@@ -282,7 +285,7 @@ async def creer_activite(body: LibellesIn, db: AsyncSession = Depends(get_db),
 
 @router.patch("/secteurs/{secteur_id}")
 async def modifier_secteur(secteur_id: int, body: LibellesIn, db: AsyncSession = Depends(get_db),
-                           user: dict = Depends(require_admin)):
+                           user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_secteurs", en, secteur_id)
     r = (await db.execute(text(
@@ -298,7 +301,7 @@ async def modifier_secteur(secteur_id: int, body: LibellesIn, db: AsyncSession =
 
 @router.patch("/sous-secteurs/{sous_id}")
 async def modifier_sous_secteur(sous_id: int, body: LibellesIn, db: AsyncSession = Depends(get_db),
-                                user: dict = Depends(require_admin)):
+                                user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     actuel = (await db.execute(
         text("SELECT secteur_id FROM fdi_sous_secteurs WHERE id = :i"), {"i": sous_id}
@@ -323,7 +326,7 @@ async def modifier_sous_secteur(sous_id: int, body: LibellesIn, db: AsyncSession
 
 @router.patch("/activites/{activite_id}")
 async def modifier_activite(activite_id: int, body: LibellesIn, db: AsyncSession = Depends(get_db),
-                            user: dict = Depends(require_admin)):
+                            user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_activites", en, activite_id)
     cle = cle_de(en)
@@ -344,7 +347,7 @@ async def modifier_activite(activite_id: int, body: LibellesIn, db: AsyncSession
 
 @router.post("/signaux", status_code=201)
 async def creer_signal(body: SignalIn, db: AsyncSession = Depends(get_db),
-                       user: dict = Depends(require_admin)):
+                       user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_signaux", en, None)
     cle = cle_de(en)
@@ -366,7 +369,7 @@ async def creer_signal(body: SignalIn, db: AsyncSession = Depends(get_db),
 
 @router.patch("/signaux/{signal_id}")
 async def modifier_signal(signal_id: int, body: SignalIn, db: AsyncSession = Depends(get_db),
-                          user: dict = Depends(require_admin)):
+                          user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_signaux", en, signal_id)
     cle = cle_de(en)
@@ -388,7 +391,7 @@ async def modifier_signal(signal_id: int, body: SignalIn, db: AsyncSession = Dep
 
 @router.post("/types-projet", status_code=201)
 async def creer_type_projet(body: LibellesIn, db: AsyncSession = Depends(get_db),
-                            user: dict = Depends(require_admin)):
+                            user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_types_projet", en, None)
     cle = cle_de(en)
@@ -409,7 +412,7 @@ async def creer_type_projet(body: LibellesIn, db: AsyncSession = Depends(get_db)
 
 @router.patch("/types-projet/{type_id}")
 async def modifier_type_projet(type_id: int, body: LibellesIn, db: AsyncSession = Depends(get_db),
-                               user: dict = Depends(require_admin)):
+                               user: dict = Depends(_ECRITURE)):
     fr, en = _propre(body.libelle_fr), _propre(body.libelle_en)
     await _refuser_doublon_en(db, "fdi_types_projet", en, type_id)
     cle = cle_de(en)

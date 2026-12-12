@@ -8,7 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.auth import require_admin, require_module, vue_admin
+from app.core.auth import require_module, vue_admin, require_admin_write
 from app.models.projet import Projet, PorteurProjet, ProjetPointFocal, ProjetFichier, RefDevise
 from app.models.entreprise import RefRegion, RefDepartement, RefArrondissement, RefSecteur, RefBranche, RefActivite
 from app.models.zone_types import PoleTerritoire
@@ -17,10 +17,12 @@ from app.core.fichier_partiel import FichierPartiel
 
 # La banque de projets est confidentielle : elle se lit dans le module
 # Opportunités, réservé aux comptes (src/proxy.ts). Toutes ses routes, fichiers
-# joints compris, exigent l'accès à ce module ; les écritures, en plus, un
-# administrateur.
+# joints compris, exigent l'accès à ce module ; les écritures, en plus, la
+# page d'administration « Opportunités d'investissement », où la banque se gère.
 router = APIRouter(prefix="/projets", tags=["Projets"],
                    dependencies=[Depends(require_module("opportunites"))])
+
+_ECRITURE = require_admin_write("opportunites")
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/projets")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -302,7 +304,7 @@ async def get_projet(projet_id: int, db: AsyncSession = Depends(get_db)):
 
 # ── POST /projets ─────────────────────────────────────────────────────────────
 @router.post("", status_code=201)
-async def creer_projet(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_projet(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     if not payload.get("titre_projet", "").strip():
         raise HTTPException(422, "L'intitulé est obligatoire")
     inv_min = payload.get("investissement_min") or None
@@ -344,7 +346,7 @@ async def creer_projet(payload: dict, db: AsyncSession = Depends(get_db), curren
 
 # ── PATCH /projets/:id ────────────────────────────────────────────────────────
 @router.patch("/{projet_id}")
-async def modifier_projet(projet_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_projet(projet_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Projet).options(*LOAD_OPTS).where(Projet.id == projet_id))
     p   = res.scalar_one_or_none()
     if not p: raise HTTPException(404, "Projet introuvable")
@@ -382,7 +384,7 @@ async def modifier_projet(projet_id: int, payload: dict, db: AsyncSession = Depe
 
 # ── DELETE /projets/:id ───────────────────────────────────────────────────────
 @router.delete("/{projet_id}", status_code=204)
-async def supprimer_projet(projet_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_projet(projet_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Projet).where(Projet.id == projet_id))
     p   = res.scalar_one_or_none()
     if not p: raise HTTPException(404, "Projet introuvable")
@@ -397,7 +399,7 @@ async def ajouter_fichier(
     titre:     str        = Form(""),
     fichier:   UploadFile = File(...),
     db:        AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     contenu = await lire_pdf(fichier)
     unique_name = f"{uuid_lib.uuid4()}.pdf"
@@ -413,7 +415,7 @@ async def ajouter_fichier(
 
 # ── DELETE /projets/:id/fichiers/:fid ─────────────────────────────────────────
 @router.delete("/{projet_id}/fichiers/{fichier_id}", status_code=204)
-async def supprimer_fichier(projet_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_fichier(projet_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ProjetFichier).where(ProjetFichier.id == fichier_id, ProjetFichier.projet_id == projet_id))
     pf  = res.scalar_one_or_none()
     if not pf: raise HTTPException(404, "Fichier introuvable")

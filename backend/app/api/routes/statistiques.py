@@ -186,8 +186,11 @@ import csv
 import unicodedata
 import re as _re
 from fastapi import UploadFile, File, Form, HTTPException
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_write
 from app.models.shared import StatPays as _StatPays
+
+# Écritures : la page d'administration « Données Statistiques ».
+_ECRITURE = require_admin_write("statistiques")
 
 # Seuls les indicateurs « de base » sont importables (densité et PIB/hab dérivés)
 _INDICATEURS_IMPORT = {
@@ -356,7 +359,7 @@ async def importer(
     indicateur: str = Form(...),
     fichiers: List[UploadFile] = File(default=[]),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     if indicateur not in _INDICATEURS_IMPORT:
         raise HTTPException(400, f"Indicateur « {indicateur} » non importable (densité et PIB/hab sont calculés automatiquement).")
@@ -417,7 +420,7 @@ async def importer(
 
 
 @router.post("/associer-pays")
-async def associer_pays(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def associer_pays(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     label = (payload.get("label") or "").strip()
     ref_id = payload.get("ref_pays_id")
     if not label or not ref_id:
@@ -431,7 +434,7 @@ async def associer_pays(payload: dict, db: AsyncSession = Depends(get_db), curre
 
 
 @router.delete("/indicateur/{code}", status_code=204)
-async def vider_indicateur(code: str, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def vider_indicateur(code: str, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     """Supprime toutes les données d'un indicateur, pour tous les pays."""
     for r in (await db.execute(select(_StatPays).where(_StatPays.indicateur == code))).scalars().all():
         await db.delete(r)
@@ -439,7 +442,7 @@ async def vider_indicateur(code: str, db: AsyncSession = Depends(get_db), curren
 
 
 @router.delete("/pays/{pays_id}", status_code=204)
-async def supprimer_pays(pays_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_pays(pays_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     for r in (await db.execute(select(_StatPays).where(_StatPays.pays_id == pays_id))).scalars().all():
         await db.delete(r)
     await db.flush()
@@ -498,7 +501,7 @@ def _colonnes_tx(header):
 async def importer_transactions(
     fichiers: List[UploadFile] = File(default=[]),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     """Importe un fichier Excel/CSV de transactions bilatérales par ressource.
     Réimporter une année remplace ses données."""
@@ -691,7 +694,7 @@ async def liste_transactions(
 
 
 @router.delete("/transactions/{annee}", status_code=204)
-async def supprimer_annee_transactions(annee: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_annee_transactions(annee: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     await db.execute(_delete(StatTransaction).where(StatTransaction.annee == annee))
     await db.flush()
 
@@ -704,7 +707,7 @@ async def liste_partenaires(db: AsyncSession = Depends(get_db), _: dict = Depend
 
 
 @router.patch("/partenaires/{pays_id}")
-async def modifier_partenaire(pays_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_partenaire(pays_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     p = (await db.execute(select(RefPays).where(RefPays.id == pays_id))).scalar_one_or_none()
     if not p or p.origine != "transaction":
         raise HTTPException(404, "Partenaire introuvable")
@@ -727,7 +730,7 @@ async def liste_ressources(db: AsyncSession = Depends(get_db), _: dict = Depends
 
 
 @router.patch("/ressources/{nom_en:path}")
-async def modifier_ressource(nom_en: str, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_ressource(nom_en: str, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     r = (await db.execute(select(StatRessource).where(StatRessource.nom_en == nom_en))).scalar_one_or_none()
     if not r:
         raise HTTPException(404, "Ressource introuvable")

@@ -9,7 +9,7 @@ from datetime import date as date_type
 
 from app.core.database import get_db
 from app.core.cache import en_cache
-from app.core.auth import require_admin
+from app.core.auth import require_admin_write
 from app.models.entreprise import (
     EntrepriseIntallee, RefSecteur, RefBranche, RefActivite,
     RefRegion, RefDepartement, RefArrondissement
@@ -18,6 +18,9 @@ from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
 router = APIRouter(prefix="/zones-types", tags=["Zones ZES/ZAI/ZFI"])
+
+# Écritures : la page d'administration « Pôles & Zones d'investissement ».
+_ECRITURE = require_admin_write("gestion-zones")
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/zones_types")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -245,7 +248,7 @@ async def liste_poles(db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/poles", status_code=201)
-async def creer_pole(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_pole(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from app.models.zone_types import PoleTerritoire
     nom = payload.get("pole_territoire", "").strip()
     if not nom: raise HTTPException(422, "Le nom du pôle est obligatoire")
@@ -264,7 +267,7 @@ async def creer_pole(payload: dict, db: AsyncSession = Depends(get_db), current_
 
 
 @router.patch("/poles/{pole_id}")
-async def modifier_pole(pole_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_pole(pole_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from app.models.zone_types import PoleTerritoire
     res = await db.execute(select(PoleTerritoire).where(PoleTerritoire.id == pole_id))
     p = res.scalar_one_or_none()
@@ -286,7 +289,7 @@ async def modifier_pole(pole_id: int, payload: dict, db: AsyncSession = Depends(
 
 
 @router.delete("/poles/{pole_id}", status_code=204)
-async def supprimer_pole(pole_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_pole(pole_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from app.models.zone_types import PoleTerritoire
     res = await db.execute(select(PoleTerritoire).where(PoleTerritoire.id == pole_id))
     p = res.scalar_one_or_none()
@@ -308,7 +311,7 @@ async def ajouter_fichier_pole(
     titre:   str        = Form(""),
     fichier: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     contenu = await lire_pdf(fichier)
     unique_name = f"{uuid_lib.uuid4()}.pdf"
@@ -326,7 +329,7 @@ async def ajouter_fichier_pole(
 
 
 @router.delete("/poles/{pole_id}/fichiers/{fichier_id}", status_code=204)
-async def supprimer_fichier_pole(pole_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_fichier_pole(pole_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text(
         "SELECT url FROM pole_fichiers WHERE id = :id AND pole_id = :pole_id"
     ), {"id": fichier_id, "pole_id": pole_id})
@@ -501,7 +504,7 @@ async def creer_zone(
     branche_ids:       Optional[str] = Form(None),
     activite_ids:      Optional[str] = Form(None),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     if type_zone not in TYPES_VALIDES:
         raise HTTPException(400, f"Type inconnu: {type_zone}")
@@ -555,7 +558,7 @@ class ZonePatchPayload(PydanticBaseModel):
 
 
 @router.patch("/{zone_id}")
-async def modifier_zone(zone_id: str, payload: ZonePatchPayload, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_zone(zone_id: str, payload: ZonePatchPayload, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text("SELECT id FROM zones WHERE id = :id"), {"id": zone_id})
     row = res.fetchone()
     if not row: raise HTTPException(404, "Zone introuvable")
@@ -604,7 +607,7 @@ async def modifier_zone(zone_id: str, payload: ZonePatchPayload, db: AsyncSessio
 
 
 @router.delete("/{zone_id}", status_code=204)
-async def supprimer_zone(zone_id: str, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_zone(zone_id: str, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     # Supprimer les fichiers physiques
     fres = await db.execute(text("SELECT url FROM zone_fichiers WHERE zone_id = :id"), {"id": zone_id})
     for f in fres.fetchall():
@@ -722,7 +725,7 @@ async def ajouter_entreprise(
     entreprise_id:int,
     statut:       str = "installee",
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     if statut not in ("eligible", "installee"):
         raise HTTPException(400, "Statut invalide")
@@ -748,7 +751,7 @@ async def modifier_statut_entreprise(
     entreprise_id:int,
     payload:      dict,
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     statut = payload.get("statut")
     if statut not in ("eligible", "installee"):
@@ -768,7 +771,7 @@ async def modifier_statut_entreprise(
 
 
 @router.delete("/{zone_id}/entreprises/{entreprise_id}", status_code=204)
-async def retirer_entreprise(zone_id: str, entreprise_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def retirer_entreprise(zone_id: str, entreprise_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     await db.execute(text("""
         DELETE FROM zone_entreprises WHERE zone_id = :zid AND entreprise_id = :eid
     """), {"zid": zone_id, "eid": entreprise_id})
@@ -785,7 +788,7 @@ async def ajouter_fichier(
     titre:   str        = Form(""),
     fichier: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     contenu = await lire_pdf(fichier)
     unique_name = f"{uuid_lib.uuid4()}.pdf"
@@ -803,7 +806,7 @@ async def ajouter_fichier(
 
 
 @router.delete("/{zone_id}/fichiers/{fichier_id}", status_code=204)
-async def supprimer_fichier(zone_id: str, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_fichier(zone_id: str, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text(
         "SELECT url FROM zone_fichiers WHERE id = :id AND zone_id = :zone_id"
     ), {"id": fichier_id, "zone_id": zone_id})
