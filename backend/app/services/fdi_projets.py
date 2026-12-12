@@ -522,8 +522,8 @@ async def appliquer_alias_entreprises(db: "AsyncSession", utilisateur: str | Non
     Deux temps, parce que la base peut être dans deux états. Sur une base
     neuve, il suffit de poser l'alias : `_entreprise` le consultera avant de
     créer quoi que ce soit. Sur une base où l'import est déjà passé, une
-    entreprise jumelle existe déjà et porte des projets — il faut les
-    rapatrier, puis la supprimer. Sans ce second temps, la correction ne
+    entreprise jumelle existe déjà et porte des projets ou des signaux — il
+    faut les rapatrier, puis la supprimer. Sans ce second temps, la correction ne
     prendrait effet qu'après une remise à zéro.
 
     Rejouable : au second passage il n'y a plus de jumelle, et l'alias est déjà
@@ -548,10 +548,17 @@ async def appliquer_alias_entreprises(db: "AsyncSession", utilisateur: str | Non
         jumelle = (await db.execute(text(
             "SELECT id FROM fdi_entreprises WHERE nom_normalise = :c"), {"c": cle_alias})).first()
         if jumelle and jumelle.id != garde:
-            for colonne in ("entreprise_id", "parent_id"):
-                await db.execute(text(
-                    f"UPDATE fdi_projets SET {colonne} = :garde WHERE {colonne} = :j"),
-                    {"garde": garde, "j": jumelle.id})
+            # Projets ET signaux : les deux tables pointent vers l'entreprise
+            # sans suppression en cascade. Une seule ligne oubliée ferait
+            # échouer la suppression de la jumelle — et avec elle l'import, à
+            # chaque déploiement, tant que l'alias reste déclaré.
+            # modifie_le n'est pas touché : la capture s'en sert pour
+            # reconnaître les lignes qu'elle vient d'écrire.
+            for table in ("fdi_projets", "fdi_signaux_investisseurs"):
+                for colonne in ("entreprise_id", "parent_id"):
+                    await db.execute(text(
+                        f"UPDATE {table} SET {colonne} = :garde WHERE {colonne} = :j"),
+                        {"garde": garde, "j": jumelle.id})
             # Les alias déjà tranchés vers la jumelle suivent — sauf ceux qui
             # existent déjà côté retenu, que la contrainte d'unicité refuserait.
             await db.execute(text(
