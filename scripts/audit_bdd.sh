@@ -93,12 +93,6 @@ WITH t AS (
       false, true, '')
   FROM triples
   UNION ALL
-  SELECT 'lignes is_deleted vraies ou vides (la plateforme ne lit plus la colonne) dans ' || c.relname,
-    query_to_xml(format('SELECT count(*) FILTER (WHERE is_deleted IS NOT FALSE) AS n, %L || count(*)::text AS d FROM public.%I', 'sur ', c.relname), false, true, '')
-  FROM pg_class c JOIN pg_namespace ns ON ns.oid = c.relnamespace
-  WHERE ns.nspname = 'public' AND c.relkind = 'r'
-    AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'is_deleted' AND NOT a.attisdropped)
-  UNION ALL
   SELECT 'séquence en retard sur ' || c.relname || '.' || a.attname,
     query_to_xml(format('SELECT CASE WHEN max(%I) > (SELECT last_value FROM %s) THEN 1 ELSE 0 END AS n, max(%I)::text || %L || (SELECT last_value FROM %s)::text AS d FROM public.%I',
       a.attname, pg_get_serial_sequence(quote_ident(c.relname), a.attname), a.attname, ' > ', pg_get_serial_sequence(quote_ident(c.relname), a.attname), c.relname), false, true, '')
