@@ -8,14 +8,19 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.auth import require_admin, vue_admin
+from app.core.auth import require_admin, require_module, vue_admin
 from app.models.projet import Projet, PorteurProjet, ProjetPointFocal, ProjetFichier, RefDevise
 from app.models.entreprise import RefRegion, RefDepartement, RefArrondissement, RefSecteur, RefBranche, RefActivite
 from app.models.zone_types import PoleTerritoire
 from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
-router = APIRouter(prefix="/projets", tags=["Projets"])
+# La banque de projets est confidentielle : elle se lit dans le module
+# Opportunités, réservé aux comptes (src/proxy.ts). Toutes ses routes, fichiers
+# joints compris, exigent l'accès à ce module ; les écritures, en plus, un
+# administrateur.
+router = APIRouter(prefix="/projets", tags=["Projets"],
+                   dependencies=[Depends(require_module("opportunites"))])
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/projets")
 os.makedirs(UPLOAD_DIR, exist_ok=True)

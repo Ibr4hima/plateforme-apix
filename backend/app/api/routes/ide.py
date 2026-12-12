@@ -5,7 +5,7 @@ from sqlalchemy import select, distinct
 
 from app.core.database import get_db
 from app.core.cache import en_cache
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_read
 from app.models.ide import IdeCnuced
 from app.models.shared import IdeCnucedMonde, RefGroupement, RefPays
 from app.core.uploads import lire_import
@@ -640,7 +640,8 @@ async def _recalc_monde(db) -> None:
 
 # ── GET /ide/sync-prod/config ─────────────────────────────────────────────────
 # Indique si le relais des imports vers la production est configuré (env local).
-@router.get("/sync-prod/config")
+# Réservé à la page d'administration, comme rafraichir/config.
+@router.get("/sync-prod/config", dependencies=[Depends(require_admin_read("ide"))])
 async def sync_prod_config():
     from app.core.config import get_settings
     s = get_settings()
@@ -1197,7 +1198,7 @@ async def rafraichir_ide(db: AsyncSession = Depends(get_db), current_user: dict 
     return await _do_rafraichir(AsyncSessionLocal)
 
 
-@router.get("/rafraichir/config")
+@router.get("/rafraichir/config", dependencies=[Depends(require_admin_read("ide"))])
 async def rafraichir_config():
     """Indique si les credentials UNCTAD sont configurés."""
     from app.core.config import get_settings

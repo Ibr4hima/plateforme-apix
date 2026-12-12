@@ -15,7 +15,7 @@ from sqlalchemy import select, desc, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin, require_admin_read
 from app.core.cache import en_cache
 from app.models.bdef import (
     BdefMacroSecteur, BdefGroupe, BdefSecteur, BdefImport,
@@ -62,7 +62,9 @@ async def importer_bdef(
 
 # ── Historique des imports ────────────────────────────────────────────────────
 
-@router.get("/imports")
+# Réservé à la page d'administration, comme la vérification : hors de
+# l'administration, la page IDE ne lit que /secteurs et /valeurs.
+@router.get("/imports", dependencies=[Depends(require_admin_read("bdef"))])
 async def liste_imports(db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(BdefImport).order_by(desc(BdefImport.cree_le)))
     return [
@@ -171,7 +173,7 @@ async def lire_valeurs(
 
 # ── Vérification automatisée des données ──────────────────────────────────────
 
-@router.get("/verification")
+@router.get("/verification", dependencies=[Depends(require_admin_read("bdef"))])
 async def verification(db: AsyncSession = Depends(get_db)):
     """
     Contrôle qualité de l'ensemble des valeurs enregistrées : recalcul des

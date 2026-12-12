@@ -590,47 +590,9 @@ async def t_anciennete(db: AsyncSession = Depends(get_db)):
         ORDER BY "Âge moyen (ans)" DESC, region
     """)
 
-# ── 23. Projets par région, secteur et statut ─────────────────────────────────
-@router.get("/projets-detail")
-async def t_projets(db: AsyncSession = Depends(get_db)):
-    return await safe(db, """
-        SELECT
-            p.titre_projet                                          AS "Projet",
-            COALESCE(r.nom, 'Non renseignée')                       AS "Région",
-            COALESCE(d.nom, 'N/A')                                  AS "Département",
-            COALESCE(pt.pole_territoire, 'Aucun')                   AS "Pôle",
-            s.nom                                                   AS "Secteur principal",
-            COALESCE(dev.code_iso, 'XOF')                           AS "Devise",
-            CASE
-                WHEN p.investissement_est_intervalle = TRUE
-                THEN p.investissement_min::text || ' – ' || p.investissement_max::text
-                ELSE COALESCE(p.investissement::text, 'N/A')
-            END                                                     AS "Investissement",
-            COALESCE(por.noms, 'N/A')                               AS "Porteur(s)",
-            EXTRACT(YEAR FROM p.date_debut)::int                    AS "Année de début",
-            CASE
-                WHEN p.date_debut IS NULL         THEN 'Non daté'
-                WHEN p.date_debut > CURRENT_DATE  THEN 'À venir'
-                ELSE 'Démarré'
-            END                                                     AS "Statut"
-        FROM projets p
-        LEFT JOIN ref_regions r       ON r.id = p.region_id
-        LEFT JOIN ref_departements d  ON d.id = p.departement_id
-        LEFT JOIN poles_territoires pt ON pt.id = p.pole_id
-        LEFT JOIN ref_devises dev     ON dev.id = p.devise_id
-        -- Secteur principal : le premier du tableau, dans l'ordre de saisie
-        -- (LIMIT 1 seul rendait celui que le plan de jointure sortait d'abord)
-        LEFT JOIN LATERAL (
-            SELECT s2.nom FROM unnest(p.secteur_ids) WITH ORDINALITY AS u(sid, n)
-            JOIN ref_secteurs s2 ON s2.id = u.sid
-            ORDER BY u.n LIMIT 1
-        ) s ON TRUE
-        LEFT JOIN LATERAL (
-            SELECT string_agg(pp.nom, ', ' ORDER BY pp.ordre, pp.id) AS noms
-              FROM porteurs_projets pp WHERE pp.projet_id = p.id
-        ) por ON TRUE
-        ORDER BY p.date_debut DESC NULLS LAST, p.id DESC
-    """)
+# Le n° 23, le détail de la banque de projets (porteurs compris), est retiré :
+# la banque est confidentielle, réservée au module Opportunités, et
+# l'assistant, seul lecteur de ces tableaux, ne la lit plus.
 
 
 # ── 25. Pays les plus représentés dans chaque région ──────────────────────────
