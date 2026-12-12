@@ -23,7 +23,6 @@ export const MODULES_ADMIN: NavItemAdmin[] = [
   { type: "link", label: "Classification fDi Markets",      href: "/admin/fdi",                icon: "account_tree"                      },
   { type: "link", label: "Bases fDi Markets",               href: "/admin/fdi-projets",        icon: "frame_inspect"                     },
   { type: "link", label: "Données BDEF",                    href: "/admin/bdef",               icon: "database",           disabled: true },
-  { type: "link", label: "Commerce extérieur",              href: "/admin/commerce-exterieur", icon: "anchor"                            },
   { type: "link", label: "Code des investissements",        href: "/admin/code-investissement",icon: "gavel"                             },
   { type: "link", label: "Lexique",                         href: "/admin/lexique",            icon: "language"                          },
 ];

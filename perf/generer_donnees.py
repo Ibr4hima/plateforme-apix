@@ -375,17 +375,6 @@ def generer(cur, e):
                     yield (i, ind, niv, m, g, s, annee, v, v)
     etape("bdef_valeurs", ["id", "indicateur_id", "niveau", "macro_secteur_id", "groupe_id", "secteur_id", "annee", "valeur", "valeur_initiale"], bdef())
 
-    # BMCE (bulletins mensuels du commerce extérieur)
-    mois = [dt.date(2021 + k // 12, k % 12 + 1, 1) for k in range(60)]
-    etape("bmce_bulletins", ["id", "periode", "fichier_nom", "mois_couverts", "nb_valeurs", "nb_revisions"],
-          [(k + 1, m, f"bmce_{m:%Y_%m}.pdf", [m.isoformat()], 400, 0) for k, m in enumerate(mois)])
-    rubriques = [(k + 1, c, s, f"{c} {k}", k, R.choice(pays) if c == "pays" else None)
-                 for k, (c, s) in enumerate((c, s) for c in ["ensemble", "groupe_utilisation", "produit_regroupe", "chapitre", "pays"]
-                                            for s in ["export", "import"] for _ in range(40))]
-    etape("bmce_rubriques", ["id", "categorie", "sens", "libelle", "ordre", "pays_id"], rubriques)
-    etape("bmce_flux", ["id", "rubrique_id", "periode", "valeur_fcfa", "poids_kg", "bulletin_id"],
-          [(k * 60 + j + 1, r[0], m, R.uniform(1e6, 1e11), R.uniform(1e3, 1e8), j + 1) for k, r in enumerate(rubriques) for j, m in enumerate(mois)])
-
     print(f"\n  {sum(bilan.values()):,} lignes générées en {time.time() - debut:.0f} s".replace(",", " "))
 
 

@@ -24,7 +24,6 @@ from app.core.config import get_settings
 # préfixe /api/v1). Tout le reste — auth, utilisateurs, prospects/projets (CRM
 # interne), imports, écritures — est hors de portée de l'assistant.
 _MODULES_AUTORISES = (
-    "/bmce",
     "/statistiques",
     "/ide",
     "/accords",
@@ -70,13 +69,7 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /statistiques/comparaison?pays=<id1,id2>[&annee=]         → comparaison multi-pays
   /statistiques/ide_flux?pays=<id>&indicateur=flux|stock    → IDE entrant/sortant (CNUCED)
 
-═ COMMERCE EXTÉRIEUR (Statistiques → Commerce ; ANSD/BMSCE) ═
-  /bmce/rapport?annee=AAAA        → briefing annuel : balance (FAB−CAF), taux de couverture,
-                                    évolution mensuelle, tops produits/pays, par continent
-  /bmce/apercu                    → KPIs du dernier mois + séries de l'année courante
-  /bmce/bulletins                 → périodes importées
-  /bmce/flux?categorie=<c>&sens=export|import      (categorie: groupe_utilisation|produit_regroupe|chapitre|pays)
-  /bmce/series?categorie=<c>&sens=export|import    → séries mensuelles + dérivés (VU, variation, part)
+═ COMMERCE EXTÉRIEUR (Statistiques → Commerce) ═
   /statistiques/commerce/filtres  → pays disponibles (pays_id), années, produits
   /statistiques/commerce/kpis?pays_id=<id>&direction=exportateur|importateur[&annees=2024&ressources=]
   /statistiques/commerce/tops?pays_id=<id>&direction=…[&annees=&limite=10]
@@ -227,7 +220,7 @@ TOOLS = [
             "properties": {
                 "chemin": {
                     "type": "string",
-                    "description": "Chemin relatif du catalogue, ex. /bmce/rapport ou /accords",
+                    "description": "Chemin relatif du catalogue, ex. /statistiques/commerce/kpis ou /accords",
                 },
                 "parametres": {
                     "type": "object",

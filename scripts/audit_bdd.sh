@@ -6,13 +6,14 @@
 # par PostgreSQL), colonnes vides, constantes ou partiellement remplies ; puis
 # les contrôles de cohérence : identifiants orphelins, hiérarchie secteur /
 # branche / activité, séquences en retard, index jamais utilisés, doublons,
-# relations stockées deux fois. La requête tourne dans une transaction déclarée
-# READ ONLY puis annulée : rien ne peut être écrit. Des prospects, il ne sort
-# que des identifiants numériques.
+# relations stockées deux fois ; enfin, ce que le nettoyage a mis dans la
+# corbeille. La requête tourne dans une transaction déclarée READ ONLY puis
+# annulée : rien ne peut être écrit. Des prospects, il ne sort que des
+# identifiants numériques.
 #
 # Depuis son Mac, dans le dossier du dépôt — le script part par SSH, rien à
 # publier avant, et le résultat arrive dans le presse-papiers :
-#     ssh root@demo-plateforme-apix.com 'bash -s' < scripts/audit_bdd.sh | pbcopy
+#     ssh -i ~/.ssh/apix_demo root@demo-plateforme-apix.com 'bash -s' < scripts/audit_bdd.sh | pbcopy
 # Ou sur le serveur :
 #     bash /opt/apix/scripts/audit_bdd.sh
 # =============================================================================
@@ -185,7 +186,14 @@ UNION ALL SELECT rubrique, objet, nombre, detail FROM par_table
 UNION ALL SELECT rubrique, objet, nombre, detail FROM dyn WHERE nombre > 0
 UNION ALL SELECT 'contrôle', objet, nombre, detail FROM doublons WHERE nombre > 0
 UNION ALL SELECT 'contrôle', objet, nombre, detail FROM doubles
-) r ORDER BY CASE rubrique WHEN 'base' THEN 0 WHEN 'table' THEN 1 ELSE 2 END, objet;
+UNION ALL SELECT 'corbeille', ((xpath('/row/objet/text()', e))[1])::text, ((xpath('/row/lignes/text()', e))[1])::text::bigint,
+       concat_ws(' · ', 'déplacée le ' || ((xpath('/row/le/text()', e))[1])::text, 'par ' || ((xpath('/row/migration/text()', e))[1])::text,
+                 'RÉTABLIE le ' || ((xpath('/row/retabli/text()', e))[1])::text)
+  FROM unnest(xpath('/table/row', query_to_xml(CASE WHEN to_regclass('corbeille.journal') IS NULL
+         THEN 'SELECT NULL::text AS objet WHERE false'
+         ELSE 'SELECT objet, lignes, deplace_le::date AS le, migration, retabli_le::date AS retabli FROM corbeille.journal ORDER BY id' END,
+       false, false, ''))) AS e
+) r ORDER BY CASE rubrique WHEN 'base' THEN 0 WHEN 'table' THEN 1 WHEN 'corbeille' THEN 3 ELSE 2 END, objet;
 ROLLBACK;
 SQL
 }

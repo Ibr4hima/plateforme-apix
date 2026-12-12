@@ -60,6 +60,27 @@ done
 echo "▸ Migrations…"
 bash scripts/apply_migrations.sh
 
+# Les PDF des potentialités et des avantages étaient écrits dans /tmp du
+# conteneur backend, effacé à chaque remplacement du conteneur. Le code les
+# range désormais dans le volume persistant /app/uploads ; avant de remplacer
+# l'ancien conteneur, on y recopie ceux qu'il garde encore en /tmp (sans rien
+# écraser). Sans effet une fois l'ancien code parti : /tmp ne reçoit plus rien.
+echo "▸ Reprise des PDF des opportunités laissés dans /tmp…"
+if [ -n "$($COMPOSE ps -q backend 2>/dev/null)" ]; then
+  $COMPOSE exec -T backend sh -c '
+    set -e
+    for d in avantages_fichiers potentialites_fichiers; do
+      [ -d "/tmp/$d" ] || continue
+      mkdir -p "/app/uploads/$d"
+      n=0
+      for f in "/tmp/$d"/*; do
+        [ -f "$f" ] || continue
+        [ -e "/app/uploads/$d/${f##*/}" ] || { cp -p "$f" "/app/uploads/$d/"; n=$((n+1)); }
+      done
+      echo "  ✓ /tmp/$d : $n fichier(s) repris"
+    done' || echo "  ⚠ reprise impossible (conteneur backend absent ?) — rien n'est perdu de plus qu'avant."
+fi
+
 echo "▸ (Re)démarrage de la stack…"
 $COMPOSE up -d
 
