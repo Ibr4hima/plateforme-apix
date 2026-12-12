@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from typing import Optional
 from app.core.database import get_db
+from app.models.accord import statut_accord_sql
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 journal = logging.getLogger("apix.dashboard")
@@ -31,11 +32,13 @@ async def safe(db, query, params=None):
 @router.get("/stats")
 async def get_kpis(db: AsyncSession = Depends(get_db)):
     try:
-        r = await db.execute(text("""
+        r = await db.execute(text(f"""
             SELECT
               (SELECT COUNT(*) FROM entreprises_installees),
               (SELECT COUNT(*) FROM accords_traites),
-              (SELECT COUNT(*) FROM accords_traites      WHERE statut='en_vigueur'),
+              -- En vigueur d'après les dates (statut_accord_sql), comme sur
+              -- la page Accords : la colonne statut ne les suivait pas
+              (SELECT COUNT(*) FROM accords_traites a    WHERE ({statut_accord_sql()}) = 'en_vigueur'),
               (SELECT COUNT(*) FROM evenements),
               (SELECT COUNT(*) FROM evenements           WHERE date_debut >= CURRENT_DATE),
               (SELECT COUNT(*) FROM prospects),

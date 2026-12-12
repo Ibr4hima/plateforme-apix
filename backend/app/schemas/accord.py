@@ -13,7 +13,9 @@ class AccordBase(BaseModel):
     date_entree_vigueur:    Optional[date]       = None
     date_expiration:        Optional[date]       = None
     commentaires:           Optional[str]        = None
-    statut:                 str                  = "en_vigueur"
+    # Calculé d'après les dates (Accord.statut) : en_vigueur, signe, expire,
+    # ou null quand aucune n'est passée. Il ne s'écrit pas.
+    statut:                 Optional[str]        = None
     est_publie:             bool                 = True
     secteur_ids:            Optional[List[int]]  = []
     branche_ids:            Optional[List[int]]  = []
@@ -30,7 +32,6 @@ class AccordUpdate(BaseModel):
     date_entree_vigueur:    Optional[date]       = None
     date_expiration:        Optional[date]       = None
     commentaires:           Optional[str]        = None
-    statut:                 Optional[str]        = None
     est_publie:             Optional[bool]       = None
     secteur_ids:            Optional[List[int]]  = None
     branche_ids:            Optional[List[int]]  = None

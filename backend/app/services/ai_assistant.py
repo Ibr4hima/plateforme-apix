@@ -85,7 +85,9 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /ide/monde/groupements · /ide/monde[?codes_list=CEDEAO,G7&annees=]   → IDE Monde par groupement
 
 ═ ACCORDS & TRAITÉS ═
-  /accords[?statut=&reference=&parties_signataires=&page=&per_page=]
+  /accords[?statut=en_vigueur|signe|expire|sans_statut&reference=&parties_signataires=&page=&per_page=]
+     (statut d'après les dates : expiré si l'échéance est passée, sinon en vigueur
+      si l'entrée en vigueur l'est, sinon signé ; sans_statut : aucune date passée)
   /accords/parties-distinctes · /accords/{id}
 
 ═ ÉVÉNEMENTS ═

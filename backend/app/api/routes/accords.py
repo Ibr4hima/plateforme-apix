@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import select, func, and_, or_, text
 from typing import Optional, List
 import shutil, os, uuid as uuid_lib
 import json
@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.core.auth import require_admin, vue_admin
 from app.core.cache import en_cache
 from datetime import date as date_type
-from app.models.accord import Accord, AccordFichier
+from app.models.accord import Accord, AccordFichier, statut_accord_sql
 from app.schemas.accord import (
     AccordUpdate,
     AccordResponse, AccordListResponse, AccordDetailResponse, AccordFichierOut
@@ -29,16 +29,11 @@ def parse_date(s):
     except: return None
 
 
-def get_statut_calcule(accord) -> str:
-    if accord.date_expiration and accord.date_expiration < date_type.today():
-        return "expire"
-    return accord.statut or "en_vigueur"
-
-
-def accord_to_response(a) -> AccordResponse:
-    r = AccordResponse.model_validate(a)
-    r.statut = get_statut_calcule(a)
-    return r
+# Le statut d'un accord se calcule d'après ses dates (models/accord.py) : les
+# réponses le donnent (en_vigueur, signe, expire, ou null), les filtres le
+# demandent ainsi, « sans_statut » désignant les accords qui n'en ont aucun.
+_STATUTS = "^(en_vigueur|signe|expire|sans_statut)$"
+_STATUT_ACCORD = statut_accord_sql("a")
 
 
 # ── GET /accords ──────────────────────────────────────────────────────────────
@@ -46,7 +41,7 @@ def accord_to_response(a) -> AccordResponse:
 async def liste_accords(
     page:                int           = Query(1, ge=1),
     per_page:            int           = Query(12, ge=1, le=100),
-    statut:              Optional[str] = None,
+    statut:              Optional[str] = Query(None, pattern=_STATUTS),
     reference:           Optional[str] = None,
     parties_signataires: List[str]     = Query(default=[]),
     admin:               bool          = Depends(vue_admin),
@@ -54,18 +49,10 @@ async def liste_accords(
 ):
     filters = [] if admin else [Accord.est_publie == True]
 
-    if statut:
-        # Le statut « expire » est calculé à la volée (cf. get_statut_calcule) :
-        # un accord dont la date_expiration est passée est expiré, quel que soit
-        # le statut stocké. On reflète exactement cette logique dans le filtre.
-        today = date_type.today()
-        if statut == "expire":
-            filters.append(Accord.date_expiration < today)
-        else:
-            filters.append(and_(
-                Accord.statut == statut,
-                or_(Accord.date_expiration == None, Accord.date_expiration >= today),
-            ))
+    if statut == "sans_statut":
+        filters.append(text(f"({statut_accord_sql('accords_traites')}) IS NULL"))
+    elif statut:
+        filters.append(text(f"({statut_accord_sql('accords_traites')}) = :statut").bindparams(statut=statut))
     if reference:
         filters.append(Accord.reference.ilike(f"%{reference}%"))
     if parties_signataires:
@@ -81,7 +68,7 @@ async def liste_accords(
     )
     return AccordListResponse(
         total=total, page=page, per_page=per_page,
-        data=[accord_to_response(a) for a in result.scalars().all()]
+        data=[AccordResponse.model_validate(a) for a in result.scalars().all()]
     )
 
 
@@ -89,23 +76,23 @@ async def liste_accords(
 # Toutes les cartes en une réponse, pour l'administration ; la page publique
 # lit le catalogue paginé (ci-dessous). La fiche complète se demande à
 # l'ouverture (GET /accords/{id}).
-_CHAMPS_CARTE = """a.id, a.titre, a.reference, a.type_accord, a.parties_signataires, a.parties_pays_ids,
-       a.date_signature, a.date_entree_vigueur, a.date_expiration, a.statut, a.est_publie,
+# Le statut d'une carte est celui que filtrent les onglets du catalogue : la
+# même expression, dans la même requête.
+_CHAMPS_CARTE = f"""a.id, a.titre, a.reference, a.type_accord, a.parties_signataires, a.parties_pays_ids,
+       a.date_signature, a.date_entree_vigueur, a.date_expiration, ({_STATUT_ACCORD}) AS statut, a.est_publie,
        a.secteur_ids, a.branche_ids, a.activite_ids"""
 # Les traités de la page publique : bilatéraux d'investissement (l'existant
 # sans type l'est), publiés
 _PUBLIES = "a.est_publie = true AND COALESCE(a.type_accord, 'tbi') = 'tbi'"
 
 
-def _carte_accord(r, aujourdhui) -> dict:
+def _carte_accord(r) -> dict:
     iso = lambda v: v.isoformat() if v else None  # noqa: E731
     return {
-        **{k: r[k] for k in ("id", "titre", "reference", "type_accord", "parties_signataires")},
+        **{k: r[k] for k in ("id", "titre", "reference", "type_accord", "parties_signataires", "statut")},
         "parties_pays_ids": r["parties_pays_ids"] or [],
         "date_signature": iso(r["date_signature"]), "date_entree_vigueur": iso(r["date_entree_vigueur"]),
         "date_expiration": iso(r["date_expiration"]),
-        # La règle de get_statut_calcule
-        "statut": "expire" if r["date_expiration"] and r["date_expiration"] < aujourdhui else (r["statut"] or "en_vigueur"),
         "secteur_ids": r["secteur_ids"] or [], "branche_ids": r["branche_ids"] or [],
         "activite_ids": r["activite_ids"] or [], "est_publie": r["est_publie"],
     }
@@ -125,8 +112,7 @@ async def cartes_accords(
           FROM accords_traites a
          WHERE {filtre}
          ORDER BY a.date_signature DESC NULLS LAST, a.id DESC"""))).mappings().all()
-    aujourdhui = date_type.today()
-    return [_carte_accord(r, aujourdhui) for r in rows]
+    return [_carte_accord(r) for r in rows]
 
 
 # ── GET /accords/catalogue — la page Accords, une page de cartes à la fois ────
@@ -134,18 +120,14 @@ async def cartes_accords(
 # perf/RESULTATS-2026-11-08-prospects-agenda.md) et les filtrait, les triait
 # elle-même. Elle les reçoit désormais par pages, avec ses règles appliquées
 # ici :
-#   · statut : expiré si l'échéance est passée, sinon en vigueur si l'entrée en
-#     vigueur l'est, sinon signé si la signature l'est (computeStatutAccord) ;
-#     sans statut (« sans_statut ») si aucune de ces dates n'est passée ;
+#   · statut : la règle des dates (statut_accord, models/accord.py) ; sans
+#     statut (« sans_statut ») si aucune de ces dates n'est passée ;
 #   · recherche : titre, référence, ou les signataires — les pays par leur nom
 #     dans le référentiel, à défaut les parties écrites en toutes lettres ;
 #   · parties : l'un des pays choisis, ou l'APIX parmi les signataires ;
 #   · ordre : les accords actifs d'abord, celui qui expire le plus tôt en tête
 #     (sans échéance : à la suite) ; puis les expirés, du plus récemment expiré
 #     au plus ancien ; à égalité, la signature la plus récente d'abord.
-_STATUT_ACCORD = """CASE WHEN a.date_expiration < CURRENT_DATE THEN 'expire'
-         WHEN a.date_entree_vigueur <= CURRENT_DATE THEN 'en_vigueur'
-         WHEN a.date_signature <= CURRENT_DATE THEN 'signe' END"""
 _SIGNATAIRES = """CASE WHEN cardinality(a.parties_pays_ids) > 0 THEN
            (SELECT string_agg(rp.nom_fr, ', ' ORDER BY u.n)
               FROM unnest(a.parties_pays_ids) WITH ORDINALITY u(id, n)
@@ -190,7 +172,7 @@ async def _compter_statuts(db: AsyncSession, where: str, params: dict) -> dict:
 @en_cache("accords", selon_le_jour=True)
 async def catalogue_accords(
     q: Optional[str] = Query(None),
-    statut: Optional[str] = Query(None, pattern="^(en_vigueur|signe|expire|sans_statut)$"),
+    statut: Optional[str] = Query(None, pattern=_STATUTS),
     pays: Optional[str] = Query(None, description="identifiants des pays signataires, séparés par des virgules"),
     apix: bool = Query(False, description="l'APIX parmi les signataires (avec les pays : l'un ou l'autre)"),
     secteurs: Optional[str] = Query(None),
@@ -233,9 +215,8 @@ async def catalogue_accords(
          WHERE {where}
          ORDER BY {_ORDRE_CATALOGUE}
          LIMIT :n OFFSET :o"""), {**params, "n": par_page, "o": (page - 1) * par_page})).mappings().all()
-    aujourdhui = date_type.today()
     reponse = {
-        "data": [_carte_accord(r, aujourdhui) for r in rows],
+        "data": [_carte_accord(r) for r in rows],
         "total": total, "page": page, "par_page": par_page, "pages": max(1, -(-total // par_page)),
     }
     if page == 1:
@@ -276,9 +257,8 @@ async def cartes_accords_admin(
          WHERE {where}
          ORDER BY a.date_expiration ASC NULLS LAST, a.date_signature DESC NULLS LAST, a.id DESC
          LIMIT :n OFFSET :o"""), {**params, "n": par_page, "o": (page - 1) * par_page})).mappings().all()
-    aujourdhui = date_type.today()
     return {
-        "data": [_carte_accord(r, aujourdhui) for r in rows],
+        "data": [_carte_accord(r) for r in rows],
         "total": total, "total_general": total_general,
         "page": page, "par_page": par_page, "pages": max(1, -(-total // par_page)),
     }
@@ -316,7 +296,7 @@ async def detail_accord(accord_id: int, db: AsyncSession = Depends(get_db)):
     fichiers = (await db.execute(
         select(AccordFichier).where(AccordFichier.accord_id == accord_id).order_by(AccordFichier.created_at.asc())
     )).scalars().all()
-    return AccordDetailResponse(**accord_to_response(accord).model_dump(), fichiers=[
+    return AccordDetailResponse(**AccordResponse.model_validate(accord).model_dump(), fichiers=[
         AccordFichierOut(id=f.id, titre=f.titre, fichier_nom=f.nom_fichier) for f in fichiers])
 
 
@@ -335,7 +315,6 @@ async def creer_accord(
     branche_ids:         Optional[str]  = Form(None),
     activite_ids:        Optional[str]  = Form(None),
     commentaires:        Optional[str]  = Form(None),
-    statut:              str            = Form("en_vigueur"),
     est_publie:          bool           = Form(True),
     db:                  AsyncSession   = Depends(get_db),
     current_user:        dict           = Depends(require_admin),
@@ -353,13 +332,13 @@ async def creer_accord(
         secteur_ids=parse_ids(secteur_ids),
         branche_ids=parse_ids(branche_ids),
         activite_ids=parse_ids(activite_ids),
-        commentaires=commentaires, statut=statut,
+        commentaires=commentaires,
         est_publie=est_publie,
     )
     db.add(accord)
     await db.flush()
     await db.refresh(accord)
-    return accord_to_response(accord)
+    return AccordResponse.model_validate(accord)
 
 
 # ── PATCH /accords/:id ────────────────────────────────────────────────────────
@@ -372,7 +351,7 @@ async def modifier_accord(accord_id: int, payload: AccordUpdate, db: AsyncSessio
         setattr(accord, field, value)
     await db.flush()
     await db.refresh(accord)
-    return accord_to_response(accord)
+    return AccordResponse.model_validate(accord)
 
 
 # ── DELETE /accords/:id ───────────────────────────────────────────────────────
