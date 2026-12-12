@@ -573,9 +573,8 @@ async def appliquer_alias_entreprises(db: "AsyncSession", utilisateur: str | Non
         # L'alias lui-même : c'est lui que `_entreprise` consultera au prochain
         # import, avant même de chercher un nom identique.
         await db.execute(text(
-            "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, tronque, "
-            "                                  entreprise_id, decide_par) "
-            "VALUES (:b, :c, false, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) "
+            "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, entreprise_id, decide_par) "
+            "VALUES (:b, :c, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) "
             "DO NOTHING"),
             {"b": alias, "c": cle_alias, "e": garde, "u": utilisateur})
     return fusions
@@ -815,9 +814,9 @@ async def _entreprise(db: "AsyncSession", brut: str | None, utilisateur: str | N
             "VALUES (:n, :c, :s, :u) RETURNING id"),
             {"n": brut, "c": cle, "s": "tronque" if tronque else "complet", "u": utilisateur})).first()
     await db.execute(text(
-        "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, tronque, entreprise_id, decide_par) "
-        "VALUES (:b, :c, :t, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) DO NOTHING"),
-        {"b": brut, "c": cle, "t": tronque, "e": r.id, "u": utilisateur})
+        "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, entreprise_id, decide_par) "
+        "VALUES (:b, :c, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) DO NOTHING"),
+        {"b": brut, "c": cle, "e": r.id, "u": utilisateur})
     return r.id, ("propose" if tronque else "resolu")
 
 

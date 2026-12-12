@@ -224,7 +224,6 @@ export default function CodeInvestissementPage() {
     const fd = new FormData();
     fd.append("fichier", file);
     fd.append("titre", pdfInfo?.titre || (onglet === "code" ? "Code des investissements du Sénégal" : "Modalités d'application du code des investissements"));
-    fd.append("version", pdfInfo?.version || "");
     try {
       const res = await fetch(`${base}/pdf`, {method:"POST", headers:await authHeaders(), body:fd});
       if (!res.ok) {

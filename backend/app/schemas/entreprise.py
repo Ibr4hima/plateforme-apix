@@ -51,7 +51,6 @@ class EntrepriseBase(BaseModel):
     forme_juridique: Optional[str]  = None
     date_creation:   Optional[date] = None
     siege_pays_id:   Optional[int]   = None
-    pays:            Optional[str]  = "Sénégal"
     region_id:       Optional[int]  = None
     departement_id:  Optional[int]  = None
     arrondissement_id: Optional[int] = None
@@ -65,7 +64,6 @@ class EntrepriseBase(BaseModel):
     est_publie:      bool           = True
 
 class EntrepriseCreate(EntrepriseBase):
-    created_by:    Optional[str]               = None
     points_focaux: Optional[List[PointFocalCreate]] = []
 
 class EntrepriseUpdate(BaseModel):
@@ -73,7 +71,6 @@ class EntrepriseUpdate(BaseModel):
     forme_juridique: Optional[str]  = None
     date_creation:   Optional[date] = None
     siege_pays_id:   Optional[int]  = None
-    pays:            Optional[str]  = None
     region_id:       Optional[int]  = None
     departement_id:  Optional[int]  = None
     arrondissement_id: Optional[int] = None
@@ -88,6 +85,9 @@ class EntrepriseUpdate(BaseModel):
 
 class EntrepriseResponse(EntrepriseBase):
     id:            int
+    # Le pays d'installation, toujours le Sénégal. Les fiches (site et
+    # applications installées) l'affichent faute de pays du siège.
+    pays:          str                         = "Sénégal"
     points_focaux: List[PointFocalResponse]    = []
     secteur:       Optional[RefSecteurResponse]  = None
     branche:       Optional[RefBrancheResponse]  = None
@@ -99,7 +99,6 @@ class EntrepriseResponse(EntrepriseBase):
     arrondissement_nom:  Optional[str]           = None
     created_at:    Optional[datetime]            = None
     updated_at:    Optional[datetime]            = None
-    created_by:    Optional[str]                 = None
     model_config = {"from_attributes": True}
 
     @classmethod

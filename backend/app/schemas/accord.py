@@ -20,10 +20,6 @@ class AccordBase(BaseModel):
     activite_ids:           Optional[List[int]]  = []
 
 
-class AccordCreate(AccordBase):
-    created_by: Optional[str] = None
-
-
 class AccordUpdate(BaseModel):
     type_accord:            Optional[str]        = None
     titre:                  Optional[str]        = None
@@ -43,11 +39,8 @@ class AccordUpdate(BaseModel):
 
 class AccordResponse(AccordBase):
     id:           int
-    fichier_nom:  Optional[str]      = None
-    fichier_path: Optional[str]      = None
     created_at:   Optional[datetime] = None
     updated_at:   Optional[datetime] = None
-    created_by:   Optional[str]      = None
 
     model_config = {"from_attributes": True}
 

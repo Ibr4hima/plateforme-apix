@@ -132,15 +132,15 @@ def importer_serie(cur, ref_pays_id: int | None, nom_fr: str,
             continue
         if ref_pays_id:
             cur.execute("""
-                INSERT INTO ide_cnuced (pays, annee, direction, indicateur, valeur, source, ref_pays_id)
-                VALUES (%s, %s, %s, %s, %s, 'CNUCED', %s)
+                INSERT INTO ide_cnuced (pays, annee, direction, indicateur, valeur, ref_pays_id)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 ON CONFLICT (pays, annee, direction, indicateur) DO UPDATE
                     SET valeur = EXCLUDED.valeur, ref_pays_id = EXCLUDED.ref_pays_id
             """, (nom_fr, annee, direction, indicateur, valeur, ref_pays_id))
         else:
             cur.execute("""
-                INSERT INTO ide_cnuced (pays, annee, direction, indicateur, valeur, source)
-                VALUES (%s, %s, %s, %s, %s, 'CNUCED')
+                INSERT INTO ide_cnuced (pays, annee, direction, indicateur, valeur)
+                VALUES (%s, %s, %s, %s, %s)
                 ON CONFLICT (pays, annee, direction, indicateur) DO NOTHING
             """, (nom_fr, annee, direction, indicateur, valeur))
 

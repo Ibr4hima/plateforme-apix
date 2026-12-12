@@ -114,8 +114,6 @@ def contrainte_to_dict(c: ProspectContrainte) -> dict:
         "prospect_id":         c.prospect_id,
         "cycle_num":           c.cycle_num,
         "description":         c.description,
-        "solution_preconisee": c.solution_preconisee,
-        "statut":              c.statut,
         "created_at":          c.created_at.isoformat() if c.created_at else None,
         "updated_at":          c.updated_at.isoformat() if c.updated_at else None,
     }
@@ -186,7 +184,6 @@ def prospect_to_dict(p: Prospect, projet_titre: str | None = None) -> dict:
         "issue":           p.issue,
         "issue_commentaire": p.issue_commentaire,
         "issue_conclu_le": p.issue_conclu_le.isoformat() if p.issue_conclu_le else None,
-        "adresse":         p.adresse,
         "details":         p.details,
         "est_publie":      p.est_publie,
         "created_at":      p.created_at.isoformat() if p.created_at else None,
@@ -438,7 +435,6 @@ async def creer_prospect(payload: dict, db: AsyncSession = Depends(get_db), curr
         mails           = payload.get("mails") or [],
         siteweb         = payload.get("siteweb") or None,
         linkedin        = payload.get("linkedin") or None,
-        adresse         = payload.get("adresse") or None,
         details         = payload.get("details") or None,
         objet_projet              = payload.get("objet_projet") or False,
         objet_projet_id           = payload.get("objet_projet_id") or None,
@@ -522,7 +518,7 @@ async def modifier_prospect(prospect_id: int, payload: dict, db: AsyncSession = 
     }
     contacts = await verifier_doublons(db, eff, exclure_prospect_id=prospect_id)
 
-    for f in ["nom", "adresse", "details", "siteweb", "linkedin",
+    for f in ["nom", "details", "siteweb", "linkedin",
               "objet_intentions_details", "objet_adequation_details", "objet_commentaires"]:
         if f in payload:
             setattr(p, f, payload[f] or None)
@@ -873,7 +869,6 @@ async def ajouter_contrainte(prospect_id: int, payload: dict, db: AsyncSession =
         prospect_id         = prospect_id,
         cycle_num           = current_cycle_num,
         description         = description,
-        solution_preconisee = payload.get("solution_preconisee") or None,
     )
     db.add(c)
     await db.flush()
@@ -905,8 +900,6 @@ async def modifier_contrainte(contrainte_id: int, payload: dict, db: AsyncSessio
         if not desc:
             raise HTTPException(422, "La description est obligatoire")
         c.description = desc
-    if "solution_preconisee" in payload:
-        c.solution_preconisee = payload["solution_preconisee"] or None
     c.updated_at = datetime.now(timezone.utc)
     await db.flush()
     await db.refresh(c)

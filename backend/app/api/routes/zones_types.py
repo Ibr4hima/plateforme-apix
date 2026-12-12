@@ -24,6 +24,15 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 TYPES_VALIDES = {"ZES", "ZAI", "ZFI"}
 
+# Les colonnes que l'API lit, nommées une à une. Un « SELECT * » lisait aussi
+# celles que la base garde sans usage ; et retirer une colonne change la forme
+# de ses résultats, ce qui fait échouer les requêtes déjà préparées par les
+# connexions ouvertes de l'API.
+COLONNES_ZONE = ("id, type_zone, nom_zone, pole_id, region_id, departement_id, arrondissement_id, "
+                 "description, date_creation, decret_creation, superficie, "
+                 "secteur_ids, branche_ids, activite_ids")
+COLONNES_FICHIER = "id, zone_id, nom, url"
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # HELPERS
@@ -182,7 +191,6 @@ async def enrichir_zones(rows: list, db: AsyncSession) -> list:
             "secteur_ids":       sec_ids,
             "branche_ids":       bra_ids,
             "activite_ids":      act_ids,
-            "entreprise_ids":    r.get("entreprise_ids") or [],
             "thematiques":       ", ".join(parts) if parts else None,
             "region_nom":        geo_noms.get(f"r_{r['region_id']}"),
             "departement_nom":   geo_noms.get(f"d_{r['departement_id']}"),
@@ -203,7 +211,6 @@ def pole_to_dict(p) -> dict:
         "pole_territoire": p.pole_territoire,
         "localisation":    p.localisation,
         "region_ids":      p.region_ids or [],
-        "entreprise_ids":  p.entreprise_ids or [],
         "description":     p.description,
     }
 
@@ -246,7 +253,6 @@ async def creer_pole(payload: dict, db: AsyncSession = Depends(get_db), current_
     p = PoleTerritoire(
         pole_territoire=nom, region_ids=region_ids,
         localisation=localisation, description=payload.get("description") or None,
-        entreprise_ids=[]
     )
     db.add(p); await db.flush(); await db.refresh(p)
     return pole_to_dict(p)
@@ -270,8 +276,6 @@ async def modifier_pole(pole_id: int, payload: dict, db: AsyncSession = Depends(
             p.localisation = None
     if "description" in payload:
         p.description = payload["description"] or None
-    if "entreprise_ids" in payload:
-        p.entreprise_ids = payload["entreprise_ids"] or []
     await db.flush(); await db.refresh(p)
     return pole_to_dict(p)
 
@@ -307,8 +311,8 @@ async def ajouter_fichier_pole(
     with open(dest, "wb") as f:
         f.write(contenu)
     res = await db.execute(text("""
-        INSERT INTO pole_fichiers (pole_id, nom, url, type_fichier)
-        VALUES (:pole_id, :nom, :url, 'PDF')
+        INSERT INTO pole_fichiers (pole_id, nom, url)
+        VALUES (:pole_id, :nom, :url)
         RETURNING id
     """), {"pole_id": pole_id, "nom": titre or fichier.filename, "url": dest})
     fid = res.fetchone()[0]
@@ -351,22 +355,27 @@ async def telecharger_fichier_pole(pole_id: int, fichier_id: int, db: AsyncSessi
 
 @router.get("/entreprises-assignees")
 async def entreprises_assignees(db: AsyncSession = Depends(get_db)):
-    """IDs d'entreprises déjà assignées à une zone."""
+    """IDs d'entreprises installées dans une zone. La liste vient du
+    rattachement (zone_entreprises) : la copie que chaque zone en tenait
+    (zones.entreprise_ids) gardait une entreprise repassée d'« installée » à
+    « éligible »."""
     res = await db.execute(text("""
-        SELECT DISTINCT unnest(entreprise_ids) FROM zones WHERE is_deleted = FALSE
+        SELECT DISTINCT ze.entreprise_id
+          FROM zone_entreprises ze JOIN zones z ON z.id = ze.zone_id
+         WHERE z.is_deleted = FALSE AND ze.statut = 'installee'
     """))
     return [r[0] for r in res.fetchall()]
 
 
 async def _zones_avec_fichiers(db: AsyncSession, condition: str = "", params: Optional[dict] = None) -> list:
     """Les zones (lignes brutes), dans l'ordre de la liste, et leurs fichiers."""
-    res = await db.execute(text(f"SELECT * FROM zones WHERE is_deleted = FALSE{condition} ORDER BY nom_zone"),
+    res = await db.execute(text(f"SELECT {COLONNES_ZONE} FROM zones WHERE is_deleted = FALSE{condition} ORDER BY nom_zone"),
                            params or {})
     rows = [dict(r._mapping) for r in res.fetchall()]
     if rows:
         zone_ids = [r["id"] for r in rows]
         fres = await db.execute(text(
-            "SELECT * FROM zone_fichiers WHERE zone_id = ANY(:ids) ORDER BY created_at"
+            f"SELECT {COLONNES_FICHIER} FROM zone_fichiers WHERE zone_id = ANY(:ids) ORDER BY created_at"
         ), {"ids": zone_ids})
         fmap: dict = {}
         for f in fres.fetchall():
@@ -497,11 +506,11 @@ async def creer_zone(
         INSERT INTO zones
             (id, type_zone, nom_zone, pole_id, description, date_creation, decret_creation,
              superficie, region_id, departement_id, arrondissement_id,
-             secteur_ids, branche_ids, activite_ids, entreprise_ids, est_publie, is_deleted)
+             secteur_ids, branche_ids, activite_ids, is_deleted)
         VALUES
             (:id, :type_zone, :nom_zone, :pole_id, :description, :date_creation, :decret_creation,
              :superficie, :region_id, :departement_id, :arrondissement_id,
-             :secteur_ids, :branche_ids, :activite_ids, '{}', TRUE, FALSE)
+             :secteur_ids, :branche_ids, :activite_ids, FALSE)
     """), {
         "id": zone_id, "type_zone": type_zone, "nom_zone": nom_zone,
         "pole_id": to_int_or_none(pole_id),
@@ -517,7 +526,7 @@ async def creer_zone(
     })
     await db.flush()
 
-    res = await db.execute(text("SELECT * FROM zones WHERE id = :id"), {"id": zone_id})
+    res = await db.execute(text(f"SELECT {COLONNES_ZONE} FROM zones WHERE id = :id"), {"id": zone_id})
     row = dict(res.fetchone()._mapping)
     row["fichiers"] = []
     zones = await enrichir_zones([row], db)
@@ -541,7 +550,7 @@ class ZonePatchPayload(PydanticBaseModel):
 
 @router.patch("/{zone_id}")
 async def modifier_zone(zone_id: str, payload: ZonePatchPayload, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(text("SELECT * FROM zones WHERE id = :id AND is_deleted = FALSE"), {"id": zone_id})
+    res = await db.execute(text("SELECT id FROM zones WHERE id = :id AND is_deleted = FALSE"), {"id": zone_id})
     row = res.fetchone()
     if not row: raise HTTPException(404, "Zone introuvable")
 
@@ -580,9 +589,9 @@ async def modifier_zone(zone_id: str, payload: ZonePatchPayload, db: AsyncSessio
         await db.execute(text(f"UPDATE zones SET {', '.join(updates)} WHERE id = :id"), params)
         await db.flush()
 
-    res2 = await db.execute(text("SELECT * FROM zones WHERE id = :id"), {"id": zone_id})
+    res2 = await db.execute(text(f"SELECT {COLONNES_ZONE} FROM zones WHERE id = :id"), {"id": zone_id})
     row2 = dict(res2.fetchone()._mapping)
-    fres = await db.execute(text("SELECT * FROM zone_fichiers WHERE zone_id = :id ORDER BY created_at"), {"id": zone_id})
+    fres = await db.execute(text(f"SELECT {COLONNES_FICHIER} FROM zone_fichiers WHERE zone_id = :id ORDER BY created_at"), {"id": zone_id})
     row2["fichiers"] = [{"id": f._mapping["id"], "titre": f._mapping["nom"], "url": f._mapping["url"]} for f in fres.fetchall()]
     zones = await enrichir_zones([row2], db)
     return zones[0]
@@ -719,14 +728,8 @@ async def ajouter_entreprise(
         ON CONFLICT (zone_id, entreprise_id) DO UPDATE SET statut = :statut
     """), {"zid": zone_id, "eid": entreprise_id, "statut": statut})
 
-    # Sync entreprise_ids[] sur la table zones (pour compatibilité)
     messages: dict = {}
     if statut == "installee":
-        await db.execute(text("""
-            UPDATE zones SET entreprise_ids = array_append(
-                array_remove(entreprise_ids, :eid), :eid
-            ) WHERE id = :zid
-        """), {"eid": entreprise_id, "zid": zone_id})
         messages = await _accorder_a_la_zone(db, zone_id, entreprise_id)
 
     await db.flush()
@@ -750,14 +753,8 @@ async def modifier_statut_entreprise(
         WHERE zone_id = :zid AND entreprise_id = :eid
     """), {"statut": statut, "zid": zone_id, "eid": entreprise_id})
 
-    # Si on passe à installee, ajouter dans entreprise_ids
     messages: dict = {}
     if statut == "installee":
-        await db.execute(text("""
-            UPDATE zones SET entreprise_ids = array_append(
-                array_remove(entreprise_ids, :eid), :eid
-            ) WHERE id = :zid
-        """), {"eid": entreprise_id, "zid": zone_id})
         messages = await _accorder_a_la_zone(db, zone_id, entreprise_id)
 
     await db.flush()
@@ -769,10 +766,6 @@ async def retirer_entreprise(zone_id: str, entreprise_id: int, db: AsyncSession 
     await db.execute(text("""
         DELETE FROM zone_entreprises WHERE zone_id = :zid AND entreprise_id = :eid
     """), {"zid": zone_id, "eid": entreprise_id})
-    await db.execute(text("""
-        UPDATE zones SET entreprise_ids = array_remove(entreprise_ids, :eid), updated_at = NOW()
-        WHERE id = :zid
-    """), {"eid": entreprise_id, "zid": zone_id})
     await db.flush()
 
 
@@ -794,8 +787,8 @@ async def ajouter_fichier(
     with open(dest, "wb") as f:
         f.write(contenu)
     res = await db.execute(text("""
-        INSERT INTO zone_fichiers (zone_id, nom, url, type_fichier)
-        VALUES (:zone_id, :nom, :url, 'PDF')
+        INSERT INTO zone_fichiers (zone_id, nom, url)
+        VALUES (:zone_id, :nom, :url)
         RETURNING id
     """), {"zone_id": zone_id, "nom": titre or fichier.filename, "url": dest})
     fid = res.fetchone()[0]
@@ -824,7 +817,3 @@ async def telecharger_fichier(zone_id: str, fichier_id: int, db: AsyncSession = 
     f = res.fetchone()
     if not f or not f[1]: raise HTTPException(404, "Fichier introuvable")
     return FichierPartiel(f[1], filename=f[0], media_type="application/pdf")
-
-# Note: Le modèle PoleTerritoire doit avoir entreprise_ids
-# Ajouter dans app/models/zone_types.py :
-# entreprise_ids = Column(ARRAY(Integer), default=[])

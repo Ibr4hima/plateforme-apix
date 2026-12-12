@@ -12,7 +12,6 @@ class RefDevise(Base):
     nom      = Column(String(100), nullable=False)
     symbole  = Column(String(5))
     actif    = Column(Boolean, default=True)
-    code     = Column(String(10))
 
 
 class PorteurProjet(Base):
@@ -61,8 +60,6 @@ class Projet(Base):
     investissement_max            = Column(Numeric(20, 2))
     investissement_est_intervalle = Column(Boolean, default=False)
     devise_id                     = Column(Integer, ForeignKey("ref_devises.id"))
-    porteur_projet_id             = Column(Integer, nullable=True)
-    points_focaux_ids             = Column(ARRAY(Integer), default=[])
     date_debut                    = Column(Date, nullable=True)
     created_at                    = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at                    = Column(TIMESTAMP(timezone=True), server_default=func.now())

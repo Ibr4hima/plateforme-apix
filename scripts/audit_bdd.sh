@@ -40,7 +40,7 @@ WITH t AS (
   SELECT tbl, format('SELECT count(*) AS n, %s FROM public.%I', string_agg(
       format('count(CASE WHEN btrim(%I::text) NOT IN (%L, %L, %L) THEN 1 END) AS r%s, count(DISTINCT %I::text) AS d%s, left(min(%I::text), 40) AS m%s',
              attname, '', '{}', '[]', attnum, attname, attnum, attname, attnum)
-      || CASE WHEN attname IN ('created_at','updated_at','cree_le','modifie_le','importe_le','enregistre_le','decide_le','supprime_le','valide_le','termine_le','date_changement','dernier_echec')
+      || CASE WHEN attname IN ('created_at','updated_at','cree_le','modifie_le','importe_le','enregistre_le','supprime_le','valide_le','termine_le','date_changement','dernier_echec')
               THEN format(', max(%I)::date::text AS x%s', attname, attnum) ELSE '' END, ', '), tbl) AS sql
   FROM cols GROUP BY tbl
 ), v AS (
@@ -66,13 +66,10 @@ WITH t AS (
   FROM v GROUP BY v.tbl
 ), liens(tbl, col, cible, tableau) AS (VALUES
   ('zones','region_id','ref_regions',false), ('zones','departement_id','ref_departements',false),
-  ('zones','arrondissement_id','ref_arrondissements',false), ('projets','porteur_projet_id','porteurs_projets',false),
-  ('prospects','agent_id','users',false), ('avantages_incitations','secteur_id','ref_secteurs',false),
+  ('zones','arrondissement_id','ref_arrondissements',false), ('avantages_incitations','secteur_id','ref_secteurs',false),
   ('avantages_incitations','branche_id','ref_branches',false), ('avantages_incitations','activite_id','ref_activites',false),
-  ('zones','entreprise_ids','entreprises_installees',true), ('poles_territoires','entreprise_ids','entreprises_installees',true),
   ('poles_territoires','region_ids','ref_regions',true), ('ref_groupements','pays_ids','ref_pays',true),
   ('accords_traites','parties_pays_ids','ref_pays',true), ('evenements','pays_invites_ids','ref_pays',true),
-  ('projets','points_focaux_ids','projets_points_focaux',true),
   ('prospects','objet_intentions_secteur_ids','ref_secteurs',true), ('prospects','objet_intentions_branche_ids','ref_branches',true),
   ('prospects','objet_intentions_activite_ids','ref_activites',true), ('prospects','objet_adequation_secteur_ids','ref_secteurs',true),
   ('prospects','objet_adequation_branche_ids','ref_branches',true), ('prospects','objet_adequation_activite_ids','ref_activites',true)
@@ -148,31 +145,12 @@ WITH t AS (
   UNION ALL SELECT 'doublons lexique (terme)', count(*), left(string_agg(x, ' • '), 300)
     FROM (SELECT min(terme) x FROM lexique GROUP BY lower(btrim(terme)) HAVING count(*) > 1) d
 ), doubles AS (
-  SELECT 'zones : entreprise_ids ≠ zone_entreprises' AS objet, count(*) AS nombre, left(string_agg(z.id, ', '), 300) AS detail
-    FROM zones z
-   WHERE (SELECT coalesce(array_agg(DISTINCT x ORDER BY x), '{}') FROM unnest(z.entreprise_ids) x)
-         IS DISTINCT FROM (SELECT coalesce(array_agg(DISTINCT ze.entreprise_id ORDER BY ze.entreprise_id), '{}') FROM zone_entreprises ze WHERE ze.zone_id = z.id)
-  UNION ALL SELECT 'zones avec entreprise_ids rempli (détail : lignes zone_entreprises)',
-         (SELECT count(*) FROM zones WHERE cardinality(entreprise_ids) > 0), (SELECT count(*) FROM zone_entreprises)::text
-  UNION ALL SELECT 'poles_territoires avec entreprise_ids rempli', count(*), NULL FROM poles_territoires WHERE cardinality(entreprise_ids) > 0
-  UNION ALL SELECT 'ref_groupements : pays_ids ≠ ref_pays_groupements', count(*), left(string_agg(g.code, ', '), 300)
+  SELECT 'ref_groupements : pays_ids ≠ ref_pays_groupements' AS objet, count(*) AS nombre, left(string_agg(g.code, ', '), 300) AS detail
     FROM ref_groupements g
    WHERE (SELECT coalesce(array_agg(DISTINCT x ORDER BY x), '{}') FROM unnest(g.pays_ids) x)
          IS DISTINCT FROM (SELECT coalesce(array_agg(DISTINCT pg.pays_id ORDER BY pg.pays_id), '{}') FROM ref_pays_groupements pg WHERE pg.groupement_id = g.id)
-  UNION ALL SELECT 'projets : points_focaux_ids ≠ projets_points_focaux', count(*), left(string_agg(p.id::text, ', '), 300)
-    FROM projets p
-   WHERE (SELECT coalesce(array_agg(DISTINCT x ORDER BY x), '{}') FROM unnest(p.points_focaux_ids) x)
-         IS DISTINCT FROM (SELECT coalesce(array_agg(DISTINCT f.id ORDER BY f.id), '{}') FROM projets_points_focaux f WHERE f.projet_id = p.id)
-  UNION ALL SELECT 'projets : porteur_projet_id rempli (détail : porteurs_projets sans projet_id)',
-         (SELECT count(*) FROM projets WHERE porteur_projet_id IS NOT NULL), (SELECT count(*) FROM porteurs_projets WHERE projet_id IS NULL)::text
-  UNION ALL SELECT 'entreprises : pays (texte) ≠ pays du siège (siege_pays_id)', count(*),
-         left(string_agg(DISTINCT coalesce(e.pays, '∅') || ' / ' || coalesce(rp.nom_fr, '∅'), ' • '), 300)
-    FROM entreprises_installees e LEFT JOIN ref_pays rp ON rp.id = e.siege_pays_id
-   WHERE NOT e.is_deleted AND lower(btrim(coalesce(e.pays, ''))) IS DISTINCT FROM lower(btrim(coalesce(rp.nom_fr, '')))
   UNION ALL SELECT 'entreprises_points_focaux : entreprise_id = 0, ou id en double', count(*) FILTER (WHERE entreprise_id = 0) + (count(*) - count(DISTINCT id)), NULL
     FROM entreprises_points_focaux
-  UNION ALL SELECT 'accords_traites : ancien fichier unique rempli (détail : lignes accord_fichiers)',
-         (SELECT count(*) FROM accords_traites WHERE coalesce(fichier_nom, '') <> '' OR coalesce(fichier_path, '') <> ''), (SELECT count(*) FROM accord_fichiers)::text
 )
 SELECT rubrique, objet, nombre, detail FROM (
 SELECT 'base' AS rubrique, 'statistiques d''activité comptées depuis' AS objet, NULL::bigint AS nombre,

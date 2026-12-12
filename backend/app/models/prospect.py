@@ -13,7 +13,6 @@ class Prospect(Base):
     type             = Column(String(10), default="morale")
     nom              = Column(String(255), nullable=False)
     siege_id         = Column(Integer, ForeignKey("ref_pays.id"), nullable=True)
-    adresse          = Column(Text)
     telephones       = Column(ARRAY(String), default=[])
     mails            = Column(ARRAY(String), default=[])
     siteweb          = Column(Text)
@@ -21,11 +20,9 @@ class Prospect(Base):
     issue            = Column(String(20), nullable=True)  # NULL | installe | decline
     issue_commentaire = Column(Text, nullable=True)
     issue_conclu_le  = Column(TIMESTAMP(timezone=True), nullable=True)
-    agent_id         = Column(Integer, nullable=True)  # ownership (auth à venir)
     secteur_ids      = Column(ARRAY(Integer), default=[])
     branche_ids      = Column(ARRAY(Integer), default=[])
     activite_ids     = Column(ARRAY(Integer), default=[])
-    point_entree     = Column(Text)
     details          = Column(Text)
     est_publie       = Column(Boolean, default=True)
     is_deleted       = Column(Boolean, default=False)
@@ -150,8 +147,6 @@ class ProspectContrainte(Base):
     prospect_id         = Column(Integer, ForeignKey("prospects.id", ondelete="CASCADE"), nullable=False)
     cycle_num           = Column(Integer, default=0, nullable=False)
     description         = Column(Text, nullable=False)
-    solution_preconisee = Column(Text)
-    statut              = Column(String(20), default="en_cours")
     created_at          = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at          = Column(TIMESTAMP(timezone=True), server_default=func.now())
 

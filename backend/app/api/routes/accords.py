@@ -11,7 +11,7 @@ from app.core.cache import en_cache
 from datetime import date as date_type
 from app.models.accord import Accord, AccordFichier
 from app.schemas.accord import (
-    AccordCreate, AccordUpdate,
+    AccordUpdate,
     AccordResponse, AccordListResponse, AccordDetailResponse, AccordFichierOut
 )
 from app.core.uploads import lire_pdf
@@ -337,20 +337,10 @@ async def creer_accord(
     commentaires:        Optional[str]  = Form(None),
     statut:              str            = Form("en_vigueur"),
     est_publie:          bool           = Form(True),
-    created_by:          Optional[str]  = Form(None),
-    fichier:             Optional[UploadFile] = File(None),
     db:                  AsyncSession   = Depends(get_db),
     current_user:        dict           = Depends(require_admin),
 ):
-    fichier_nom, fichier_path = None, None
-    if fichier and fichier.filename:
-        contenu = await lire_pdf(fichier)
-        unique_name = f"{uuid_lib.uuid4()}.pdf"
-        dest = os.path.join(UPLOAD_DIR, unique_name)
-        with open(dest, "wb") as f:
-            f.write(contenu)
-        fichier_nom, fichier_path = fichier.filename, dest
-
+    # Les documents se joignent ensuite, un par un (POST /accords/{id}/fichiers)
     def parse_ids(s): return json.loads(s) if s else []
 
     accord = Accord(
@@ -364,8 +354,7 @@ async def creer_accord(
         branche_ids=parse_ids(branche_ids),
         activite_ids=parse_ids(activite_ids),
         commentaires=commentaires, statut=statut,
-        est_publie=est_publie, created_by=created_by,
-        fichier_nom=fichier_nom, fichier_path=fichier_path,
+        est_publie=est_publie,
     )
     db.add(accord)
     await db.flush()

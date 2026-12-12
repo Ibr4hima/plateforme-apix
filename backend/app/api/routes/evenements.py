@@ -494,8 +494,8 @@ async def ajouter_fichier_evenement(
     with open(dest, "wb") as f:
         f.write(contenu)
     res = await db.execute(sql_text("""
-        INSERT INTO evenement_fichiers (evenement_id, nom, url, type_fichier)
-        VALUES (:eid, :nom, :url, 'PDF')
+        INSERT INTO evenement_fichiers (evenement_id, nom, url)
+        VALUES (:eid, :nom, :url)
         RETURNING id
     """), {"eid": evenement_id, "nom": titre or fichier.filename, "url": dest})
     fid = res.fetchone()[0]
