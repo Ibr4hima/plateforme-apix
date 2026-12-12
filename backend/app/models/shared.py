@@ -50,12 +50,10 @@ class IdeCnucedMonde(Base):
     indicateur = Column(String(30), nullable=False)
     direction  = Column(String(10), nullable=False)
     categorie  = Column(String(100))
-    moyenne    = Column(Numeric(16, 4))
+    # La somme des pays membres, la seule que lit la vue Monde. La moyenne,
+    # le minimum, le maximum, la variance et l'écart type, recalculés à chaque
+    # import sans être lus, ne le sont plus : ils partent à la corbeille.
     somme      = Column(Numeric(20, 4))
-    min        = Column(Numeric(16, 4))
-    max        = Column(Numeric(16, 4))
-    variance   = Column(Numeric(22, 4))
-    ecart_type = Column(Numeric(16, 4))
 
 
 class StatIndicateur(Base):

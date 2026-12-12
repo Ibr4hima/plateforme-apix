@@ -113,6 +113,10 @@ async def get_monde_details(
     code:       str            = Query(...),
     annee_min:  Optional[int]  = Query(None),
     annee_max:  Optional[int]  = Query(None),
+    # Des années précises, comme les autres vues : elles priment sur la plage.
+    # La page envoyait ses années choisies sous un nom que la route ignorait,
+    # et le Top 10 du groupement montrait la dernière année connue.
+    annees:     Optional[str]  = Query(None),    # "2003,2008"
     indicateur: Optional[str]  = Query(None),
     direction:  Optional[str]  = Query(None),
     db: AsyncSession = Depends(get_db),
@@ -123,8 +127,12 @@ async def get_monde_details(
         return []
 
     q = select(IdeCnuced).where(IdeCnuced.ref_pays_id.in_(grp.pays_ids))
-    if annee_min:   q = q.where(IdeCnuced.annee >= annee_min)
-    if annee_max:   q = q.where(IdeCnuced.annee <= annee_max)
+    liste = [int(a.strip()) for a in (annees or "").split(",") if a.strip().isdigit()]
+    if liste:
+        q = q.where(IdeCnuced.annee.in_(liste))
+    else:
+        if annee_min: q = q.where(IdeCnuced.annee >= annee_min)
+        if annee_max: q = q.where(IdeCnuced.annee <= annee_max)
     if indicateur:  q = q.where(IdeCnuced.indicateur == indicateur)
     if direction:   q = q.where(IdeCnuced.direction == direction)
     q = q.order_by(IdeCnuced.pays, IdeCnuced.annee)
@@ -249,10 +257,10 @@ async def get_monde(
     q = q.order_by(IdeCnucedMonde.code, IdeCnucedMonde.annee)
     res = await db.execute(q)
     def f(v): return float(v) if v is not None else None
+    # La somme des pays membres. Les valeurs de chaque pays, pour une moyenne
+    # ou un extrême, sont dans /ide/monde/details.
     return [{"code":r.code,"nom_fr":r.nom_fr,"categorie":r.categorie,"annee":r.annee,
-             "indicateur":r.indicateur,"direction":r.direction,"moyenne":f(r.moyenne),
-             "somme":f(r.somme),"min":f(r.min),"max":f(r.max),
-             "variance":f(r.variance),"ecart_type":f(r.ecart_type)}
+             "indicateur":r.indicateur,"direction":r.direction,"somme":f(r.somme)}
             for r in res.scalars().all()]
 
 
@@ -623,9 +631,9 @@ async def _upsert_serie(db, ref_pays_id: int, nom_pays: str, direction: str, ind
 async def _recalc_monde(db) -> None:
     """Recalcule les agrégats ide_cnuced_monde après une modification des
     données IDE : un UPDATE no-op sur ref_groupements déclenche le trigger
-    sync_icm_on_groupement (migration 066), qui reconstruit les statistiques
-    de chaque groupement — même logique que lors d'un changement de groupement,
-    sans duplication de code."""
+    sync_icm_on_groupement, qui reconstruit la somme de chaque groupement —
+    même logique que lors d'un changement de groupement, sans duplication de
+    code."""
     from sqlalchemy import text
     await db.execute(text("UPDATE ref_groupements SET code = code"))
 
