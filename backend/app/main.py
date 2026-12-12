@@ -163,6 +163,47 @@ def _reessayez(message: str) -> _JSONResponse:
     return _JSONResponse({"detail": message}, status_code=503, headers={"Retry-After": "2"})
 
 
+# ── Lien entre fiches refusé (clé étrangère, SQLSTATE 23503) : 409, pas 500 ──
+# La base refuse de supprimer un élément que d'autres fiches citent encore (une
+# région rattachée à une zone, une activité citée par un avantage…), ou
+# d'enregistrer une fiche qui cite un élément disparu. Postgres nomme la table
+# qui porte le lien : l'administrateur apprend ce qui bloque et quoi faire.
+_RATTACHEMENTS = {
+    "entreprises_installees": "Des entreprises y sont encore rattachées",
+    "projets":                "Des projets y sont encore rattachés",
+    "potentialites":          "Des potentialités y sont encore rattachées",
+    "zones":                  "Des zones y sont encore rattachées",
+    "avantages_incitations":  "Des avantages et incitations y sont encore rattachés",
+}
+# Les sous-éléments d'une nomenclature ne se rattachent pas ailleurs : on les retire
+_SOUS_ELEMENTS = {
+    "ref_branches":  "Des branches y sont encore rattachées",
+    "ref_activites": "Des activités y sont encore rattachées",
+}
+
+
+def _table_du_lien(exc: BaseException) -> str | None:
+    for e in (getattr(exc, "orig", None), getattr(getattr(exc, "orig", None), "__cause__", None)):
+        nom = getattr(e, "table_name", None)
+        if nom:
+            return str(nom)
+    return None
+
+
+def _lien_refuse(request: _Request, exc: BaseException) -> _JSONResponse:
+    table = _table_du_lien(exc)
+    logger.info("409 — lien entre fiches refusé (table %s) : %s %s", table, request.method, request.url.path)
+    if request.method != "DELETE":
+        detail = "Un des éléments choisis n'existe plus : rechargez la page, puis réessayez."
+    elif table in _RATTACHEMENTS:
+        detail = f"{_RATTACHEMENTS[table]} : changez d'abord leur rattachement, puis réessayez."
+    elif table in _SOUS_ELEMENTS:
+        detail = f"{_SOUS_ELEMENTS[table]} : supprimez-les d'abord, puis réessayez."
+    else:
+        detail = "Cet élément est encore utilisé ailleurs dans la plateforme : la suppression est refusée."
+    return _JSONResponse({"detail": detail}, status_code=409)
+
+
 @app.exception_handler(_AttenteConnexion)
 async def _serveur_sature(request: _Request, exc: _AttenteConnexion):
     logger.warning("503 — aucune connexion libre à temps : %s %s", request.method, request.url.path)
@@ -178,6 +219,8 @@ async def _base_indisponible(request: _Request, exc: _DBAPIError):
     if exc.connection_invalidated or (code and (code in _SQLSTATE_PASSAGERS or code.startswith("08"))):
         logger.warning("503 — base indisponible (%s) : %s %s", code, request.method, request.url.path)
         return _reessayez("Base de données momentanément indisponible : réessayez dans un instant.")
+    if code == "23503":
+        return _lien_refuse(request, exc)
     logger.error("Erreur de base de données : %s %s", request.method, request.url.path, exc_info=exc)
     return _JSONResponse({"detail": "Internal Server Error"}, status_code=500)
 
