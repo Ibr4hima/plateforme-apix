@@ -165,7 +165,10 @@ async def search_modalites(q: str, db: AsyncSession = Depends(get_db)):
 # ── CRUD Chapitres ────────────────────────────────────────────────────────────
 @router.post("/chapitres", status_code=201)
 async def creer_chapitre(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    c = ModalitesChapitre(numero=payload["numero"], titre=payload["titre"])
+    # Le texte d'introduction saisi dans le formulaire de création est gardé,
+    # comme à la modification (il était perdu jusqu'ici).
+    c = ModalitesChapitre(numero=payload["numero"], titre=payload["titre"],
+                          contenu=payload.get("contenu") or None)
     db.add(c); await db.flush()
     res = await db.execute(select(ModalitesChapitre).options(*LOAD_OPTS).where(ModalitesChapitre.id == c.id))
     return chapitre_to_dict(res.scalar_one())
@@ -193,9 +196,11 @@ async def supprimer_chapitre(chap_id: UUID, db: AsyncSession = Depends(get_db), 
 # ── CRUD Sections ─────────────────────────────────────────────────────────────
 @router.post("/chapitres/{chap_id}/sections", status_code=201)
 async def creer_section(chap_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    s = ModalitesSection(chapitre_id=chap_id, numero=payload["numero"], titre=payload["titre"])
+    s = ModalitesSection(chapitre_id=chap_id, numero=payload["numero"], titre=payload["titre"],
+                         contenu=payload.get("contenu") or None)
     db.add(s); await db.flush()
-    return {"id": str(s.id), "numero": s.numero, "num_display": num_section(s.numero), "titre": s.titre, "chapitre_id": str(chap_id), "articles": []}
+    return {"id": str(s.id), "numero": s.numero, "num_display": num_section(s.numero), "titre": s.titre,
+            "contenu": s.contenu or "", "chapitre_id": str(chap_id), "articles": []}
 
 @router.patch("/sections/{sec_id}")
 async def modifier_section(sec_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
