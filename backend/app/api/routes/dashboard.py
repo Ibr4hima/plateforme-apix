@@ -31,8 +31,6 @@ async def get_kpis(db: AsyncSession = Depends(get_db)):
               (SELECT COUNT(*) FROM evenements           WHERE is_deleted=FALSE AND date_debut >= CURRENT_DATE),
               (SELECT COUNT(*) FROM prospects            WHERE is_deleted=FALSE),
               (SELECT COUNT(*) FROM projets              WHERE is_deleted=FALSE),
-              (SELECT COUNT(*) FROM intentions_investissement WHERE is_deleted=FALSE),
-              (SELECT COALESCE(SUM(montant_projete_usd),0) FROM intentions_investissement WHERE is_deleted=FALSE),
               (SELECT COUNT(*) FROM zones                WHERE is_deleted=FALSE),
               (SELECT COUNT(*) FROM poles_territoires),
               (SELECT COUNT(*) FROM zone_entreprises),
@@ -60,16 +58,17 @@ async def get_kpis(db: AsyncSession = Depends(get_db)):
             "evenements_a_venir": k[4],
             "prospects_total":    k[5],
             "projets_total":      k[6],
-            "intentions_total":   k[7],
-            "intentions_usd":     float(k[8]),
-            "zones_total":        k[9],
-            "poles_total":        k[10],
-            "zone_ent_total":     k[11],
+            # Plus d'intentions_total ni d'intentions_usd : les intentions
+            # d'investissement n'ont jamais été saisies, leur table part à la
+            # corbeille, et aucun écran ne lisait ces deux compteurs.
+            "zones_total":        k[7],
+            "poles_total":        k[8],
+            "zone_ent_total":     k[9],
             # Indicateurs Global du tableau de bord
             "global_installees":  k[0],
-            "global_ciblees":     k[12],
-            "global_contactees":  k[13],
-            "global_duree":       k[14],
+            "global_ciblees":     k[10],
+            "global_contactees":  k[11],
+            "global_duree":       k[12],
         }
     except Exception:
         return {}

@@ -6,7 +6,7 @@ from sqlalchemy import select, distinct
 from app.core.database import get_db
 from app.core.cache import en_cache
 from app.core.auth import require_admin
-from app.models.ide import IdeCnuced, IdeAnalyse, IdeKpiConfig
+from app.models.ide import IdeCnuced
 from app.models.shared import IdeCnucedMonde, RefGroupement, RefPays
 from app.core.uploads import lire_import
 
@@ -389,111 +389,6 @@ async def get_cnuced_annees(db: AsyncSession = Depends(get_db)):
 async def get_kpis_calcules(db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(IdeCnuced).where(IdeCnuced.pays=="Sénégal").order_by(IdeCnuced.annee))
     return calc_kpis(list(res.scalars().all()))
-
-
-# ── GET /ide/kpis-config ──────────────────────────────────────────────────────
-@router.get("/kpis-config")
-@en_cache("ide")
-async def get_kpis_config(db: AsyncSession = Depends(get_db)):
-    res = await db.execute(select(IdeKpiConfig).order_by(IdeKpiConfig.ordre))
-    return [{"id":k.id,"code":k.code,"label":k.label,"description":k.description,"est_actif":k.est_actif,"ordre":k.ordre}
-            for k in res.scalars().all()]
-
-
-# ── GET /ide/kpis-config/actifs ───────────────────────────────────────────────
-@router.get("/kpis-config/actifs")
-@en_cache("ide")
-async def get_kpis_actifs(db: AsyncSession = Depends(get_db)):
-    res_conf = await db.execute(select(IdeKpiConfig).where(IdeKpiConfig.est_actif==True).order_by(IdeKpiConfig.ordre))
-    configs  = res_conf.scalars().all()
-    if not configs: return []
-    if len(configs) > 4: configs = configs[:4]
-    res_data = await db.execute(select(IdeCnuced).where(IdeCnuced.pays=="Sénégal").order_by(IdeCnuced.annee))
-    kpis     = calc_kpis(list(res_data.scalars().all()))
-    return [{"code":k.code,"label":k.label,"ordre":k.ordre,**kpis.get(k.code,{})} for k in configs]
-
-
-# ── PATCH /ide/kpis-config/:id ────────────────────────────────────────────────
-@router.patch("/kpis-config/{kpi_id}")
-async def modifier_kpi_config(kpi_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    from fastapi import HTTPException
-    res = await db.execute(select(IdeKpiConfig).where(IdeKpiConfig.id==kpi_id))
-    k   = res.scalar_one_or_none()
-    if not k: raise HTTPException(404, "KPI introuvable")
-    if "est_actif" in payload: k.est_actif = payload["est_actif"]
-    if "ordre"     in payload: k.ordre     = int(payload["ordre"])
-    await db.flush()
-    return {"id":k.id,"code":k.code,"label":k.label,"est_actif":k.est_actif,"ordre":k.ordre}
-
-
-# ── GET /ide/analyses ─────────────────────────────────────────────────────────
-@router.get("/analyses")
-@en_cache("ide")
-async def liste_analyses(
-    source: Optional[str]  = Query(None),
-    publie: Optional[bool] = Query(None),
-    db: AsyncSession = Depends(get_db),
-):
-    q = select(IdeAnalyse)
-    if source: q = q.where(IdeAnalyse.source == source)
-    if publie is not None: q = q.where(IdeAnalyse.est_publie == publie)
-    q = q.order_by(IdeAnalyse.ordre, IdeAnalyse.created_at.desc())
-    res = await db.execute(q)
-    return [analyse_to_dict(a) for a in res.scalars().all()]
-
-
-def analyse_to_dict(a: IdeAnalyse) -> dict:
-    return {"id":a.id,"source":a.source,"titre":a.titre,"commentaire":a.commentaire,
-            "direction":a.direction,"indicateur":a.indicateur,"annee_debut":a.annee_debut,
-            "annee_fin":a.annee_fin,"est_publie":a.est_publie,"ordre":a.ordre,
-            "created_at":a.created_at.isoformat() if a.created_at else None}
-
-
-# ── POST /ide/analyses ────────────────────────────────────────────────────────
-@router.post("/analyses", status_code=201)
-async def creer_analyse(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    from fastapi import HTTPException
-    if not payload.get("titre") or not payload.get("commentaire"):
-        raise HTTPException(422, "Titre et commentaire obligatoires")
-    a = IdeAnalyse(
-        source      = payload.get("source","cnuced"),
-        titre       = payload["titre"],
-        commentaire = payload["commentaire"],
-        direction   = payload.get("direction") or None,
-        indicateur  = payload.get("indicateur") or None,
-        annee_debut = int(payload["annee_debut"]) if payload.get("annee_debut") else None,
-        annee_fin   = int(payload["annee_fin"])   if payload.get("annee_fin")   else None,
-        ordre       = int(payload.get("ordre",0)),
-    )
-    db.add(a); await db.flush()
-    return analyse_to_dict(a)
-
-
-# ── PATCH /ide/analyses/:id ───────────────────────────────────────────────────
-@router.patch("/analyses/{analyse_id}")
-async def modifier_analyse(analyse_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    from fastapi import HTTPException
-    res = await db.execute(select(IdeAnalyse).where(IdeAnalyse.id==analyse_id))
-    a   = res.scalar_one_or_none()
-    if not a: raise HTTPException(404, "Analyse introuvable")
-    for f in ["titre","commentaire","direction","indicateur","source"]:
-        if f in payload: setattr(a, f, payload[f] or None)
-    for f in ["annee_debut","annee_fin"]:
-        if f in payload: setattr(a, f, int(payload[f]) if payload[f] else None)
-    if "ordre"     in payload: a.ordre     = int(payload.get("ordre",0))
-    if "est_publie" in payload: a.est_publie = payload["est_publie"]
-    await db.flush()
-    return analyse_to_dict(a)
-
-
-# ── DELETE /ide/analyses/:id ──────────────────────────────────────────────────
-@router.delete("/analyses/{analyse_id}", status_code=204)
-async def supprimer_analyse(analyse_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    from fastapi import HTTPException
-    res = await db.execute(select(IdeAnalyse).where(IdeAnalyse.id==analyse_id))
-    a   = res.scalar_one_or_none()
-    if not a: raise HTTPException(404, "Analyse introuvable")
-    await db.delete(a); await db.flush()
 
 
 # ── GET /ide/pays-ref ─────────────────────────────────────────────────────────

@@ -39,8 +39,8 @@ async def update_type(id:int, body:TypeIn, db:AsyncSession=Depends(get_db), curr
 
 @router.delete("/{id}")
 async def delete_type(id:int, db:AsyncSession=Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(text("SELECT COUNT(*) FROM avantages_incitations_selections WHERE type_id=:id"),{"id":id})
-    if res.scalar()>0: raise HTTPException(400,"Ce type est utilisé dans des fiches existantes.")
+    # Aucune fiche ne cite un type : les sélections qui les citaient n'ont
+    # jamais été saisies, et leur table part à la corbeille.
     await db.execute(text("DELETE FROM ref_avantages_types WHERE id=:id"),{"id":id})
     await db.commit(); return {"ok":True}
 

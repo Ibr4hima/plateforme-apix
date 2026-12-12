@@ -115,21 +115,17 @@ async def enrichir_avantage(id: int, db: AsyncSession) -> dict:
         "SELECT id, fichier_nom, titre FROM avantages_incitations_fichiers WHERE avantage_id=:id ORDER BY id"
     ), {"id": id})
     d["fichiers"] = [{"id": r[0], "fichier_nom": r[1], "titre": r[2]} for r in f_res.fetchall()]
-    # Sélections
-    s_res = await db.execute(text("""
-        SELECT s.id, s.type_id, s.commentaire, t.libelle
-        FROM avantages_incitations_selections s
-        JOIN ref_avantages_types t ON t.id = s.type_id
-        WHERE s.avantage_id = :id
-        ORDER BY t.ordre
-    """), {"id": id})
-    d["selections"] = [{"id":r[0],"type_id":r[1],"commentaire":r[2],"type_libelle":r[3]}
-                       for r in s_res.fetchall()]
+    # Les « sélections » (types d'avantages cochés sur une fiche) n'ont jamais
+    # été saisies : aucun écran ne les écrivait, et leur table part à la
+    # corbeille. La clé reste, toujours vide, pour les applications mobiles
+    # déjà installées qui la lisent.
+    d["selections"] = []
     return d
 
 async def enrichir_avantages_bulk(ids: list[int], db: AsyncSession) -> list[dict]:
-    """Version en masse d'enrichir_avantage : 3 requêtes au total (lignes,
-    fichiers, sélections) au lieu de 3 requêtes PAR avantage listé."""
+    """Version en masse d'enrichir_avantage : 2 requêtes au total (lignes,
+    fichiers) au lieu de 2 requêtes PAR avantage listé. Les sélections restent
+    vides, comme dans enrichir_avantage."""
     if not ids:
         return []
     from sqlalchemy import bindparam
@@ -162,17 +158,6 @@ async def enrichir_avantages_bulk(ids: list[int], db: AsyncSession) -> list[dict
     for r in f_res.fetchall():
         if r[0] in par_id:
             par_id[r[0]]["fichiers"].append({"id": r[1], "fichier_nom": r[2], "titre": r[3]})
-
-    s_res = await db.execute(text("""
-        SELECT s.avantage_id, s.id, s.type_id, s.commentaire, t.libelle
-        FROM avantages_incitations_selections s
-        JOIN ref_avantages_types t ON t.id = s.type_id
-        WHERE s.avantage_id IN :ids
-        ORDER BY t.ordre
-    """).bindparams(q_ids), {"ids": ids})
-    for r in s_res.fetchall():
-        if r[0] in par_id:
-            par_id[r[0]]["selections"].append({"id": r[1], "type_id": r[2], "commentaire": r[3], "type_libelle": r[4]})
 
     return [par_id[i] for i in ids if i in par_id]
 
@@ -272,8 +257,8 @@ async def cartes_potentialites(niveau: str, db: AsyncSession = Depends(get_db)):
 @router.get("/avantages/cartes")
 async def cartes_avantages(db: AsyncSession = Depends(get_db)):
     """Les avantages publiés, avec les seuls champs des tuiles : secteur,
-    branche et activité. Le texte, les sélections et les fichiers sont dans
-    la fiche (GET /avantages/{id})."""
+    branche et activité. Le texte et les fichiers sont dans la fiche
+    (GET /avantages/{id})."""
     res = await db.execute(text("""
         SELECT a.id, a.secteur_id, a.branche_id, a.activite_id,
                s.nom, b.nom, ac.nom
@@ -341,15 +326,12 @@ async def cartes_potentialites_admin(niveau: str, db: AsyncSession = Depends(get
 async def cartes_avantages_admin(q: Optional[str] = None, db: AsyncSession = Depends(get_db),
                                  _: dict = Depends(require_admin)):
     """Les avantages, publiés ou non, avec les champs des cartes de
-    l'administration : le nombre de types d'avantages cochés, et s'il y a un
-    texte libre (la carte dit lequel des deux décrit l'avantage)."""
+    l'administration, dont la présence d'un texte libre."""
     where, params = ["a.is_deleted = FALSE"], {}
     if q:  # la recherche de la liste complète (GET /avantages)
         where.append("(a.avantages ILIKE :q OR ac.nom ILIKE :q)"); params["q"] = f"%{q}%"
     res = await db.execute(text(f"""
         SELECT a.id, a.secteur_id, a.branche_id, a.activite_id, s.nom, b.nom, ac.nom, a.est_publie,
-               (SELECT count(*) FROM avantages_incitations_selections x
-                  JOIN ref_avantages_types t ON t.id = x.type_id WHERE x.avantage_id = a.id),
                COALESCE(a.avantages, '') <> ''
           FROM avantages_incitations a
           LEFT JOIN ref_secteurs s ON s.id = a.secteur_id
@@ -360,7 +342,7 @@ async def cartes_avantages_admin(q: Optional[str] = None, db: AsyncSession = Dep
     data = [{
         "id": l[0], "secteur_id": l[1], "branche_id": l[2], "activite_id": l[3],
         "secteur_nom": l[4], "branche_nom": l[5], "activite_nom": l[6], "est_publie": l[7],
-        "nb_selections": l[8], "a_texte": l[9],
+        "a_texte": l[8],
     } for l in res.fetchall()]
     return {"total": len(data), "data": data}
 
@@ -575,7 +557,6 @@ async def toggle_avantage(id: int, body: ToggleIn, db: AsyncSession = Depends(ge
 
 @router.delete("/avantages/{id}", status_code=204)
 async def delete_avantage(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    await db.execute(text("DELETE FROM avantages_incitations_selections WHERE avantage_id=:id"), {"id": id})
     await db.execute(text("DELETE FROM avantages_incitations_fichiers WHERE avantage_id=:id"), {"id": id})
     await db.execute(text("DELETE FROM avantages_incitations WHERE id=:id"), {"id": id})
     await db.commit()

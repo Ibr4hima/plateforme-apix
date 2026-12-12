@@ -30,7 +30,6 @@ _MODULES_AUTORISES = (
     "/evenements",
     "/entreprises",
     "/ref-pays",
-    "/ref-potentialites",
     "/ref-avantages",
     "/code-investissement",
     "/modalites-application",
@@ -40,7 +39,6 @@ _MODULES_AUTORISES = (
     "/opportunites",
     "/prospects",
     "/projets",
-    "/suivi-projets",
     "/bdef",
 )
 # Fragments interdits même sous un module autorisé (téléchargements de fichiers,
@@ -87,7 +85,6 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /ide/secteurs                   → référentiel des secteurs IDE
   /ide/cnuced-secteurs[?secteur_ids=&annees=]     → IDE par secteur
   /ide/monde/groupements · /ide/monde[?codes_list=CEDEAO,G7&annees=]   → IDE Monde par groupement
-  /ide/analyses[?publie=true]     → analyses éditoriales IDE
 
 ═ ACCORDS & TRAITÉS ═
   /accords[?statut=&reference=&parties_signataires=&page=&per_page=]
@@ -108,12 +105,12 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /opportunites/potentialites[?q=&pole_id=&region_id=&niveau=&page=] · /opportunites/potentialites/{id}
   /opportunites/avantages[?q=&activite_id=&page=] · /opportunites/avantages/{id}
   /prospects[?q=&contactes=&conclu=&page=] · /prospects/{id} · /prospects/{id}/echanges
-  /projets[?q=&page=] · /projets/devises · /suivi-projets/{projet_id}
+  /projets[?q=&page=] · /projets/devises
   /zones-types[?type_zone=ZES|ZAI|ZFI] · /zones-types/poles · /zones-types/{zone_id}/entreprises-eligibles
 
 ═ TABLEAU DE BORD — SYNTHÈSES & ANALYSES ═
   /dashboard/stats   → tous les compteurs clés (entreprises, accords, événements, prospects,
-                       projets + montants, zones, pôles, indicateurs globaux)
+                       projets, zones, pôles, indicateurs globaux)
   /dashboard/indicateur?dimension=pays|secteurs|branches|activites&indicateur=installees|ciblees|contactees
   /dashboard/tables/<nom>  → 50+ tableaux d'analyse prêts (sans paramètre). Noms disponibles :
     entreprises-par-region, entreprises-par-pays, entreprises-par-continent, hierarchie-sectorielle,
@@ -139,9 +136,9 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /modalites-application · /modalites-application/search?q=<mots>   → modalités d'application
 
 ═ CLASSIFICATIONS & AUTRES RÉFÉRENTIELS ═
-  /classifications · /classifications/{code}/items?q=&niveau=&parent=   (CITI, NACE, NAEMA)
+  /classifications/citi/sections · /classifications/citi/toutes-classes · /classifications/nace/toutes-classes
   /ref-pays[?q=&continent=&region_geo=] · /ref-pays/meta · /ref-pays/groupements/liste
-  /ref-potentialites · /ref-avantages
+  /ref-avantages
   /bdef/valeurs?niveau=global|secteur|groupe|macro_secteur[&cible_id=] · /bdef/secteurs · /bdef/verification"""
 
 

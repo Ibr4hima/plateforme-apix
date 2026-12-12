@@ -129,8 +129,8 @@ chaque bloc et lire les valeurs sous ces colonnes.
 1. **Découper** chaque feuille en blocs `TABLEAU`.
 2. **Détecter le niveau** depuis le code (`detecter_niveau`).
 3. **Matcher le secteur** par libellé, au sein du niveau (`matcher_secteur`).
-   - Incertain → file de revue `bdef_import_revue` (import **bloquant** : rien
-     n'est écrit tant qu'il reste des lignes à valider).
+   - Incertain → l'import est **bloquant** : rien n'est écrit, et sa réponse
+     liste les secteurs à valider tant qu'il en reste.
    - Validé une fois → alias `bdef_secteur_alias`, réutilisé ensuite.
 4. **Détecter les années** depuis la ligne d'en-tête de chaque bloc.
 5. **Lire les valeurs** :

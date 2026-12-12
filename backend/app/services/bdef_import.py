@@ -9,12 +9,12 @@ Architecture en deux temps :
        - quels secteurs partent en revue (incertains).
      Testable sans fichier ni base.
 
-  2. `lancer_import(db, ...)` / `valider_revue(db, ...)` — couche BD qui charge
-     les référentiels, applique la décision et persiste.
+  2. `lancer_import(db, ...)` / `associer_secteur(db, ...)` — couche BD qui
+     charge les référentiels, applique la décision et persiste.
 
 Import BLOQUANT (cf. décision produit) : si un seul secteur est incertain,
-AUCUNE valeur n'est écrite. L'import passe en statut 'en_revue', les secteurs
-douteux sont consignés. L'utilisateur les associe (création d'alias) puis
+AUCUNE valeur n'est écrite. L'import passe en statut 'en_revue' et sa réponse
+liste les secteurs douteux. L'utilisateur les associe (création d'alias) puis
 relance l'import — les alias résolvent alors les secteurs et les valeurs sont
 écrites. Même logique que l'import IDE.
 """
@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.bdef import (
     BdefMacroSecteur, BdefGroupe, BdefSecteur, BdefIndicateur,
-    BdefValeur, BdefValeurRejetee, BdefImport, BdefImportRevue, BdefSecteurAlias,
+    BdefValeur, BdefValeurRejetee, BdefImport, BdefSecteurAlias,
 )
 from app.services.bdef_excel import extraire_blocs, FEUILLE_COMPTES, FEUILLE_RATIOS
 from app.services.bdef_mapping import grouper_par_secteur, IndicateurMeta
@@ -210,12 +210,9 @@ async def lancer_import(db: AsyncSession, contenu: bytes, filename: str,
     await db.flush()   # pour obtenir imp.id
 
     if decision.bloque:
-        for sr in decision.revue:
-            db.add(BdefImportRevue(
-                import_id=imp.id, niveau=sr.niveau, code_bdef=sr.code,
-                libelle_brut=sr.libelle_brut, score_fuzzy=sr.score,
-                candidats=sr.candidats,
-            ))
+        # Les secteurs à valider sont dans la réponse, que l'écran d'import lit
+        # directement : rien n'est consigné en base (le journal de revue, jamais
+        # relu, part à la corbeille).
         imp.statut = "en_revue"
         imp.nb_revue = len(decision.revue)
         await db.flush()
@@ -314,14 +311,13 @@ async def _controle_fidelite(
     }
 
 
-# ── Validation d'une ligne de revue (création d'alias) ────────────────────────
+# ── Association d'un secteur douteux (création d'alias) ───────────────────────
 
 async def associer_secteur(db: AsyncSession, niveau: str, libelle_brut: str,
-                           cible_id: int, valide_par: str | None = None) -> dict:
+                           cible_id: int) -> dict:
     """
-    Enregistre un alias (niveau, libelle_brut → cible_id) et marque les lignes
-    de revue correspondantes comme validées. Le prochain import résoudra ce
-    secteur automatiquement.
+    Enregistre un alias (niveau, libelle_brut → cible_id). Le prochain import
+    résoudra ce secteur automatiquement.
     """
     # upsert de l'alias
     res = await db.execute(
@@ -336,23 +332,6 @@ async def associer_secteur(db: AsyncSession, niveau: str, libelle_brut: str,
     else:
         db.add(BdefSecteurAlias(niveau=niveau, libelle_brut=libelle_brut, cible_id=cible_id))
 
-    # marquer les lignes de revue en attente correspondantes
-    res = await db.execute(
-        select(BdefImportRevue).where(
-            BdefImportRevue.niveau == niveau,
-            BdefImportRevue.libelle_brut == libelle_brut,
-            BdefImportRevue.statut == "en_attente",
-        )
-    )
-    from sqlalchemy.sql import func as _func
-    n = 0
-    for row in res.scalars().all():
-        row.cible_id_valide = cible_id
-        row.statut = "valide"
-        row.valide_le = _func.now()
-        row.valide_par = valide_par
-        n += 1
-
     await db.flush()
     return {"success": True, "niveau": niveau, "libelle_brut": libelle_brut,
-            "cible_id": cible_id, "lignes_revue_resolues": n}
+            "cible_id": cible_id}
