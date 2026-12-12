@@ -7,6 +7,16 @@ interne (httpx.ASGITransport) pour répondre aux questions de dénombrement et
 de classement — c'est même ce qu'il doit préférer à une liste paginée. Aucun
 écran de la plateforme ne les appelle plus : avant de supprimer une route
 d'ici, la retirer aussi du catalogue de l'assistant.
+
+ORDRE DES LIGNES. Chaque tableau finit sur un ordre total : le tri voulu,
+puis la clé complète du regroupement, et l'id quand deux lignes peuvent
+porter les mêmes noms. Sans ce départage, les lignes à égalité sortent dans
+l'ordre du plan d'exécution, qui peut changer d'un appel à l'autre : une
+coupe LIMIT garde alors tantôt l'une, tantôt l'autre, et l'assistant, qui
+tronque les longs résultats, ne lit pas deux fois la même chose. Un rang
+(RANK) se calcule dans l'entité de la ligne : un département se reconnaît à
+son nom et à sa région, un arrondissement à son nom, son département et sa
+région, comme dans les regroupements.
 """
 import logging
 
@@ -49,7 +59,7 @@ async def t_ent_region(db: AsyncSession = Depends(get_db)):
         LEFT JOIN entreprises_installees e ON e.region_id = r.id
         CROSS JOIN total t
         GROUP BY r.nom, t.n
-        ORDER BY "Nb entreprises" DESC
+        ORDER BY "Nb entreprises" DESC, r.nom
     """)
 
 # ── 2. Top départements par concentration ─────────────────────────────────────
@@ -76,7 +86,7 @@ async def t_top_dept(db: AsyncSession = Depends(get_db)):
             RANK() OVER (ORDER BY nb_entreprises DESC)                          AS "Rang"
         FROM dept_counts
         WHERE nb_entreprises > 0
-        ORDER BY nb_entreprises DESC
+        ORDER BY nb_entreprises DESC, departement, region
         LIMIT 20
     """)
 
@@ -104,7 +114,7 @@ async def t_hierarchie(db: AsyncSession = Depends(get_db)):
           AND array_length(e.branche_ids,1)  > 0
           AND array_length(e.activite_ids,1) > 0
         GROUP BY s.nom, b.nom, a.nom
-        ORDER BY s.nom, "Nb entreprises" DESC
+        ORDER BY s.nom, "Nb entreprises" DESC, b.nom, a.nom
     """)
 
 # ── 4. Entreprises par pays d'origine ────────────────────────────────────────
@@ -127,7 +137,7 @@ async def t_ent_pays(db: AsyncSession = Depends(get_db)):
             ROUND(nb_entreprises::numeric / SUM(nb_entreprises) OVER() * 100, 1) AS "% du total",
             RANK() OVER (ORDER BY nb_entreprises DESC)                          AS "Rang"
         FROM base
-        ORDER BY nb_entreprises DESC
+        ORDER BY nb_entreprises DESC, pays, continent
     """)
 
 # ── 5. Évolution des créations par année + cumul ──────────────────────────────
@@ -174,7 +184,9 @@ async def t_multi_secteurs(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
         WHERE array_length(e.secteur_ids, 1) > 1
-        ORDER BY "Nb secteurs" DESC, "Nb branches" DESC
+        -- Sans branche, array_length rend NULL : la ligne passe après les
+        -- autres, au lieu d'ouvrir le classement comme le ferait DESC seul.
+        ORDER BY "Nb secteurs" DESC, "Nb branches" DESC NULLS LAST, e.nom, e.id
         LIMIT 50
     """)
 
@@ -198,7 +210,7 @@ async def t_zones_detail(db: AsyncSession = Depends(get_db)):
         LEFT JOIN poles_territoires pt   ON pt.id   = z.pole_id
         LEFT JOIN zone_entreprises ze    ON ze.zone_id = z.id
         GROUP BY z.id, z.nom_zone, z.type_zone, r.nom, dept.nom, pt.pole_territoire, z.superficie
-        ORDER BY z.type_zone, "Total entreprises" DESC
+        ORDER BY z.type_zone, "Total entreprises" DESC, z.nom_zone, z.id
     """)
 
 # ── 8. Taux d'occupation des zones ────────────────────────────────────────────
@@ -233,7 +245,7 @@ async def t_taux_occupation(db: AsyncSession = Depends(get_db)):
                 ELSE 'En attente'
             END                                         AS "Statut"
         FROM zone_stats
-        ORDER BY "Taux occupation %" DESC, total DESC
+        ORDER BY "Taux occupation %" DESC, total DESC, nom_zone, id
     """)
 
 # ── 9. Pôles avec zones et entreprises ───────────────────────────────────────
@@ -254,7 +266,7 @@ async def t_poles_detail(db: AsyncSession = Depends(get_db)):
         LEFT JOIN zones z       ON z.pole_id = pt.id
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
         GROUP BY pt.id, pt.pole_territoire, r.nom
-        ORDER BY "Nb entreprises" DESC, "Nb zones" DESC
+        ORDER BY "Nb entreprises" DESC, "Nb zones" DESC, pt.pole_territoire
     """)
 
 # ── 10. Zones sans entreprises ────────────────────────────────────────────────
@@ -273,7 +285,7 @@ async def t_zones_vides(db: AsyncSession = Depends(get_db)):
         WHERE NOT EXISTS (
               SELECT 1 FROM zone_entreprises ze WHERE ze.zone_id = z.id
           )
-        ORDER BY z.type_zone, z.nom_zone
+        ORDER BY z.type_zone, z.nom_zone, z.id
     """)
 
 # ── 11. Vue région consolidée ─────────────────────────────────────────────────
@@ -292,7 +304,7 @@ async def t_vue_region(db: AsyncSession = Depends(get_db)):
         LEFT JOIN zones z                   ON z.region_id = r.id
         LEFT JOIN poles_territoires pt      ON r.id = ANY(pt.region_ids)
         GROUP BY r.nom
-        ORDER BY "Entreprises" DESC
+        ORDER BY "Entreprises" DESC, r.nom
     """)
 
 # ── 12. Secteurs dominants par région ─────────────────────────────────────────
@@ -322,7 +334,7 @@ async def t_secteurs_region(db: AsyncSession = Depends(get_db)):
             rang_dans_region    AS "Rang dans la région"
         FROM sect_region
         WHERE rang_dans_region <= 3
-        ORDER BY region, rang_dans_region
+        ORDER BY region, rang_dans_region, secteur
     """)
 
 # ── 13. Entreprises locales vs étrangères par région ─────────────────────────
@@ -345,7 +357,7 @@ async def t_local_etranger(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
         GROUP BY r.nom
-        ORDER BY "Total" DESC
+        ORDER BY "Total" DESC, r.nom
     """)
 
 
@@ -390,7 +402,7 @@ async def t_attractivite(db: AsyncSession = Depends(get_db)):
                 COALESCE(s.nb_poles::numeric / NULLIF(m.max_poles,0), 0) * 0.2
             ) DESC)                             AS "Rang"
         FROM stats s CROSS JOIN maxs m
-        ORDER BY "Rang"
+        ORDER BY "Rang", s.nom
     """)
 
 # ── 16. Concentration sectorielle (HHI) ───────────────────────────────────────
@@ -435,7 +447,7 @@ async def t_concentration(db: AsyncSession = Depends(get_db)):
                 ELSE 'Diversifiée'
             END                 AS "Niveau de concentration"
         FROM herfindahl
-        ORDER BY indice_hhi DESC
+        ORDER BY indice_hhi DESC, region
     """)
 
 # ── 17. Entreprises par période de création ───────────────────────────────────
@@ -469,7 +481,7 @@ async def t_pivot(db: AsyncSession = Depends(get_db)):
             date_inconnue                       AS "Date inconnue",
             (avant_2010 + de_2010_a_2019 + depuis_2020 + date_inconnue) AS "Total"
         FROM pivot
-        ORDER BY "Total" DESC
+        ORDER BY "Total" DESC, region
     """)
 
 # ── 18. Densité des zones ─────────────────────────────────────────────────────
@@ -478,6 +490,7 @@ async def t_densite(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         WITH densite AS (
             SELECT
+                z.id,
                 z.nom_zone,
                 z.type_zone,
                 COALESCE(r.nom, 'N/A')          AS region,
@@ -502,7 +515,7 @@ async def t_densite(db: AsyncSession = Depends(get_db)):
             COALESCE(densite_pour_100ha::text, 'N/A')                   AS "Densité (ent./100ha)",
             RANK() OVER (ORDER BY nb_entreprises DESC)                  AS "Rang densité"
         FROM densite
-        ORDER BY nb_entreprises DESC
+        ORDER BY nb_entreprises DESC, nom_zone, id
     """)
 
 # ── 19. Pôles sans zones associées ───────────────────────────────────────────
@@ -544,7 +557,7 @@ async def t_ent_arrondissement(db: AsyncSession = Depends(get_db)):
         CROSS JOIN total t
         GROUP BY a.nom, d.nom, r.nom, t.n
         HAVING COUNT(e.id) > 0
-        ORDER BY "Nb entreprises" DESC
+        ORDER BY "Nb entreprises" DESC, a.nom, d.nom, r.nom
         LIMIT 20
     """)
 
@@ -574,7 +587,7 @@ async def t_anciennete(db: AsyncSession = Depends(get_db)):
             COUNT(*) FILTER (WHERE age_annees > 20)             AS "> 20 ans"
         FROM ages
         GROUP BY region
-        ORDER BY "Âge moyen (ans)" DESC
+        ORDER BY "Âge moyen (ans)" DESC, region
     """)
 
 # ── 23. Projets par région, secteur et statut ─────────────────────────────────
@@ -605,9 +618,12 @@ async def t_projets(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_departements d  ON d.id = p.departement_id
         LEFT JOIN poles_territoires pt ON pt.id = p.pole_id
         LEFT JOIN ref_devises dev     ON dev.id = p.devise_id
+        -- Secteur principal : le premier du tableau, dans l'ordre de saisie
+        -- (LIMIT 1 seul rendait celui que le plan de jointure sortait d'abord)
         LEFT JOIN LATERAL (
-            SELECT s2.nom FROM unnest(p.secteur_ids) sid
-            JOIN ref_secteurs s2 ON s2.id = sid LIMIT 1
+            SELECT s2.nom FROM unnest(p.secteur_ids) WITH ORDINALITY AS u(sid, n)
+            JOIN ref_secteurs s2 ON s2.id = u.sid
+            ORDER BY u.n LIMIT 1
         ) s ON TRUE
         LEFT JOIN LATERAL (
             SELECT string_agg(pp.nom, ', ' ORDER BY pp.ordre, pp.id) AS noms
@@ -645,7 +661,7 @@ async def t_pays_region(db: AsyncSession = Depends(get_db)):
             rang        AS "Rang dans la région"
         FROM pays_region
         WHERE rang <= 3
-        ORDER BY region, rang
+        ORDER BY region, rang, pays, continent
     """)
 
 
@@ -671,7 +687,7 @@ async def t_diversite_zones(db: AsyncSession = Depends(get_db)):
         LEFT JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         LEFT JOIN ref_secteurs s        ON s.id = sid
         GROUP BY z.id, z.nom_zone, z.type_zone
-        ORDER BY "Total entreprises" DESC
+        ORDER BY "Total entreprises" DESC, z.nom_zone, z.id
     """)
 
 # ── 28. Matrice région × type de zone ─────────────────────────────────────────
@@ -692,7 +708,7 @@ async def t_matrice_region_zone(db: AsyncSession = Depends(get_db)):
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
         GROUP BY r.nom
         HAVING COUNT(z.id) > 0
-        ORDER BY "Total zones" DESC
+        ORDER BY "Total zones" DESC, r.nom
     """)
 
 # ── 29. Entreprises par continent d'origine ───────────────────────────────────
@@ -715,7 +731,7 @@ async def t_ent_continent(db: AsyncSession = Depends(get_db)):
             ROUND(nb::numeric / SUM(nb) OVER() * 100, 1)           AS "% du total",
             RANK() OVER (ORDER BY nb DESC)                          AS "Rang"
         FROM base
-        ORDER BY nb DESC
+        ORDER BY nb DESC, continent, region_geo
     """)
 
 # ── 30. Corrélation secteur × pays d'origine (top paires) ────────────────────
@@ -738,7 +754,7 @@ async def t_secteur_pays(db: AsyncSession = Depends(get_db)):
         WHERE array_length(e.secteur_ids,1) > 0
         GROUP BY s.nom, p.nom_fr, p.continent
         HAVING COUNT(DISTINCT e.id) >= 1
-        ORDER BY s.nom, "Nb entreprises" DESC
+        ORDER BY s.nom, "Nb entreprises" DESC, p.nom_fr, p.continent
     """)
 
 
@@ -762,10 +778,11 @@ async def t_ent_zone_detail(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_regions r  ON r.id = z.region_id
         LEFT JOIN ref_pays pay   ON pay.id = e.siege_pays_id
         LEFT JOIN LATERAL (
-            SELECT s2.nom FROM unnest(e.secteur_ids) sid
-            JOIN ref_secteurs s2 ON s2.id = sid LIMIT 1
+            SELECT s2.nom FROM unnest(e.secteur_ids) WITH ORDINALITY AS u(sid, n)
+            JOIN ref_secteurs s2 ON s2.id = u.sid
+            ORDER BY u.n LIMIT 1
         ) s ON TRUE
-        ORDER BY z.type_zone, z.nom_zone, ze.statut, e.nom
+        ORDER BY z.type_zone, z.nom_zone, z.id, ze.statut, e.nom, e.id
     """)
 
 # ── 32. Classement zones par nb entreprises avec rang ─────────────────────────
@@ -788,7 +805,7 @@ async def t_classement_zones(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_regions r       ON r.id = z.region_id
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
         GROUP BY z.id, z.nom_zone, z.type_zone, r.nom
-        ORDER BY "Total entreprises" DESC
+        ORDER BY "Total entreprises" DESC, z.nom_zone, z.id
     """)
 
 # ── 33. Classement régions × entreprises × zones × pôles (détail rang) ────────
@@ -823,7 +840,7 @@ async def t_classement_regions(db: AsyncSession = Depends(get_db)):
             RANK() OVER (ORDER BY nb_poles DESC)                    AS "Rang pôles",
             ROUND(nb_ent::numeric / NULLIF(nb_depts,0), 1)          AS "Ent./département"
         FROM stats
-        ORDER BY "Rang entreprises"
+        ORDER BY "Rang entreprises", region
     """)
 
 # ── 34. Entreprises par département avec rang dans la région ──────────────────
@@ -853,7 +870,7 @@ async def t_classement_depts(db: AsyncSession = Depends(get_db)):
             ROUND(nb_ent::numeric /
                 NULLIF(SUM(nb_ent) OVER (PARTITION BY region), 0) * 100, 1) AS "% dans la région"
         FROM dept_stats
-        ORDER BY nb_ent DESC
+        ORDER BY nb_ent DESC, departement, region
     """)
 
 # ── 35. Entreprises par arrondissement avec rang département + région ──────────
@@ -878,13 +895,13 @@ async def t_classement_arr(db: AsyncSession = Depends(get_db)):
             region                                                              AS "Région",
             nb_ent                                                              AS "Nb entreprises",
             RANK() OVER (ORDER BY nb_ent DESC)                                  AS "Rang national",
-            RANK() OVER (PARTITION BY departement ORDER BY nb_ent DESC)         AS "Rang dép.",
+            RANK() OVER (PARTITION BY departement, region ORDER BY nb_ent DESC) AS "Rang dép.",
             RANK() OVER (PARTITION BY region ORDER BY nb_ent DESC)              AS "Rang région",
             ROUND(nb_ent::numeric /
-                NULLIF(SUM(nb_ent) OVER (PARTITION BY departement), 0) * 100, 1) AS "% dans le dép."
+                NULLIF(SUM(nb_ent) OVER (PARTITION BY departement, region), 0) * 100, 1) AS "% dans le dép."
         FROM arr_stats
         WHERE nb_ent > 0
-        ORDER BY nb_ent DESC
+        ORDER BY nb_ent DESC, arrondissement, departement, region
     """)
 
 # ── 36. Secteurs où on investit le plus (par nb entreprises) ──────────────────
@@ -914,7 +931,7 @@ async def t_secteurs_invest(db: AsyncSession = Depends(get_db)):
                 NULLIF(SUM(nb_ent) OVER(), 0) * 100, 1)            AS "% du total",
             RANK() OVER (ORDER BY nb_ent DESC)                      AS "Rang"
         FROM sect
-        ORDER BY nb_ent DESC
+        ORDER BY nb_ent DESC, code, secteur
     """)
 
 # ── 37. Branches les plus actives (toutes branches) ───────────────────────────
@@ -937,7 +954,7 @@ async def t_branches(db: AsyncSession = Depends(get_db)):
             ON b.id = ANY(e.branche_ids)
         GROUP BY s.nom, b.code, b.nom
         HAVING COUNT(DISTINCT e.id) > 0
-        ORDER BY "Nb entreprises" DESC
+        ORDER BY "Nb entreprises" DESC, b.code, b.nom, s.nom
     """)
 
 # ── 38. Activités les plus représentées (classement national) ─────────────────
@@ -962,7 +979,7 @@ async def t_activites_national(db: AsyncSession = Depends(get_db)):
             ON a.id = ANY(e.activite_ids)
         GROUP BY s.nom, b.nom, a.code, a.nom
         HAVING COUNT(DISTINCT e.id) > 0
-        ORDER BY "Nb entreprises" DESC
+        ORDER BY "Nb entreprises" DESC, a.code, a.nom, b.nom, s.nom
     """)
 
 # ── 39. Répartition activités × région ───────────────────────────────────────
@@ -996,7 +1013,7 @@ async def t_activites_region(db: AsyncSession = Depends(get_db)):
             rang        AS "Rang dans la région"
         FROM act_reg
         WHERE rang <= 5
-        ORDER BY region, rang
+        ORDER BY region, rang, secteur, activite
     """)
 
 # ── 40. Répartition activités × département ───────────────────────────────────
@@ -1010,7 +1027,7 @@ async def t_activites_dept(db: AsyncSession = Depends(get_db)):
                 a.nom                       AS activite,
                 COUNT(DISTINCT e.id)        AS nb,
                 RANK() OVER (
-                    PARTITION BY d.nom
+                    PARTITION BY d.nom, r.nom
                     ORDER BY COUNT(DISTINCT e.id) DESC
                 ) AS rang
             FROM entreprises_installees e
@@ -1030,7 +1047,7 @@ async def t_activites_dept(db: AsyncSession = Depends(get_db)):
             rang        AS "Rang dans le dép."
         FROM act_dept
         WHERE rang <= 5
-        ORDER BY departement, rang
+        ORDER BY departement, region, rang, activite
     """)
 
 # ── 41. Répartition activités × arrondissement ────────────────────────────────
@@ -1045,7 +1062,7 @@ async def t_activites_arr(db: AsyncSession = Depends(get_db)):
                 a.nom                       AS activite,
                 COUNT(DISTINCT e.id)        AS nb,
                 RANK() OVER (
-                    PARTITION BY ar.nom
+                    PARTITION BY ar.nom, d.nom, r.nom
                     ORDER BY COUNT(DISTINCT e.id) DESC
                 ) AS rang
             FROM entreprises_installees e
@@ -1067,7 +1084,7 @@ async def t_activites_arr(db: AsyncSession = Depends(get_db)):
             rang            AS "Rang"
         FROM act_arr
         WHERE rang <= 5
-        ORDER BY arrondissement, rang
+        ORDER BY arrondissement, departement, region, rang, activite
     """)
 
 # ── 42. Top 5 activités dans chaque pôle territorial ─────────────────────────
@@ -1108,7 +1125,7 @@ async def t_activites_pole(db: AsyncSession = Depends(get_db)):
             rang        AS "Rang dans le pôle"
         FROM act_pole
         WHERE rang <= 5
-        ORDER BY pole, rang
+        ORDER BY pole, rang, secteur, branche, activite
     """)
 
 
@@ -1134,12 +1151,13 @@ async def t_etrangeres_loc(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_departements d    ON d.id = e.departement_id
         LEFT JOIN ref_arrondissements arr ON arr.id = e.arrondissement_id
         LEFT JOIN LATERAL (
-            SELECT s2.nom FROM unnest(e.secteur_ids) sid
-            JOIN ref_secteurs s2 ON s2.id = sid LIMIT 1
+            SELECT s2.nom FROM unnest(e.secteur_ids) WITH ORDINALITY AS u(sid, n)
+            JOIN ref_secteurs s2 ON s2.id = u.sid
+            ORDER BY u.n LIMIT 1
         ) s ON TRUE
         WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
-        ORDER BY p.continent, p.nom_fr, r.nom
+        ORDER BY p.continent, p.nom_fr, r.nom, e.nom, e.id
     """)
 
 # ── 45. Activités des entreprises étrangères ──────────────────────────────────
@@ -1167,7 +1185,7 @@ async def t_activites_etrangeres(db: AsyncSession = Depends(get_db)):
           AND e.siege_pays_id != sn.id
           AND array_length(e.activite_ids,1) > 0
         GROUP BY a.nom, b.nom, s.nom
-        ORDER BY "Nb entreprises étrangères" DESC
+        ORDER BY "Nb entreprises étrangères" DESC, a.nom, b.nom, s.nom
     """)
 
 # ── 46. Secteurs des entreprises étrangères par continent ─────────────────────
@@ -1193,7 +1211,7 @@ async def t_secteurs_etrangers(db: AsyncSession = Depends(get_db)):
           AND e.siege_pays_id != sn.id
           AND array_length(e.secteur_ids,1) > 0
         GROUP BY p.continent, s.nom
-        ORDER BY p.continent, "Nb entreprises" DESC
+        ORDER BY p.continent, "Nb entreprises" DESC, s.nom
     """)
 
 # ── 47. Nouvelles tendances : activités des entreprises créées récemment ───────
@@ -1227,7 +1245,7 @@ async def t_tendances(db: AsyncSession = Depends(get_db)):
         LEFT JOIN toutes t   ON t.id = e_all.id
         GROUP BY a.nom, b.nom, s.nom
         HAVING COUNT(DISTINCT r.id) > 0
-        ORDER BY "Nb nouvelles ent. (5 ans)" DESC
+        ORDER BY "Nb nouvelles ent. (5 ans)" DESC, a.nom, b.nom, s.nom
         LIMIT 30
     """)
 
@@ -1254,7 +1272,7 @@ async def t_evolution_secteur(db: AsyncSession = Depends(get_db)):
           AND EXTRACT(YEAR FROM e.date_creation) >= 2010
           AND array_length(e.secteur_ids,1) > 0
         GROUP BY EXTRACT(YEAR FROM e.date_creation), s.nom
-        ORDER BY "Année" DESC, "Nouvelles entreprises" DESC
+        ORDER BY "Année" DESC, "Nouvelles entreprises" DESC, s.nom
     """)
 
 # ── 49. Activités émergentes : croissance forte ces 3 dernières années ─────────
@@ -1298,7 +1316,7 @@ async def t_emergentes(db: AsyncSession = Depends(get_db)):
             RANK() OVER (ORDER BY nb_recentes DESC)             AS "Rang émergence"
         FROM periode
         WHERE nb_recentes > 0
-        ORDER BY nb_recentes DESC
+        ORDER BY nb_recentes DESC, activite, branche, secteur
         LIMIT 30
     """)
 
@@ -1323,7 +1341,7 @@ async def t_etrangeres_pays_region(db: AsyncSession = Depends(get_db)):
         WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
         GROUP BY p.nom_fr, p.continent, r.nom
-        ORDER BY "Nb entreprises" DESC
+        ORDER BY "Nb entreprises" DESC, p.nom_fr, p.continent, r.nom
     """)
 
 
@@ -1351,7 +1369,7 @@ async def t_activites_zone_detail(db: AsyncSession = Depends(get_db)):
         JOIN ref_secteurs s  ON s.id = b.secteur_id
         WHERE array_length(e.activite_ids,1) > 0
         GROUP BY z.nom_zone, z.type_zone, s.nom, b.nom, a.nom
-        ORDER BY z.nom_zone, "Nb entreprises" DESC
+        ORDER BY z.nom_zone, "Nb entreprises" DESC, s.nom, b.nom, a.nom, z.type_zone
     """)
 
 # ── 53. Entreprises créées par décennie et par région ─────────────────────────
@@ -1383,7 +1401,7 @@ async def t_decennie(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
         GROUP BY r.nom
-        ORDER BY "Total" DESC
+        ORDER BY "Total" DESC, r.nom
     """)
 
 # ── 54. Densité d'activité économique par département ─────────────────────────
@@ -1417,7 +1435,7 @@ async def t_densite_dept(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_pays pay ON pay.id = e.siege_pays_id
         GROUP BY d.nom, r.nom
         HAVING COUNT(DISTINCT e.id) > 0
-        ORDER BY "Nb entreprises" DESC
+        ORDER BY "Nb entreprises" DESC, d.nom, r.nom
     """)
 
 # ── 55. Vue complète pôle → zones → entreprises → activités ──────────────────
@@ -1446,7 +1464,7 @@ async def t_vue_pole_zone(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_activites a ON a.id = aid
         LEFT JOIN ref_pays pay    ON pay.id = e.siege_pays_id
         GROUP BY pt.pole_territoire, z.nom_zone, z.type_zone
-        ORDER BY pt.pole_territoire, "Nb entreprises" DESC
+        ORDER BY pt.pole_territoire, "Nb entreprises" DESC, z.nom_zone, z.type_zone
     """)
 
 # ── 56. Branches par région (top 5 par région) ────────────────────────────────
@@ -1479,7 +1497,7 @@ async def t_branches_region(db: AsyncSession = Depends(get_db)):
             rang        AS "Rang dans la région"
         FROM br_reg
         WHERE rang <= 5
-        ORDER BY region, rang
+        ORDER BY region, rang, secteur, branche
     """)
 
 # ── 57. Nouvelles entreprises étrangères ces 5 ans par pays ───────────────────
@@ -1511,7 +1529,7 @@ async def t_etrangeres_recentes(db: AsyncSession = Depends(get_db)):
         WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
         GROUP BY p.nom_fr, p.continent
-        ORDER BY "5 dernières années" DESC
+        ORDER BY "5 dernières années" DESC, p.nom_fr, p.continent
     """)
 
 # ── 58. Indice de diversification par zone d'investissement ───────────────────
@@ -1555,5 +1573,5 @@ async def t_diversification_zones(db: AsyncSession = Depends(get_db)):
                 ELSE 'Diversifiée'
             END                 AS "Profil"
         FROM hhi
-        ORDER BY indice_hhi DESC
+        ORDER BY indice_hhi DESC, nom_zone, type_zone
     """)
