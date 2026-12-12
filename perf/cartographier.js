@@ -19,7 +19,7 @@ const TOUTES = [
   "/ide?section=projetes&vue=entreprises", "/ide/rapport", "/ide/rapport-signaux", "/ide/rapport-entreprises",
   "/statistiques", "/prospects", "/opportunites", "/entreprises", "/zones", "/accords", "/evenements",
   "/lexique", "/code-investissements",
-  "/admin", "/admin/accords", "/admin/bdef", "/admin/classifications", "/admin/code-investissement",
+  "/admin", "/admin/accords", "/admin/bdef", "/admin/code-investissement",
   "/admin/entreprises", "/admin/evenements", "/admin/fdi", "/admin/fdi-projets",
   "/admin/geo", "/admin/gestion-zones", "/admin/ide", "/admin/lexique", "/admin/naema", "/admin/opportunites",
   "/admin/poles", "/admin/projets", "/admin/prospects", "/admin/ref-pays", "/admin/statistiques", "/admin/utilisateurs",

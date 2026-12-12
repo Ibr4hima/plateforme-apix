@@ -62,7 +62,7 @@ export default async function proxy(req: NextRequest) {
       if (!mods.includes(seg)) return NextResponse.redirect(new URL("/unauthorized", req.url))
     }
     if (seg && role === "admin") {
-      const lecture = ["evenements", "accords", "entreprises", "gestion-zones", "opportunites", "intentions", "prospects"]
+      const lecture = ["evenements", "accords", "entreprises", "gestion-zones", "opportunites", "prospects"]
       if (!lecture.includes(seg)) return NextResponse.redirect(new URL("/unauthorized", req.url))
     }
     return NextResponse.next()
