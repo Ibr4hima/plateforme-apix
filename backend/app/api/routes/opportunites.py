@@ -4,13 +4,16 @@ from sqlalchemy import select, text
 from typing import Optional, List
 from pydantic import BaseModel
 from app.core.database import get_db
-from app.core.auth import require_admin, vue_admin
+from app.core.auth import require_admin, vue_admin, require_admin_write
 from app.models.opportunites_model import Potentialite, AvantageIncitation
 import os, shutil, uuid
 from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
 router = APIRouter(prefix="/opportunites", tags=["opportunites"])
+
+# Écritures : la page d'administration « Opportunités d'investissement ».
+_ECRITURE = require_admin_write("opportunites")
 
 # Dans le dossier des téléversements, comme les autres modules : en production
 # c'est le volume persistant (/app/uploads). Ces PDF étaient auparavant écrits
@@ -413,13 +416,13 @@ async def get_potentialite(id: int, db: AsyncSession = Depends(get_db)):
     return await enrichir_potentialite_fichiers(id, d, db)
 
 @router.post("/potentialites")
-async def create_potentialite(body: PotentialiteIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def create_potentialite(body: PotentialiteIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     p = Potentialite(**body.dict())
     db.add(p); await db.commit(); await db.refresh(p)
     return await enrichir_potentialite(p, db)
 
 @router.patch("/potentialites/{id}")
-async def update_potentialite(id: int, body: PotentialiteIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def update_potentialite(id: int, body: PotentialiteIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Potentialite).where(Potentialite.id == id))
     p = res.scalar_one_or_none()
     if not p: raise HTTPException(404)
@@ -428,7 +431,7 @@ async def update_potentialite(id: int, body: PotentialiteIn, db: AsyncSession = 
     return await enrichir_potentialite(p, db)
 
 @router.patch("/potentialites/{id}/toggle")
-async def toggle_potentialite(id: int, body: ToggleIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def toggle_potentialite(id: int, body: ToggleIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Potentialite).where(Potentialite.id == id))
     p = res.scalar_one_or_none()
     if not p: raise HTTPException(404)
@@ -437,7 +440,7 @@ async def toggle_potentialite(id: int, body: ToggleIn, db: AsyncSession = Depend
     return await enrichir_potentialite(p, db)
 
 @router.delete("/potentialites/{id}", status_code=204)
-async def delete_potentialite(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def delete_potentialite(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Potentialite).where(Potentialite.id == id))
     p = res.scalar_one_or_none()
     if not p: raise HTTPException(404)
@@ -448,7 +451,7 @@ async def delete_potentialite(id: int, db: AsyncSession = Depends(get_db), curre
 # ─── Fichiers potentialités ──────────────────────────────────────────────────
 
 @router.post("/potentialites/{id}/fichiers")
-async def upload_fichier_pot(id: int, fichier: UploadFile = File(...), titre: str = Form(""), db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def upload_fichier_pot(id: int, fichier: UploadFile = File(...), titre: str = Form(""), db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     contenu = await lire_pdf(fichier)
     nom = f"{uuid.uuid4()}.pdf"
     path = os.path.join(UPLOAD_DIR_POT, nom)
@@ -476,7 +479,7 @@ async def download_fichier_pot(id: int, fid: int, db: AsyncSession = Depends(get
     return FichierPartiel(path, filename=row[1] or row[0])
 
 @router.delete("/potentialites/{id}/fichiers/{fid}")
-async def delete_fichier_pot(id: int, fid: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def delete_fichier_pot(id: int, fid: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text(
         "SELECT fichier_nom FROM potentialites_fichiers WHERE id=:fid AND potentialite_id=:id"
     ), {"fid": fid, "id": id})
@@ -524,7 +527,7 @@ async def get_avantage(id: int, db: AsyncSession = Depends(get_db)):
     return d
 
 @router.post("/avantages")
-async def create_avantage(body: AvantageIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def create_avantage(body: AvantageIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text("""
         INSERT INTO avantages_incitations (secteur_id, branche_id, activite_id, avantages, est_publie)
         VALUES (:secteur_id, :branche_id, :activite_id, :description, :est_publie)
@@ -536,7 +539,7 @@ async def create_avantage(body: AvantageIn, db: AsyncSession = Depends(get_db), 
     return await enrichir_avantage(new_id, db)
 
 @router.patch("/avantages/{id}")
-async def update_avantage(id: int, body: AvantageIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def update_avantage(id: int, body: AvantageIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     await db.execute(text("""
         UPDATE avantages_incitations
         SET secteur_id=:secteur_id, branche_id=:branche_id, activite_id=:activite_id,
@@ -548,7 +551,7 @@ async def update_avantage(id: int, body: AvantageIn, db: AsyncSession = Depends(
     return await enrichir_avantage(id, db)
 
 @router.patch("/avantages/{id}/toggle")
-async def toggle_avantage(id: int, body: ToggleIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def toggle_avantage(id: int, body: ToggleIn, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     await db.execute(text(
         "UPDATE avantages_incitations SET est_publie=:v, updated_at=NOW() WHERE id=:id"
     ), {"v": body.est_publie, "id": id})
@@ -556,7 +559,7 @@ async def toggle_avantage(id: int, body: ToggleIn, db: AsyncSession = Depends(ge
     return await enrichir_avantage(id, db)
 
 @router.delete("/avantages/{id}", status_code=204)
-async def delete_avantage(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def delete_avantage(id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     await db.execute(text("DELETE FROM avantages_incitations_fichiers WHERE avantage_id=:id"), {"id": id})
     await db.execute(text("DELETE FROM avantages_incitations WHERE id=:id"), {"id": id})
     await db.commit()
@@ -564,7 +567,7 @@ async def delete_avantage(id: int, db: AsyncSession = Depends(get_db), current_u
 # ─── Fichiers avantages ───────────────────────────────────────────────────────
 
 @router.post("/avantages/{id}/fichiers")
-async def upload_fichier(id: int, fichier: UploadFile = File(...), titre: str = Form(""), db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def upload_fichier(id: int, fichier: UploadFile = File(...), titre: str = Form(""), db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     contenu = await lire_pdf(fichier)
     nom = f"{uuid.uuid4()}.pdf"
     path = os.path.join(UPLOAD_DIR_AVG, nom)
@@ -588,7 +591,7 @@ async def download_fichier(id: int, fid: int, db: AsyncSession = Depends(get_db)
     return FichierPartiel(path, filename=row[1] or row[0])
 
 @router.delete("/avantages/{id}/fichiers/{fid}")
-async def delete_fichier(id: int, fid: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def delete_fichier(id: int, fid: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(text(
         "SELECT fichier_nom FROM avantages_incitations_fichiers WHERE id=:fid AND avantage_id=:id"
     ), {"fid": fid, "id": id})

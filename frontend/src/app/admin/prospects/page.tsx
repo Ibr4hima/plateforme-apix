@@ -1397,7 +1397,7 @@ function ProspectVue({ p, onClose, onEdit, onContacter, onEditEchange, onRefresh
                                 {new Date(e.date_echange).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})}
                               </span>
                               {canAct && (
-                                <div style={{ display:"flex", alignItems:"center", gap:4, flexShrink:0 }}>
+                                <div className="ro-w" style={{ display:"flex", alignItems:"center", gap:4, flexShrink:0 }}>
                                   <button onClick={()=>onEditEchange?.(e)}
                                     style={{ display:"flex", alignItems:"center", justifyContent:"center", background:"rgb(var(--bleu-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 7px" }}
                                     title="Modifiable pendant 24h">

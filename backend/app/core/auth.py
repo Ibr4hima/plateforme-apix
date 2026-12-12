@@ -82,10 +82,12 @@ def verify_nextauth_token(token: str) -> dict:
 #   require_admin             → un administrateur, quelle que soit la page
 #   require_admin_read(slug)  → une page d'administration : pageAdminAccessible
 #                               (lib/authGate.ts) et src/proxy.ts
-#   require_admin_write(slug) → la modification d'une page d'administration
-# Les écritures exigent require_admin ; le droit de modifier une page n'est
-# encore vérifié que sur la gestion des utilisateurs, et sur les pages fDi, dont
-# les routeurs entiers sont réservés à leur page.
+#   require_admin_write(slug) → la modification d'une page d'administration :
+#                               dev, ou admin_plus qui l'a cochée ; le rôle
+#                               admin ne fait que lire (LectureSeule, côté site)
+# Chaque écriture d'administration exige require_admin_write, avec la page d'où
+# elle se fait ; require_admin ne garde plus que des lectures réservées aux
+# administrateurs.
 #
 # Tant que AUTH_ENFORCED=False (mode démo), les dépendances laissent tout
 # passer avec un utilisateur dev fictif. AUTH_ENFORCED=true active la

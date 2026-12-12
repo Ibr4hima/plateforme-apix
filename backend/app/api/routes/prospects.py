@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.auth import require_admin, require_module
+from app.core.auth import require_module, require_admin_write
 from app.services.points_focaux import synchroniser as synchroniser_points_focaux
 from app.models.prospect import (
     Prospect, ProspectPointFocal, ProspectEchange, ProspectContrainte, ProspectContact,
@@ -23,9 +23,12 @@ from app.core.fichier_partiel import FichierPartiel
 
 # Le suivi des prospects est confidentiel : toutes ses routes, lectures et
 # fichiers joints compris, exigent l'accès au module, comme la page /prospects
-# (src/proxy.ts). Les écritures exigent en plus un administrateur.
+# (src/proxy.ts). Les écritures exigent en plus la page d'administration
+# « Prospects ».
 router = APIRouter(prefix="/prospects", tags=["Prospects"],
                    dependencies=[Depends(require_module("prospects"))])
+
+_ECRITURE = require_admin_write("prospects")
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/prospect_echanges")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -409,7 +412,7 @@ async def lire_prospect(prospect_id: int, db: AsyncSession = Depends(get_db)):
 
 # ── POST /prospects ───────────────────────────────────────────────────────────
 @router.post("", status_code=201)
-async def creer_prospect(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_prospect(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     if not payload.get("nom", "").strip():
         raise HTTPException(422, "Le nom est obligatoire")
     # Champs contact obligatoires
@@ -481,7 +484,7 @@ async def creer_prospect(payload: dict, db: AsyncSession = Depends(get_db), curr
 
 # ── PATCH /prospects/:id ──────────────────────────────────────────────────────
 @router.patch("/{prospect_id}")
-async def modifier_prospect(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_prospect(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Prospect).options(*LOAD_OPTS).where(Prospect.id == prospect_id))
     p = res.scalar_one_or_none()
     if not p:
@@ -568,7 +571,7 @@ async def modifier_prospect(prospect_id: int, payload: dict, db: AsyncSession = 
 
 # ── DELETE /prospects/:id ─────────────────────────────────────────────────────
 @router.delete("/{prospect_id}", status_code=204)
-async def supprimer_prospect(prospect_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_prospect(prospect_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(Prospect).where(Prospect.id == prospect_id))
     p = res.scalar_one_or_none()
     if not p:
@@ -579,7 +582,7 @@ async def supprimer_prospect(prospect_id: int, db: AsyncSession = Depends(get_db
 
 # ── PATCH /prospects/:id/conclusion ──────────────────────────────────────────
 @router.patch("/{prospect_id}/conclusion")
-async def conclure_prospect(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def conclure_prospect(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     """Met à jour l'issue de la relation (installe / decline / null) et son commentaire."""
     res = await db.execute(select(Prospect).where(Prospect.id == prospect_id))
     p = res.scalar_one_or_none()
@@ -603,7 +606,7 @@ async def conclure_prospect(prospect_id: int, payload: dict, db: AsyncSession = 
 
 # ── POST /prospects/:id/rouvrir ───────────────────────────────────────────────
 @router.post("/{prospect_id}/rouvrir")
-async def rouvrir_prospect(prospect_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def rouvrir_prospect(prospect_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     """Remet à zéro la conclusion sans archiver de cycle — correction d'erreur.
     À utiliser pour annuler un 'Installé' ou 'Décliné' saisi par mégarde."""
     res = await db.execute(
@@ -627,7 +630,7 @@ async def rouvrir_prospect(prospect_id: int, db: AsyncSession = Depends(get_db),
 
 # ── POST /prospects/:id/recontact ─────────────────────────────────────────────
 @router.post("/{prospect_id}/recontact")
-async def recontacter_prospect(prospect_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def recontacter_prospect(prospect_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     """Re-ouvre une prospection « Déclinée » archivée : la conclusion courante
     est versée dans l'historique des cycles, puis le prospect repart à zéro
     (issue = NULL) et réapparaît dans les onglets actifs. Tout l'historique des
@@ -669,7 +672,7 @@ async def recontacter_prospect(prospect_id: int, db: AsyncSession = Depends(get_
 
 # ── POST /prospects/:id/echanges ──────────────────────────────────────────────
 @router.post("/{prospect_id}/echanges", status_code=201)
-async def ajouter_echange(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def ajouter_echange(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     # Vérifier que le prospect existe
     p_res = await db.execute(select(Prospect).where(Prospect.id == prospect_id))
     prospect = p_res.scalar_one_or_none()
@@ -745,7 +748,7 @@ async def liste_echanges(prospect_id: int, db: AsyncSession = Depends(get_db)):
 
 # ── PATCH /prospects/echanges/:id ── (fenêtre de 24h après enregistrement)
 @router.patch("/echanges/{echange_id}")
-async def modifier_echange(echange_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_echange(echange_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from datetime import datetime, timezone, timedelta
     res = await db.execute(select(ProspectEchange).where(ProspectEchange.id == echange_id))
     e = res.scalar_one_or_none()
@@ -823,7 +826,7 @@ async def modifier_echange(echange_id: int, payload: dict, db: AsyncSession = De
 
 # ── DELETE /prospects/echanges/:id ── (désactiver quand auth en prod)
 @router.delete("/echanges/{echange_id}", status_code=204)
-async def supprimer_echange(echange_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_echange(echange_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from datetime import datetime, timezone, timedelta
     res = await db.execute(select(ProspectEchange).where(ProspectEchange.id == echange_id))
     e = res.scalar_one_or_none()
@@ -859,7 +862,7 @@ async def supprimer_echange(echange_id: int, db: AsyncSession = Depends(get_db),
 
 # ── POST /prospects/:id/contraintes ──────────────────────────────────────────
 @router.post("/{prospect_id}/contraintes", status_code=201)
-async def ajouter_contrainte(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def ajouter_contrainte(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     p_res = await db.execute(
         select(Prospect).options(selectinload(Prospect.cycles))
         .where(Prospect.id == prospect_id)
@@ -886,7 +889,7 @@ async def ajouter_contrainte(prospect_id: int, payload: dict, db: AsyncSession =
 
 # ── PATCH /prospects/contraintes/:id ─────────────────────────────────────────
 @router.patch("/contraintes/{contrainte_id}")
-async def modifier_contrainte(contrainte_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_contrainte(contrainte_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from sqlalchemy import update as sqlupdate
     from datetime import datetime, timezone
     res = await db.execute(select(ProspectContrainte).where(ProspectContrainte.id == contrainte_id))
@@ -916,7 +919,7 @@ async def modifier_contrainte(contrainte_id: int, payload: dict, db: AsyncSessio
 
 # ── DELETE /prospects/contraintes/:id ────────────────────────────────────────
 @router.delete("/contraintes/{contrainte_id}", status_code=204)
-async def supprimer_contrainte(contrainte_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_contrainte(contrainte_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     res = await db.execute(select(ProspectContrainte).where(ProspectContrainte.id == contrainte_id))
     c = res.scalar_one_or_none()
     if not c:
@@ -955,7 +958,7 @@ async def ajouter_fichier_echange(
     categorie: str        = Form("autre"),
     fichier:   UploadFile = File(...),
     db:        AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     result = await db.execute(select(ProspectEchange).where(ProspectEchange.id == echange_id))
     if not result.scalar_one_or_none():
@@ -999,7 +1002,7 @@ async def telecharger_fichier_echange(echange_id: int, fichier_id: int, db: Asyn
 async def supprimer_fichier_echange(
     echange_id: int, fichier_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     result = await db.execute(
         select(ProspectEchangeFichier)

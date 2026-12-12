@@ -6,7 +6,7 @@ import shutil, os, uuid as uuid_lib
 import json
 
 from app.core.database import get_db
-from app.core.auth import require_admin, vue_admin
+from app.core.auth import require_admin, vue_admin, require_admin_write
 from app.core.cache import en_cache
 from datetime import date as date_type
 from app.models.accord import Accord, AccordFichier, statut_accord_sql
@@ -18,6 +18,9 @@ from app.core.uploads import lire_pdf
 from app.core.fichier_partiel import FichierPartiel
 
 router = APIRouter(prefix="/accords", tags=["Accords & Traités"])
+
+# Écritures : la page d'administration « Accords & Traités ».
+_ECRITURE = require_admin_write("accords")
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "../../../uploads/accords")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -317,7 +320,7 @@ async def creer_accord(
     commentaires:        Optional[str]  = Form(None),
     est_publie:          bool           = Form(True),
     db:                  AsyncSession   = Depends(get_db),
-    current_user:        dict           = Depends(require_admin),
+    current_user:        dict           = Depends(_ECRITURE),
 ):
     # Les documents se joignent ensuite, un par un (POST /accords/{id}/fichiers)
     def parse_ids(s): return json.loads(s) if s else []
@@ -343,7 +346,7 @@ async def creer_accord(
 
 # ── PATCH /accords/:id ────────────────────────────────────────────────────────
 @router.patch("/{accord_id}", response_model=AccordResponse)
-async def modifier_accord(accord_id: int, payload: AccordUpdate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def modifier_accord(accord_id: int, payload: AccordUpdate, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     result = await db.execute(select(Accord).where(Accord.id == accord_id))
     accord = result.scalar_one_or_none()
     if not accord: raise HTTPException(status_code=404, detail="Accord introuvable")
@@ -356,7 +359,7 @@ async def modifier_accord(accord_id: int, payload: AccordUpdate, db: AsyncSessio
 
 # ── DELETE /accords/:id ───────────────────────────────────────────────────────
 @router.delete("/{accord_id}", status_code=204)
-async def supprimer_accord(accord_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_accord(accord_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     result = await db.execute(select(Accord).where(Accord.id == accord_id))
     accord = result.scalar_one_or_none()
     if not accord: raise HTTPException(status_code=404, detail="Accord introuvable")
@@ -381,7 +384,7 @@ async def ajouter_fichier(
     titre:     str        = Form(...),
     fichier:   UploadFile = File(...),
     db:        AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     result = await db.execute(select(Accord).where(Accord.id == accord_id))
     if not result.scalar_one_or_none():
@@ -411,7 +414,7 @@ async def telecharger_fichier(accord_id: int, fichier_id: int, db: AsyncSession 
 
 
 @router.delete("/{accord_id}/fichiers/{fichier_id}", status_code=204)
-async def supprimer_fichier(accord_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_fichier(accord_id: int, fichier_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     result = await db.execute(
         select(AccordFichier).where(AccordFichier.id == fichier_id, AccordFichier.accord_id == accord_id)
     )

@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin
+from app.core.auth import require_admin_write
 from app.core.database import get_db
 from app.models.nace import (
     NacePrincipalProduit, NaceProduitRegroupe, NaceGroupeUtilisation, NaceChapitre,
@@ -30,6 +30,11 @@ from app.models.shared import RefPays, RefGroupement, RefPaysGroupement
 from app.services.nace_import import DOSSIER_CSV, importer_csv
 
 router = APIRouter(prefix="/nace", tags=["nace"])
+
+# Écritures : l'import se rattache à la page d'administration « Données
+# Statistiques », dont ce sont les données (commerce extérieur). Aucun écran
+# ne l'appelle ; le déploiement importe par scripts/nace/importer.py.
+_ECRITURE = require_admin_write("statistiques")
 
 
 # Renommages / regroupements entre éditions (cf. backend/scripts/nace/README.md).
@@ -110,7 +115,7 @@ def _poids_manquants() -> dict[int, set]:
 @router.post("/importer")
 async def importer_nace(
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     rapport = await importer_csv(db)
     # Les lectures mises en cache reflètent l'état d'avant l'import : purge.

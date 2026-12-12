@@ -5,12 +5,15 @@ from sqlalchemy import select, distinct
 
 from app.core.database import get_db
 from app.core.cache import en_cache
-from app.core.auth import require_admin, require_admin_read
+from app.core.auth import require_admin_read, require_admin_write
 from app.models.ide import IdeCnuced
 from app.models.shared import IdeCnucedMonde, RefGroupement, RefPays
 from app.core.uploads import lire_import
 
 router = APIRouter(prefix="/ide", tags=["IDE"])
+
+# Écritures : la page d'administration « Données IDE ».
+_ECRITURE = require_admin_write("ide")
 
 
 # ── Calcul de tous les KPIs ───────────────────────────────────────────────────
@@ -709,7 +712,7 @@ async def importer_ide(
     # "1" = relayer les mêmes fichiers vers la production (si PROD_SYNC_* configuré)
     dupliquer_prod: str = Form(default=""),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     from fastapi import HTTPException
 
@@ -854,7 +857,7 @@ async def importer_ide_secteurs(
     categorie: str = Form(...),
     dupliquer_prod: str = Form(default=""),
     db: AsyncSession = Depends(get_db),
-    current_user: dict = Depends(require_admin),
+    current_user: dict = Depends(_ECRITURE),
 ):
     from fastapi import HTTPException
     from app.models.ide import IdeSecteur, IdeCnucedSecteur
@@ -1033,7 +1036,7 @@ async def get_cnuced_secteurs(
 # Permet de résoudre manuellement les pays non reconnus lors d'un import.
 
 @router.post("/associer-pays", status_code=200)
-async def associer_pays(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def associer_pays(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from fastapi import HTTPException
     from app.models.shared import RefPays
 
@@ -1061,7 +1064,7 @@ async def associer_pays(payload: dict, db: AsyncSession = Depends(get_db), curre
 # ignorées — sans fausser les totaux.
 
 @router.post("/creer-pays-autre", status_code=200)
-async def creer_pays_autre(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def creer_pays_autre(payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from fastapi import HTTPException
     from app.models.shared import RefPays
 
@@ -1193,7 +1196,7 @@ async def _do_rafraichir(db_factory) -> dict:
 
 
 @router.post("/rafraichir", status_code=200)
-async def rafraichir_ide(db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def rafraichir_ide(db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from app.core.database import AsyncSessionLocal
     return await _do_rafraichir(AsyncSessionLocal)
 
@@ -1267,7 +1270,7 @@ async def get_cnuced_stats(db: AsyncSession = Depends(get_db)):
 
 # ── DELETE /ide/cnuced/pays/:ref_pays_id ─────────────────────────────────────
 @router.delete("/cnuced/pays/{ref_pays_id}", status_code=200)
-async def supprimer_pays_ide(ref_pays_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
+async def supprimer_pays_ide(ref_pays_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(_ECRITURE)):
     from fastapi import HTTPException
     from sqlalchemy import delete as sqldel
     res = await db.execute(

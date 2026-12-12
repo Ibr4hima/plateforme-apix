@@ -12,6 +12,7 @@ import { confirmer } from "@/components/shared/Confirmation";
 import EnteteAdmin, { BoutonPrincipal, IconeModule } from "@/components/admin/EnteteAdmin";
 import { ActionCarte, CarteAdmin, Donnee, EtatVide, STYLE_GRILLE, TexteContexte } from "@/components/admin/CarteAdmin";
 import { ChampRecherche, Segments } from "@/components/admin/UIAdmin";
+import { useLectureSeule } from "@/components/admin/LectureSeule";
 import { SkeletonCards } from "@/components/shared/Skeleton";
 import ErreurChargement from "@/components/shared/ErreurChargement";
 import { badgePole, poleAccent, voile, POLE_COULEURS, normPole } from "@/lib/couleurs";
@@ -713,6 +714,9 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
   const pc = isNew ? null : getPoleColor(pole.pole_territoire);
   const accentColor = isNew ? "var(--vert)" : pc!;
   const initial = (!isNew && (f.pole_territoire || pole.pole_territoire)?.[0]) || "P";
+  // Le pôle à créer n'a rien à lire : il garde son formulaire.
+  const lecture = useLectureSeule() && !isNew;
+  const regionsDuPole = lecture ? regions.filter(r => (pole.region_ids || []).includes(r.id)) : [];
   return (
     <div style={{ background: "var(--carte)", borderTop: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderRight: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderBottom: `1px solid ${isOpen ? accentColor : "var(--filet-carte)"}`, borderLeft: `4px solid ${accentColor}`, borderRadius: 6, overflow: "hidden", transition: "border-color 0.15s" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", cursor: "pointer" }}
@@ -724,10 +728,53 @@ function PoleCard({ pole, isNew = false, form, isOpen, onToggleOpen, updateForm,
           <div style={{ fontWeight: 700, fontSize: 14, color: "var(--encre)" }}>{isNew ? "Ajouter un nouveau pôle" : f.pole_territoire || pole.pole_territoire}</div>
           {!isNew && (f.localisation || pole.localisation) && <div style={{ fontSize: 12, color: "var(--gris)", marginTop: 1 }}>{f.localisation || pole.localisation}</div>}
         </div>
-        {!isNew && <button onClick={e => { e.stopPropagation(); onDelete?.(); }} style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "5px 8px" }}><Trash2 size={13} style={{ color: "var(--danger)" }} /></button>}
+        {!isNew && <button className="ro-w" title="Supprimer le pôle" onClick={e => { e.stopPropagation(); onDelete?.(); }} style={{ background: "rgb(var(--danger-rgb) / 0.08)", border: "none", cursor: "pointer", borderRadius: 6, padding: "5px 8px" }}><Trash2 size={13} style={{ color: "var(--danger)" }} /></button>}
         {isOpen ? <ChevronDown size={15} style={{ color: "var(--gris)" }} /> : <ChevronRight size={15} style={{ color: "var(--gris)" }} />}
       </div>
-      {isOpen && (
+      {/* EN LECTURE SEULE, LE PÔLE SE LIT COMME UNE FICHE. Ouvert, il montre
+          d'ordinaire le formulaire qui le modifie ; le profil Admin y voit
+          ce que le pôle couvre, ce qu'il est et ses documents, sans champ à
+          remplir ni bouton qui ne lui servirait pas. */}
+      {isOpen && lecture && (
+        <div style={{ borderTop: `1px solid ${voile(accentColor, 19)}`, padding: "16px 18px", background: voile(accentColor, 3), display: "flex", flexDirection: "column", gap: 14 }}>
+          <div>
+            <span style={LS}>Régions composant ce pôle</span>
+            {regionsDuPole.length > 0 ? (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {regionsDuPole.map(r => (
+                  <span key={r.id} style={{ display: "inline-flex", alignItems: "center", height: 30, padding: "0 12px", border: `1px solid ${accentColor}`, borderRadius: "var(--rayon-controle-sm)", background: accentColor, color: "var(--encre)", font: "600 12px/1 var(--font-body)", whiteSpace: "nowrap" }}>
+                    {r.nom}
+                  </span>
+                ))}
+              </div>
+            ) : <p style={{ fontSize: 13, color: "var(--gris)", fontStyle: "italic" }}>Aucune région rattachée.</p>}
+          </div>
+          <div>
+            <span style={LS}>Description</span>
+            {pole.description ? (
+              <div style={{ background: "var(--carte)", border: "1px solid var(--bordure)", borderRadius: 6, padding: "13px 15px" }}>
+                <style>{`[data-rte] ul{padding-left:20px;list-style-type:disc}[data-rte] ol{padding-left:20px;list-style-type:decimal}[data-rte] li{margin-bottom:2px}`}</style>
+                <div data-rte dangerouslySetInnerHTML={{ __html: pole.description }} style={{ fontSize: 13, color: "var(--texte)", lineHeight: 1.7 }}/>
+              </div>
+            ) : <p style={{ fontSize: 13, color: "var(--gris)", fontStyle: "italic" }}>Aucune description.</p>}
+          </div>
+          <div>
+            <span style={LS}>Documents PDF</span>
+            {(pole.fichiers || []).length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                {pole.fichiers.map((fi: { id: number; titre: string }) => (
+                  <LienDocument key={fi.id} href={`${API_BASE}/zones-types/poles/${pole.id}/fichiers/${fi.id}/download`}
+                    style={{ display: "flex", alignItems: "center", gap: 8, background: "rgb(var(--bleu-rgb) / 0.05)", border: "1px solid rgb(var(--bleu-rgb) / 0.15)", borderRadius: 6, padding: "9px 12px", textDecoration: "none" }}>
+                    <FileText size={13} style={{ color: "var(--bleu)", flexShrink: 0 }} />
+                    <span style={{ fontSize: 12.5, color: "var(--bleu)", fontWeight: 600 }}>{fi.titre}</span>
+                  </LienDocument>
+                ))}
+              </div>
+            ) : <p style={{ fontSize: 13, color: "var(--gris)", fontStyle: "italic" }}>Aucun document.</p>}
+          </div>
+        </div>
+      )}
+      {isOpen && !lecture && (
         <div style={{ borderTop: `1px solid ${voile(accentColor, 19)}`, padding: "16px 18px", background: isNew ? "transparent" : voile(accentColor, 3), display: "flex", flexDirection: "column", gap: 12 }}>
           <div><label style={LS}>Nom du pôle *</label><input value={f.pole_territoire || ""} onChange={e => updateForm(id, "pole_territoire", e.target.value)} placeholder="Ex : Pôle Dakar" style={IS} /></div>
           <div>
@@ -808,6 +855,7 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
   // Ce que la garde a fait ou relevé au dernier passage en « Installée » (voir
   // LigneAvis) – ou l'échec du changement de statut.
   const [avis, setAvis] = useState<AvisGarde | null>(null);
+  const ro = useLectureSeule();
   if (!z) return null;
   const t = TYPE_ZONES.find(tz => tz.key === z.type_zone)!;
   const locStr = [z.departement_nom, z.region_nom].filter(Boolean).join(", ");
@@ -956,34 +1004,41 @@ function ZoneVue({ zone: z, onClose, onEdit, onAddEntreprise, onRetirerEntrepris
                         <div style={{ fontWeight:700, fontSize:13, color:"var(--encre)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{ze.entreprise?.nom}</div>
                         <div style={{ fontSize:11, color:"var(--gris)" }}>{ze.entreprise?.forme_juridique || "–"}</div>
                       </div>
-                      <button title={`Passer en "${nextCfg.label}"`}
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          // Un seul appel : l'enregistrement du statut. Un POST sur
-                          // l'adresse de l'entreprise le précédait, sans route
-                          // (405) – il ne faisait rien.
-                          try {
-                            const r = await fetch(`${API_BASE}/zones-types/${z.id}/entreprises?entreprise_id=${ze.entreprise?.id}&statut=${nextStatut}`, { method:"POST", headers:await authHeaders() });
-                            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                            const d: AvisGarde = await r.json();
-                            setAvis(d.complete || d.avertissement ? { complete: d.complete, avertissement: d.avertissement } : null);
-                          } catch (err) {
-                            console.error(err);
-                            setAvis({ echec: `« ${ze.entreprise?.nom ?? "Entreprise"} » : le statut n'a pas pu être changé. Réessayez.` });
-                          }
-                          charger();
-                        }}
-                        style={{ fontSize:10, fontWeight:700, color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}`, padding:"3px 10px", borderRadius:6, flexShrink:0, cursor:"pointer", display:"flex", alignItems:"center", gap:4, transition:"all 0.15s" }}
-                        onMouseEnter={e => { e.currentTarget.style.background = nextCfg.bg; e.currentTarget.style.color = nextCfg.color; e.currentTarget.style.borderColor = nextCfg.border; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = cfg.bg; e.currentTarget.style.color = cfg.color; e.currentTarget.style.borderColor = cfg.border; }}>
-                        {cfg.label}
-                        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity:0.6 }}><path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
-                      </button>
+                      {ro ? (
+                        // En lecture seule, le statut se lit sans se changer.
+                        <span style={{ fontSize:10, fontWeight:700, color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}`, padding:"3px 10px", borderRadius:6, flexShrink:0 }}>
+                          {cfg.label}
+                        </span>
+                      ) : (
+                        <button title={`Passer en "${nextCfg.label}"`}
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            // Un seul appel : l'enregistrement du statut. Un POST sur
+                            // l'adresse de l'entreprise le précédait, sans route
+                            // (405) – il ne faisait rien.
+                            try {
+                              const r = await fetch(`${API_BASE}/zones-types/${z.id}/entreprises?entreprise_id=${ze.entreprise?.id}&statut=${nextStatut}`, { method:"POST", headers:await authHeaders() });
+                              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                              const d: AvisGarde = await r.json();
+                              setAvis(d.complete || d.avertissement ? { complete: d.complete, avertissement: d.avertissement } : null);
+                            } catch (err) {
+                              console.error(err);
+                              setAvis({ echec: `« ${ze.entreprise?.nom ?? "Entreprise"} » : le statut n'a pas pu être changé. Réessayez.` });
+                            }
+                            charger();
+                          }}
+                          style={{ fontSize:10, fontWeight:700, color:cfg.color, background:cfg.bg, border:`1px solid ${cfg.border}`, padding:"3px 10px", borderRadius:6, flexShrink:0, cursor:"pointer", display:"flex", alignItems:"center", gap:4, transition:"all 0.15s" }}
+                          onMouseEnter={e => { e.currentTarget.style.background = nextCfg.bg; e.currentTarget.style.color = nextCfg.color; e.currentTarget.style.borderColor = nextCfg.border; }}
+                          onMouseLeave={e => { e.currentTarget.style.background = cfg.bg; e.currentTarget.style.color = cfg.color; e.currentTarget.style.borderColor = cfg.border; }}>
+                          {cfg.label}
+                          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity:0.6 }}><path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+                        </button>
+                      )}
                       <button onClick={(e) => { e.stopPropagation(); ouvrirFicheEnt(ze.entreprise?.id); }}
                         style={{ display:"flex", alignItems:"center", gap:4, background:"rgb(var(--bleu-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 10px", fontSize:11, color:"var(--bleu)", fontWeight:600 }}>
                         <Eye size={12}/> Fiche
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); onRetirerEntreprise(z.id, ze.entreprise?.id); }} disabled={deletingEnt === ze.entreprise?.id}
+                      <button className="ro-w" title="Retirer de la zone" onClick={(e) => { e.stopPropagation(); onRetirerEntreprise(z.id, ze.entreprise?.id); }} disabled={deletingEnt === ze.entreprise?.id}
                         style={{ background:"rgb(var(--danger-rgb) / 0.07)", border:"none", cursor:"pointer", borderRadius:6, padding:"5px 7px" }}>
                         {deletingEnt === ze.entreprise?.id ? <Loader2 size={12} style={{ color:"var(--danger)", animation:"spin 1s linear infinite" }}/> : <Trash2 size={12} style={{ color:"var(--danger)" }}/>}
                       </button>

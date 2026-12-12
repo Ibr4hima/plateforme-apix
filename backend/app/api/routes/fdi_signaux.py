@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.auth import require_admin, require_admin_read
+from app.core.auth import require_admin_read, require_admin_write
 from app.core.database import get_db
 from app.services.fdi_projets import est_tronque
 
@@ -35,6 +35,9 @@ from app.services.fdi_projets import est_tronque
 # et lui sont toutes réservées ; le public lit fdi_signaux_public.
 router = APIRouter(prefix="/fdi", tags=["fdi"],
                    dependencies=[Depends(require_admin_read("fdi-projets"))])
+
+# Écritures : la page d'administration « Bases fDi Markets ».
+_ECRITURE = require_admin_write("fdi-projets")
 
 # Les quatre familles multiples : leur table, la colonne qui porte le
 # rattachement, et le référentiel où le choisir. Tout passe par ce tableau —
@@ -368,7 +371,7 @@ class ValeurIn(BaseModel):
 @router.post("/signaux-investisseurs/{signal_id}/valeurs", status_code=201)
 async def ajouter_valeurs(signal_id: int, body: ValeurIn,
                           db: AsyncSession = Depends(get_db),
-                          user: dict = Depends(require_admin)):
+                          user: dict = Depends(_ECRITURE)):
     """Ajoute une ou plusieurs valeurs que le tableau de fDi ne montrait pas.
 
     Elles prennent les rangs suivants et portent l'origine « saisie » : le
@@ -431,7 +434,7 @@ async def ajouter_valeurs(signal_id: int, body: ValeurIn,
 @router.delete("/signaux-investisseurs/{signal_id}/valeurs/{famille}/{valeur_id}")
 async def retirer_valeur(signal_id: int, famille: str, valeur_id: int,
                          db: AsyncSession = Depends(get_db),
-                         user: dict = Depends(require_admin)):
+                         user: dict = Depends(_ECRITURE)):
     """Retire une valeur AJOUTÉE À LA MAIN.
 
     Une valeur du relevé ne se retire pas ici : elle dit ce que la source
@@ -462,7 +465,7 @@ class DescriptionIn(BaseModel):
 @router.patch("/signaux-investisseurs/{signal_id}/description")
 async def decrire_signal(signal_id: int, body: DescriptionIn,
                          db: AsyncSession = Depends(get_db),
-                         user: dict = Depends(require_admin)):
+                         user: dict = Depends(_ECRITURE)):
     """Écrit les deux descriptions d'un signal.
 
     AUCUN VERROU N'EST POSÉ, et ce n'est pas un oubli : la source ne fournit
@@ -494,7 +497,7 @@ async def decrire_signal(signal_id: int, body: DescriptionIn,
 async def lire_fiche_signal(signal_id: int, texte: str | None = Form(None),
                             fichier: UploadFile | None = File(None),
                             db: AsyncSession = Depends(get_db),
-                            user: dict = Depends(require_admin)):
+                            user: dict = Depends(_ECRITURE)):
     """La fiche fDi d'un signal, collée — texte copié ou capture : sa
     description, sa traduction, et les destinations qu'elle nomme, rattachées
     au référentiel. RIEN N'EST ÉCRIT : l'écran propose, l'humain coche et
@@ -571,7 +574,7 @@ class EntrepriseIn(BaseModel):
 @router.patch("/signaux-investisseurs/{signal_id}/entreprise")
 async def nommer_entreprise(signal_id: int, body: EntrepriseIn,
                             db: AsyncSession = Depends(get_db),
-                            user: dict = Depends(require_admin)):
+                            user: dict = Depends(_ECRITURE)):
     """Le nom de la société mère ou de l'entreprise d'un signal, tapé dans le
     tableau.
 
@@ -651,7 +654,7 @@ MOIS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 @router.post("/signaux-investisseurs", status_code=201)
 async def creer_signal(body: SignalIn,
                        db: AsyncSession = Depends(get_db),
-                       user: dict = Depends(require_admin)):
+                       user: dict = Depends(_ECRITURE)):
     """Ajoute un signal que la source vient de publier, sans passer par un import.
 
     POURQUOI CETTE PORTE EXISTE. fDi publie quelques signaux par semaine. Les
@@ -822,7 +825,7 @@ async def creer_signal(body: SignalIn,
 @router.delete("/signaux-investisseurs/{signal_id}")
 async def supprimer_signal(signal_id: int,
                            db: AsyncSession = Depends(get_db),
-                           user: dict = Depends(require_admin)):
+                           user: dict = Depends(_ECRITURE)):
     """Retire un signal de la base.
 
     POURQUOI IL LE FAUT. Depuis que l'identité tient au contenu, l'import ne
