@@ -82,7 +82,7 @@ export default function AdminGeo() {
 
       const url    = mode === "edit" ? `${API_BASE}${endpoint}/${data.id}` : `${API_BASE}${endpoint}`;
       const method = mode === "edit" ? "PATCH" : "POST";
-      const res    = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res    = await fetch(url, { method, headers: { "Content-Type": "application/json", ...(await authHeaders()) }, body: JSON.stringify(body) });
       if (!res.ok) throw new Error(`Erreur ${res.status}`);
       setSaveOk(true);
       setTimeout(() => { closeModal(); charger(); }, 700);

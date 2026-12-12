@@ -17,9 +17,9 @@ class Evenement(Base):
     role_apix           = Column(String(50))
     description         = Column(Text)
 
-    # ── Dates ──
-    date_debut          = Column(Date, nullable=False)
-    date_fin            = Column(Date, nullable=False)
+    # ── Dates (vides pour un rendez-vous récurrent sans date fixée) ──
+    date_debut          = Column(Date)
+    date_fin            = Column(Date)
 
     # ── Localisation ──
     pays_hote_id        = Column(Integer, ForeignKey("ref_pays.id"))
@@ -27,8 +27,6 @@ class Evenement(Base):
 
     # ── Participants ──
     entreprises_invitees= Column(Text)
-
-    # ── Thématiques (secteur:, branche:, activite:) ──
 
     # ── Publication ──
     est_publie          = Column(Boolean, default=True)

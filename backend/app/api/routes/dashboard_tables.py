@@ -8,23 +8,29 @@ de classement — c'est même ce qu'il doit préférer à une liste paginée. Au
 écran de la plateforme ne les appelle plus : avant de supprimer une route
 d'ici, la retirer aussi du catalogue de l'assistant.
 """
+import logging
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.core.database import get_db
 
 router = APIRouter(prefix="/dashboard/tables", tags=["dashboard-tables"])
+journal = logging.getLogger("apix.dashboard")
 
 def rows(r):
     keys = list(r.keys())
     return [dict(zip(keys, row)) for row in r.fetchall()]
 
 async def safe(db, query):
+    """Le tableau d'une requête ; [] si elle échoue, l'échec journalisé et la
+    transaction annulée (cf. dashboard.safe)."""
     try:
         r = await db.execute(text(query))
         return rows(r)
-    except Exception as e:
-        print(f"Table query error: {e}")
+    except Exception:
+        journal.error("Tableau du tableau de bord en échec", exc_info=True)
+        await db.rollback()
         return []
 
 # ── 1. Entreprises par région avec % du total ─────────────────────────────────
@@ -596,13 +602,12 @@ async def t_projets(db: AsyncSession = Depends(get_db)):
                 THEN p.investissement_min::text || ' – ' || p.investissement_max::text
                 ELSE COALESCE(p.investissement::text, 'N/A')
             END                                                     AS "Investissement",
-            COALESCE(p.porteur_projet, 'N/A')                       AS "Porteur",
-            EXTRACT(YEAR FROM p.date_attribution)::int              AS "Année attribution",
-            EXTRACT(YEAR FROM p.date_fin_prevue)::int               AS "Année fin prévue",
+            COALESCE(por.noms, 'N/A')                               AS "Porteur(s)",
+            EXTRACT(YEAR FROM p.date_debut)::int                    AS "Année de début",
             CASE
-                WHEN p.date_fin_prevue < CURRENT_DATE THEN 'Terminé'
-                WHEN p.date_attribution IS NULL        THEN 'Non démarré'
-                ELSE 'En cours'
+                WHEN p.date_debut IS NULL         THEN 'Non daté'
+                WHEN p.date_debut > CURRENT_DATE  THEN 'À venir'
+                ELSE 'Démarré'
             END                                                     AS "Statut"
         FROM projets p
         LEFT JOIN ref_regions r       ON r.id = p.region_id
@@ -613,8 +618,12 @@ async def t_projets(db: AsyncSession = Depends(get_db)):
             SELECT s2.nom FROM unnest(p.secteur_ids) sid
             JOIN ref_secteurs s2 ON s2.id = sid LIMIT 1
         ) s ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT string_agg(pp.nom, ', ' ORDER BY pp.ordre, pp.id) AS noms
+              FROM porteurs_projets pp WHERE pp.projet_id = p.id
+        ) por ON TRUE
         WHERE p.is_deleted=FALSE
-        ORDER BY p.date_attribution DESC NULLS LAST
+        ORDER BY p.date_debut DESC NULLS LAST, p.id DESC
     """)
 
 

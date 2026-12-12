@@ -11,7 +11,7 @@ import csv
 import json
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.nace import (
@@ -68,11 +68,30 @@ async def _index_ref_pays(db: AsyncSession) -> dict:
     return index
 
 
+async def _retirer_absentes(db: AsyncSession, modele, col: str, lignes: list[dict]) -> int:
+    """Un fichier fait foi pour son édition : une ligne retirée d'un CSV
+    corrigé quitte aussi la base, que l'upsert seul laissait en place. Un
+    fichier vide ou absent ne retire rien."""
+    res = await db.execute(text(f"""
+        DELETE FROM {modele.__tablename__} t
+         WHERE t.edition = ANY(CAST(:editions AS integer[]))
+           AND NOT EXISTS (
+               SELECT 1
+                 FROM unnest(CAST(:cles AS text[]), CAST(:sens AS text[]),
+                             CAST(:annees AS integer[]), CAST(:eds AS integer[])) AS f(cle, sens, annee, edition)
+                WHERE f.cle = t.{col} AND f.sens = t.sens AND f.annee = t.annee AND f.edition = t.edition)"""),
+        {"editions": sorted({l["edition"] for l in lignes}),
+         "cles": [l[col] for l in lignes], "sens": [l["sens"] for l in lignes],
+         "annees": [l["annee"] for l in lignes], "eds": [l["edition"] for l in lignes]})
+    return res.rowcount
+
+
 # ── Import des CSV vérifiés du dépôt ──────────────────────────────────────────
 # Charge (upsert) les sept familles extraites des annexes de la NACE, toutes
-# éditions présentes dans backend/scripts/nace. Idempotent : rejouable sans
-# effet de bord, ce qui permet de l'appeler à chaque déploiement pour que les
-# données suivent les CSV versionnés.
+# éditions présentes dans backend/scripts/nace, et retire de chaque édition
+# les lignes que son fichier n'a plus. Idempotent : rejouable sans effet de
+# bord, ce qui permet de l'appeler à chaque déploiement pour que les données
+# suivent les CSV versionnés.
 #
 # Appelé par la route POST /nace/importer, qui purge ensuite son cache de
 # lectures, et par scripts/nace/importer.py (déploiement, mise à jour locale)
@@ -83,7 +102,7 @@ async def importer_csv(db: AsyncSession) -> dict:
     rapport: dict = {}
     for famille, modele, col in FAMILLES:
         fichiers = sorted(DOSSIER_CSV.glob(f"edition_[0-9][0-9][0-9][0-9]_{famille}.csv"))
-        total, editions = 0, []
+        total, editions, retirees = 0, [], 0
         for fic in fichiers:
             lignes = [
                 {
@@ -104,9 +123,10 @@ async def importer_csv(db: AsyncSession) -> dict:
                 set_={"valeur": stmt.excluded.valeur, "poids": stmt.excluded.poids},
             )
             await db.execute(stmt)
+            retirees += await _retirer_absentes(db, modele, col, lignes)
             total += len(lignes)
             editions.append(lignes[0]["edition"])
-        rapport[famille] = {"fichiers": len(fichiers), "lignes": total, "editions": editions}
+        rapport[famille] = {"fichiers": len(fichiers), "lignes": total, "editions": editions, "retirees": retirees}
 
     # Famille pays : à part des autres, car chaque ligne doit être rattachée
     # au référentiel. Les libellés arbitrés hors référentiel gardent
@@ -119,7 +139,7 @@ async def importer_csv(db: AsyncSession) -> dict:
     # mémoïsation, le rapprochement flou serait relancé pour chacune.
     resolu: dict[str, int | None] = {}
     fichiers = sorted(DOSSIER_CSV.glob("edition_[0-9][0-9][0-9][0-9]_pays.csv"))
-    total, editions, rattaches, assumes = 0, [], 0, 0
+    total, editions, rattaches, assumes, retirees = 0, [], 0, 0, 0
     non_arbitres: set = set()
     for fic in fichiers:
         lignes = []
@@ -155,10 +175,11 @@ async def importer_csv(db: AsyncSession) -> dict:
                   "region": stmt.excluded.region, "ref_pays_id": stmt.excluded.ref_pays_id},
         )
         await db.execute(stmt)
+        retirees += await _retirer_absentes(db, NacePays, "pays", lignes)
         total += len(lignes)
         editions.append(lignes[0]["edition"])
     rapport["pays"] = {
-        "fichiers": len(fichiers), "lignes": total, "editions": editions,
+        "fichiers": len(fichiers), "lignes": total, "editions": editions, "retirees": retirees,
         "rattachees": rattaches, "hors_referentiel": assumes,
         "non_arbitres": sorted(non_arbitres),
     }

@@ -1,13 +1,12 @@
-import os, shutil, uuid as uuid_lib
+import os, re, shutil, uuid as uuid_lib
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_, extract, text as sql_text
+from sqlalchemy import ARRAY, Integer, select, func, and_, or_, extract, literal, text as sql_text
 from typing import Optional, List
-from datetime import date as date_type
 
 from app.core.database import get_db
 from app.core.cache import en_cache
-from app.core.auth import require_admin
+from app.core.auth import require_admin, vue_admin
 from app.models.evenement import Evenement
 from app.models.shared import RefPays as RefPaysEvenement
 from app.schemas.evenement import (
@@ -81,11 +80,16 @@ async def enrich_evenement(e: Evenement, db: AsyncSession) -> EvenementResponse:
     return resp
 
 
-def get_statut_calcule(e: Evenement) -> str:
-    today = date_type.today()
-    if e.date_debut > today:   return "a_venir"
-    if e.date_debut <= today <= e.date_fin: return "en_cours"
-    return "termine"
+# Les statuts d'un événement, une seule règle pour l'agenda, la liste et les
+# compteurs ({t} : la table ou son alias). « À venir » : début après
+# aujourd'hui, ou rendez-vous sans date fixée (sa prochaine occurrence est à
+# venir) ; « en cours », « terminé » : selon les dates de début et de fin, un
+# événement sans date de fin durant un jour.
+_STATUTS = {
+    "a_venir":  "({t}.date_debut IS NULL OR {t}.date_debut > CURRENT_DATE)",
+    "en_cours": "({t}.date_debut <= CURRENT_DATE AND COALESCE({t}.date_fin, {t}.date_debut) >= CURRENT_DATE)",
+    "termine":  "({t}.date_debut IS NOT NULL AND COALESCE({t}.date_fin, {t}.date_debut) < CURRENT_DATE)",
+}
 
 
 # ── GET /evenements/admin — tous les événements (publiés ET non publiés) ──────
@@ -94,13 +98,14 @@ async def liste_evenements_admin(
     page:     int = Query(1, ge=1),
     per_page: int = Query(100, ge=1, le=500),
     db:       AsyncSession = Depends(get_db),
+    _:        dict = Depends(require_admin),
 ):
     filters = [Evenement.is_deleted == False]
     total_q = await db.execute(select(func.count()).select_from(Evenement).where(and_(*filters)))
     total   = total_q.scalar()
     result  = await db.execute(
         select(Evenement).where(and_(*filters))
-        .order_by(Evenement.date_debut.desc())
+        .order_by(Evenement.date_debut.desc(), Evenement.id.desc())
         .offset((page - 1) * per_page).limit(per_page)
     )
     evenements = result.scalars().all()
@@ -142,7 +147,7 @@ def _carte_evenement(r) -> dict:
 
 @router.get("/cartes")
 @en_cache("evenements")
-async def cartes_evenements(admin: bool = Query(False), db: AsyncSession = Depends(get_db)):
+async def cartes_evenements(admin: bool = Depends(vue_admin), db: AsyncSession = Depends(get_db)):
     """Tous les événements (publiés, ou tous pour l'administration), dans
     l'ordre de l'agenda : par date de début, les rendez-vous sans date fixée à
     la fin."""
@@ -194,11 +199,7 @@ async def prochain_evenement(db: AsyncSession = Depends(get_db)):
 _QUAND = ("COALESCE(e.date_debut, CASE WHEN e.prochain_annee > 0 THEN "
           "(make_date(e.prochain_annee, 1, 1) + make_interval(months => COALESCE(e.prochain_mois, 1) - 1, "
           "days => COALESCE(e.prochain_jour, 1) - 1))::date END)")
-_STATUTS_AGENDA = {
-    "a_venir":  "(e.date_debut IS NULL OR e.date_debut > CURRENT_DATE)",
-    "en_cours": "(e.date_debut <= CURRENT_DATE AND COALESCE(e.date_fin, e.date_debut) >= CURRENT_DATE)",
-    "termine":  "(e.date_debut IS NOT NULL AND COALESCE(e.date_fin, e.date_debut) < CURRENT_DATE)",
-}
+_STATUTS_AGENDA = {statut: regle.format(t="e") for statut, regle in _STATUTS.items()}
 _ORDRES_AGENDA = {
     "agenda": "e.date_debut ASC NULLS LAST, e.id",
     "frise":  f"{_QUAND} DESC NULLS LAST, e.date_debut IS NULL, e.id",
@@ -339,25 +340,39 @@ async def cartes_evenements_admin(
     return reponse
 
 
+async def _ids_naema(db: AsyncSession, table: str, valeurs: List[str]) -> list[int]:
+    """Les identifiants d'un filtre NAEMA : chaque valeur est un identifiant,
+    ou un nom (sans tenir compte de la casse)."""
+    valeurs = [v.strip() for v in valeurs if v and v.strip()]
+    # Des chiffres ASCII, à la taille d'un entier de la base (« ² » passe
+    # isdigit() mais pas int(), un nombre trop long débordait la requête)
+    est_id = lambda v: re.fullmatch(r"[0-9]{1,9}", v) is not None  # noqa: E731
+    ids = {int(v) for v in valeurs if est_id(v)}
+    noms = [v.lower() for v in valeurs if not est_id(v)]
+    if noms:
+        ids.update((await db.execute(sql_text(f"SELECT id FROM {table} WHERE lower(nom) = ANY(:noms)"),
+                                     {"noms": noms})).scalars())
+    return sorted(ids)
+
+
 # ── GET /evenements ────────────────────────────────────────────────────────────
 @router.get("", response_model=EvenementListResponse)
 async def liste_evenements(
     page:           int           = Query(1, ge=1),
     per_page:       int           = Query(12, ge=1, le=100),
-    statut_calcule: Optional[str] = None,
+    statut_calcule: Optional[str] = Query(None, pattern="^(a_venir|en_cours|termine)$"),
     pays_nom:       List[str]     = Query(default=[]),
     annee:          Optional[int] = None,
-    secteur:        List[str]     = Query(default=[]),
-    branche:        List[str]     = Query(default=[]),
-    activite:       List[str]     = Query(default=[]),
-    admin:          bool          = Query(False),  # si True → pas de filtre est_publie
+    secteur:        List[str]     = Query(default=[], description="identifiants ou noms, un par paramètre"),
+    branche:        List[str]     = Query(default=[], description="identifiants ou noms, un par paramètre"),
+    activite:       List[str]     = Query(default=[], description="identifiants ou noms, un par paramètre"),
+    admin:          bool          = Depends(vue_admin),  # si True → pas de filtre est_publie
     db:             AsyncSession  = Depends(get_db),
 ):
-    today = date_type.today()
+    # Hors administration, les événements de l'agenda : publiés, non effacés
     filters = []
     if not admin:
-        filters.append(Evenement.est_publie == True)
-
+        filters += [Evenement.est_publie == True, Evenement.is_deleted == False]
 
     # Pays hôte — OR intra
     if pays_nom:
@@ -368,27 +383,27 @@ async def liste_evenements(
     if annee:
         filters.append(extract("year", Evenement.date_debut) == annee)
 
-    # Thématiques — OR intra-groupe, ET inter-groupes
-    if secteur:
-        filters.append(or_(*[Evenement.thematiques_naema.ilike(f"%sec:{s}%") for s in secteur]))
-    if branche:
-        filters.append(or_(*[Evenement.thematiques_naema.ilike(f"%bra:{b}%") for b in branche]))
-    if activite:
-        filters.append(or_(*[Evenement.thematiques_naema.ilike(f"%act:{a}%") for a in activite]))
+    # Thématiques — OR intra-groupe (un thème en commun), ET inter-groupes.
+    # Un thème inconnu ne retient aucun événement.
+    for valeurs, table, colonne in ((secteur, "ref_secteurs", Evenement.secteur_ids),
+                                    (branche, "ref_branches", Evenement.branche_ids),
+                                    (activite, "ref_activites", Evenement.activite_ids)):
+        if valeurs:
+            ids = await _ids_naema(db, table, valeurs)
+            filters.append(colonne.op("&&")(literal(ids, ARRAY(Integer))))
 
-    if statut_calcule == "a_venir":
-        filters.append(Evenement.date_debut > today)
-    elif statut_calcule == "en_cours":
-        filters.append(and_(Evenement.date_debut <= today, Evenement.date_fin >= today))
-    elif statut_calcule == "termine":
-        filters.append(Evenement.date_fin < today)
+    if statut_calcule:
+        filters.append(sql_text(_STATUTS[statut_calcule].format(t="evenements")))
 
     total_q = await db.execute(select(func.count()).select_from(Evenement).where(and_(*filters)))
     total   = total_q.scalar()
 
+    # L'identifiant départage les événements du même jour (et ceux sans date) :
+    # sans lui, l'ordre des ex aequo changeait d'une requête à l'autre, et la
+    # lecture page par page (fetchTous) en montrait deux fois ou en perdait.
     result  = await db.execute(
         select(Evenement).where(and_(*filters))
-        .order_by(Evenement.date_debut.asc())
+        .order_by(Evenement.date_debut.asc(), Evenement.id.asc())
         .offset((page - 1) * per_page).limit(per_page)
     )
     evenements = result.scalars().all()
@@ -401,13 +416,16 @@ async def liste_evenements(
 # ── GET /evenements/stats ──────────────────────────────────────────────────────
 @router.get("/stats")
 async def stats_evenements(db: AsyncSession = Depends(get_db)):
-    today = date_type.today()
-    base  = and_(Evenement.est_publie == True)
-    total    = (await db.execute(select(func.count()).select_from(Evenement).where(base))).scalar()
-    a_venir  = (await db.execute(select(func.count()).select_from(Evenement).where(and_(base, Evenement.date_debut > today)))).scalar()
-    en_cours = (await db.execute(select(func.count()).select_from(Evenement).where(and_(base, Evenement.date_debut <= today, Evenement.date_fin >= today)))).scalar()
-    termine  = (await db.execute(select(func.count()).select_from(Evenement).where(and_(base, Evenement.date_fin < today)))).scalar()
-    return {"total": total, "a_venir": a_venir, "en_cours": en_cours, "termine": termine}
+    """Les événements de l'agenda (publiés, non effacés) par statut, avec sa
+    règle : les trois comptes font le total."""
+    comptes = (await db.execute(sql_text(f"""
+        SELECT count(*) AS total,
+               count(*) FILTER (WHERE {_STATUTS_AGENDA['a_venir']}) AS a_venir,
+               count(*) FILTER (WHERE {_STATUTS_AGENDA['en_cours']}) AS en_cours,
+               count(*) FILTER (WHERE {_STATUTS_AGENDA['termine']}) AS termine
+          FROM evenements e
+         WHERE e.is_deleted = false AND e.est_publie"""))).mappings().one()
+    return dict(comptes)
 
 
 # ── GET /evenements/pays-hotes ─────────────────────────────────────────────────

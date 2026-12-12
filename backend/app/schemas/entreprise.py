@@ -38,6 +38,11 @@ class PointFocalBase(BaseModel):
 class PointFocalCreate(PointFocalBase):
     pass
 
+class PointFocalModif(PointFocalBase):
+    """Un point focal du formulaire d'une fiche : avec son identifiant s'il
+    existe déjà (mis à jour), sans s'il est nouveau."""
+    id: Optional[int] = None
+
 class PointFocalResponse(PointFocalBase):
     id:            int
     entreprise_id: Optional[int] = None
@@ -82,6 +87,8 @@ class EntrepriseUpdate(BaseModel):
     branche_ids:     Optional[List[int]] = None
     activite_ids:    Optional[List[int]] = None
     est_publie:      Optional[bool] = None
+    # La liste entière des points focaux ; absente, ils ne changent pas
+    points_focaux:   Optional[List[PointFocalModif]] = None
 
 class EntrepriseResponse(EntrepriseBase):
     id:            int

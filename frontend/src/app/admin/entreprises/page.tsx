@@ -120,7 +120,7 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
       });
       setFocaux(editItem.points_focaux?.length>0
         ? editItem.points_focaux.map((pf:any)=>({
-            civilite:pf.civilite||"Monsieur", nom:pf.nom||"", prenom:pf.prenom||"",
+            id:pf.id, civilite:pf.civilite||"Monsieur", nom:pf.nom||"", prenom:pf.prenom||"",
             poste:pf.poste||"",
             telephones: pf.telephones?.length ? pf.telephones
               : pf.telephone ? pf.telephone.split(",").map((t:string)=>t.trim()).filter(Boolean)
@@ -212,14 +212,17 @@ function EntrepriseModal({ open, onClose, editItem, onSaved }: {
         activite_ids: form.activite_ids||[],
         est_publie: true,
       };
+      // La liste entière, chaque point focal déjà enregistré avec son
+      // identifiant : le serveur met à jour, ajoute et retire
       const pf = focaux.filter(f=>f.nom.trim()).map(f=>({
+        ...(f.id ? { id:f.id } : {}),
         civilite:f.civilite||"Monsieur", nom:f.nom, prenom:f.prenom,
         poste:f.poste,
         telephone: f.telephones.filter(Boolean).join(", ")||null,
         mail: f.mails.filter(Boolean).join(", ")||null,
         est_principal:f.est_principal
       }));
-      if (!editItem) payload.points_focaux = pf;
+      payload.points_focaux = pf;
 
       const url = editItem?`${API_BASE}/entreprises/${editItem.id}`:`${API_BASE}/entreprises`;
       const res = await fetch(url,{method:editItem?"PATCH":"POST",headers:{"Content-Type":"application/json", ...(await authHeaders())},body:JSON.stringify(payload)});
@@ -671,7 +674,7 @@ export default function AdminEntreprises() {
   // y modifie.
   const qEnvoyee = useDebounced(q.trim(), 250);
   const url = `${API_BASE}/entreprises/cartes?${new URLSearchParams({ admin: "true", tri: "nom", par_page: "60", ...(qEnvoyee ? { q: qEnvoyee } : {}) })}`;
-  const listeQ = useListePaginee<any>(url, { frais: true });
+  const listeQ = useListePaginee<any>(url, { frais: true, authentifie: true });
   const entreprises = listeQ.elements;
   const loading = listeQ.isPending, erreur = listeQ.isError && entreprises.length === 0;
 

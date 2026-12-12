@@ -5,8 +5,10 @@ import { jwtVerify } from "jose"
 // ── Contrôle d'accès des pages (RBAC) ─────────────────────────────────────────
 // Public : accueil, code des investissements, événements, accords, zones,
 // entreprises (les fiches détaillées y sont gérées au niveau des pages).
-// Protégé : les routes ci-dessous exigent une session ; le rôle « restreint »
-// doit en plus avoir le module dans sa liste. /admin exige admin ou dev.
+// Protégé : les routes ci-dessous exigent une session (agent, admin,
+// admin_plus, dev) ; un compte d'un ancien rôle n'y entre que si le module
+// figure dans sa liste. /admin exige admin (lecture seule), admin_plus (ses
+// pages cochées) ou dev.
 // AUTH_ENFORCED=false (défaut) = mode développement : tout passe.
 
 const PROTECTED_MODULES: Record<string, string> = {

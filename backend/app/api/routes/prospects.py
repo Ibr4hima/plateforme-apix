@@ -11,6 +11,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.core.auth import require_admin
+from app.services.points_focaux import synchroniser as synchroniser_points_focaux
 from app.models.prospect import (
     Prospect, ProspectPointFocal, ProspectEchange, ProspectContrainte, ProspectContact,
     ProspectCycle, ProspectEchangeFichier,
@@ -537,25 +538,26 @@ async def modifier_prospect(prospect_id: int, payload: dict, db: AsyncSession = 
         if f in payload:
             setattr(p, f, payload[f] or [])
     if "points_focaux" in payload:
-        await db.execute(sqldel(ProspectPointFocal).where(ProspectPointFocal.prospect_id == prospect_id))
-        for pf_data in payload["points_focaux"] or []:
-            if not (pf_data.get("nom") or "").strip():
-                continue
-            db.add(ProspectPointFocal(
-                prospect_id = prospect_id,
-                prenom      = pf_data.get("prenom") or None,
-                nom         = pf_data["nom"].strip(),
-                telephones  = pf_data.get("telephones") or [],
-                mails       = pf_data.get("mails") or [],
-                est_principal = bool(pf_data.get("est_principal")),
-            ))
+        # Chacun garde son identifiant : les échanges qui le citent comme
+        # interlocuteur le gardent aussi (services/points_focaux)
+        await synchroniser_points_focaux(db, ProspectPointFocal, "prospect_id", prospect_id, [
+            {"id":            pf_data.get("id"),
+             "prenom":        pf_data.get("prenom") or None,
+             "nom":           pf_data["nom"].strip(),
+             "telephones":    pf_data.get("telephones") or [],
+             "mails":         pf_data.get("mails") or [],
+             "est_principal": bool(pf_data.get("est_principal"))}
+            for pf_data in payload["points_focaux"] or [] if (pf_data.get("nom") or "").strip()])
     await ecrire_contacts(db, prospect_id, contacts)
     try:
         await db.flush()
     except IntegrityError:
         await db.rollback()
         raise HTTPException(409, "Une coordonnée de ce prospect vient d'être enregistrée pour un autre prospect.")
-    res = await db.execute(select(Prospect).options(*LOAD_OPTS).where(Prospect.id == prospect_id))
+    # Relu en base (populate_existing) : la fiche en mémoire garde sinon
+    # l'ancienne liste de ses points focaux
+    res = await db.execute(select(Prospect).options(*LOAD_OPTS).where(Prospect.id == prospect_id)
+                           .execution_options(populate_existing=True))
     p2 = res.scalar_one()
     titre = await get_projet_titre(db, p2.objet_projet_id)
     return prospect_to_dict(p2, titre)
@@ -727,10 +729,13 @@ async def ajouter_echange(prospect_id: int, payload: dict, db: AsyncSession = De
 # ── GET /prospects/:id/echanges ───────────────────────────────────────────────
 @router.get("/{prospect_id}/echanges")
 async def liste_echanges(prospect_id: int, db: AsyncSession = Depends(get_db)):
+    # Les fichiers de chaque échange chargés avec lui : lus après coup, ils
+    # faisaient échouer la route (erreur 500) dès le premier échange
     res = await db.execute(
         select(ProspectEchange)
+        .options(selectinload(ProspectEchange.fichiers))
         .where(ProspectEchange.prospect_id == prospect_id)
-        .order_by(ProspectEchange.date_echange)
+        .order_by(ProspectEchange.date_echange, ProspectEchange.id)
     )
     return [echange_to_dict(e) for e in res.scalars().all()]
 

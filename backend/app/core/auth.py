@@ -9,7 +9,7 @@ sont temporairement désactivées (mode dev). À réactiver avant la mise en pro
 """
 
 from typing import Optional
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Query, Request
 from jose import JWTError, jwt
 import bcrypt
 
@@ -59,11 +59,15 @@ def verify_nextauth_token(token: str) -> dict:
 
 # ── Dependencies FastAPI ──────────────────────────────────────────────────────
 #
-# RBAC à quatre niveaux :
-#   dev       → accès total (emails DEV_EMAILS, jamais stocké en base)
-#   admin     → tous les modules + routes d'administration
-#   agent     → tous les modules en consultation
-#   restreint → uniquement les modules listés dans users.modules
+# RBAC à quatre rôles :
+#   dev        → accès total (emails DEV_EMAILS, jamais stocké en base)
+#   admin_plus → pages d'administration, modification de celles cochées dans
+#                users.modules (auth_users.MODULES)
+#   admin      → pages d'administration en lecture seule
+#   agent      → tous les modules, sans l'administration
+# Les routes d'administration exigent require_admin ; le droit de modifier une
+# page (peut_editer_admin, require_admin_write) n'est encore vérifié que sur la
+# gestion des utilisateurs.
 #
 # Tant que AUTH_ENFORCED=False (mode développement), les dépendances laissent
 # tout passer avec un utilisateur dev fictif. Passer AUTH_ENFORCED=true dans
@@ -123,6 +127,19 @@ async def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     return current_user
 
 
+async def vue_admin(
+    request: Request,
+    admin: bool = Query(False, description="la vue de l'administration, fiches non publiées comprises "
+                                           "(réservée aux administrateurs)"),
+) -> bool:
+    """Le paramètre ?admin=true des listes publiques. Il montre aussi ce qui
+    n'est pas publié : comme les autres routes d'administration, il exige un
+    administrateur. Sans lui, la liste publique reste ouverte à tous."""
+    if admin:
+        await require_admin(await get_current_user(request))
+    return admin
+
+
 def peut_editer_admin(current_user: dict, slug: str) -> bool:
     """Droit d'écriture sur une page admin : dev, ou admin_plus avec la page cochée."""
     if not settings.AUTH_ENFORCED:
@@ -139,19 +156,4 @@ def require_admin_write(slug: str):
         if not peut_editer_admin(current_user, slug):
             raise HTTPException(status_code=403, detail=f"Modification non autorisée sur « {slug} ».")
         return current_user
-    return _dep
-
-
-def require_module(slug: str):
-    """Fabrique de dépendance : l'utilisateur doit avoir accès au module `slug`.
-    dev/admin/agent → tous les modules ; restreint → slug ∈ users.modules."""
-    async def _dep(current_user: dict = Depends(get_current_user)) -> dict:
-        if not settings.AUTH_ENFORCED:
-            return current_user
-        role = current_user.get("role")
-        if role in ("dev", "admin", "admin_plus", "agent"):
-            return current_user
-        if slug in (current_user.get("modules") or []):  # ancien rôle « restreint »
-            return current_user
-        raise HTTPException(status_code=403, detail=f"Accès au module « {slug} » non autorisé.")
     return _dep

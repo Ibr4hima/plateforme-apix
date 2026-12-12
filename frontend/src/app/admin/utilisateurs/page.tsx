@@ -36,8 +36,11 @@ const MODULE_LABELS: Record<string, string> = {
   "geo":                  "Découpage administratif",
   "naema":                "Classification NAEMA",
   "ide":                  "Données IDE",
+  "fdi":                  "Classification fDi Markets",
+  "fdi-projets":          "Bases fDi Markets",
   "bdef":                 "Données BDEF",
   "code-investissement":  "Code des investissements",
+  "lexique":              "Lexique",
 };
 
 const TH: React.CSSProperties = { padding: "12px 14px", textAlign: "left", fontSize: 9.5, fontWeight: 800, color: "var(--gris-fort)", background: "var(--carte-douce)", textTransform: "uppercase", letterSpacing: "0.12em", whiteSpace: "nowrap" };
