@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Plus, Pencil, Trash2, Loader2, X, Check, ChevronRight, ChevronDown, MapPin, Upload } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
-import { confirmer } from "@/components/shared/Confirmation";
+import { confirmer, informer } from "@/components/shared/Confirmation";
 
 import { API_BASE } from "@/lib/api";
 import EnteteAdmin, { BoutonPrincipal } from "@/components/admin/EnteteAdmin";
@@ -104,8 +104,19 @@ export default function AdminGeo() {
       departement:    `/entreprises/ref/departements/${id}`,
       arrondissement: `/entreprises/ref/arrondissements/${id}`,
     };
-    await fetch(`${API_BASE}${endpoints[type]}`, { method: "DELETE", headers: await authHeaders() });
+    // Refus de l'API (élément encore rattaché à une zone, une entreprise…) : on dit pourquoi
+    let motif = "";
+    try {
+      const res = await fetch(`${API_BASE}${endpoints[type]}`, { method: "DELETE", headers: await authHeaders() });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        motif = typeof d.detail === "string" ? d.detail : "La suppression n'a pas abouti. Réessayez dans un instant.";
+      }
+    } catch {
+      motif = "Le serveur ne répond pas. Réessayez dans un instant.";
+    }
     setDeleting(null);
+    if (motif) await informer(motif, { titre: "Suppression impossible" });
     charger();
   };
 

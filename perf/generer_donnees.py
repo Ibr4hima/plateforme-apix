@@ -183,13 +183,30 @@ def generer(cur, e):
           [(i, f"agent{i}@apix.sn", "$2b$12$banc.banc.banc.banc.banc.banc.banc.banc.banc.banc.ban", R.random() > .03,
             R.choice(roles), sous_ensemble(modules, 2, 5), *personne()) for i in range(1, N(5000) + 1)])
 
-    # Projets (avant les prospects, qui peuvent s'y rattacher)
+    # Zones (avant les projets : projets.zone_investissement cite zones.id). Identifiants
+    # au format de la plateforme, « ZES-3 » numéroté par type : la création d'une zone
+    # (zones_types.next_zone_id) lit le numéro après le tiret.
+    zones, rangs = [], {}
+    for i in range(1, N(300) + 1):
+        r, d, a = lieu()
+        t = R.choice(["ZES", "ZAI", "ZFI"])
+        rangs[t] = rangs.get(t, 0) + 1
+        zones.append((f"{t}-{rangs[t]}", t, f"Zone {i} — {REGIONS[r - 1]}", R.choice(poles), r, d, a, texte(1, 3),
+                      date_entre(dt.date(2000, 1, 1), aujourd_hui), f"Décret n° {R.randint(2000, 2026)}-{R.randint(1, 999)}",
+                      R.randint(5, 2000), sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids), False))
+    etape("zones", ["id", "type_zone", "nom_zone", "pole_id", "region_id", "departement_id", "arrondissement_id", "description", "date_creation",
+                    "decret_creation", "superficie", "secteur_ids", "branche_ids", "activite_ids", "is_deleted"], zones)
+    cur.execute("SELECT id FROM zones ORDER BY id")
+    zone_ids = [r[0] for r in cur.fetchall()]
+
+    # Projets (avant les prospects, qui peuvent s'y rattacher) ; un sur trois situé dans une zone
     def projets():
         for i in range(1, N(6000) + 1):
             r, d, a = lieu()
             lo = R.choice([None, R.randint(1, 500) * 1e6])
             intervalle = lo is not None and R.random() < .4
-            yield (i, f"Projet {i} : {phrase(3, 6)}", r, d, a, R.choice(["Dakar", "Diamniadio", "Sandiara", None]), R.choice(poles),
+            zone = R.choice(zone_ids) if zone_ids and R.random() < .3 else None
+            yield (i, f"Projet {i} : {phrase(3, 6)}", r, d, a, zone, R.choice(poles),
                    sous_ensemble(secteurs, 1, 2), sous_ensemble(branche_ids, 1, 2), sous_ensemble(activite_ids, 1, 3),
                    R.random() < .02, texte(), None if intervalle else lo, R.randint(1, 8),
                    lo if intervalle else None, lo * R.uniform(1.2, 3) if intervalle else None, intervalle, R.random() < .8,
@@ -263,14 +280,6 @@ def generer(cur, e):
     etape("entreprises_points_focaux", ["id", "entreprise_id", "nom", "prenom", "poste", "telephone", "mail", "est_principal", "civilite"],
           [(i, R.randint(1, nb_ent), *reversed(personne()), R.choice(["DG", "DAF", "Responsable RH", "Directeur technique"]),
             "+221 77 000 00 00", f"pf{i}@entreprise.sn", R.random() < .5, R.choice(["M.", "Mme"])) for i in range(1, N(15000) + 1)])
-    zones = []
-    for i in range(1, N(300) + 1):
-        r, d, a = lieu()
-        zones.append((f"Z{i:04d}", R.choice(["ZES", "ZAI", "ZFI"]), f"Zone {i} — {REGIONS[r - 1]}", R.choice(poles), r, d, a, texte(1, 3),
-                      date_entre(dt.date(2000, 1, 1), aujourd_hui), f"Décret n° {R.randint(2000, 2026)}-{R.randint(1, 999)}",
-                      R.randint(5, 2000), sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids), False))
-    etape("zones", ["id", "type_zone", "nom_zone", "pole_id", "region_id", "departement_id", "arrondissement_id", "description", "date_creation",
-                    "decret_creation", "superficie", "secteur_ids", "branche_ids", "activite_ids", "is_deleted"], zones)
     paires = set()
     while len(paires) < N(15000):
         paires.add((R.choice(zones)[0], R.randint(1, nb_ent)))

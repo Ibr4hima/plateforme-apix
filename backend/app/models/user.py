@@ -8,9 +8,10 @@ from app.core.database import Base
 class User(Base):
     """Compte utilisateur authentifié (email @apix.sn + mot de passe haché).
 
-    RBAC : `role` est stocké en base (admin / agent / restreint) — le rôle `dev`
-    n'est jamais stocké : il est dérivé de DEV_EMAILS (env) à chaque requête.
-    `modules` liste les modules accessibles pour le rôle `restreint`.
+    RBAC : `role` est stocké en base (agent / admin / admin_plus), « agent » par
+    défaut — le rôle `dev` n'est jamais stocké : il est dérivé de DEV_EMAILS
+    (env) à chaque requête. `modules` liste les pages d'administration qu'un
+    admin_plus peut modifier (auth_users.MODULES).
     """
     __tablename__ = "users"
 

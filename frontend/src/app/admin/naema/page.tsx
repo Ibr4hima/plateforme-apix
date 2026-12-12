@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Plus, Pencil, Trash2, Loader2, X, Check, ChevronRight, ChevronDown } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
-import { confirmer } from "@/components/shared/Confirmation";
+import { confirmer, informer } from "@/components/shared/Confirmation";
 import { voile } from "@/lib/couleurs";
 
 import { API_BASE } from "@/lib/api";
@@ -100,14 +100,23 @@ export default function AdminNaema() {
   };
 
   const handleDelete = async (type: "branche"|"activite", id: number) => {
-    const label = type === "branche" ? "cette branche et toutes ses activités" : "cette activité";
+    // Une branche ne part qu'une fois vide : la base refuse d'emporter ses activités
+    const label = type === "branche" ? "cette branche" : "cette activité";
     if (!(await confirmer(`Supprimer ${label} ?`))) return;
     setDeleting(id);
+    let motif = "";
     try {
       const endpoint = type === "branche" ? "branches" : "activites";
-      await fetch(`${API_BASE}/entreprises/ref/${endpoint}/${id}`, { method: "DELETE", headers: await authHeaders() });
-      charger();
+      const res = await fetch(`${API_BASE}/entreprises/ref/${endpoint}/${id}`, { method: "DELETE", headers: await authHeaders() });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        motif = typeof d.detail === "string" ? d.detail : "La suppression n'a pas abouti. Réessayez dans un instant.";
+      }
+    } catch {
+      motif = "Le serveur ne répond pas. Réessayez dans un instant.";
     } finally { setDeleting(null); }
+    if (motif) await informer(motif, { titre: "Suppression impossible" });
+    charger();
   };
 
   const inputStyle = {
