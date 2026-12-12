@@ -20,7 +20,6 @@ class Accord(Base):
     commentaires            = Column(Text)
     statut                  = Column(String(50), default="en_vigueur")
     est_publie              = Column(Boolean, default=True)
-    is_deleted              = Column(Boolean, default=False)
     secteur_ids             = Column(ARRAY(Integer), default=[])
     branche_ids             = Column(ARRAY(Integer), default=[])
     activite_ids            = Column(ARRAY(Integer), default=[])

@@ -25,7 +25,6 @@ class Prospect(Base):
     activite_ids     = Column(ARRAY(Integer), default=[])
     details          = Column(Text)
     est_publie       = Column(Boolean, default=True)
-    is_deleted       = Column(Boolean, default=False)
     created_at       = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at       = Column(TIMESTAMP(timezone=True), server_default=func.now())
 

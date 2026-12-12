@@ -38,7 +38,7 @@ async def safe(db, query):
 async def t_ent_region(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         WITH total AS (
-            SELECT COUNT(*) AS n FROM entreprises_installees WHERE is_deleted=FALSE
+            SELECT COUNT(*) AS n FROM entreprises_installees
         )
         SELECT
             r.nom                                                       AS "Région",
@@ -46,7 +46,7 @@ async def t_ent_region(db: AsyncSession = Depends(get_db)):
             ROUND(COUNT(e.id)::numeric / NULLIF(t.n,0) * 100, 1)       AS "% du total",
             RANK() OVER (ORDER BY COUNT(e.id) DESC)                     AS "Rang"
         FROM ref_regions r
-        LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e ON e.region_id = r.id
         CROSS JOIN total t
         GROUP BY r.nom, t.n
         ORDER BY "Nb entreprises" DESC
@@ -65,7 +65,7 @@ async def t_top_dept(db: AsyncSession = Depends(get_db)):
             FROM ref_departements d
             JOIN ref_regions r ON r.id = d.region_id
             LEFT JOIN entreprises_installees e
-                ON e.departement_id = d.id AND e.is_deleted=FALSE
+                ON e.departement_id = d.id
             GROUP BY d.nom, r.nom
         )
         SELECT
@@ -100,8 +100,7 @@ async def t_hierarchie(db: AsyncSession = Depends(get_db)):
         JOIN ref_secteurs  s ON s.id = sid
         JOIN ref_branches  b ON b.id = bid
         JOIN ref_activites a ON a.id = aid
-        WHERE e.is_deleted=FALSE
-          AND array_length(e.secteur_ids,1)  > 0
+        WHERE array_length(e.secteur_ids,1)  > 0
           AND array_length(e.branche_ids,1)  > 0
           AND array_length(e.activite_ids,1) > 0
         GROUP BY s.nom, b.nom, a.nom
@@ -119,7 +118,6 @@ async def t_ent_pays(db: AsyncSession = Depends(get_db)):
                 COUNT(e.id)                             AS nb_entreprises
             FROM entreprises_installees e
             LEFT JOIN ref_pays p ON p.id = e.siege_pays_id
-            WHERE e.is_deleted=FALSE
             GROUP BY p.nom_fr, p.continent
         )
         SELECT
@@ -141,7 +139,7 @@ async def t_evolution(db: AsyncSession = Depends(get_db)):
                 EXTRACT(YEAR FROM date_creation)::int   AS annee,
                 COUNT(*)                                AS nb_creations
             FROM entreprises_installees
-            WHERE is_deleted=FALSE AND date_creation IS NOT NULL
+            WHERE date_creation IS NOT NULL
               AND EXTRACT(YEAR FROM date_creation) >= 1990
             GROUP BY annee
         )
@@ -175,8 +173,7 @@ async def t_multi_secteurs(db: AsyncSession = Depends(get_db)):
             EXTRACT(YEAR FROM e.date_creation)::int     AS "Année création"
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted=FALSE
-          AND array_length(e.secteur_ids, 1) > 1
+        WHERE array_length(e.secteur_ids, 1) > 1
         ORDER BY "Nb secteurs" DESC, "Nb branches" DESC
         LIMIT 50
     """)
@@ -200,7 +197,6 @@ async def t_zones_detail(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_departements dept  ON dept.id = z.departement_id
         LEFT JOIN poles_territoires pt   ON pt.id   = z.pole_id
         LEFT JOIN zone_entreprises ze    ON ze.zone_id = z.id
-        WHERE z.is_deleted=FALSE
         GROUP BY z.id, z.nom_zone, z.type_zone, r.nom, dept.nom, pt.pole_territoire, z.superficie
         ORDER BY z.type_zone, "Total entreprises" DESC
     """)
@@ -217,7 +213,6 @@ async def t_taux_occupation(db: AsyncSession = Depends(get_db)):
                 COUNT(ze.id) FILTER (WHERE ze.statut='eligible')        AS eligibles
             FROM zones z
             LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-            WHERE z.is_deleted=FALSE
             GROUP BY z.id, z.nom_zone, z.type_zone
         )
         SELECT
@@ -256,7 +251,7 @@ async def t_poles_detail(db: AsyncSession = Depends(get_db)):
         FROM poles_territoires pt
         -- poles_territoires.region_ids est un ARRAY → on prend la 1ère région
         LEFT JOIN ref_regions r ON r.id = (pt.region_ids[1])
-        LEFT JOIN zones z       ON z.pole_id = pt.id AND z.is_deleted=FALSE
+        LEFT JOIN zones z       ON z.pole_id = pt.id
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
         GROUP BY pt.id, pt.pole_territoire, r.nom
         ORDER BY "Nb entreprises" DESC, "Nb zones" DESC
@@ -275,8 +270,7 @@ async def t_zones_vides(db: AsyncSession = Depends(get_db)):
         FROM zones z
         LEFT JOIN ref_regions r        ON r.id  = z.region_id
         LEFT JOIN poles_territoires pt ON pt.id = z.pole_id
-        WHERE z.is_deleted=FALSE
-          AND NOT EXISTS (
+        WHERE NOT EXISTS (
               SELECT 1 FROM zone_entreprises ze WHERE ze.zone_id = z.id
           )
         ORDER BY z.type_zone, z.nom_zone
@@ -294,8 +288,8 @@ async def t_vue_region(db: AsyncSession = Depends(get_db)):
             COALESCE(SUM(DISTINCT z.superficie), 0)::float      AS "Superficie zones (ha)",
             RANK() OVER (ORDER BY COUNT(DISTINCT e.id) DESC)    AS "Rang attractivité"
         FROM ref_regions r
-        LEFT JOIN entreprises_installees e  ON e.region_id = r.id AND e.is_deleted=FALSE
-        LEFT JOIN zones z                   ON z.region_id = r.id AND z.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e  ON e.region_id = r.id
+        LEFT JOIN zones z                   ON z.region_id = r.id
         LEFT JOIN poles_territoires pt      ON r.id = ANY(pt.region_ids)
         GROUP BY r.nom
         ORDER BY "Entreprises" DESC
@@ -318,7 +312,7 @@ async def t_secteurs_region(db: AsyncSession = Depends(get_db)):
             JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
             JOIN ref_secteurs s ON s.id = sid
             JOIN ref_regions r  ON r.id = e.region_id
-            WHERE e.is_deleted=FALSE AND array_length(e.secteur_ids,1) > 0
+            WHERE array_length(e.secteur_ids,1) > 0
             GROUP BY r.nom, s.nom
         )
         SELECT
@@ -350,7 +344,6 @@ async def t_local_etranger(db: AsyncSession = Depends(get_db)):
             COUNT(e.id) FILTER (WHERE e.siege_pays_id IS NULL)              AS "Pays non renseigné"
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted=FALSE
         GROUP BY r.nom
         ORDER BY "Total" DESC
     """)
@@ -368,8 +361,8 @@ async def t_attractivite(db: AsyncSession = Depends(get_db)):
                 COUNT(DISTINCT pt.id)           AS nb_poles,
                 COALESCE(SUM(DISTINCT z.superficie), 0) AS superficie
             FROM ref_regions r
-            LEFT JOIN entreprises_installees e  ON e.region_id = r.id AND e.is_deleted=FALSE
-            LEFT JOIN zones z                   ON z.region_id = r.id AND z.is_deleted=FALSE
+            LEFT JOIN entreprises_installees e  ON e.region_id = r.id
+            LEFT JOIN zones z                   ON z.region_id = r.id
             LEFT JOIN poles_territoires pt      ON r.id = ANY(pt.region_ids)
             GROUP BY r.nom
         ),
@@ -413,7 +406,7 @@ async def t_concentration(db: AsyncSession = Depends(get_db)):
             JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
             JOIN ref_secteurs s ON s.id = sid
             JOIN ref_regions r  ON r.id = e.region_id
-            WHERE e.is_deleted=FALSE AND array_length(e.secteur_ids,1) > 0
+            WHERE array_length(e.secteur_ids,1) > 0
             GROUP BY r.nom, s.nom
         ),
         totaux AS (
@@ -466,7 +459,6 @@ async def t_pivot(db: AsyncSession = Depends(get_db)):
                 )   AS date_inconnue
             FROM entreprises_installees e
             LEFT JOIN ref_regions r ON r.id = e.region_id
-            WHERE e.is_deleted=FALSE
             GROUP BY r.nom
         )
         SELECT
@@ -499,7 +491,6 @@ async def t_densite(db: AsyncSession = Depends(get_db)):
             FROM zones z
             LEFT JOIN ref_regions r ON r.id = z.region_id
             LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-            WHERE z.is_deleted=FALSE
             GROUP BY z.id, z.nom_zone, z.type_zone, r.nom, z.superficie
         )
         SELECT
@@ -525,7 +516,7 @@ async def t_poles_vides(db: AsyncSession = Depends(get_db)):
         LEFT JOIN ref_regions r ON r.id = (pt.region_ids[1])
         WHERE NOT EXISTS (
             SELECT 1 FROM zones z
-            WHERE z.pole_id = pt.id AND z.is_deleted=FALSE
+            WHERE z.pole_id = pt.id
         )
         ORDER BY r.nom, pt.pole_territoire
     """)
@@ -538,7 +529,7 @@ async def t_poles_vides(db: AsyncSession = Depends(get_db)):
 @router.get("/entreprises-par-arrondissement")
 async def t_ent_arrondissement(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
-        WITH total AS (SELECT COUNT(*) AS n FROM entreprises_installees WHERE is_deleted=FALSE)
+        WITH total AS (SELECT COUNT(*) AS n FROM entreprises_installees)
         SELECT
             a.nom                                                           AS "Arrondissement",
             d.nom                                                           AS "Département",
@@ -549,7 +540,7 @@ async def t_ent_arrondissement(db: AsyncSession = Depends(get_db)):
         FROM ref_arrondissements a
         JOIN ref_departements d  ON d.id = a.departement_id
         JOIN ref_regions r       ON r.id = d.region_id
-        LEFT JOIN entreprises_installees e ON e.arrondissement_id = a.id AND e.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e ON e.arrondissement_id = a.id
         CROSS JOIN total t
         GROUP BY a.nom, d.nom, r.nom, t.n
         HAVING COUNT(e.id) > 0
@@ -569,7 +560,7 @@ async def t_anciennete(db: AsyncSession = Depends(get_db)):
                 EXTRACT(YEAR FROM AGE(CURRENT_DATE, e.date_creation))::int AS age_annees
             FROM entreprises_installees e
             LEFT JOIN ref_regions r ON r.id = e.region_id
-            WHERE e.is_deleted=FALSE AND e.date_creation IS NOT NULL
+            WHERE e.date_creation IS NOT NULL
         )
         SELECT
             COALESCE(region, 'Non renseignée')                  AS "Région",
@@ -622,7 +613,6 @@ async def t_projets(db: AsyncSession = Depends(get_db)):
             SELECT string_agg(pp.nom, ', ' ORDER BY pp.ordre, pp.id) AS noms
               FROM porteurs_projets pp WHERE pp.projet_id = p.id
         ) por ON TRUE
-        WHERE p.is_deleted=FALSE
         ORDER BY p.date_debut DESC NULLS LAST, p.id DESC
     """)
 
@@ -644,7 +634,7 @@ async def t_pays_region(db: AsyncSession = Depends(get_db)):
             FROM entreprises_installees e
             JOIN ref_regions r ON r.id = e.region_id
             JOIN ref_pays p    ON p.id = e.siege_pays_id
-            WHERE e.is_deleted=FALSE AND e.siege_pays_id IS NOT NULL
+            WHERE e.siege_pays_id IS NOT NULL
             GROUP BY r.nom, p.nom_fr, p.continent
         )
         SELECT
@@ -676,11 +666,10 @@ async def t_diversite_zones(db: AsyncSession = Depends(get_db)):
                 ORDER BY s.nom)                                 AS "Secteurs présents"
         FROM zones z
         LEFT JOIN zone_entreprises ze   ON ze.zone_id = z.id
-        LEFT JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e ON e.id = ze.entreprise_id
         LEFT JOIN ref_pays p            ON p.id = e.siege_pays_id
         LEFT JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         LEFT JOIN ref_secteurs s        ON s.id = sid
-        WHERE z.is_deleted=FALSE
         GROUP BY z.id, z.nom_zone, z.type_zone
         ORDER BY "Total entreprises" DESC
     """)
@@ -699,7 +688,7 @@ async def t_matrice_region_zone(db: AsyncSession = Depends(get_db)):
             COALESCE(SUM(z.superficie), 0)::float               AS "Superficie totale (ha)",
             COUNT(DISTINCT ze.entreprise_id)                    AS "Total entreprises"
         FROM ref_regions r
-        LEFT JOIN zones z             ON z.region_id = r.id AND z.is_deleted=FALSE
+        LEFT JOIN zones z             ON z.region_id = r.id
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
         GROUP BY r.nom
         HAVING COUNT(z.id) > 0
@@ -717,7 +706,6 @@ async def t_ent_continent(db: AsyncSession = Depends(get_db)):
                 COUNT(e.id)                             AS nb
             FROM entreprises_installees e
             LEFT JOIN ref_pays p ON p.id = e.siege_pays_id
-            WHERE e.is_deleted=FALSE
             GROUP BY p.continent, p.region_geo
         )
         SELECT
@@ -747,7 +735,7 @@ async def t_secteur_pays(db: AsyncSession = Depends(get_db)):
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
         LEFT JOIN ref_pays p ON p.id = e.siege_pays_id
-        WHERE e.is_deleted=FALSE AND array_length(e.secteur_ids,1) > 0
+        WHERE array_length(e.secteur_ids,1) > 0
         GROUP BY s.nom, p.nom_fr, p.continent
         HAVING COUNT(DISTINCT e.id) >= 1
         ORDER BY s.nom, "Nb entreprises" DESC
@@ -769,8 +757,8 @@ async def t_ent_zone_detail(db: AsyncSession = Depends(get_db)):
             EXTRACT(YEAR FROM e.date_creation)::int             AS "Année création",
             s.nom                                               AS "Secteur principal"
         FROM zone_entreprises ze
-        JOIN zones z ON z.id = ze.zone_id AND z.is_deleted=FALSE
-        JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        JOIN zones z ON z.id = ze.zone_id
+        JOIN entreprises_installees e ON e.id = ze.entreprise_id
         LEFT JOIN ref_regions r  ON r.id = z.region_id
         LEFT JOIN ref_pays pay   ON pay.id = e.siege_pays_id
         LEFT JOIN LATERAL (
@@ -799,7 +787,6 @@ async def t_classement_zones(db: AsyncSession = Depends(get_db)):
         FROM zones z
         LEFT JOIN ref_regions r       ON r.id = z.region_id
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-        WHERE z.is_deleted=FALSE
         GROUP BY z.id, z.nom_zone, z.type_zone, r.nom
         ORDER BY "Total entreprises" DESC
     """)
@@ -817,8 +804,8 @@ async def t_classement_regions(db: AsyncSession = Depends(get_db)):
                 COUNT(DISTINCT d.id)                AS nb_depts,
                 COUNT(DISTINCT a.id)                AS nb_arr
             FROM ref_regions r
-            LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted=FALSE
-            LEFT JOIN zones z                  ON z.region_id = r.id AND z.is_deleted=FALSE
+            LEFT JOIN entreprises_installees e ON e.region_id = r.id
+            LEFT JOIN zones z                  ON z.region_id = r.id
             LEFT JOIN poles_territoires pt     ON r.id = ANY(pt.region_ids)
             LEFT JOIN ref_departements d       ON d.region_id = r.id
             LEFT JOIN ref_arrondissements a    ON a.departement_id = d.id
@@ -851,7 +838,7 @@ async def t_classement_depts(db: AsyncSession = Depends(get_db)):
                 COUNT(DISTINCT arr.id)          AS nb_arr
             FROM ref_departements d
             JOIN ref_regions r ON r.id = d.region_id
-            LEFT JOIN entreprises_installees e ON e.departement_id = d.id AND e.is_deleted=FALSE
+            LEFT JOIN entreprises_installees e ON e.departement_id = d.id
             LEFT JOIN ref_arrondissements arr ON arr.departement_id = d.id
             GROUP BY d.nom, r.nom
         )
@@ -882,7 +869,7 @@ async def t_classement_arr(db: AsyncSession = Depends(get_db)):
             FROM ref_arrondissements a
             JOIN ref_departements d ON d.id = a.departement_id
             JOIN ref_regions r      ON r.id = d.region_id
-            LEFT JOIN entreprises_installees e ON e.arrondissement_id = a.id AND e.is_deleted=FALSE
+            LEFT JOIN entreprises_installees e ON e.arrondissement_id = a.id
             GROUP BY a.nom, d.nom, r.nom
         )
         SELECT
@@ -914,11 +901,7 @@ async def t_secteurs_invest(db: AsyncSession = Depends(get_db)):
             FROM ref_secteurs s
             LEFT JOIN ref_branches b  ON b.secteur_id = s.id
             LEFT JOIN ref_activites a ON a.branche_id = b.id
-            LEFT JOIN LATERAL unnest(
-                (SELECT secteur_ids FROM entreprises_installees
-                 WHERE id=id AND is_deleted=FALSE LIMIT 1)
-            ) sid ON TRUE
-            LEFT JOIN entreprises_installees e ON s.id = ANY(e.secteur_ids) AND e.is_deleted=FALSE
+            LEFT JOIN entreprises_installees e ON s.id = ANY(e.secteur_ids)
             GROUP BY s.nom, s.code
         )
         SELECT
@@ -951,7 +934,7 @@ async def t_branches(db: AsyncSession = Depends(get_db)):
         FROM ref_branches b
         JOIN ref_secteurs s ON s.id = b.secteur_id
         LEFT JOIN entreprises_installees e
-            ON b.id = ANY(e.branche_ids) AND e.is_deleted=FALSE
+            ON b.id = ANY(e.branche_ids)
         GROUP BY s.nom, b.code, b.nom
         HAVING COUNT(DISTINCT e.id) > 0
         ORDER BY "Nb entreprises" DESC
@@ -976,7 +959,7 @@ async def t_activites_national(db: AsyncSession = Depends(get_db)):
         JOIN ref_branches b  ON b.id = a.branche_id
         JOIN ref_secteurs s  ON s.id = b.secteur_id
         LEFT JOIN entreprises_installees e
-            ON a.id = ANY(e.activite_ids) AND e.is_deleted=FALSE
+            ON a.id = ANY(e.activite_ids)
         GROUP BY s.nom, b.nom, a.code, a.nom
         HAVING COUNT(DISTINCT e.id) > 0
         ORDER BY "Nb entreprises" DESC
@@ -1002,7 +985,7 @@ async def t_activites_region(db: AsyncSession = Depends(get_db)):
             JOIN ref_branches b  ON b.id = a.branche_id
             JOIN ref_secteurs s  ON s.id = b.secteur_id
             JOIN ref_regions r   ON r.id = e.region_id
-            WHERE e.is_deleted=FALSE AND array_length(e.activite_ids,1) > 0
+            WHERE array_length(e.activite_ids,1) > 0
             GROUP BY r.nom, a.nom, s.nom
         )
         SELECT
@@ -1035,8 +1018,7 @@ async def t_activites_dept(db: AsyncSession = Depends(get_db)):
             JOIN ref_activites a    ON a.id = aid
             JOIN ref_departements d ON d.id = e.departement_id
             JOIN ref_regions r      ON r.id = d.region_id
-            WHERE e.is_deleted=FALSE
-              AND e.departement_id IS NOT NULL
+            WHERE e.departement_id IS NOT NULL
               AND array_length(e.activite_ids,1) > 0
             GROUP BY d.nom, r.nom, a.nom
         )
@@ -1072,8 +1054,7 @@ async def t_activites_arr(db: AsyncSession = Depends(get_db)):
             JOIN ref_arrondissements ar  ON ar.id = e.arrondissement_id
             JOIN ref_departements d      ON d.id = ar.departement_id
             JOIN ref_regions r           ON r.id = d.region_id
-            WHERE e.is_deleted=FALSE
-              AND e.arrondissement_id IS NOT NULL
+            WHERE e.arrondissement_id IS NOT NULL
               AND array_length(e.activite_ids,1) > 0
             GROUP BY ar.nom, d.nom, r.nom, a.nom
         )
@@ -1107,9 +1088,9 @@ async def t_activites_pole(db: AsyncSession = Depends(get_db)):
                 ) AS rang
             FROM poles_territoires pt
             LEFT JOIN ref_regions r ON r.id = (pt.region_ids[1])
-            JOIN zones z ON z.pole_id = pt.id AND z.is_deleted=FALSE
+            JOIN zones z ON z.pole_id = pt.id
             JOIN zone_entreprises ze ON ze.zone_id = z.id
-            JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+            JOIN entreprises_installees e ON e.id = ze.entreprise_id
             JOIN LATERAL unnest(e.activite_ids) aid ON TRUE
             JOIN ref_activites a ON a.id = aid
             JOIN ref_branches b  ON b.id = a.branche_id
@@ -1156,8 +1137,7 @@ async def t_etrangeres_loc(db: AsyncSession = Depends(get_db)):
             SELECT s2.nom FROM unnest(e.secteur_ids) sid
             JOIN ref_secteurs s2 ON s2.id = sid LIMIT 1
         ) s ON TRUE
-        WHERE e.is_deleted=FALSE
-          AND e.siege_pays_id IS NOT NULL
+        WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
         ORDER BY p.continent, p.nom_fr, r.nom
     """)
@@ -1183,8 +1163,7 @@ async def t_activites_etrangeres(db: AsyncSession = Depends(get_db)):
         JOIN ref_activites a ON a.id = aid
         JOIN ref_branches b  ON b.id = a.branche_id
         JOIN ref_secteurs s  ON s.id = b.secteur_id
-        WHERE e.is_deleted=FALSE
-          AND e.siege_pays_id IS NOT NULL
+        WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
           AND array_length(e.activite_ids,1) > 0
         GROUP BY a.nom, b.nom, s.nom
@@ -1210,8 +1189,7 @@ async def t_secteurs_etrangers(db: AsyncSession = Depends(get_db)):
         CROSS JOIN sn
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
-        WHERE e.is_deleted=FALSE
-          AND e.siege_pays_id IS NOT NULL
+        WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
           AND array_length(e.secteur_ids,1) > 0
         GROUP BY p.continent, s.nom
@@ -1226,11 +1204,10 @@ async def t_tendances(db: AsyncSession = Depends(get_db)):
             SELECT e.id, e.date_creation,
                    EXTRACT(YEAR FROM e.date_creation)::int AS annee
             FROM entreprises_installees e
-            WHERE e.is_deleted=FALSE
-              AND e.date_creation >= CURRENT_DATE - INTERVAL '5 years'
+            WHERE e.date_creation >= CURRENT_DATE - INTERVAL '5 years'
         ),
         toutes AS (
-            SELECT e.id FROM entreprises_installees e WHERE e.is_deleted=FALSE
+            SELECT e.id FROM entreprises_installees e
         )
         SELECT
             a.nom                                               AS "Activité",
@@ -1245,7 +1222,7 @@ async def t_tendances(db: AsyncSession = Depends(get_db)):
         JOIN ref_branches b ON b.id = a.branche_id
         JOIN ref_secteurs s ON s.id = b.secteur_id
         LEFT JOIN entreprises_installees e_all
-            ON a.id = ANY(e_all.activite_ids) AND e_all.is_deleted=FALSE
+            ON a.id = ANY(e_all.activite_ids)
         LEFT JOIN recentes r ON r.id = e_all.id
         LEFT JOIN toutes t   ON t.id = e_all.id
         GROUP BY a.nom, b.nom, s.nom
@@ -1273,8 +1250,7 @@ async def t_evolution_secteur(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
-        WHERE e.is_deleted=FALSE
-          AND e.date_creation IS NOT NULL
+        WHERE e.date_creation IS NOT NULL
           AND EXTRACT(YEAR FROM e.date_creation) >= 2010
           AND array_length(e.secteur_ids,1) > 0
         GROUP BY EXTRACT(YEAR FROM e.date_creation), s.nom
@@ -1302,7 +1278,7 @@ async def t_emergentes(db: AsyncSession = Depends(get_db)):
             JOIN ref_branches b ON b.id = a.branche_id
             JOIN ref_secteurs s ON s.id = b.secteur_id
             LEFT JOIN entreprises_installees e
-                ON a.id = ANY(e.activite_ids) AND e.is_deleted=FALSE
+                ON a.id = ANY(e.activite_ids)
             GROUP BY a.nom, b.nom, s.nom
         )
         SELECT
@@ -1344,8 +1320,7 @@ async def t_etrangeres_pays_region(db: AsyncSession = Depends(get_db)):
         JOIN ref_pays p ON p.id = e.siege_pays_id
         CROSS JOIN sn
         LEFT JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted=FALSE
-          AND e.siege_pays_id IS NOT NULL
+        WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
         GROUP BY p.nom_fr, p.continent, r.nom
         ORDER BY "Nb entreprises" DESC
@@ -1369,12 +1344,12 @@ async def t_activites_zone_detail(db: AsyncSession = Depends(get_db)):
             )                                                   AS "Rang dans la zone"
         FROM zones z
         JOIN zone_entreprises ze   ON ze.zone_id = z.id
-        JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        JOIN entreprises_installees e ON e.id = ze.entreprise_id
         JOIN LATERAL unnest(e.activite_ids) aid ON TRUE
         JOIN ref_activites a ON a.id = aid
         JOIN ref_branches b  ON b.id = a.branche_id
         JOIN ref_secteurs s  ON s.id = b.secteur_id
-        WHERE z.is_deleted=FALSE AND array_length(e.activite_ids,1) > 0
+        WHERE array_length(e.activite_ids,1) > 0
         GROUP BY z.nom_zone, z.type_zone, s.nom, b.nom, a.nom
         ORDER BY z.nom_zone, "Nb entreprises" DESC
     """)
@@ -1407,7 +1382,6 @@ async def t_decennie(db: AsyncSession = Depends(get_db)):
             COUNT(e.id)                                         AS "Total"
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted=FALSE
         GROUP BY r.nom
         ORDER BY "Total" DESC
     """)
@@ -1433,7 +1407,7 @@ async def t_densite_dept(db: AsyncSession = Depends(get_db)):
             )                                                   AS "Rang régional"
         FROM ref_departements d
         JOIN ref_regions r ON r.id = d.region_id
-        LEFT JOIN entreprises_installees e  ON e.departement_id = d.id AND e.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e  ON e.departement_id = d.id
         LEFT JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         LEFT JOIN ref_secteurs s ON s.id = sid
         LEFT JOIN LATERAL unnest(e.branche_ids) bid ON TRUE
@@ -1463,9 +1437,9 @@ async def t_vue_pole_zone(db: AsyncSession = Depends(get_db)):
             STRING_AGG(DISTINCT s.nom, ' · '
                 ORDER BY s.nom)                                 AS "Secteurs présents"
         FROM poles_territoires pt
-        JOIN zones z             ON z.pole_id = pt.id AND z.is_deleted=FALSE
+        JOIN zones z             ON z.pole_id = pt.id
         LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-        LEFT JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+        LEFT JOIN entreprises_installees e ON e.id = ze.entreprise_id
         LEFT JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         LEFT JOIN ref_secteurs s ON s.id = sid
         LEFT JOIN LATERAL unnest(e.activite_ids) aid ON TRUE
@@ -1494,7 +1468,7 @@ async def t_branches_region(db: AsyncSession = Depends(get_db)):
             JOIN ref_branches b  ON b.id = bid
             JOIN ref_secteurs s  ON s.id = b.secteur_id
             JOIN ref_regions r   ON r.id = e.region_id
-            WHERE e.is_deleted=FALSE AND array_length(e.branche_ids,1) > 0
+            WHERE array_length(e.branche_ids,1) > 0
             GROUP BY r.nom, s.nom, b.nom
         )
         SELECT
@@ -1534,8 +1508,7 @@ async def t_etrangeres_recentes(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN ref_pays p ON p.id = e.siege_pays_id
         CROSS JOIN sn
-        WHERE e.is_deleted=FALSE
-          AND e.siege_pays_id IS NOT NULL
+        WHERE e.siege_pays_id IS NOT NULL
           AND e.siege_pays_id != sn.id
         GROUP BY p.nom_fr, p.continent
         ORDER BY "5 dernières années" DESC
@@ -1552,10 +1525,9 @@ async def t_diversification_zones(db: AsyncSession = Depends(get_db)):
                 COUNT(DISTINCT ze.entreprise_id) AS nb
             FROM zones z
             JOIN zone_entreprises ze ON ze.zone_id = z.id
-            JOIN entreprises_installees e ON e.id = ze.entreprise_id AND e.is_deleted=FALSE
+            JOIN entreprises_installees e ON e.id = ze.entreprise_id
             JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
             JOIN ref_secteurs s ON s.id = sid
-            WHERE z.is_deleted=FALSE
             GROUP BY z.nom_zone, z.type_zone, s.nom
         ),
         totaux AS (

@@ -226,7 +226,7 @@ async def liste_prospects(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import or_, exists
-    base = select(Prospect).options(*LOAD_OPTS).where(Prospect.is_deleted == False)
+    base = select(Prospect).options(*LOAD_OPTS)
     if q:
         base = base.where(Prospect.nom.ilike(f"%{q}%"))
     if contactes is True:
@@ -313,7 +313,7 @@ async def cartes_prospects(
     from sqlalchemy import text
     if onglet not in ONGLETS_PROSPECTS:
         raise HTTPException(422, "Onglet inconnu")
-    conds = ["p.is_deleted = false", ONGLETS_PROSPECTS[onglet]]
+    conds = [ONGLETS_PROSPECTS[onglet]]
     params: dict = {}
     if q and q.strip():
         conds.append("p.nom ILIKE :q")
@@ -372,16 +372,15 @@ async def facettes_prospects(db: AsyncSession = Depends(get_db)):
         SELECT count(*) FILTER (WHERE p.issue IS NULL AND NOT p.a_des_echanges) AS cibles,
                count(*) FILTER (WHERE p.issue IS NULL AND p.a_des_echanges)     AS historique,
                count(*) FILTER (WHERE p.issue IS NOT NULL)                      AS termines
-          FROM prospects p
-         WHERE p.is_deleted = false"""))).mappings().one()
-    # Les pays et secteurs présents, lus dans l'index des onglets (migration 155)
+          FROM prospects p"""))).mappings().one()
+    # Les pays et secteurs présents, lus dans l'index des onglets (migrations 155 et 166)
     pays = (await db.execute(text("""
         SELECT rp.id, rp.nom_fr FROM ref_pays rp
-         WHERE rp.id IN (SELECT p.siege_id FROM prospects p WHERE p.is_deleted = false)
+         WHERE rp.id IN (SELECT p.siege_id FROM prospects p)
          ORDER BY rp.nom_fr, rp.id"""))).all()
     secteurs = (await db.execute(text("""
         SELECT s.id, s.nom FROM ref_secteurs s
-         WHERE s.id IN (SELECT unnest(p.secteur_ids) FROM prospects p WHERE p.is_deleted = false)
+         WHERE s.id IN (SELECT unnest(p.secteur_ids) FROM prospects p)
          ORDER BY s.nom, s.id"""))).all()
     return {
         "compteurs": dict(c),
@@ -395,7 +394,7 @@ async def facettes_prospects(db: AsyncSession = Depends(get_db)):
 async def lire_prospect(prospect_id: int, db: AsyncSession = Depends(get_db)):
     res = await db.execute(
         select(Prospect).options(*LOAD_OPTS)
-        .where(Prospect.id == prospect_id, Prospect.is_deleted == False)
+        .where(Prospect.id == prospect_id)
     )
     p = res.scalar_one_or_none()
     if not p:
@@ -479,7 +478,7 @@ async def creer_prospect(payload: dict, db: AsyncSession = Depends(get_db), curr
 # ── PATCH /prospects/:id ──────────────────────────────────────────────────────
 @router.patch("/{prospect_id}")
 async def modifier_prospect(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(select(Prospect).options(*LOAD_OPTS).where(Prospect.id == prospect_id, Prospect.is_deleted == False))
+    res = await db.execute(select(Prospect).options(*LOAD_OPTS).where(Prospect.id == prospect_id))
     p = res.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Prospect introuvable")
@@ -578,7 +577,7 @@ async def supprimer_prospect(prospect_id: int, db: AsyncSession = Depends(get_db
 @router.patch("/{prospect_id}/conclusion")
 async def conclure_prospect(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
     """Met à jour l'issue de la relation (installe / decline / null) et son commentaire."""
-    res = await db.execute(select(Prospect).where(Prospect.id == prospect_id, Prospect.is_deleted == False))
+    res = await db.execute(select(Prospect).where(Prospect.id == prospect_id))
     p = res.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Prospect introuvable")
@@ -605,7 +604,7 @@ async def rouvrir_prospect(prospect_id: int, db: AsyncSession = Depends(get_db),
     À utiliser pour annuler un 'Installé' ou 'Décliné' saisi par mégarde."""
     res = await db.execute(
         select(Prospect).options(*LOAD_OPTS)
-        .where(Prospect.id == prospect_id, Prospect.is_deleted == False)
+        .where(Prospect.id == prospect_id)
     )
     p = res.scalar_one_or_none()
     if not p:
@@ -631,7 +630,7 @@ async def recontacter_prospect(prospect_id: int, db: AsyncSession = Depends(get_
     échanges et contraintes est conservé."""
     res = await db.execute(
         select(Prospect).options(*LOAD_OPTS)
-        .where(Prospect.id == prospect_id, Prospect.is_deleted == False)
+        .where(Prospect.id == prospect_id)
     )
     p = res.scalar_one_or_none()
     if not p:
@@ -668,7 +667,7 @@ async def recontacter_prospect(prospect_id: int, db: AsyncSession = Depends(get_
 @router.post("/{prospect_id}/echanges", status_code=201)
 async def ajouter_echange(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
     # Vérifier que le prospect existe
-    p_res = await db.execute(select(Prospect).where(Prospect.id == prospect_id, Prospect.is_deleted == False))
+    p_res = await db.execute(select(Prospect).where(Prospect.id == prospect_id))
     prospect = p_res.scalar_one_or_none()
     if not prospect:
         raise HTTPException(404, "Prospect introuvable")
@@ -859,7 +858,7 @@ async def supprimer_echange(echange_id: int, db: AsyncSession = Depends(get_db),
 async def ajouter_contrainte(prospect_id: int, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
     p_res = await db.execute(
         select(Prospect).options(selectinload(Prospect.cycles))
-        .where(Prospect.id == prospect_id, Prospect.is_deleted == False)
+        .where(Prospect.id == prospect_id)
     )
     prospect = p_res.scalar_one_or_none()
     if not prospect:

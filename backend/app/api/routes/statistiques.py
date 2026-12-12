@@ -924,7 +924,6 @@ async def commerce_bilateral(
             Accord.parties_pays_ids.contains([pays_a]),
             Accord.parties_pays_ids.contains([pays_b]),
             Accord.est_publie.is_(True),
-            Accord.is_deleted.is_(False),
         ).order_by(Accord.date_signature.desc().nullslast())
     )).scalars().all()
     # Objet complet : la Fiche Pays ouvre le même modal que la page Accords
@@ -1465,7 +1464,6 @@ async def entreprises_par_siege(
         select(EntrepriseIntallee)
         .where(
             EntrepriseIntallee.siege_pays_id == pays_id,
-            EntrepriseIntallee.is_deleted == False,  # noqa: E712
             EntrepriseIntallee.est_publie == True,   # noqa: E712
         )
         .order_by(EntrepriseIntallee.nom)

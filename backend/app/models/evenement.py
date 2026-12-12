@@ -47,7 +47,6 @@ class Evenement(Base):
     activite_ids        = Column(ARRAY(Integer), default=[])
     # Pays invités (FK)
     pays_invites_ids    = Column(ARRAY(Integer), default=[])
-    is_deleted          = Column(Boolean, default=False)
 
     # ── Relations ──
     pays_hote_obj       = relationship("RefPays", foreign_keys=[pays_hote_id], lazy="joined")

@@ -193,9 +193,9 @@ def generer(cur, e):
         rangs[t] = rangs.get(t, 0) + 1
         zones.append((f"{t}-{rangs[t]}", t, f"Zone {i} — {REGIONS[r - 1]}", R.choice(poles), r, d, a, texte(1, 3),
                       date_entre(dt.date(2000, 1, 1), aujourd_hui), f"Décret n° {R.randint(2000, 2026)}-{R.randint(1, 999)}",
-                      R.randint(5, 2000), sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids), False))
+                      R.randint(5, 2000), sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids)))
     etape("zones", ["id", "type_zone", "nom_zone", "pole_id", "region_id", "departement_id", "arrondissement_id", "description", "date_creation",
-                    "decret_creation", "superficie", "secteur_ids", "branche_ids", "activite_ids", "is_deleted"], zones)
+                    "decret_creation", "superficie", "secteur_ids", "branche_ids", "activite_ids"], zones)
     cur.execute("SELECT id FROM zones ORDER BY id")
     zone_ids = [r[0] for r in cur.fetchall()]
 
@@ -208,11 +208,11 @@ def generer(cur, e):
             zone = R.choice(zone_ids) if zone_ids and R.random() < .3 else None
             yield (i, f"Projet {i} : {phrase(3, 6)}", r, d, a, zone, R.choice(poles),
                    sous_ensemble(secteurs, 1, 2), sous_ensemble(branche_ids, 1, 2), sous_ensemble(activite_ids, 1, 3),
-                   R.random() < .02, texte(), None if intervalle else lo, R.randint(1, 8),
+                   texte(), None if intervalle else lo, R.randint(1, 8),
                    lo if intervalle else None, lo * R.uniform(1.2, 3) if intervalle else None, intervalle, R.random() < .8,
                    date_entre(dt.date(2015, 1, 1), aujourd_hui))
     etape("projets", ["id", "titre_projet", "region_id", "departement_id", "arrondissement_id", "zone_investissement", "pole_id",
-                      "secteur_ids", "branche_ids", "activite_ids", "is_deleted", "description", "investissement", "devise_id",
+                      "secteur_ids", "branche_ids", "activite_ids", "description", "investissement", "devise_id",
                       "investissement_min", "investissement_max", "investissement_est_intervalle", "est_publie", "date_debut"], projets())
     nb_projets = N(6000)
     etape("porteurs_projets", ["id", "nom", "ordre", "projet_id", "telephones", "mails"],
@@ -232,11 +232,11 @@ def generer(cur, e):
                    R.choice(pays), [f"+33 1 {R.randint(10, 99)} {R.randint(10, 99)} {R.randint(10, 99)} {R.randint(10, 99)}"],
                    [f"contact{i}@prospect{i}.com"], f"https://prospect{i}.com", sous_ensemble(secteurs, 1, 2), sous_ensemble(branche_ids, 1, 3),
                    sous_ensemble(activite_ids, 1, 4), texte(1, 4),
-                   True, R.random() < .02, R.random() < .3, R.randint(1, nb_projets) if R.random() < .1 else None, R.random() < .4, phrase(),
+                   True, R.random() < .3, R.randint(1, nb_projets) if R.random() < .1 else None, R.random() < .4, phrase(),
                    R.random() < .5, phrase(), texte(1, 2), f"https://linkedin.com/company/prospect{i}",
                    issue, phrase() if issue else None, dt.datetime(2025, 1, 1) + dt.timedelta(days=R.randint(0, 600)) if issue else None)
     etape("prospects", ["id", "type", "nom", "siege_id", "telephones", "mails", "siteweb", "secteur_ids", "branche_ids",
-                        "activite_ids", "details", "est_publie", "is_deleted", "objet_projet", "objet_projet_id",
+                        "activite_ids", "details", "est_publie", "objet_projet", "objet_projet_id",
                         "objet_intentions_etranger", "objet_intentions_details", "objet_adequation_senegal", "objet_adequation_details",
                         "objet_commentaires", "linkedin", "issue", "issue_commentaire", "issue_conclu_le"], prospects())
     nb_pf = N(30000)
@@ -272,10 +272,10 @@ def generer(cur, e):
             yield (i, f"Entreprise {i} {R.choice(NOMS)} {R.choice(['SA', 'SARL', 'SAS', 'SUARL'])}", R.choice(["SA", "SARL", "SAS", "SUARL", "GIE"]),
                    date_entre(dt.date(1980, 1, 1), aujourd_hui), f"Zone {R.randint(1, 50)}, {REGIONS[r - 1]}",
                    f"+221 33 {R.randint(100, 999)} {R.randint(10, 99)} {R.randint(10, 99)}", f"info@entreprise{i}.sn", f"https://entreprise{i}.sn",
-                   R.random() < .85, R.random() < .02, r, d, a, R.choice(pays), sous_ensemble(secteurs, 1, 2), sous_ensemble(branche_ids, 1, 2),
+                   R.random() < .85, r, d, a, R.choice(pays), sous_ensemble(secteurs, 1, 2), sous_ensemble(branche_ids, 1, 2),
                    sous_ensemble(activite_ids, 1, 3), R.choice(poles + [None]))
     etape("entreprises_installees", ["id", "nom", "forme_juridique", "date_creation", "adresse", "telephone", "mail", "siteweb",
-                                     "est_publie", "is_deleted", "region_id", "departement_id", "arrondissement_id", "siege_pays_id",
+                                     "est_publie", "region_id", "departement_id", "arrondissement_id", "siege_pays_id",
                                      "secteur_ids", "branche_ids", "activite_ids", "pole_id"], entreprises())
     etape("entreprises_points_focaux", ["id", "entreprise_id", "nom", "prenom", "poste", "telephone", "mail", "est_principal", "civilite"],
           [(i, R.randint(1, nb_ent), *reversed(personne()), R.choice(["DG", "DAF", "Responsable RH", "Directeur technique"]),
@@ -293,10 +293,10 @@ def generer(cur, e):
             yield (i, f"Accord {i} entre le Sénégal et {noms_pays[R.choice(pays)]}", "Sénégal, " + noms_pays[R.choice(pays)], s,
                    s + dt.timedelta(days=R.randint(30, 900)), s + dt.timedelta(days=R.randint(3650, 9000)) if R.random() < .6 else None,
                    texte(1, 2), R.choice(["en_vigueur", "signe_non_ratifie", "expire", "suspendu", "negocie"]), R.random() < .9,
-                   R.random() < .01, f"ACC-{i:05d}", sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids),
+                   f"ACC-{i:05d}", sous_ensemble(secteurs), sous_ensemble(branche_ids), sous_ensemble(activite_ids),
                    [senegal, R.choice(pays)], R.choice(["tbi", "inter"]))
     etape("accords_traites", ["id", "titre", "parties_signataires", "date_signature", "date_entree_vigueur", "date_expiration", "commentaires",
-                              "statut", "est_publie", "is_deleted", "reference", "secteur_ids", "branche_ids", "activite_ids",
+                              "statut", "est_publie", "reference", "secteur_ids", "branche_ids", "activite_ids",
                               "parties_pays_ids", "type_accord"], accords())
 
     def evenements():
@@ -306,12 +306,12 @@ def generer(cur, e):
             yield (i, f"{R.choice(['Forum', 'Salon', 'Sommet', 'Mission', 'Conférence'])} {R.choice(MOTS)} {i}", R.randint(1, 20),
                    f"Organisateur {R.randint(1, 200)}", R.choice(["Organisateur", "Co-organisateur", "Participant", "Partenaire", "Sponsor", "Invité"]),
                    texte(2, 5), d, d + dt.timedelta(days=R.randint(0, 4)), R.choice(["Dakar", "Paris", "Dubaï", "Abidjan", "Casablanca", "Londres"]),
-                   ", ".join(f"Entreprise {R.randint(1, nb_ent)}" for _ in range(R.randint(0, 6))), R.random() < .9, R.random() < .01,
+                   ", ".join(f"Entreprise {R.randint(1, nb_ent)}" for _ in range(R.randint(0, 6))), R.random() < .9,
                    R.choice(pays), rec, "annuel" if rec else None, 1 if rec else None, sous_ensemble(secteurs), sous_ensemble(branche_ids),
                    sous_ensemble(activite_ids), sous_ensemble(pays, 0, 6), R.randint(1, 28) if rec else None, R.randint(1, 12) if rec else None,
                    R.randint(2026, 2028) if rec else None, R.randint(1, 5))
     etape("evenements", ["id", "nom_event", "edition", "organisateur", "role_apix", "description", "date_debut", "date_fin", "ville",
-                         "entreprises_invitees", "est_publie", "is_deleted", "pays_hote_id", "est_recurrent", "frequence_type",
+                         "entreprises_invitees", "est_publie", "pays_hote_id", "est_recurrent", "frequence_type",
                          "frequence_valeur", "secteur_ids", "branche_ids", "activite_ids", "pays_invites_ids", "prochain_jour",
                          "prochain_mois", "prochain_annee", "duree_jours"], evenements())
 
@@ -319,11 +319,11 @@ def generer(cur, e):
         for i in range(1, N(5000) + 1):
             r, d, a = lieu()
             yield (i, f"Potentialité {i} : {phrase(3, 6)}", R.choice(poles), r, d, a, sous_ensemble(secteurs), sous_ensemble(branche_ids),
-                   sous_ensemble(activite_ids), True, R.random() < .02, texte())
+                   sous_ensemble(activite_ids), True, texte())
     etape("potentialites", ["id", "titre", "pole_id", "region_id", "departement_id", "arrondissement_id", "secteur_ids", "branche_ids",
-                            "activite_ids", "est_publie", "is_deleted", "description"], potentialites())
-    etape("avantages_incitations", ["id", "secteur_id", "branche_id", "activite_id", "avantages", "est_publie", "is_deleted"],
-          [(i, R.choice(secteurs), R.choice(branche_ids), R.choice(activite_ids), texte(2, 5), True, False) for i in range(1, N(2000) + 1)])
+                            "activite_ids", "est_publie", "description"], potentialites())
+    etape("avantages_incitations", ["id", "secteur_id", "branche_id", "activite_id", "avantages", "est_publie"],
+          [(i, R.choice(secteurs), R.choice(branche_ids), R.choice(activite_ids), texte(2, 5), True) for i in range(1, N(2000) + 1)])
 
     # IDE CNUCED : toutes les séries, pour tous les pays
     def cnuced():

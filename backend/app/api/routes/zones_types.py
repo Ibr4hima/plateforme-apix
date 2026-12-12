@@ -61,9 +61,9 @@ def parse_date(s):
 async def next_zone_id(type_zone: str, db: AsyncSession) -> str:
     """Le prochain identifiant lisible d'un type : ZES-8, ZAI-4…
 
-    Après le plus grand numéro des identifiants « TYPE-n » déjà pris, quels
-    que soient le type enregistré de la zone et son effacement logique :
-    l'identifiant est la clé de la table, et un numéro repris la violait. Un
+    Après le plus grand numéro des identifiants « TYPE-n » déjà pris, quel
+    que soit le type enregistré de la zone : l'identifiant est la clé de la
+    table, et un numéro repris la violait. Un
     identifiant d'une autre forme (ancien import, saisie) ne fait plus échouer
     la création. Deux créations simultanées du même type passent l'une après
     l'autre (verrou de transaction), sans tirer le même numéro."""
@@ -366,15 +366,16 @@ async def entreprises_assignees(db: AsyncSession = Depends(get_db)):
     « éligible »."""
     res = await db.execute(text("""
         SELECT DISTINCT ze.entreprise_id
-          FROM zone_entreprises ze JOIN zones z ON z.id = ze.zone_id
-         WHERE z.is_deleted = FALSE AND ze.statut = 'installee'
+          FROM zone_entreprises ze
+         WHERE ze.statut = 'installee'
     """))
     return [r[0] for r in res.fetchall()]
 
 
-async def _zones_avec_fichiers(db: AsyncSession, condition: str = "", params: Optional[dict] = None) -> list:
-    """Les zones (lignes brutes), dans l'ordre de la liste, et leurs fichiers."""
-    res = await db.execute(text(f"SELECT {COLONNES_ZONE} FROM zones WHERE is_deleted = FALSE{condition} ORDER BY nom_zone"),
+async def _zones_avec_fichiers(db: AsyncSession, condition: str = "TRUE", params: Optional[dict] = None) -> list:
+    """Les zones (lignes brutes) qui remplissent la condition, dans l'ordre de
+    la liste, et leurs fichiers."""
+    res = await db.execute(text(f"SELECT {COLONNES_ZONE} FROM zones WHERE {condition} ORDER BY nom_zone"),
                            params or {})
     rows = [dict(r._mapping) for r in res.fetchall()]
     if rows:
@@ -399,11 +400,11 @@ async def liste_zones(type_zone: Optional[str] = Query(None), db: AsyncSession =
     """Toutes les zones, chacune avec ses entreprises et ses fichiers : pour
     l'administration et l'application mobile. La page Zones lit les cartes
     (ci-dessous), puis la fiche de la zone qu'on ouvre."""
-    condition, params = "", {}
+    condition, params = "TRUE", {}
     if type_zone:
         if type_zone not in TYPES_VALIDES:
             raise HTTPException(400, f"Type inconnu: {type_zone}")
-        condition, params = " AND type_zone = :t", {"t": type_zone}
+        condition, params = "type_zone = :t", {"t": type_zone}
     return await enrichir_zones(await _zones_avec_fichiers(db, condition, params), db)
 
 
@@ -421,7 +422,7 @@ async def cartes_zones(db: AsyncSession = Depends(get_db)):
     rows = [dict(r._mapping) for r in (await db.execute(text("""
         SELECT id, nom_zone, type_zone, pole_id, region_id, departement_id, arrondissement_id,
                date_creation, decret_creation, superficie
-          FROM zones WHERE is_deleted = FALSE ORDER BY nom_zone"""))).fetchall()]
+          FROM zones ORDER BY nom_zone"""))).fetchall()]
     if not rows:
         return {"zones": [], "installees_par_pole": {}}
     geo_noms = await get_geo_noms(rows, db)
@@ -478,7 +479,7 @@ async def cartes_zones(db: AsyncSession = Depends(get_db)):
 @router.get("/{zone_id}")
 @en_cache("zones")
 async def fiche_zone(zone_id: str, db: AsyncSession = Depends(get_db)):
-    rows = await _zones_avec_fichiers(db, " AND id = :id", {"id": zone_id})
+    rows = await _zones_avec_fichiers(db, "id = :id", {"id": zone_id})
     if not rows:
         raise HTTPException(404, "Zone introuvable")
     return (await enrichir_zones(rows, db))[0]
@@ -511,11 +512,11 @@ async def creer_zone(
         INSERT INTO zones
             (id, type_zone, nom_zone, pole_id, description, date_creation, decret_creation,
              superficie, region_id, departement_id, arrondissement_id,
-             secteur_ids, branche_ids, activite_ids, is_deleted)
+             secteur_ids, branche_ids, activite_ids)
         VALUES
             (:id, :type_zone, :nom_zone, :pole_id, :description, :date_creation, :decret_creation,
              :superficie, :region_id, :departement_id, :arrondissement_id,
-             :secteur_ids, :branche_ids, :activite_ids, FALSE)
+             :secteur_ids, :branche_ids, :activite_ids)
     """), {
         "id": zone_id, "type_zone": type_zone, "nom_zone": nom_zone,
         "pole_id": to_int_or_none(pole_id),
@@ -555,7 +556,7 @@ class ZonePatchPayload(PydanticBaseModel):
 
 @router.patch("/{zone_id}")
 async def modifier_zone(zone_id: str, payload: ZonePatchPayload, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
-    res = await db.execute(text("SELECT id FROM zones WHERE id = :id AND is_deleted = FALSE"), {"id": zone_id})
+    res = await db.execute(text("SELECT id FROM zones WHERE id = :id"), {"id": zone_id})
     row = res.fetchone()
     if not row: raise HTTPException(404, "Zone introuvable")
 
@@ -648,7 +649,7 @@ async def entreprises_eligibles(zone_id: str, db: AsyncSession = Depends(get_db)
         SELECT e.id, e.nom, e.forme_juridique, e.activite_ids, r.nom as region_nom, e.region_id
         FROM entreprises_installees e
         LEFT JOIN ref_regions r ON r.id = e.region_id
-        WHERE e.is_deleted = FALSE AND e.est_publie = TRUE
+        WHERE e.est_publie = TRUE
         ORDER BY e.nom
     """))
 
