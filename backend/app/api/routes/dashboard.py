@@ -10,6 +10,12 @@ from app.models.accord import statut_accord_sql
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 journal = logging.getLogger("apix.dashboard")
 
+# ORDRE DES LIGNES. Chaque requête finit sur un ordre total : le tri voulu,
+# puis la clé du regroupement (ou l'id). Sans ce départage, deux lignes à
+# égalité sortent dans l'ordre que le plan d'exécution leur donne, qui peut
+# changer d'un appel à l'autre, et une coupe LIMIT garde alors tantôt l'une,
+# tantôt l'autre.
+
 def rows(r):
     keys = list(r.keys())
     return [dict(zip(keys, row)) for row in r.fetchall()]
@@ -181,16 +187,16 @@ async def param_zones_par_type(type_zone: str = Query(...), db: AsyncSession = D
     return await safe(db, """
         SELECT id, nom_zone FROM zones
         WHERE type_zone = :type_zone
-        ORDER BY nom_zone
+        ORDER BY nom_zone, id
     """, {"type_zone": type_zone})
 
 @router.get("/params/secteurs")
 async def param_secteurs(db: AsyncSession = Depends(get_db)):
-    return await safe(db, "SELECT id, nom FROM ref_secteurs ORDER BY nom")
+    return await safe(db, "SELECT id, nom FROM ref_secteurs ORDER BY nom, id")
 
 @router.get("/params/regions")
 async def param_regions(db: AsyncSession = Depends(get_db)):
-    return await safe(db, "SELECT id, nom FROM ref_regions ORDER BY nom")
+    return await safe(db, "SELECT id, nom FROM ref_regions ORDER BY nom, id")
 
 # ════════════════════════════════════════════════════════════════════════════════
 # ENDPOINTS VISUALISATIONS
@@ -204,7 +210,7 @@ async def viz_ent_secteur(db: AsyncSession = Depends(get_db)):
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
         WHERE array_length(e.secteur_ids,1) > 0
-        GROUP BY s.nom ORDER BY valeur DESC
+        GROUP BY s.nom ORDER BY valeur DESC, s.nom
     """)
 
 @router.get("/viz/entreprises-en-zone-par-secteur")
@@ -215,7 +221,7 @@ async def viz_ent_zone_secteur(db: AsyncSession = Depends(get_db)):
         JOIN entreprises_installees e ON e.id = ze.entreprise_id
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
-        GROUP BY s.nom ORDER BY valeur DESC
+        GROUP BY s.nom ORDER BY valeur DESC, s.nom
     """)
 
 @router.get("/viz/entreprises-par-branche")
@@ -226,7 +232,7 @@ async def viz_ent_branche(db: AsyncSession = Depends(get_db)):
         JOIN LATERAL unnest(e.branche_ids) bid ON TRUE
         JOIN ref_branches b ON b.id = bid
         WHERE array_length(e.branche_ids,1) > 0
-        GROUP BY b.nom ORDER BY valeur DESC LIMIT 20
+        GROUP BY b.nom ORDER BY valeur DESC, b.nom LIMIT 20
     """)
 
 @router.get("/viz/branches-par-secteur")
@@ -238,7 +244,7 @@ async def viz_branches_secteur(db: AsyncSession = Depends(get_db)):
         JOIN ref_branches b ON b.id = bid
         JOIN ref_secteurs s ON s.id = b.secteur_id
         WHERE array_length(e.branche_ids,1) > 0
-        GROUP BY s.nom, b.nom ORDER BY s.nom, valeur DESC
+        GROUP BY s.nom, b.nom ORDER BY s.nom, valeur DESC, b.nom
     """)
 
 @router.get("/viz/entreprises-par-activite")
@@ -249,7 +255,7 @@ async def viz_ent_activite(db: AsyncSession = Depends(get_db)):
         JOIN LATERAL unnest(e.activite_ids) aid ON TRUE
         JOIN ref_activites a ON a.id = aid
         WHERE array_length(e.activite_ids,1) > 0
-        GROUP BY a.nom ORDER BY valeur DESC LIMIT 20
+        GROUP BY a.nom ORDER BY valeur DESC, a.nom LIMIT 20
     """)
 
 @router.get("/viz/entreprises-par-region")
@@ -259,7 +265,7 @@ async def viz_ent_region(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN ref_regions r ON r.id = e.region_id
         WHERE e.region_id IS NOT NULL
-        GROUP BY r.nom ORDER BY valeur DESC
+        GROUP BY r.nom ORDER BY valeur DESC, r.nom
     """)
 
 @router.get("/viz/region-densite")
@@ -275,7 +281,7 @@ async def viz_region_densite(db: AsyncSession = Depends(get_db)):
         FROM ref_regions r
         LEFT JOIN entreprises_installees e ON e.region_id = r.id
         GROUP BY r.nom, r.superficie
-        ORDER BY densite DESC
+        ORDER BY densite DESC, r.nom, r.superficie
     """)
 
 @router.get("/viz/region-stats")
@@ -309,7 +315,7 @@ async def viz_ent_dept(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN ref_departements d ON d.id = e.departement_id
         WHERE e.departement_id IS NOT NULL
-        GROUP BY d.nom ORDER BY valeur DESC LIMIT 20
+        GROUP BY d.nom ORDER BY valeur DESC, d.nom LIMIT 20
     """)
 
 @router.get("/viz/entreprises-dept-par-region")
@@ -320,7 +326,7 @@ async def viz_ent_dept_region(db: AsyncSession = Depends(get_db)):
         JOIN ref_departements d ON d.id = e.departement_id
         JOIN ref_regions r ON r.id = e.region_id
         WHERE e.departement_id IS NOT NULL AND e.region_id IS NOT NULL
-        GROUP BY r.nom, d.nom ORDER BY r.nom, valeur DESC
+        GROUP BY r.nom, d.nom ORDER BY r.nom, valeur DESC, d.nom
     """)
 
 @router.get("/viz/entreprises-par-forme")
@@ -329,7 +335,7 @@ async def viz_ent_forme(db: AsyncSession = Depends(get_db)):
         SELECT COALESCE(NULLIF(TRIM(forme_juridique),''),'Non renseignée') as label,
                COUNT(*) as valeur
         FROM entreprises_installees
-        GROUP BY label ORDER BY valeur DESC
+        GROUP BY label ORDER BY valeur DESC, label
     """)
 
 @router.get("/viz/entreprises-par-annee")
@@ -349,7 +355,7 @@ async def viz_ent_pays(db: AsyncSession = Depends(get_db)):
         FROM entreprises_installees e
         JOIN ref_pays p ON p.id = e.siege_pays_id
         WHERE e.siege_pays_id IS NOT NULL
-        GROUP BY p.nom_fr ORDER BY valeur DESC LIMIT 20
+        GROUP BY p.nom_fr ORDER BY valeur DESC, p.nom_fr LIMIT 20
     """)
 
 @router.get("/viz/entreprises-dans-zone")
@@ -372,13 +378,13 @@ async def viz_ent_dans_zone(
             FROM zones z
             LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
             WHERE z.type_zone = :type_zone
-            GROUP BY z.nom_zone ORDER BY valeur DESC
+            GROUP BY z.nom_zone ORDER BY valeur DESC, z.nom_zone
         """, {"type_zone": type_zone})
     else:
         return await safe(db, """
             SELECT z.nom_zone as label, COUNT(ze.id) as valeur
             FROM zones z LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-            GROUP BY z.nom_zone ORDER BY valeur DESC
+            GROUP BY z.nom_zone ORDER BY valeur DESC, z.nom_zone
         """)
 
 @router.get("/viz/entreprises-dans-secteur")
@@ -398,7 +404,7 @@ async def viz_zones_type(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT type_zone as label, COUNT(*) as valeur
         FROM zones
-        GROUP BY type_zone ORDER BY valeur DESC
+        GROUP BY type_zone ORDER BY valeur DESC, type_zone
     """)
 
 @router.get("/viz/zones-superficie")
@@ -406,7 +412,7 @@ async def viz_zones_superficie(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT type_zone as label, COALESCE(SUM(superficie),0)::float as valeur
         FROM zones
-        GROUP BY type_zone ORDER BY valeur DESC
+        GROUP BY type_zone ORDER BY valeur DESC, type_zone
     """)
 
 @router.get("/viz/zones-par-region")
@@ -415,7 +421,7 @@ async def viz_zones_region(db: AsyncSession = Depends(get_db)):
         SELECT r.nom as label, COUNT(z.id) as valeur
         FROM zones z JOIN ref_regions r ON r.id = z.region_id
         WHERE z.region_id IS NOT NULL
-        GROUP BY r.nom ORDER BY valeur DESC
+        GROUP BY r.nom ORDER BY valeur DESC, r.nom
     """)
 
 @router.get("/viz/zones-statut-entreprises")
@@ -424,7 +430,7 @@ async def viz_zones_statut(db: AsyncSession = Depends(get_db)):
         SELECT COALESCE(ze.statut,'inconnu') as label, COUNT(*) as valeur
         FROM zone_entreprises ze
         JOIN zones z ON z.id = ze.zone_id
-        GROUP BY ze.statut ORDER BY valeur DESC
+        GROUP BY ze.statut ORDER BY valeur DESC, ze.statut
     """)
 
 @router.get("/viz/poles-par-region")
@@ -433,7 +439,7 @@ async def viz_poles_region(db: AsyncSession = Depends(get_db)):
         SELECT COALESCE(r.nom,'Non renseignée') as label, COUNT(DISTINCT pt.id) as valeur
         FROM poles_territoires pt
         LEFT JOIN ref_regions r ON r.id = ANY(pt.region_ids)
-        GROUP BY r.nom ORDER BY valeur DESC
+        GROUP BY r.nom ORDER BY valeur DESC, r.nom
     """)
 
 @router.get("/viz/detail-zone")
@@ -448,7 +454,7 @@ async def viz_detail_zone(zone_id: Optional[str] = Query(None, description="iden
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
         WHERE ze.zone_id = :zone_id
-        GROUP BY s.nom ORDER BY valeur DESC
+        GROUP BY s.nom ORDER BY valeur DESC, s.nom
     """, {"zone_id": zone_id})
 
 # ── Croisements ───────────────────────────────────────────────────────────────
@@ -469,7 +475,7 @@ async def viz_crois_ent_zone(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
         SELECT z.nom_zone as label, COUNT(ze.id) as valeur
         FROM zones z LEFT JOIN zone_entreprises ze ON ze.zone_id = z.id
-        GROUP BY z.nom_zone ORDER BY valeur DESC
+        GROUP BY z.nom_zone ORDER BY valeur DESC, z.nom_zone
     """)
 
 @router.get("/viz/crois-region")
@@ -485,7 +491,7 @@ async def viz_crois_region(db: AsyncSession = Depends(get_db)):
         LEFT JOIN poles_territoires pt ON r.id = ANY(pt.region_ids)
         GROUP BY r.nom
         HAVING COUNT(DISTINCT e.id) > 0 OR COUNT(DISTINCT z.id) > 0 OR COUNT(DISTINCT pt.id) > 0
-        ORDER BY valeur DESC
+        ORDER BY valeur DESC, r.nom
     """)
 
 @router.get("/viz/crois-secteur-zone")
@@ -497,5 +503,5 @@ async def viz_crois_secteur_zone(db: AsyncSession = Depends(get_db)):
         JOIN entreprises_installees e ON e.id = ze.entreprise_id
         JOIN LATERAL unnest(e.secteur_ids) sid ON TRUE
         JOIN ref_secteurs s ON s.id = sid
-        GROUP BY s.nom, z.type_zone ORDER BY valeur DESC
+        GROUP BY s.nom, z.type_zone ORDER BY valeur DESC, s.nom, z.type_zone
     """)
