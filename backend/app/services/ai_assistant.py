@@ -83,6 +83,9 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /ide/secteurs                   → référentiel des secteurs IDE
   /ide/cnuced-secteurs[?secteur_ids=&annees=]     → IDE par secteur
   /ide/monde/groupements · /ide/monde[?codes_list=CEDEAO,G7&annees=]   → IDE Monde par groupement
+     (somme des pays membres, par année, indicateur et sens)
+  /ide/monde/details?code=CEDEAO[&annees=&indicateur=&direction=]   → valeur de chaque pays membre
+     (pour une moyenne, un minimum ou un maximum du groupement)
 
 ═ ACCORDS & TRAITÉS ═
   /accords[?statut=en_vigueur|signe|expire|sans_statut&reference=&parties_signataires=&page=&per_page=]

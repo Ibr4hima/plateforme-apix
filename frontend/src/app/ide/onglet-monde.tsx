@@ -412,7 +412,7 @@ function OngletMonde({ showTable, setShowTable, ancreDonnees, sousOnglet, setSou
   const urlDetail = (() => {
     if (!modeDetail) return null;
     const params = new URLSearchParams({ code: grpSelec[0] });
-    if (modeAnnees==="specifiques"&&anneesSpecD.length>0) params.set("annees_spec", anneesSpecD.join(","));
+    if (modeAnnees==="specifiques"&&anneesSpecD.length>0) params.set("annees", anneesSpecD.join(","));
     else {
       if (anneeMinD != null) params.set("annee_min", String(anneeMinD));
       if (anneeMaxD != null) params.set("annee_max", String(anneeMaxD));
