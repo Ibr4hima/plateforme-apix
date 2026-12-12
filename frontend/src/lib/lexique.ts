@@ -5,6 +5,5 @@ export type Terme = {
   id: number;
   terme: string;
   definition: string;
-  ordre?: number;
   actif?: boolean;
 };

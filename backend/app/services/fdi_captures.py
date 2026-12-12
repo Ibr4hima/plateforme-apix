@@ -1023,8 +1023,8 @@ async def appliquer_nom(db: "AsyncSession", brut: str, nom: str,
                 {"e": eid, "u": utilisateur, "ids": meres})
         total += len(set(ids) | set(meres))
     await db.execute(text(
-        "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, tronque, entreprise_id, decide_par) "
-        "VALUES (:b, :c, true, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) DO UPDATE "
+        "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, entreprise_id, decide_par) "
+        "VALUES (:b, :c, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) DO UPDATE "
         "SET occurrences = fdi_entreprise_alias.occurrences + 1, decide_par = EXCLUDED.decide_par"),
         {"b": brut, "c": P.normaliser(brut), "e": eid, "u": utilisateur})
     return total, renomme

@@ -12,7 +12,6 @@ class RefSecteur(Base):
     id          = Column(Integer, primary_key=True)
     code        = Column(String(20), unique=True, nullable=False)
     nom         = Column(String(150), nullable=False)
-    description = Column(Text)
     actif       = Column(Boolean, default=True)
 
 
@@ -79,10 +78,11 @@ class EntrepriseIntallee(Base):
     forme_juridique = Column(String(100))
     date_creation   = Column(Date)
 
+    # Le pays du siège. Le pays d'installation est toujours le Sénégal : la
+    # colonne `pays` qui le répétait n'est plus lue, l'API le donne elle-même.
     siege_pays_id   = Column(Integer, ForeignKey("ref_pays.id"))
-    pays            = Column(String(100), default="Sénégal")
 
-    region_id           = Column(Integer, ForeignKey("ref_regions.id"))
+    region_id          = Column(Integer, ForeignKey("ref_regions.id"))
     departement_id      = Column(Integer, ForeignKey("ref_departements.id"))
     arrondissement_id   = Column(Integer, ForeignKey("ref_arrondissements.id"))
     pole_id             = Column(Integer, ForeignKey("poles_territoires.id"))
@@ -101,7 +101,6 @@ class EntrepriseIntallee(Base):
 
     created_at      = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at      = Column(TIMESTAMP(timezone=True), server_default=func.now())
-    created_by      = Column(String(100))
     is_deleted      = Column(Boolean, default=False)
 
     points_focaux = relationship("EntreprisePointFocal", backref="entreprise", lazy="selectin",

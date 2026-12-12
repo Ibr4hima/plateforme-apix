@@ -19,8 +19,6 @@ class Accord(Base):
     date_expiration         = Column(Date)
     commentaires            = Column(Text)
     statut                  = Column(String(50), default="en_vigueur")
-    fichier_nom             = Column(String(255))
-    fichier_path            = Column(Text)
     est_publie              = Column(Boolean, default=True)
     is_deleted              = Column(Boolean, default=False)
     secteur_ids             = Column(ARRAY(Integer), default=[])
@@ -28,8 +26,10 @@ class Accord(Base):
     activite_ids            = Column(ARRAY(Integer), default=[])
     created_at              = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at              = Column(TIMESTAMP(timezone=True), server_default=func.now())
-    created_by              = Column(String(100))
 
+    # Les documents d'un accord sont dans accord_fichiers. Les colonnes
+    # fichier_nom, fichier_path et created_by de la table, jamais remplies,
+    # ne sont plus lues : elles partent à la corbeille.
     fichiers = relationship("AccordFichier", back_populates="accord", cascade="all, delete-orphan")
 
 

@@ -13,7 +13,6 @@ class CodePdf(Base):
     titre        = Column(String(500), default="Code des investissements du Sénégal")
     fichier_nom  = Column(String(500))
     fichier_path = Column(Text)
-    version      = Column(String(100))
     created_at   = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at   = Column(TIMESTAMP(timezone=True), server_default=func.now())
 

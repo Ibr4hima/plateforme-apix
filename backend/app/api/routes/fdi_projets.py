@@ -919,10 +919,10 @@ async def _trancher(db: AsyncSession, body: ArbitrageIn, signataire: str) -> dic
     # on préfère que la question soit reposée.
     if restants == 0 and not eclate:
         await db.execute(text(
-            "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, tronque, entreprise_id, decide_par) "
-            "VALUES (:b, :c, :t, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) DO UPDATE "
+            "INSERT INTO fdi_entreprise_alias (alias_brut, alias_normalise, entreprise_id, decide_par) "
+            "VALUES (:b, :c, :e, :u) ON CONFLICT (alias_normalise, entreprise_id) DO UPDATE "
             "SET occurrences = fdi_entreprise_alias.occurrences + 1, decide_par = EXCLUDED.decide_par"),
-            {"b": brut, "c": cle, "t": est_tronque(brut), "e": entreprise_id, "u": signataire})
+            {"b": brut, "c": cle, "e": entreprise_id, "u": signataire})
 
         # La société mère porte le même nom dans la plupart des lignes : on la
         # rattache aussi, sans quoi l'arbitrage serait à refaire côté parent.

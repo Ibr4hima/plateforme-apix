@@ -179,7 +179,7 @@ export function FicheArborescence({ data }: { data: Niveau[] }) {
 // Un document tel que les API le servent – le nom du fichier n'a pas le même
 // champ d'une entité à l'autre
 export type FicheFichier = {
-  id: number | string; titre?: string | null; fichier_nom?: string | null; nom?: string | null; type_fichier?: string | null;
+  id: number | string; titre?: string | null; fichier_nom?: string | null; nom?: string | null;
 };
 
 // Les documents téléchargeables – sans icône : le format en toutes lettres,
@@ -196,10 +196,10 @@ export function FicheDocuments({ fichiers, hrefDe, arrivee, contexte }: { fichie
 // La liste seule, sans rubrique – pour les documents d'un échange, d'un cycle…
 export function FicheListeDocuments({ fichiers, hrefDe, contexte }: { fichiers: FicheFichier[]; hrefDe: (f: FicheFichier) => string; contexte?: string }) {
   if (!fichiers?.length) return null;
-  // Le format : celui que l'API donne, sinon l'extension du nom ; les fichiers
-  // déposés sur la plateforme sont des PDF
-  const format = (f: FicheFichier) => String(f.type_fichier
-    || String(f.fichier_nom || f.nom || f.titre || "").match(/\.([a-z0-9]{2,5})$/i)?.[1] || "pdf").toUpperCase();
+  // Le format : l'extension du nom ; les fichiers déposés sur la plateforme
+  // sont des PDF
+  const format = (f: FicheFichier) => String(
+    String(f.fichier_nom || f.nom || f.titre || "").match(/\.([a-z0-9]{2,5})$/i)?.[1] || "pdf").toUpperCase();
   return (
     <div className="fiche-docs">
       {fichiers.map(f => (

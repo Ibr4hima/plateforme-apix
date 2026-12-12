@@ -16,7 +16,6 @@ class BdefMacroSecteur(Base):
     id         = Column(Integer, primary_key=True, autoincrement=True)
     code       = Column(String(10), nullable=False, unique=True)
     libelle    = Column(String(200), nullable=False)
-    ordre      = Column(SmallInteger)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
     groupes    = relationship("BdefGroupe", back_populates="macro_secteur",
                               cascade="all, delete-orphan")
@@ -29,7 +28,6 @@ class BdefGroupe(Base):
     libelle          = Column(String(200), nullable=False)
     macro_secteur_id = Column(Integer, ForeignKey("bdef_macro_secteurs.id", ondelete="CASCADE"),
                               nullable=False, index=True)
-    ordre            = Column(SmallInteger)
     created_at       = Column(TIMESTAMP(timezone=True), server_default=func.now())
     macro_secteur    = relationship("BdefMacroSecteur", back_populates="groupes")
     secteurs         = relationship("BdefSecteur", back_populates="groupe",
@@ -43,7 +41,6 @@ class BdefSecteur(Base):
     libelle    = Column(String(500), nullable=False)
     groupe_id  = Column(Integer, ForeignKey("bdef_groupes.id", ondelete="CASCADE"),
                         nullable=False, index=True)
-    ordre      = Column(SmallInteger)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
     groupe     = relationship("BdefGroupe", back_populates="secteurs")
 

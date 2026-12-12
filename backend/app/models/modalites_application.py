@@ -13,7 +13,6 @@ class ModalitesPdf(Base):
     titre        = Column(String(500), default="Modalités d'application du code des investissements")
     fichier_nom  = Column(String(500))
     fichier_path = Column(Text)
-    version      = Column(String(100))
     created_at   = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at   = Column(TIMESTAMP(timezone=True), server_default=func.now())
 

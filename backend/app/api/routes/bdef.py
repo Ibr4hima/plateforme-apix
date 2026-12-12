@@ -95,9 +95,11 @@ async def associer(payload: dict, db: AsyncSession = Depends(get_db), current_us
 @router.get("/secteurs")
 @en_cache("bdef")
 async def liste_secteurs(db: AsyncSession = Depends(get_db)):
-    macro = (await db.execute(select(BdefMacroSecteur).order_by(BdefMacroSecteur.ordre))).scalars().all()
-    groupes = (await db.execute(select(BdefGroupe).order_by(BdefGroupe.ordre))).scalars().all()
-    secteurs = (await db.execute(select(BdefSecteur).order_by(BdefSecteur.ordre))).scalars().all()
+    # Dans l'ordre des codes de l'ANSD (« 001 », « 002 »…). La colonne `ordre`,
+    # jamais remplie, laissait la base rendre les lignes dans un ordre quelconque.
+    macro = (await db.execute(select(BdefMacroSecteur).order_by(BdefMacroSecteur.code))).scalars().all()
+    groupes = (await db.execute(select(BdefGroupe).order_by(BdefGroupe.code))).scalars().all()
+    secteurs = (await db.execute(select(BdefSecteur).order_by(BdefSecteur.code))).scalars().all()
     return {
         NIVEAU_MACRO:   [{"id": s.id, "code": s.code, "libelle": s.libelle} for s in macro],
         NIVEAU_GROUPE:  [{"id": s.id, "code": s.code, "libelle": s.libelle,

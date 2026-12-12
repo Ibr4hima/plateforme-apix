@@ -12,7 +12,6 @@ class IdeCnuced(Base):
     direction   = Column(String(10), nullable=False)
     indicateur  = Column(String(30), nullable=False)
     valeur      = Column(Numeric(14,2))
-    source      = Column(String(50), default="CNUCED")
     ref_pays_id = Column(Integer, ForeignKey("ref_pays.id"), nullable=True, index=True)
     created_at  = Column(TIMESTAMP(timezone=True), server_default=func.now())
 
@@ -36,5 +35,4 @@ class IdeCnucedSecteur(Base):
     direction  = Column(String(10), nullable=False)   # entrant / sortant / total
     indicateur = Column(String(30), nullable=False)   # ma_* / greenfield_*
     valeur     = Column(Numeric(16, 2))
-    source     = Column(String(20), nullable=False, default="CNUCED")
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())

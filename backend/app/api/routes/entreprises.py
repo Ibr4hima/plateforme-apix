@@ -26,14 +26,16 @@ def enrich_entreprise(e: EntrepriseIntallee) -> dict:
     """Convertit un objet EntrepriseIntallee en dict pour la réponse."""
     return {
         "id": e.id, "nom": e.nom, "forme_juridique": e.forme_juridique,
-        "date_creation": e.date_creation, "pays": e.pays,
+        # Le pays d'installation, toujours le Sénégal : les fiches (site et
+        # applications installées) l'affichent faute de pays du siège
+        "date_creation": e.date_creation, "pays": "Sénégal",
         "siege_pays_id": e.siege_pays_id,
         "siege_pays_nom": e.siege_pays_obj.nom_fr if getattr(e, "siege_pays_obj", None) else None,
         "region_id": e.region_id, "departement_id": e.departement_id, "arrondissement_id": e.arrondissement_id,
         "adresse": e.adresse, "telephone": e.telephone, "mail": e.mail, "siteweb": e.siteweb,
         "secteur_ids": e.secteur_ids or [], "branche_ids": e.branche_ids or [], "activite_ids": e.activite_ids or [],
         "est_publie": e.est_publie,
-        "created_at": e.created_at, "updated_at": e.updated_at, "created_by": e.created_by,
+        "created_at": e.created_at, "updated_at": e.updated_at,
         "is_deleted": e.is_deleted,
         "points_focaux": [
             {"id": pf.id, "nom": pf.nom, "prenom": pf.prenom, "civilite": pf.civilite,
@@ -261,7 +263,9 @@ async def liste_entreprises(
     filters = [] if admin else [EntrepriseIntallee.est_publie == True, EntrepriseIntallee.is_deleted == False]
     if pole_id:  filters.append(EntrepriseIntallee.pole_id == pole_id)
     if region:  filters.append(EntrepriseIntallee.region_id.in_(select(RefRegion.id).where(RefRegion.nom.ilike(f"%{region}%"))))
-    if pays:    filters.append(EntrepriseIntallee.pays.ilike(f"%{pays}%"))
+    # Le pays d'une entreprise installée est celui de son siège (le pays
+    # d'installation est toujours le Sénégal), comme partout ailleurs
+    if pays:    filters.append(EntrepriseIntallee.siege_pays_id.in_(select(RefPays.id).where(RefPays.nom_fr.ilike(f"%{pays}%"))))
     if search:
         filters.append(or_(EntrepriseIntallee.nom.ilike(f"%{search}%"), EntrepriseIntallee.mail.ilike(f"%{search}%"), EntrepriseIntallee.adresse.ilike(f"%{search}%")))
     if nom_list:              filters.append(or_(*[EntrepriseIntallee.nom == n for n in nom_list]))

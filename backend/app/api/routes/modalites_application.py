@@ -79,12 +79,11 @@ async def get_pdf_info(db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(ModalitesPdf).order_by(ModalitesPdf.created_at.desc()).limit(1))
     p   = res.scalar_one_or_none()
     if not p: return None
-    return {"id": str(p.id), "titre": p.titre, "version": p.version, "fichier_nom": p.fichier_nom}
+    return {"id": str(p.id), "titre": p.titre, "fichier_nom": p.fichier_nom}
 
 @router.post("/pdf", status_code=201)
 async def upload_pdf(
     titre:   str        = Form("Modalités d'application du code des investissements"),
-    version: str        = Form(""),
     fichier: UploadFile = File(...),
     db:      AsyncSession = Depends(get_db),
     current_user: dict = Depends(require_admin),
@@ -103,20 +102,19 @@ async def upload_pdf(
         if old.fichier_path and os.path.exists(old.fichier_path):
             os.remove(old.fichier_path)
         await db.delete(old)
-    pdf = ModalitesPdf(titre=titre, version=version or None, fichier_nom=fichier.filename, fichier_path=dest)
+    pdf = ModalitesPdf(titre=titre, fichier_nom=fichier.filename, fichier_path=dest)
     db.add(pdf)
     await db.flush()
-    return {"id": str(pdf.id), "titre": pdf.titre, "version": pdf.version, "fichier_nom": pdf.fichier_nom}
+    return {"id": str(pdf.id), "titre": pdf.titre, "fichier_nom": pdf.fichier_nom}
 
 @router.patch("/pdf/{pdf_id}")
 async def renommer_pdf(pdf_id: UUID, payload: dict, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
     res = await db.execute(select(ModalitesPdf).where(ModalitesPdf.id == pdf_id))
     p   = res.scalar_one_or_none()
     if not p: raise HTTPException(404, "PDF introuvable")
-    if "titre"   in payload: p.titre   = payload["titre"]   or p.titre
-    if "version" in payload: p.version = payload["version"] or None
+    if "titre" in payload: p.titre = payload["titre"] or p.titre
     await db.flush()
-    return {"id": str(p.id), "titre": p.titre, "version": p.version, "fichier_nom": p.fichier_nom}
+    return {"id": str(p.id), "titre": p.titre, "fichier_nom": p.fichier_nom}
 
 @router.get("/pdf/download")
 async def download_pdf(db: AsyncSession = Depends(get_db)):

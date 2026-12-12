@@ -606,7 +606,7 @@ async def _upsert_serie(db, ref_pays_id: int, nom_pays: str, direction: str, ind
 
     stmt = pg_insert(IdeCnuced).values([
         {"pays": nom_pays, "annee": annee, "direction": direction, "indicateur": indicateur,
-         "valeur": valeur, "source": "CNUCED", "ref_pays_id": ref_pays_id}
+         "valeur": valeur, "ref_pays_id": ref_pays_id}
         for annee, valeur in par_annee.items()
     ])
     stmt = stmt.on_conflict_do_update(
