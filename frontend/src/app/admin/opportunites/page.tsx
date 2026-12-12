@@ -189,7 +189,7 @@ function PotentialiteModal({ open, onClose, edit, poles, onSaved }:
 
       const url    = edit ? `${API}/opportunites/potentialites/${edit.id}` : `${API}/opportunites/potentialites`;
       const method = edit ? "PATCH" : "POST";
-      const res = await fetch(url, { method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+      const res = await fetch(url, { method, headers:{"Content-Type":"application/json", ...(await authHeaders())}, body:JSON.stringify(payload) });
       if (!res.ok) { const d=await res.json(); throw new Error(d.detail||"Erreur"); }
       const saved = await res.json();
       const potId = saved.id || edit?.id;
@@ -427,7 +427,7 @@ function AvantageModal({ open, onClose, edit, onSaved }:
         description: form.description,
         est_publie: form.est_publie,
       };
-      const res=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const res=await fetch(url,{method,headers:{"Content-Type":"application/json", ...(await authHeaders())},body:JSON.stringify(payload)});
       if (!res.ok){const d=await res.json();throw new Error(Array.isArray(d.detail)?d.detail.map((e:any)=>e.msg).join(", "):(d.detail||"Erreur"));}
       const saved = await res.json();
       const avgId = saved.id || edit?.id;
@@ -1028,7 +1028,7 @@ export default function OpportunitesAdminPage() {
 
   useEffect(()=>{chargerAvgs();},[chargerAvgs]);
   useEffect(()=>{ setSelectedSec(null); setSelectedNiveau(null); },[onglet]);
-  useEffect(()=>{ fetch(`${API}/projets?per_page=1&admin=true`).then(r=>r.json()).then(d=>setProjetsCount(d.total||0)).catch(()=>{}); },[onglet]);
+  useEffect(()=>{ authHeaders().then(h=>fetch(`${API}/projets?per_page=1&admin=true`, { headers:h })).then(r=>r.json()).then(d=>setProjetsCount(d.total||0)).catch(()=>{}); },[onglet]);
 
   const deletePot=async(id:number)=>{
     if(!(await confirmer("Supprimer cette fiche ?")))return;

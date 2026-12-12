@@ -186,7 +186,10 @@ export default function Opportunites() {
   // La recherche, repliée (accents, casse) comme le texte de chaque fiche –
   // lui se replie une fois par réponse, pas à chaque frappe
   const requete = plier(q);
-  const texteProjets = useMemo(() => projets.map((p: any) => plier(`${p.titre_projet || ""} ${p.porteur_projet || ""}`)), [projets]);
+  // Un projet se cherche par son titre et ses porteurs (p.porteur_projet,
+  // champ disparu de l'API, ne valait plus rien)
+  const texteProjets = useMemo(() => projets.map((p: any) => plier(
+    [p.titre_projet, ...(p.porteurs || []).map((x: any) => x.nom)].filter(Boolean).join(" "))), [projets]);
   const textePots = useMemo(() => pots.map((p: any) => plier(
     [p.titre, htmlEnTexte(p.description || ""), p.pole_nom, p.region_nom, p.departement_nom, p.arrondissement_nom]
       .filter(Boolean).join(" "))), [pots]);

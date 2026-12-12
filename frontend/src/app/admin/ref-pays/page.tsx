@@ -6,6 +6,7 @@ import {
   Plus, Search, Trash2, Users, X, Check, AlertTriangle
 } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
+import { informer } from "@/components/shared/Confirmation";
 import { voile } from "@/lib/couleurs";
 import EnteteAdmin, { BoutonPrincipal, IconeModule } from "@/components/admin/EnteteAdmin";
 import { ActionCarte, CarteAdmin, Donnee, EtatVide, STYLE_GRILLE, TexteContexte } from "@/components/admin/CarteAdmin";
@@ -120,7 +121,7 @@ function ModalPays({ open, onClose, edit, meta, onSaved }: any) {
     try {
       const url    = edit ? `${API}/ref-pays/${edit.id}` : `${API}/ref-pays`;
       const method = edit ? "PATCH" : "POST";
-      const res = await fetch(url, { method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(form) });
+      const res = await fetch(url, { method, headers:{"Content-Type":"application/json", ...(await authHeaders())}, body:JSON.stringify(form) });
       if (!res.ok) { const d=await res.json(); throw new Error(d.detail||"Erreur"); }
       onSaved(); onClose();
     } catch(e:any) { setError(e.message); }
@@ -234,7 +235,7 @@ function ModalGroupement({ open, onClose, edit, onSaved }: any) {
     try {
       const url    = edit ? `${API}/ref-pays/groupements/${edit.id}` : `${API}/ref-pays/groupements`;
       const method = edit ? "PATCH" : "POST";
-      const res = await fetch(url, { method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(form) });
+      const res = await fetch(url, { method, headers:{"Content-Type":"application/json", ...(await authHeaders())}, body:JSON.stringify(form) });
       if (!res.ok) { const d=await res.json(); throw new Error(d.detail||"Erreur"); }
       onSaved(); onClose();
     } catch(e:any) { setError(e.message); }
@@ -460,11 +461,20 @@ export default function RefPaysPage() {
       msg: `Supprimer le pays "${p.nom_fr}" (${p.code_iso3}) ? Cette action est irréversible.`,
       onOui: async () => {
         setConfirm(null);
-        const res = await fetch(`${API}/ref-pays/${p.id}`, { method:"DELETE", headers:await authHeaders() });
-        if (!res.ok) {
-          const d = await res.json();
-          alert(d.detail || "Impossible de supprimer ce pays.");
-        } else { charger(); }
+        // Refus de l'API (pays cité par des fiches, des listes ou des
+        // statistiques) : on dit pourquoi
+        let motif = "";
+        try {
+          const res = await fetch(`${API}/ref-pays/${p.id}`, { method:"DELETE", headers:await authHeaders() });
+          if (!res.ok) {
+            const d = await res.json().catch(() => ({}));
+            motif = typeof d.detail === "string" ? d.detail : "La suppression n'a pas abouti. Réessayez dans un instant.";
+          }
+        } catch {
+          motif = "Le serveur ne répond pas. Réessayez dans un instant.";
+        }
+        if (motif) await informer(motif, { titre: "Suppression impossible" });
+        else charger();
       },
       onNon: ()=>setConfirm(null)
     });

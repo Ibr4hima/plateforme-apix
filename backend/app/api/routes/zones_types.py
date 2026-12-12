@@ -59,15 +59,20 @@ def parse_date(s):
 
 
 async def next_zone_id(type_zone: str, db: AsyncSession) -> str:
-    """Génère le prochain ID lisible : ZES-8, ZAI-4, etc."""
-    res = await db.execute(
-        text("""
-            SELECT COALESCE(MAX(CAST(SPLIT_PART(id, '-', 2) AS INTEGER)), 0) + 1
-            FROM zones WHERE type_zone = :t AND is_deleted = FALSE
-        """),
-        {"t": type_zone}
-    )
-    n = res.scalar()
+    """Le prochain identifiant lisible d'un type : ZES-8, ZAI-4…
+
+    Après le plus grand numéro des identifiants « TYPE-n » déjà pris, quels
+    que soient le type enregistré de la zone et son effacement logique :
+    l'identifiant est la clé de la table, et un numéro repris la violait. Un
+    identifiant d'une autre forme (ancien import, saisie) ne fait plus échouer
+    la création. Deux créations simultanées du même type passent l'une après
+    l'autre (verrou de transaction), sans tirer le même numéro."""
+    await db.execute(text("SELECT pg_advisory_xact_lock(hashtext('zones:' || :t))"), {"t": type_zone})
+    n = (await db.execute(text("""
+        SELECT COALESCE(MAX(CAST(substring(id FROM length(:t) + 2) AS integer)), 0) + 1
+          FROM zones
+         WHERE left(id, length(:t) + 1) = :t || '-'
+           AND substring(id FROM length(:t) + 2) ~ '^[0-9]{1,9}$'"""), {"t": type_zone})).scalar()
     return f"{type_zone}-{n}"
 
 
@@ -816,4 +821,11 @@ async def telecharger_fichier(zone_id: str, fichier_id: int, db: AsyncSession = 
     ), {"id": fichier_id, "zone_id": zone_id})
     f = res.fetchone()
     if not f or not f[1]: raise HTTPException(404, "Fichier introuvable")
-    return FichierPartiel(f[1], filename=f[0], media_type="application/pdf")
+    # Comme pour les pôles : le chemin enregistré, ou le même nom dans le
+    # dossier des fichiers ; absent, une 404 et non plus une erreur 500
+    path = f[1]
+    if not os.path.exists(path):
+        path = os.path.join(UPLOAD_DIR, os.path.basename(f[1]))
+    if not os.path.exists(path):
+        raise HTTPException(404, "Fichier introuvable sur le serveur")
+    return FichierPartiel(path, filename=f[0], media_type="application/pdf")

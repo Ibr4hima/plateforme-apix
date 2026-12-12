@@ -197,7 +197,8 @@ const STATUT_HEX: Record<string, string> = {
   "Inactif": "var(--danger)", "Décliné": "var(--gris)", "En attente": "var(--gris)",
 };
 
-type PointFocal = { prenom:string; nom:string; telephones:string[]; mails:string[]; est_principal:boolean };
+// id : celui d'un point focal déjà enregistré (les échanges le citent)
+type PointFocal = { id?:number; prenom:string; nom:string; telephones:string[]; mails:string[]; est_principal:boolean };
 const EMPTY_FOCAL: PointFocal = { prenom:"", nom:"", telephones:[""], mails:[""], est_principal:false };
 
 const EMPTY_FORM = {
@@ -374,7 +375,7 @@ function ToggleField({ label, desc, value, onChange, children }: {
 function ProjetSelect({ value, onChange }: { value:number|null; onChange:(id:number|null)=>void }) {
   const [projets, setProjets] = useState<any[]>([]);
   useEffect(()=>{
-    fetch(`${API}/projets?per_page=100&admin=true`)
+    authHeaders().then(h=>fetch(`${API}/projets?per_page=100&admin=true`, { headers:h }))
       .then(r=>r.json()).then(d=>setProjets(d.data||[])).catch(()=>{});
   }, []);
   return (
@@ -406,7 +407,7 @@ function ProspectModal({ open, onClose, edit, onSaved }: {
         secteur_ids:      edit.secteur_ids||[],
         branche_ids:      edit.branche_ids||[],
         activite_ids:     edit.activite_ids||[],
-        points_focaux:    (edit.points_focaux||[]).map((pf:any) => ({ prenom:pf.prenom||"", nom:pf.nom||"", telephones:pf.telephones?.length?pf.telephones:[""], mails:pf.mails?.length?pf.mails:[""], est_principal:pf.est_principal||false })),
+        points_focaux:    (edit.points_focaux||[]).map((pf:any) => ({ id:pf.id, prenom:pf.prenom||"", nom:pf.nom||"", telephones:pf.telephones?.length?pf.telephones:[""], mails:pf.mails?.length?pf.mails:[""], est_principal:pf.est_principal||false })),
         telephones:       edit.telephones?.length ? edit.telephones : [""],
         mails:            edit.mails?.length ? edit.mails : [""],
         siteweb:          edit.siteweb||"",
@@ -461,7 +462,7 @@ function ProspectModal({ open, onClose, edit, onSaved }: {
         activite_ids: form.activite_ids,
         points_focaux: form.points_focaux
           .filter(pf=>pf.nom.trim())
-          .map(pf=>({ prenom:pf.prenom.trim()||null, nom:pf.nom.trim(), telephones:pf.telephones.filter(Boolean), mails:pf.mails.filter(Boolean), est_principal:pf.est_principal||false })),
+          .map(pf=>({ ...(pf.id ? { id:pf.id } : {}), prenom:pf.prenom.trim()||null, nom:pf.nom.trim(), telephones:pf.telephones.filter(Boolean), mails:pf.mails.filter(Boolean), est_principal:pf.est_principal||false })),
         // objet du ciblage
         objet_projet:              form.objet_projet,
         objet_projet_id:           form.objet_projet && form.objet_projet_id ? form.objet_projet_id : null,
@@ -479,7 +480,7 @@ function ProspectModal({ open, onClose, edit, onSaved }: {
       };
       const url    = edit ? `${API}/prospects/${edit.id}` : `${API}/prospects`;
       const method = edit ? "PATCH" : "POST";
-      const res = await fetch(url, { method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+      const res = await fetch(url, { method, headers:{"Content-Type":"application/json", ...(await authHeaders())}, body:JSON.stringify(payload) });
       if (!res.ok) { const d=await res.json(); throw new Error(d.detail||"Erreur"); }
       setOk(true);
       setTimeout(()=>{ setOk(false); onClose(); onSaved(); }, 700);

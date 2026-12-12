@@ -89,7 +89,8 @@ détail. Filtre par année (annee_min/annee_max/annees) pour des résultats comp
   /accords/parties-distinctes · /accords/{id}
 
 ═ ÉVÉNEMENTS ═
-  /evenements[?statut_calcule=a_venir|en_cours|termine&pays_nom=&annee=&secteur=&page=]
+  /evenements[?statut_calcule=a_venir|en_cours|termine&pays_nom=&annee=&secteur=&branche=&activite=&page=]
+     (secteur, branche, activite : identifiant ou nom NAEMA)
   /evenements/stats · /evenements/pays-hotes · /evenements/{id}
 
 ═ ENTREPRISES & RÉFÉRENTIELS ═

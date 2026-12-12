@@ -16,9 +16,7 @@ class EvenementBase(BaseModel):
     pays_hote_id:       Optional[int]   = None
     ville:              Optional[str]   = None
 
-    pays_invites:       Optional[str]   = None
     entreprises_invitees: Optional[str] = None
-    thematiques_naema:  Optional[str]   = None
 
     est_publie:         bool            = True
     secteur_ids:        List[int]       = []
@@ -35,7 +33,7 @@ class EvenementBase(BaseModel):
 
 
 class EvenementCreate(EvenementBase):
-    created_by: Optional[str] = None
+    pass
 
 
 class EvenementUpdate(BaseModel):
@@ -48,9 +46,7 @@ class EvenementUpdate(BaseModel):
     date_fin:           Optional[date]  = None
     pays_hote_id:       Optional[int]   = None
     ville:              Optional[str]   = None
-    pays_invites:       Optional[str]   = None
     entreprises_invitees: Optional[str] = None
-    thematiques_naema:  Optional[str]   = None
     est_publie:         Optional[bool]  = None
     secteur_ids:        Optional[List[int]] = None
     branche_ids:        Optional[List[int]] = None

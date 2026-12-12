@@ -11,8 +11,9 @@ scripts/maj_local.sh le lance aussi, avec le Python du poste. D'où l'import
 depuis app/services, sans FastAPI, comme les imports fDi : passer par la
 route exigeait FastAPI, qu'un Python de scripts n'a pas forcément.
 
-L'import est idempotent (upsert sur la clé naturelle), donc rejouable à
-chaque déploiement : les données suivent les CSV du dépôt.
+L'import est idempotent (upsert sur la clé naturelle, et chaque édition
+perd les lignes que son fichier n'a plus), donc rejouable à chaque
+déploiement : les données suivent les CSV du dépôt.
 """
 import asyncio
 import sys

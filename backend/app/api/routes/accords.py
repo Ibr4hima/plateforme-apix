@@ -6,7 +6,7 @@ import shutil, os, uuid as uuid_lib
 import json
 
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin, vue_admin
 from app.core.cache import en_cache
 from datetime import date as date_type
 from app.models.accord import Accord, AccordFichier
@@ -49,7 +49,7 @@ async def liste_accords(
     statut:              Optional[str] = None,
     reference:           Optional[str] = None,
     parties_signataires: List[str]     = Query(default=[]),
-    admin:               bool          = Query(False),
+    admin:               bool          = Depends(vue_admin),
     db:                  AsyncSession  = Depends(get_db),
 ):
     filters = [] if admin else [Accord.est_publie == True, Accord.is_deleted == False]
@@ -114,7 +114,7 @@ def _carte_accord(r, aujourdhui) -> dict:
 @router.get("/cartes")
 @en_cache("accords", selon_le_jour=True)
 async def cartes_accords(
-    admin: bool = Query(False, description="l'administration : tous les accords, publiés ou non, de tout type"),
+    admin: bool = Depends(vue_admin),  # l'administration : tous les accords, publiés ou non, de tout type
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import text as sa_text

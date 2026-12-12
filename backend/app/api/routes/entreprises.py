@@ -1,4 +1,3 @@
-from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, or_, text
@@ -7,7 +6,8 @@ from typing import Optional, List, Any
 
 from app.core.database import get_db
 from app.core.cache import en_cache
-from app.core.auth import require_admin
+from app.core.auth import require_admin, vue_admin
+from app.services.points_focaux import synchroniser as synchroniser_points_focaux
 from app.models.entreprise import (
     EntrepriseIntallee, EntreprisePointFocal,
     RefSecteur, RefBranche, RefActivite,
@@ -255,7 +255,7 @@ async def liste_entreprises(
     secteur_list:         List[str] = Query(default=[], alias="secteur_nom"),
     branche_list:         List[str] = Query(default=[], alias="branche_nom"),
     activite_list:        List[str] = Query(default=[], alias="activite_nom"),
-    admin:                bool      = Query(False),
+    admin:                bool      = Depends(vue_admin),
     pole_id:              Optional[int] = Query(None),
     db:           AsyncSession  = Depends(get_db),
 ):
@@ -323,7 +323,7 @@ async def cartes_entreprises(
     annee_min: Optional[int] = Query(None),
     annee_max: Optional[int] = Query(None),
     tri: str = Query("desc", pattern="^(asc|desc|nom)$"),
-    admin: bool = Query(False, description="l'administration : publiées ou non, recherche de ses cartes"),
+    admin: bool = Depends(vue_admin),  # l'administration : publiées ou non, recherche de ses cartes
     page: int = Query(1, ge=1),
     par_page: int = Query(30, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -480,17 +480,12 @@ async def creer_entreprise(
         db.add(focal)
 
     await db.flush()
-    result = await db.execute(
-        select(EntrepriseIntallee)
-        .options(selectinload(EntrepriseIntallee.points_focaux))
-        .where(EntrepriseIntallee.id == entreprise.id)
-    )
     e2 = (await db.execute(select(EntrepriseIntallee).options(selectinload(EntrepriseIntallee.points_focaux)).where(EntrepriseIntallee.id == entreprise.id))).scalar_one()
     return enrich_entreprise(e2)
 
 @router.post("/{entreprise_id}/points-focaux", response_model=PointFocalResponse, status_code=201)
 async def ajouter_point_focal(
-    entreprise_id: UUID,
+    entreprise_id: int,
     payload:       PointFocalCreate,
     db:            AsyncSession = Depends(get_db),
     current_user: dict = Depends(require_admin),
@@ -561,6 +556,7 @@ async def modifier_entreprise(
     if not e:
         raise HTTPException(status_code=404, detail="Entreprise introuvable")
     champs = payload.model_dump(exclude_unset=True)
+    points_focaux = champs.pop("points_focaux", None)
     for field, value in champs.items():
         setattr(e, field, value)
     # Une région enregistrée emporte son pôle (_POLE_DE_LA_REGION), même
@@ -571,6 +567,8 @@ async def modifier_entreprise(
     if champs.get("region_id") is not None:
         e.pole_id = await _pole_de_la_region(db, e.region_id)
     await db.flush()
+    if points_focaux is not None:
+        await synchroniser_points_focaux(db, EntreprisePointFocal, "entreprise_id", entreprise_id, points_focaux)
 
     # Recharger avec toutes les relations – relues en base (populate_existing) :
     # sans quoi la réponse porterait le nom de l'ancienne région et de l'ancien

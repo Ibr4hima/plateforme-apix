@@ -35,8 +35,8 @@ _settings = get_settings()
 MODULES = [
     "utilisateurs", "evenements", "accords", "entreprises", "gestion-zones",
     "opportunites", "prospects",
-    "statistiques", "ref-pays", "geo", "naema", "ide", "bdef",
-    "code-investissement",
+    "statistiques", "ref-pays", "geo", "naema", "ide", "fdi", "fdi-projets", "bdef",
+    "code-investissement", "lexique",
 ]
 
 ROLES_VALIDES = ("agent", "admin", "admin_plus")

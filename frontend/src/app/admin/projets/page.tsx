@@ -821,7 +821,7 @@ export default function ProjetsPage() {
     try {
       const params = new URLSearchParams({ page:String(page), per_page:"20", admin:"true" });
       if (q) params.set("q", q);
-      const res  = await fetch(`${API}/projets?${params}`);
+      const res  = await fetch(`${API}/projets?${params}`, { headers: await authHeaders() });
       const data = await res.json();
       setProjets(data.data||[]); setTotal(data.total||0);
     } catch(e){ console.error(e); } finally { setLoading(false); }

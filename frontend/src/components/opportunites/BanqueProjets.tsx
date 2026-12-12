@@ -33,6 +33,7 @@ function BtnAjoutContact({ ok, onClick, titre }: { ok:boolean; onClick:()=>void;
 }
 
 import { API_BASE as API } from "@/lib/api";
+import { authHeaders } from "@/lib/authHeaders";
 import { LienDocument } from "@/components/shared/Visionneuse";
 // Champs : la classe fui-input (règle posée par FModal) leur donne le focus de la charte.
 const IS: any  = { background:"var(--carte)", border:"1px solid var(--bordure-forte)", borderRadius:6, padding:"10px 13px", fontSize:13.5, color:"var(--encre)", outline:"none", width:"100%", boxSizing:"border-box", fontFamily:"var(--font-google-sans)" };
@@ -338,14 +339,14 @@ function ProjetModal({ open, onClose, edit, onSaved }: { open:boolean; onClose:(
       };
       const url    = edit ? `${API}/projets/${edit.id}` : `${API}/projets`;
       const method = edit ? "PATCH" : "POST";
-      const res = await fetch(url, { method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+      const res = await fetch(url, { method, headers:{"Content-Type":"application/json", ...(await authHeaders())}, body:JSON.stringify(payload) });
       if (!res.ok) { const d=await res.json(); throw new Error(d.detail||"Erreur"); }
       const saved = await res.json();
       const projetId = saved.id || edit?.id;
       for (const p of pdfQueue) {
         const fd = new FormData();
         fd.append("fichier", p.file); fd.append("titre", p.titre||p.file.name);
-        await fetch(`${API}/projets/${projetId}/fichiers`, { method:"POST", body:fd });
+        await fetch(`${API}/projets/${projetId}/fichiers`, { method:"POST", headers:await authHeaders(), body:fd });
       }
       setOk(true);
       setTimeout(()=>{ setOk(false); onClose(); onSaved(); }, 700);
@@ -471,7 +472,7 @@ function ProjetModal({ open, onClose, edit, onSaved }: { open:boolean; onClose:(
                 <LienDocument href={`${API}/projets/${edit?.id}/fichiers/${f.id}/download`}
                   style={{ fontSize:13, flex:1, color:"var(--encre)", fontWeight:500, textDecoration:"none" }}>{f.titre||f.fichier_nom}</LienDocument>
                 <button onClick={async()=>{
-                  if (edit?.id) await fetch(`${API}/projets/${edit.id}/fichiers/${f.id}`,{method:"DELETE"});
+                  if (edit?.id) await fetch(`${API}/projets/${edit.id}/fichiers/${f.id}`,{method:"DELETE",headers:await authHeaders()});
                   setFichiers(prev=>prev.filter((x:any)=>x.id!==f.id));
                 }} style={{ background:"none", border:"none", cursor:"pointer", padding:0 }}><X size={13} style={{ color:"var(--danger)" }}/></button>
               </div>
@@ -748,7 +749,7 @@ export default function BanqueProjets({ registerOpenNew }: { registerOpenNew?: (
     setLoading(true);
     try {
       const params = new URLSearchParams({ per_page:"50", admin:"true" });
-      const res  = await fetch(`${API}/projets?${params}`);
+      const res  = await fetch(`${API}/projets?${params}`, { headers: await authHeaders() });
       const data = await res.json();
       setProjets(data.data||[]); setTotal(data.total||0);
     } catch(e){ console.error(e); } finally { setLoading(false); }
@@ -763,7 +764,7 @@ export default function BanqueProjets({ registerOpenNew }: { registerOpenNew?: (
   const handleTogglePublie = async(p:any)=>{
     setTogglingId(p.id);
     try {
-      await fetch(`${API}/projets/${p.id}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({est_publie:!p.est_publie}) });
+      await fetch(`${API}/projets/${p.id}`, { method:"PATCH", headers:{"Content-Type":"application/json", ...(await authHeaders())}, body:JSON.stringify({est_publie:!p.est_publie}) });
       charger();
     } finally { setTogglingId(null); }
   };
@@ -771,7 +772,7 @@ export default function BanqueProjets({ registerOpenNew }: { registerOpenNew?: (
   const handleDelete = async(id:string)=>{
     if (!(await confirmer("Supprimer ce projet ?"))) return;
     setDeleting(id);
-    await fetch(`${API}/projets/${id}`,{method:"DELETE"});
+    await fetch(`${API}/projets/${id}`,{method:"DELETE",headers:await authHeaders()});
     setDeleting(null); charger();
   };
 

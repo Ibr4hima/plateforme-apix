@@ -150,7 +150,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
 
       if (editZone) {
         res = await fetch(url, {
-          method, headers: { "Content-Type": "application/json" },
+          method, headers: { "Content-Type": "application/json", ...(await authHeaders()) },
           body: JSON.stringify({
             nom_zone:          form.nom_zone,
             pole_id:           form.pole_id           ? String(form.pole_id)           : "0",
@@ -182,7 +182,7 @@ function ZoneModal({ open, onClose, onSaved, typeZone, editZone }: {
         if (form.region_id)         fd.append("region_id",         String(form.region_id));
         if (form.departement_id)    fd.append("departement_id",    String(form.departement_id));
         if (form.arrondissement_id) fd.append("arrondissement_id", String(form.arrondissement_id));
-        res = await fetch(url, { method, body: fd });
+        res = await fetch(url, { method, headers: await authHeaders(), body: fd });
       }
 
       if (!res.ok) throw new Error(`Erreur ${res.status}`);
@@ -647,7 +647,7 @@ function OngletPoles() {
     setSaving(id); setError("");
     try {
       const url = id === "new" ? `${API_BASE}/zones-types/poles` : `${API_BASE}/zones-types/poles/${id}`;
-      const res = await fetch(url, { method: id === "new" ? "POST" : "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const res = await fetch(url, { method: id === "new" ? "POST" : "PATCH", headers: { "Content-Type": "application/json", ...(await authHeaders()) }, body: JSON.stringify(f) });
       const saved = await res.json().catch(() => null);
       // Téléverser les PDF en attente
       const poleId = id === "new" ? saved?.id : id;

@@ -162,27 +162,38 @@ async def modifier_pays(pays_id: int, payload: dict, db: AsyncSession = Depends(
     return pays_to_dict(p)
 
 
+# Ce qui cite un pays. Les liens de la base refuseraient déjà la suppression
+# pour les fiches (main._lien_refuse), mais sans dire lesquelles ; les listes
+# d'identifiants (pays signataires, pays invités) n'ont pas de lien et
+# garderaient un pays disparu ; ses statistiques (indicateurs, flux
+# commerciaux) s'effaceraient avec lui (ON DELETE CASCADE). Son appartenance
+# aux groupements, elle, part avec lui.
+_USAGES_PAYS = [
+    ("entreprises_installees",    "siege_pays_id = :id",                          "des entreprises (pays du siège)"),
+    ("prospects",                 "siege_id = :id",                               "des prospects (pays du siège)"),
+    ("accords_traites",           ":id = ANY(parties_pays_ids)",                  "des accords (partie signataire)"),
+    ("evenements",                "pays_hote_id = :id OR :id = ANY(pays_invites_ids)", "des événements (pays hôte ou invité)"),
+    ("stat_pays",                 "pays_id = :id",                                "des indicateurs économiques"),
+    ("stat_transactions",         "exportateur_id = :id OR importateur_id = :id", "des flux commerciaux"),
+    ("ide_cnuced",                "ref_pays_id = :id",                            "des données IDE (CNUCED)"),
+    ("nace_pays",                 "ref_pays_id = :id",                            "des données NACE"),
+    ("fdi_projets",               "pays_source_id = :id OR pays_dest_id = :id",   "des projets fDi Markets"),
+    ("fdi_signaux_investisseurs", "pays_source_id = :id",                         "des signaux d'investisseurs"),
+    ("fdi_signal_destinations",   "pays_id = :id",                                "des destinations de signaux"),
+]
+
+
 @router.delete("/{pays_id}")
 async def supprimer_pays(pays_id: int, db: AsyncSession = Depends(get_db), current_user: dict = Depends(require_admin)):
     res = await db.execute(select(RefPays).where(RefPays.id == pays_id))
     p   = res.scalar_one_or_none()
     if not p: raise HTTPException(404, "Pays introuvable")
-    # Vérifier usages sans risquer de casser la transaction
-    usages = []
-    tables = [("entreprises","siege_social_pays_id"),("accords","pays_id")]
-    for table, col in tables:
-        try:
-            r = await db.execute(text(f"SELECT COUNT(*) FROM {table} WHERE {col} = :id"), {"id": pays_id})
-            n = r.scalar()
-            if n: usages.append(f"{n} enregistrement(s) dans '{table}'")
-        except Exception:
-            await db.rollback()
-            # Recharger le pays après rollback
-            res2 = await db.execute(select(RefPays).where(RefPays.id == pays_id))
-            p = res2.scalar_one_or_none()
-            if not p: raise HTTPException(404, "Pays introuvable")
+    usages = [libelle for table, condition, libelle in _USAGES_PAYS
+              if (await db.execute(text(f"SELECT EXISTS (SELECT 1 FROM {table} WHERE {condition})"),
+                                   {"id": pays_id})).scalar()]
     if usages:
-        raise HTTPException(409, f"Impossible de supprimer — utilisé dans : {', '.join(usages)}")
+        raise HTTPException(409, f"Ce pays est utilisé par {', '.join(usages)} : la suppression est refusée. "
+                                 "Décochez plutôt « Pays actif » : il quittera les listes sans rien perdre.")
     await db.delete(p)
     await db.flush()
     return {"deleted": True}

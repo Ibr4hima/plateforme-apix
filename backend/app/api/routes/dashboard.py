@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
@@ -5,17 +7,24 @@ from typing import Optional
 from app.core.database import get_db
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+journal = logging.getLogger("apix.dashboard")
 
 def rows(r):
     keys = list(r.keys())
     return [dict(zip(keys, row)) for row in r.fetchall()]
 
 async def safe(db, query, params=None):
+    """Le résultat d'une requête d'agrégat ; [] si elle échoue. L'échec est
+    journalisé (il ne s'affichait que sur la sortie standard, et six requêtes
+    sont restées cassées sans que personne le voie), et la transaction est
+    annulée : sans quoi les requêtes suivantes de la même réponse échouaient
+    à leur tour."""
     try:
         r = await db.execute(text(query), params or {})
         return rows(r)
-    except Exception as e:
-        print(f"Dashboard query error: {e}")
+    except Exception:
+        journal.error("Requête du tableau de bord en échec", exc_info=True)
+        await db.rollback()
         return []
 
 # ── KPIs globaux ──────────────────────────────────────────────────────────────
@@ -71,6 +80,8 @@ async def get_kpis(db: AsyncSession = Depends(get_db)):
             "global_duree":       k[12],
         }
     except Exception:
+        journal.error("Compteurs du tableau de bord en échec", exc_info=True)
+        await db.rollback()
         return {}
 
 
@@ -342,7 +353,7 @@ async def viz_ent_pays(db: AsyncSession = Depends(get_db)):
 
 @router.get("/viz/entreprises-dans-zone")
 async def viz_ent_dans_zone(
-    zone_id: Optional[int] = Query(None),
+    zone_id: Optional[str] = Query(None, description="identifiant de la zone, ex. ZES-1"),
     type_zone: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db)
 ):
@@ -374,10 +385,10 @@ async def viz_ent_dans_zone(
 async def viz_ent_dans_secteur(secteur_id: Optional[int] = Query(None), db: AsyncSession = Depends(get_db)):
     if secteur_id:
         return await safe(db, """
-            SELECT COALESCE(NULLIF(TRIM(e.nom_entreprise),''),'Sans nom') as label, 1 as valeur
+            SELECT COALESCE(NULLIF(TRIM(e.nom),''),'Sans nom') as label, 1 as valeur
             FROM entreprises_installees e
             WHERE e.is_deleted=FALSE AND :secteur_id = ANY(e.secteur_ids)
-            ORDER BY e.nom_entreprise LIMIT 50
+            ORDER BY e.nom, e.id LIMIT 50
         """, {"secteur_id": secteur_id})
     return []
 
@@ -419,14 +430,15 @@ async def viz_zones_statut(db: AsyncSession = Depends(get_db)):
 @router.get("/viz/poles-par-region")
 async def viz_poles_region(db: AsyncSession = Depends(get_db)):
     return await safe(db, """
-        SELECT COALESCE(r.nom,'Non renseignée') as label, COUNT(pt.id) as valeur
+        SELECT COALESCE(r.nom,'Non renseignée') as label, COUNT(DISTINCT pt.id) as valeur
         FROM poles_territoires pt
-        LEFT JOIN ref_regions r ON r.id = pt.region_id
+        LEFT JOIN ref_regions r ON r.id = ANY(pt.region_ids)
         GROUP BY r.nom ORDER BY valeur DESC
     """)
 
 @router.get("/viz/detail-zone")
-async def viz_detail_zone(zone_id: Optional[int] = Query(None), db: AsyncSession = Depends(get_db)):
+async def viz_detail_zone(zone_id: Optional[str] = Query(None, description="identifiant de la zone, ex. ZES-1"),
+                          db: AsyncSession = Depends(get_db)):
     if not zone_id:
         return []
     return await safe(db, """
@@ -472,7 +484,7 @@ async def viz_crois_region(db: AsyncSession = Depends(get_db)):
         FROM ref_regions r
         LEFT JOIN entreprises_installees e ON e.region_id = r.id AND e.is_deleted=FALSE
         LEFT JOIN zones z ON z.region_id = r.id AND z.is_deleted=FALSE
-        LEFT JOIN poles_territoires pt ON pt.region_id = r.id
+        LEFT JOIN poles_territoires pt ON r.id = ANY(pt.region_ids)
         GROUP BY r.nom
         HAVING COUNT(DISTINCT e.id) > 0 OR COUNT(DISTINCT z.id) > 0 OR COUNT(DISTINCT pt.id) > 0
         ORDER BY valeur DESC

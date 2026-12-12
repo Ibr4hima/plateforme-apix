@@ -8,7 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin, vue_admin
 from app.models.projet import Projet, PorteurProjet, ProjetPointFocal, ProjetFichier, RefDevise
 from app.models.entreprise import RefRegion, RefDepartement, RefArrondissement, RefSecteur, RefBranche, RefActivite
 from app.models.zone_types import PoleTerritoire
@@ -76,19 +76,14 @@ async def enrich(projets: list, db: AsyncSession) -> list:
         for a in res.scalars():
             noms[f"ac_{a.id}"] = a.nom
             a_details[a.id] = {"nom": a.nom, "branche_id": a.branche_id}
+    # Les noms des zones, en une requête (une par zone jusqu'ici, et une
+    # erreur avalée laissait la transaction en échec pour la suite)
     zone_noms: dict = {}
-    for p in projets:
-        zid = p.zone_investissement
-        if not zid or zid in zone_noms: continue
-        try:
-            r = await db.execute(
-                text("SELECT nom_zone FROM zones WHERE id=:id AND is_deleted=FALSE"),
-                {"id": zid}
-            )
-            row = r.fetchone()
-            if row: zone_noms[zid] = row[0]
-        except Exception:
-            pass
+    z_ids = sorted({p.zone_investissement for p in projets if p.zone_investissement})
+    if z_ids:
+        r = await db.execute(text("SELECT id, nom_zone FROM zones WHERE id = ANY(:ids) AND is_deleted = FALSE"),
+                             {"ids": z_ids})
+        zone_noms = {zid: nom for zid, nom in r.all()}
     return [projet_to_dict(p, noms, zone_noms, b_details, a_details) for p in projets]
 
 
@@ -209,7 +204,7 @@ async def liste_projets(
     q:        Optional[str] = Query(None),
     page:     int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    admin:    Optional[bool] = Query(None),
+    admin:    bool = Depends(vue_admin),
     db:       AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import func

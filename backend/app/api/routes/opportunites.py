@@ -4,7 +4,7 @@ from sqlalchemy import select, text
 from typing import Optional, List
 from pydantic import BaseModel
 from app.core.database import get_db
-from app.core.auth import require_admin
+from app.core.auth import require_admin, vue_admin
 from app.models.opportunites_model import Potentialite, AvantageIncitation
 import os, shutil, uuid
 from app.core.uploads import lire_pdf
@@ -381,7 +381,7 @@ async def enrichir_potentialites_bulk(items: list, db: AsyncSession) -> list[dic
 async def list_potentialites(
     q: Optional[str] = None, pole_id: Optional[int] = None,
     region_id: Optional[int] = None, niveau: Optional[str] = None,
-    admin: bool = False, page: int = 1, per_page: int = 20,
+    admin: bool = Depends(vue_admin), page: int = 1, per_page: int = 20,
     db: AsyncSession = Depends(get_db)
 ):
     stmt = select(Potentialite).where(Potentialite.is_deleted == False)
@@ -493,7 +493,7 @@ async def delete_fichier_pot(id: int, fid: int, db: AsyncSession = Depends(get_d
 @router.get("/avantages")
 async def list_avantages(
     q: Optional[str] = None, activite_id: Optional[int] = None,
-    admin: bool = False, page: int = 1, per_page: int = 20,
+    admin: bool = Depends(vue_admin), page: int = 1, per_page: int = 20,
     db: AsyncSession = Depends(get_db)
 ):
     where = ["a.is_deleted = FALSE"]
