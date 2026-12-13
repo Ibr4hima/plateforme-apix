@@ -15,14 +15,14 @@ import Reanime, { FadeIn, FadeInUp, FadeOut, FadeOutUp, LinearTransition } from 
 import { useNaema } from "@/components/ArbreNaema";
 import { ListeRapide } from "@/components/ListeRapide";
 import { SqueletteListe } from "@/components/Squelette";
-import { Apparition, ChipFiltre, EtatErreur, EtatVide, Ondulable, Tapable, EtatHorsLigne } from "@/components/ui";
+import { Apparition, ChipFiltre, EtatErreur, EtatReserve, EtatVide, Ondulable, Tapable, EtatHorsLigne } from "@/components/ui";
 import { useRafraichir } from "@/lib/rafraichir";
 import { plier, htmlEnTexte } from "@/lib/format";
 import AvantageSheet from "@/components/AvantageSheet";
 import EnTetePage from "@/components/EnTetePage";
 import PotentialiteSheet, { NIVEAU_COULEURS } from "@/components/PotentialiteSheet";
 import ProjetSheet from "@/components/ProjetSheet";
-import { enPanne, fetchTous, getJson, enAttente, horsLigne } from "@/lib/api";
+import { enPanne, fetchTous, getJson, enAttente, horsLigne, reserveAuxComptes } from "@/lib/api";
 import { DEFILEMENT, useMargeBas, useCap } from "@/lib/marges";
 import { coin, FONTE, T } from "@/theme";
 import { creerStyles } from "@/lib/apparence";
@@ -171,6 +171,11 @@ export default function Opportunites() {
 
 
   const projetsQ = useQuery({ queryKey: ["projets"], queryFn: () => fetchTous("/projets") });
+  // La banque de projets est RÉSERVÉE AUX COMPTES une fois le contrôle par
+  // compte activé sur la plateforme : l'API la refuse alors à l'app. La
+  // lentille ne montre plus que le message, et rien de ce que le cache
+  // garderait d'avant. Potentialités et avantages restent ouverts.
+  const projetsReserves = reserveAuxComptes(projetsQ);
   const potsQ    = useQuery({ queryKey: ["potentialites"], queryFn: () => fetchTous("/opportunites/potentialites") });
   const avgsQ    = useQuery({ queryKey: ["avantages"], queryFn: () => fetchTous("/opportunites/avantages") });
   const { data: refAvantages } = useQuery({ queryKey: ["ref-atouts"], queryFn: () => getJson<any[]>("/ref-potentialites/flat"), staleTime: Infinity });
@@ -180,7 +185,7 @@ export default function Opportunites() {
   const { data: arrondissements } = useQuery({ queryKey: ["ref", "arrondissements"], queryFn: () => getJson<any[]>("/entreprises/ref/arrondissements"), staleTime: Infinity });
 
   // Les listes, stables d'un rendu à l'autre
-  const projets: any[] = useMemo(() => projetsQ.data || [], [projetsQ.data]);
+  const projets: any[] = useMemo(() => projetsReserves ? [] : projetsQ.data || [], [projetsQ.data, projetsReserves]);
   const pots: any[] = useMemo(() => potsQ.data || [], [potsQ.data]);
   const avgs: any[] = useMemo(() => avgsQ.data || [], [avgsQ.data]);
   // La recherche, repliée (accents, casse) comme le texte de chaque fiche –
@@ -267,7 +272,7 @@ export default function Opportunites() {
             // Potentialités et Avantages portent déjà leurs totaux dans les
             // cartes de la vue : le répéter dans l'onglet n'apprend rien
             <ChipFiltre key={l.cle} label={l.label} actif={actif}
-              compte={pret && l.cle === "projets" ? comptes[l.cle] : null}
+              compte={pret && l.cle === "projets" && !projetsReserves ? comptes[l.cle] : null}
               onLayout={ev => { const { x, width: la } = ev.nativeEvent.layout; chipsPos.current[l.cle] = { x, largeur: la }; }}
               onPress={() => {
                 setVue(l.cle); setNiveauSel(null); setSecteurSel(null);
@@ -305,9 +310,11 @@ export default function Opportunites() {
           refreshing={tire} onRefresh={rafraichir}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={hero}
-          ListEmptyComponent={vide}
+          ListEmptyComponent={projetsReserves
+            ? <EtatReserve texte="La banque de projets se consulte sur le site, après connexion." page="/opportunites" />
+            : vide}
         />
-        {projetOuvert && <ProjetSheet projet={projetOuvert} onClose={() => setProjetOuvert(null)} />}
+        {projetOuvert && !projetsReserves && <ProjetSheet projet={projetOuvert} onClose={() => setProjetOuvert(null)} />}
       </View>
     );
   }

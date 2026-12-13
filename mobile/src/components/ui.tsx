@@ -3,7 +3,8 @@
 // toucher de chaque système), SeparateurSection, IconeTendance et Variation
 // (la tendance des cartes vedettes), Bouton (primaire / secondaire / fantôme,
 // trois tailles), ChipFiltre, Feuille (l'échafaudage des feuilles),
-// Apparition, ChiffreAnime et les états d'erreur, de hors-ligne et de vide.
+// Apparition, ChiffreAnime et les états d'erreur, de hors-ligne, de vide et
+// d'accès réservé aux comptes.
 // Jetons : T, TYPO, ESPACE, RAYON (theme.ts).
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -23,7 +24,9 @@ import Reanime, {
 } from "react-native-reanimated";
 import Icone from "@/components/Icone";
 import Symbole from "@/components/Symbole";
+import { SITE } from "@/lib/api";
 import { creerStyles, useCouleur, useStyleResolu } from "@/lib/apparence";
+import { ouvrirLien } from "@/lib/liens";
 import { CoucheContexte, useOuvrirCouche } from "@/lib/defilement";
 import { MOUVEMENT_FEUILLE, RESSORT, apparition, useMouvementReduit } from "@/lib/motion";
 import { IOS, IPAD } from "@/lib/plateforme";
@@ -867,6 +870,16 @@ export function EtatVide({ texte, icone = "search_off", sousTexte, action }: {
       {sousTexte ? <Text style={se.sous}>{sousTexte}</Text> : null}
       {action ? <Bouton label={action.label} onPress={action.onPress} variante="secondaire" taille="petite" style={{ marginTop: ESPACE.xs }} /> : null}
     </View>
+  );
+}
+
+/** Réservé aux comptes : la plateforme refuse ce module à l'app, qui n'a pas
+    de connexion par compte. Il se consulte sur le site, qui demande de se
+    connecter puis ramène à la page (`page`, son chemin sur le site). */
+export function EtatReserve({ texte, page }: { texte: string; page: string }) {
+  return (
+    <EtatVide icone="lock" texte="Réservé aux comptes" sousTexte={texte}
+      action={{ label: "Ouvrir le site", onPress: () => ouvrirLien(`${SITE}${page}`) }} />
   );
 }
 

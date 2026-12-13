@@ -22,6 +22,9 @@ function base64(texte: string): string {
 const AUTH = process.env.EXPO_PUBLIC_API_AUTH || "";
 export const ENTETES: Record<string, string> = AUTH ? { Authorization: `Basic ${base64(AUTH)}` } : {};
 
+/** Le site de la plateforme : la même origine que l'API, sans son chemin. */
+export const SITE = API.replace(/\/api\/v1\/?$/, "");
+
 /**
  * L'empreinte de la configuration d'accès – elle sert de « buster » au cache
  * persisté (voir app/_layout).
@@ -72,6 +75,41 @@ export const enAttente = (q: { isPending: boolean; fetchStatus: string }): boole
 export const horsLigne = (q: { isPending: boolean; fetchStatus: string }): boolean =>
   q.isPending && q.fetchStatus === "paused";
 
+/**
+ * L'échec d'une requête : son statut HTTP, et s'il s'agit d'un refus faute
+ * de compte.
+ *
+ * L'app n'a pas de connexion par compte. Une fois le contrôle par compte
+ * activé sur la plateforme (au lancement), les prospects et la banque de
+ * projets lui répondent 401. Ce refus vient de l'API elle-même, avec un corps
+ * JSON. Il ne faut pas le confondre avec celui de la barrière de la démo,
+ * qui réclame son mot de passe par l'en-tête « WWW-Authenticate: Basic » :
+ * celui-là trahit un build mal configuré, et l'écran le traite en panne.
+ */
+export type ErreurApi = Error & { statut?: number; reserve?: boolean };
+
+function erreurDe(r: Response, chemin: string): ErreurApi {
+  const e: ErreurApi = new Error(`API ${r.status} sur ${chemin}`);
+  e.statut = r.status;
+  e.reserve = (r.status === 401 || r.status === 403)
+    && !/^basic\b/i.test(r.headers.get("www-authenticate") || "")
+    && (r.headers.get("content-type") || "").includes("json");
+  return e;
+}
+
+/** L'API a refusé faute de compte : inutile de réessayer. */
+export const estReserve = (e: unknown): boolean => !!(e as ErreurApi | null)?.reserve;
+
+/**
+ * Une requête RÉSERVÉE AUX COMPTES : son dernier essai a été refusé faute de
+ * compte. Ce refus l'emporte sur ce que le cache garderait d'avant : des
+ * données reçues avant l'activation du contrôle ne doivent plus s'afficher.
+ * Le cache persisté, lui, ne retient que les requêtes réussies : une requête
+ * refusée en sort d'elle-même.
+ */
+export const reserveAuxComptes = (q: { isError: boolean; error: unknown }): boolean =>
+  q.isError && estReserve(q.error);
+
 // Le délai d'une requête, corps compris. Sans lui, un réseau qui cale (salon,
 // 3G, bascule Wi-Fi → 4G) laissait la requête ouverte à jamais : Android ne
 // fixe AUCUN délai à ses connexions, iOS seulement celui d'inactivité du
@@ -85,7 +123,7 @@ export async function getJson<T = any>(chemin: string): Promise<T> {
   const minuterie = setTimeout(() => ctrl.abort(), DELAI);
   try {
     const r = await fetch(`${API}${chemin}`, { headers: ENTETES, signal: ctrl.signal });
-    if (!r.ok) throw new Error(`API ${r.status} sur ${chemin}`);
+    if (!r.ok) throw erreurDe(r, chemin);
     return await r.json();
   } catch (e) {
     if (ctrl.signal.aborted) throw new Error(`Délai dépassé sur ${chemin}`);

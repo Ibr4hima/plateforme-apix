@@ -12,11 +12,11 @@ import { useMemo, useRef, useState } from "react";
 import { Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ListeRapide } from "@/components/ListeRapide";
 import { SqueletteListe } from "@/components/Squelette";
-import { Apparition, ChipFiltre, EtatErreur, EtatVide, Tapable, EtatHorsLigne } from "@/components/ui";
+import { Apparition, ChipFiltre, EtatErreur, EtatReserve, EtatVide, Tapable, EtatHorsLigne } from "@/components/ui";
 import { useRafraichir } from "@/lib/rafraichir";
 import EnTetePage from "@/components/EnTetePage";
 import ProspectSheet, { OngletProspect, badgeProspect, couleurProspect, ilYa } from "@/components/ProspectSheet";
-import { enAttente, enPanne, fetchTous, horsLigne } from "@/lib/api";
+import { enAttente, enPanne, fetchTous, horsLigne, reserveAuxComptes } from "@/lib/api";
 import { fmtDate, plier } from "@/lib/format";
 import { fmtPhone } from "@/lib/telephone";
 import { coin, FONTE, T } from "@/theme";
@@ -110,15 +110,22 @@ export default function Prospects() {
   const cibles = useQuery({ queryKey: ["prospects", "cibles"], queryFn: () => fetchTous("/prospects?conclu=false&contactes=false") });
   const contact = useQuery({ queryKey: ["prospects", "contact"], queryFn: () => fetchTous("/prospects?conclu=false&contactes=true") });
   const termines = useQuery({ queryKey: ["prospects", "termines"], queryFn: () => fetchTous("/prospects?conclu=true") });
+  // RÉSERVÉ AUX COMPTES : une fois le contrôle par compte activé sur la
+  // plateforme, l'API refuse les prospects à l'app. Les trois listes passent
+  // par le même contrôle : une seule refusée, et l'écran entier l'est. Il ne
+  // montre plus alors que le message, sans pastilles ni recherche, et rien de
+  // ce que le cache garderait d'avant.
+  const reserve = [cibles, contact, termines].some(reserveAuxComptes);
 
   // La recherche seule filtre les listes – accents et casse repliés ; les
   // compteurs des chips se calculent sur la même base, pour chacune des trois
   const parVue = useMemo(() => {
+    if (reserve) return { cibles: null, historique: null, termines: null };
     const t = plier(q);
     const filtrer = (liste: any[] | undefined) =>
       !liste ? null : !t ? liste : liste.filter((p: any) => plier(p.nom).includes(t));
     return { cibles: filtrer(cibles.data), historique: filtrer(contact.data), termines: filtrer(termines.data) };
-  }, [cibles.data, contact.data, termines.data, q]);
+  }, [cibles.data, contact.data, termines.data, q, reserve]);
 
   const courante = vue === "cibles" ? cibles : vue === "historique" ? contact : termines;
   const { tire, rafraichir } = useRafraichir(courante.refetch);
@@ -129,7 +136,7 @@ export default function Prospects() {
     // L'en-tête est ancré hors du défilement ; les chips suivent le contenu
     <View style={{ flex: 1, backgroundColor: T.fond }}>
       <EnTetePage titre="Prospects"
-        recherche={{ valeur: q, onChange: setQ, placeholder: "Rechercher" }} />
+        recherche={reserve ? undefined : { valeur: q, onChange: setQ, placeholder: "Rechercher" }} />
       <ListeRapide {...DEFILEMENT}
         style={{ backgroundColor: T.fond }}
         data={filtres}
@@ -143,7 +150,7 @@ export default function Prospects() {
         ListHeaderComponentStyle={{ marginBottom: 14 }}
         refreshing={tire} onRefresh={rafraichir}
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
+        ListHeaderComponent={reserve ? null : (
           <>
             <ScrollView ref={chipsRef} horizontal showsHorizontalScrollIndicator={false}
               style={[{ flexGrow: 0 }, cap]} contentContainerStyle={s.chipsRangee} accessibilityRole="tablist">
@@ -162,15 +169,16 @@ export default function Prospects() {
               })}
             </ScrollView>
           </>
-        }
+        )}
         ListEmptyComponent={
-          horsLigne(courante) ? <EtatHorsLigne />
+          reserve ? <EtatReserve texte="Le suivi des prospects se consulte sur le site, après connexion." page="/prospects" />
+          : horsLigne(courante) ? <EtatHorsLigne />
           : enAttente(courante) ? <SqueletteListe />
           : enPanne(courante) ? <EtatErreur onRetry={() => courante.refetch()} />
           : <EtatVide texte="Aucun prospect ne correspond." />
         }
       />
-      {selec && <ProspectSheet prospect={selec} onglet={vue} onClose={() => setSelec(null)} />}
+      {selec && !reserve && <ProspectSheet prospect={selec} onglet={vue} onClose={() => setSelec(null)} />}
     </View>
   );
 }
